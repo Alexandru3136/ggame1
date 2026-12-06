@@ -225,7 +225,9 @@ Designed on purpose, each must work as a 10-second clip:
 - Ads: one mediation SDK (AppLovin MAX or LevelPlay), behind an `IAdService` interface.
 - Analytics: level start, win, lose, booster used, ad shown, capsule opened, behind
   `IAnalytics`. In v0.1, `LocalAnalytics` writes them to the console and `analytics.jsonl`.
-- Save: local JSON (level, coins, owned and equipped breeds, settings).
+- Save: local JSON (level, coins, owned and equipped breeds, settings). In code:
+  `SaveData` and `SaveJson` (a small JSON reader and writer, no dependency) in `Core`, and
+  `SaveStore` in `Game`, which writes `save.json` through a temporary file.
 
 ## v0.1 scope (vertical slice)
 

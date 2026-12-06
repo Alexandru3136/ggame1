@@ -7,16 +7,19 @@ namespace CatConveyor.Game
     /// <summary>
     /// The whole prototype: add this one component to an empty GameObject in an empty scene and
     /// press Play. It builds the machine from primitives, sets up the camera and light, plays the
-    /// catalog's levels through <see cref="MachineDriver"/>, and keeps the reached level.
+    /// catalog's levels through <see cref="MachineDriver"/>, pays coins for baskets and wins, and
+    /// keeps progress in <see cref="SaveStore"/>.
     /// </summary>
     public sealed class GameRunner : MonoBehaviour
     {
-        private const string LevelKey = "level";
         private const float MaxFrame = .05f, FovPortrait = 26f, DesignAspect = 360f / 740f;
 
         private readonly Hud hud = new Hud();
         private IAnalytics analytics;
-        private int continues;
+        private int continues, reached;
+        private Wallet wallet;
+        private Collection collection;
+        private bool sound = true, haptics = true;
         private MachineView machine;
         private BoardView board;
         private BasketView baskets;
@@ -42,10 +45,24 @@ namespace CatConveyor.Game
             {
                 if (booster == "continue") continues++;
                 analytics.Log(Analytics.BoosterUsed(level.Number, booster));
+                Persist();
             };
+            var save = SaveStore.Load();
+            wallet = save.ToWallet();
+            collection = save.ToCollection();
+            sound = save.Sound;
+            haptics = save.Haptics;
+            reached = save.Level;
         }
 
-        private void Start() => Load(Mathf.Max(1, PlayerPrefs.GetInt(LevelKey, 1)));
+        private void Start() => Load(reached);
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) Persist();
+        }
+
+        private void OnApplicationQuit() => Persist();
 
         private void Update()
         {
@@ -60,7 +77,7 @@ namespace CatConveyor.Game
         private void OnGUI()
         {
             if (driver == null) return;
-            hud.Draw(driver.Session, level.Number, level.Tier);
+            hud.Draw(driver.Session, level.Number, level.Tier, wallet);
             var e = Event.current;
             if (e.type != EventType.MouseDown) return; // Buttons above have already used their clicks.
             var ray = view.ScreenPointToRay(new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y));
@@ -71,7 +88,8 @@ namespace CatConveyor.Game
         private void Load(int number)
         {
             level = LevelCatalog.Get(number);
-            PlayerPrefs.SetInt(LevelKey, number);
+            reached = number;
+            Persist();
             driver = new MachineDriver(level.Data, number);
             continues = 0;
             analytics.Log(Analytics.LevelStart(number, level.Tier));
@@ -82,6 +100,7 @@ namespace CatConveyor.Game
 
         private void Apply(GameEvent e)
         {
+            wallet.Add(Economy.Reward(e, level.Tier));
             switch (e.Type)
             {
                 case GameEventType.CrateOpened:
@@ -98,11 +117,20 @@ namespace CatConveyor.Game
                     break;
                 case GameEventType.Won:
                     analytics.Log(Analytics.LevelWin(level.Number, level.Tier, driver.Session, continues));
+                    reached = level.Number + 1;
+                    Persist();
                     break;
                 case GameEventType.Lost:
                     analytics.Log(Analytics.LevelLose(level.Number, level.Tier, driver.Session, continues));
+                    Persist();
                     break;
             }
+        }
+
+        private void Persist()
+        {
+            if (wallet == null) return;
+            SaveStore.Save(SaveData.Capture(reached, wallet, collection, sound, haptics));
         }
 
         private void SetUpCamera()

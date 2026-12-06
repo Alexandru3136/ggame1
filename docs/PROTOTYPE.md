@@ -12,8 +12,11 @@ catalog through the same rules and funnel physics the tests use.
 3. Open an empty scene, add an empty GameObject and give it the `GameRunner` component.
 4. Press Play. Set the Game view to a portrait size, such as 1080x1920.
 
-Tap a front crate to open it. The HUD buttons are the three boosters; after a loss you
-can continue with 4 more slots or retry. The reached level is kept in `PlayerPrefs`.
+Tap a front crate to open it. Baskets and wins pay coins; the HUD buttons are the three
+boosters, bought with coins. After a loss you can continue with 4 more slots (free until
+rewarded ads are stubbed) or retry. Progress (level, coins, collection, settings) is kept in
+`save.json` under `Application.persistentDataPath`; a level reached by the first prototype
+in `PlayerPrefs` is carried over.
 
 ## Assemblies
 
