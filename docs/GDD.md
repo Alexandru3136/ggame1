@@ -74,6 +74,10 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 - A thin dark outline around every ball keeps it readable on the belt and in baskets.
 - Face art is icon-like (big eyes, few details) so it stays readable at phone size.
 - Moods on the face texture: closed eyes when sleepy, half lids and frown when grumpy.
+  Happy (closed smiling eyes, blush) in a basket and on a win; grumpy after a whole lap
+  without a basket, and every cat on the belt when it is nearly full (2 free places or
+  fewer) or the level is lost; sleepy after 6 s without a tap, a gentle hint to tap. In
+  code: `Moods` (when) and `FaceArt` (how) in `Core`.
 - Rounded glossy crates (3x3 pockets, tinted darker than their balls) and baskets tinted by color, dark machine frame and
   funnel, dark rubber belt with round pockets, blue-to-purple background gradient.
 - UI: chunky glossy buttons (purple header, green boosters, yellow currency, pink capsules).
