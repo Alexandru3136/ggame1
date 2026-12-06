@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using CatConveyor.Machine;
 using NUnit.Framework;
@@ -29,31 +30,18 @@ namespace CatConveyor.Core.Tests
             Assert.That(driver.Session.Belt.Count + driver.Session.DrainEvents().Count(e => e.Type == GameEventType.CatDropped), Is.EqualTo(Crate.CatCount));
         }
 
-        [TestCase(1), TestCase(5), TestCase(12), TestCase(21), TestCase(25)]
+        public const int Tries = 3;
+
+        private static IEnumerable<int> Levels => Enumerable.Range(1, 200);
+
+        // Super hard levels are lost often even by the careful bot, so a player gets a few tries,
+        // each with its own funnel and tie-break seed.
+        [TestCaseSource(nameof(Levels))]
         public void APlayerWinsThroughTheFunnelUsingContinues(int number)
         {
-            var driver = new MachineDriver(LevelCatalog.Get(number).Data, number);
-            var s = driver.Session;
-            var idle = 0;
-            for (var frame = 0; frame < 60 * 600 && s.Status != GameStatus.Won; frame++)
-            {
-                if (s.Status == GameStatus.Lost && !s.Continue()) break; // Hard levels may need the ad continue.
-                // Like the difficulty bot: open a crate when its cats fit, or after a whole belt turn of waiting.
-                var fits = s.Capacity - s.Belt.Count >= Crate.CatCount;
-                if (s.Waiting.Count == 0 && (fits || ++idle > 60 * MachineDriver.TickSeconds * s.Belt.SlotCount)) { TapWanted(driver); idle = 0; }
-                driver.Advance(1 / 60f);
-                AssertNoBallWaitsBesideAFreeSlot(driver);
-            }
-            Assert.That(s.Status, Is.EqualTo(GameStatus.Won), $"level {number}");
-        }
-
-        private static void TapWanted(MachineDriver driver)
-        {
-            var s = driver.Session;
-            var wanted = Enumerable.Range(0, s.BasketColumnCount).Select(s.ActiveBasket).Where(b => b != null).Select(b => b.Coat).ToList();
-            var open = Enumerable.Range(0, s.CrateColumnCount).Where(c => s.FrontCrate(c) != null && !s.FrontCrate(c).Sleepy).ToList();
-            if (open.Count == 0) return;
-            driver.Tap(open.OrderByDescending(c => wanted.Count(w => w == s.FrontCrate(c).Coat)).First());
+            var level = LevelCatalog.Get(number).Data;
+            var won = Enumerable.Range(0, Tries).Any(t => FunnelPlayer.Play(level, number * Tries + t, AssertNoBallWaitsBesideAFreeSlot) == GameStatus.Won);
+            Assert.That(won, Is.True, $"level {number} lost {Tries} times");
         }
 
         // The bug the funnel rule fixes: a ball resting at the gate while a slot under the neck is free.

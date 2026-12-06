@@ -23,8 +23,8 @@ can continue with 4 more slots or retry. The reached level is kept in `PlayerPre
 | `CatConveyor.Machine` | no | Machine geometry, funnel physics, `MachineDriver` (rules + funnel on one clock) |
 | `CatConveyor.Game` | yes | Views built from primitives, IMGUI HUD, `GameRunner` |
 
-`MachineTests` checks that Core's belt layout matches the machine geometry, and plays whole
-levels through the funnel without Unity.
+`MachineTests` checks that Core's belt layout matches the machine geometry, and plays levels
+1–200 through the funnel without Unity (`FunnelPlayer`, up to 3 tries per level).
 
 ## Checks outside Unity
 
