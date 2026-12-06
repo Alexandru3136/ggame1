@@ -2,7 +2,10 @@ namespace CatConveyor.Core
 {
     public sealed class Basket
     {
-        public const int Size = 9;
+        public const int Size = 3;
+
+        /// <summary>Baskets one crate fills.</summary>
+        public const int PerCrate = Crate.CatCount / Size;
 
         public Basket(Coat coat)
         {

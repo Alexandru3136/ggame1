@@ -13,25 +13,30 @@ namespace CatConveyor.Core
             return true;
         }
 
-        /// <summary>Pulls matching cats from anywhere on the belt into the active baskets. Returns how many moved.</summary>
+        /// <summary>
+        /// Pulls matching cats from anywhere on the belt into the active baskets, moving on to the
+        /// next basket in a column each time one fills. Returns how many moved.
+        /// </summary>
         public int Magnet()
         {
             if (Status != GameStatus.Playing) return 0;
             var moved = 0;
             for (var column = 0; column < baskets.Count; column++)
             {
-                var basket = ActiveBasket(column);
-                for (var slot = 0; basket != null && !basket.IsFull && slot < Belt.SlotCount; slot++)
+                for (var slot = 0; slot < Belt.SlotCount && ActiveBasket(column) != null; slot++)
                 {
+                    var basket = ActiveBasket(column);
                     var cat = Belt[slot];
                     if (cat == null || cat.Coat != basket.Coat) continue;
                     DropIntoBasket(slot, column);
                     moved++;
+                    if (!basket.IsFull) continue;
+                    ClearFullBaskets();
+                    slot = -1; // The next basket may want another coat: rescan the whole belt.
                 }
             }
             if (moved == 0) return 0;
             TicksWithoutDrop = 0;
-            ClearFullBaskets();
             CheckEnd();
             return moved;
         }

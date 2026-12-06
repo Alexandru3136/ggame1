@@ -17,7 +17,7 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void Magnet_PullsMatchingCatsFromAnySlot()
         {
-            var level = LevelData.Parse(8, new[] { new[] { "R" } }, new[] { new[] { "R" } });
+            var level = LevelData.Parse(8, new[] { new[] { "R" } }, new[] { TestLevels.Fill("R") });
             var session = new GameSession(level, TestLevels.SmallLayout());
             session.TapCrate(0);
             for (var i = 0; i < 5; i++) session.Tick();
@@ -25,7 +25,8 @@ namespace CatConveyor.Core.Tests
 
             Assert.That(session.Magnet(), Is.EqualTo(5));
             Assert.That(session.Belt.Count, Is.Zero);
-            Assert.That(session.ActiveBasket(0).Count, Is.EqualTo(5));
+            Assert.That(session.BasketColumn(0).Count, Is.EqualTo(2));
+            Assert.That(session.ActiveBasket(0).Count, Is.EqualTo(5 - Basket.Size));
             TestLevels.TickUntil(session, () => session.Status != GameStatus.Playing);
             Assert.That(session.Status, Is.EqualTo(GameStatus.Won));
         }
@@ -43,10 +44,10 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void Shuffle_LeavesStartedBasketsAlone()
         {
-            var level = LevelData.Parse(8, new[] { new[] { "R", "B" } }, new[] { new[] { "B", "R" } });
+            var level = LevelData.Parse(8, new[] { new[] { "R", "B" } }, new[] { TestLevels.Fill("B", "R") });
             var session = new GameSession(level, TestLevels.SmallLayout());
             session.TapCrate(0);
-            for (var i = 0; i < 8; i++) session.Tick();
+            for (var i = 0; i < 7; i++) session.Tick();
             Assert.That(session.ActiveBasket(0).Count, Is.GreaterThan(0));
 
             Assert.That(session.Shuffle(), Is.False);

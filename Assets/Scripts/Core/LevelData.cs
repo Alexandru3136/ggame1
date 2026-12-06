@@ -59,7 +59,7 @@ namespace CatConveyor.Core
             return CoatCodes.Parse(token[0]);
         }
 
-        // Every crate fills exactly one basket, so each coat needs as many crates as baskets.
+        // Every crate fills exactly Basket.PerCrate baskets of its coat.
         private void Validate()
         {
             if (Capacity <= 0) throw new ArgumentException("Capacity must be positive.");
@@ -69,8 +69,8 @@ namespace CatConveyor.Core
             {
                 crateCounts.TryGetValue(coat, out var crateCount);
                 basketCounts.TryGetValue(coat, out var basketCount);
-                if (crateCount != basketCount)
-                    throw new ArgumentException($"Coat {coat}: {crateCount} crates but {basketCount} baskets.");
+                if (crateCount * Basket.PerCrate != basketCount)
+                    throw new ArgumentException($"Coat {coat}: {crateCount} crates need {crateCount * Basket.PerCrate} baskets, got {basketCount}.");
             }
         }
     }

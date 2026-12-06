@@ -14,14 +14,14 @@ namespace CatConveyor.Core.Tests
             Assert.That(level.Crates[1][0].Hidden, Is.True);
             Assert.That(level.Crates[2][2].Sleepy, Is.True);
             Assert.That(level.Crates[2][2].Coat, Is.EqualTo(Coat.Purple));
-            Assert.That(level.Baskets[3].Count, Is.EqualTo(3));
+            Assert.That(level.Baskets[3].Count, Is.EqualTo(3 * Basket.PerCrate));
         }
 
         [Test]
         public void Constructor_RejectsCrateBasketMismatch()
         {
             Assert.Throws<ArgumentException>(() => LevelData.Parse(12,
-                new[] { new[] { "R", "R" } },
+                new[] { new[] { "R" } },
                 new[] { new[] { "R" } }));
         }
 

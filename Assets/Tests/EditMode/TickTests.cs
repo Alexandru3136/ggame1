@@ -47,15 +47,15 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void MatchingCatsDropAndFullBasketClears()
         {
-            var level = LevelData.Parse(8, new[] { new[] { "R" } }, new[] { new[] { "R" } });
+            var level = LevelData.Parse(8, new[] { new[] { "R" } }, new[] { TestLevels.Fill("R") });
             var session = new GameSession(level, TestLevels.SmallLayout());
             session.TapCrate(0);
 
             TestLevels.TickUntil(session, () => session.Status != GameStatus.Playing);
 
             var events = session.DrainEvents();
-            Assert.That(events.Count(e => e.Type == GameEventType.CatDropped), Is.EqualTo(Basket.Size));
-            Assert.That(events.Count(e => e.Type == GameEventType.BasketCleared), Is.EqualTo(1));
+            Assert.That(events.Count(e => e.Type == GameEventType.CatDropped), Is.EqualTo(Crate.CatCount));
+            Assert.That(events.Count(e => e.Type == GameEventType.BasketCleared), Is.EqualTo(Basket.PerCrate));
             Assert.That(session.Status, Is.EqualTo(GameStatus.Won));
         }
 
@@ -101,7 +101,7 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void QuickConsecutiveClearsBuildCombo()
         {
-            var level = LevelData.Parse(8, new[] { new[] { "R", "R" } }, new[] { new[] { "R", "R" } });
+            var level = LevelData.Parse(8, new[] { new[] { "R", "R" } }, new[] { TestLevels.Fill("R", "R") });
             var session = new GameSession(level, TestLevels.SmallLayout());
             session.TapCrate(0);
             session.TapCrate(0);
@@ -109,7 +109,7 @@ namespace CatConveyor.Core.Tests
             TestLevels.TickUntil(session, () => session.Status != GameStatus.Playing);
 
             var combos = session.DrainEvents().Where(e => e.Type == GameEventType.BasketCleared).Select(e => e.Combo).ToArray();
-            Assert.That(combos, Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(combos, Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6 }));
         }
     }
 }
