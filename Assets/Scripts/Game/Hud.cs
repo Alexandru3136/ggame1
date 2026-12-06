@@ -6,14 +6,15 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// Prototype HUD drawn with IMGUI, which works with either input backend: level, coins, belt
-    /// load, boosters bought with coins, and the win and loss panels. Player-facing text is Romanian, like the mockup.
+    /// load, boosters (coins, or a rewarded ad when the coins are short), and the win and loss
+    /// panels, where Continue costs a rewarded ad. Player-facing text is Romanian, like the mockup.
     /// </summary>
     public sealed class Hud
     {
         public event Action Next, Retry, BasketsMoved;
         public event Action<string> BoosterUsed;
 
-        public void Draw(GameSession session, int level, LevelTier tier, Wallet wallet)
+        public void Draw(GameSession session, int level, LevelTier tier, Wallet wallet, IAdService ads)
         {
             var u = Mathf.Max(1f, Screen.height / 800f);
             GUI.skin.label.fontSize = GUI.skin.button.fontSize = Mathf.RoundToInt(18 * u);
@@ -23,9 +24,9 @@ namespace CatConveyor.Game
             GUI.Label(new Rect(w - 160 * u, 12 * u, 150 * u, 30 * u), $"Monede {wallet.Coins}");
 
             float bw = (w - 64 * u) / 3, y = 76 * u, h = 44 * u;
-            Buy(new Rect(16 * u, y, bw, h), "+4 locuri", Booster.AddSlots, wallet, session.AddSlots);
-            Buy(new Rect(32 * u + bw, y, bw, h), "Magnet", Booster.Magnet, wallet, () => session.Magnet() > 0);
-            if (Buy(new Rect(48 * u + 2 * bw, y, bw, h), "Amestecă", Booster.Shuffle, wallet, session.Shuffle)) BasketsMoved?.Invoke();
+            Offer(new Rect(16 * u, y, bw, h), "+4 locuri", Booster.AddSlots, session, wallet, ads, session.AddSlots);
+            Offer(new Rect(32 * u + bw, y, bw, h), "Magnet", Booster.Magnet, session, wallet, ads, () => session.Magnet() > 0);
+            Offer(new Rect(48 * u + 2 * bw, y, bw, h), "Amestecă", Booster.Shuffle, session, wallet, ads, session.Shuffle);
 
             if (session.Status == GameStatus.Playing) return;
             var panel = new Rect(w / 2f - 160 * u, Screen.height / 2f - 70 * u, 320 * u, 140 * u);
@@ -36,24 +37,41 @@ namespace CatConveyor.Game
                 if (GUI.Button(button, "Nivelul următor")) Next?.Invoke();
                 return;
             }
-            if (GUI.Button(button, "Continuă (+4 locuri)"))
-            {
-                if (session.Continue()) BoosterUsed?.Invoke("continue");
-                else Retry?.Invoke();
-            }
+            GUI.enabled = ads.RewardedReady && session.Capacity < session.Belt.SlotCount;
+            if (GUI.Button(button, "Continuă (+4 locuri) · reclamă"))
+                ads.ShowRewarded(AdPlacement.Continue, watched =>
+                {
+                    if (watched && session.Continue()) BoosterUsed?.Invoke("continue");
+                });
+            GUI.enabled = true;
             if (GUI.Button(new Rect(button.x, button.y + h + 4 * u, button.width, h * .7f), "Reîncearcă")) Retry?.Invoke();
         }
 
-        // A booster button showing its price, greyed out when the coins are not there. It charges
-        // only if the booster did something (Magnet with nothing to pull is free).
-        private bool Buy(Rect rect, string label, Booster booster, Wallet wallet, Func<bool> use)
+        // A booster button: paid with coins when they are there, otherwise with a rewarded ad. Coins
+        // are charged only if the booster did something (Magnet with nothing to pull is free).
+        private void Offer(Rect rect, string label, Booster booster, GameSession session, Wallet wallet, IAdService ads, Func<bool> use)
         {
             var cost = Economy.Cost(booster);
-            GUI.enabled = wallet.CanAfford(cost);
-            var clicked = GUI.Button(rect, $"{label} · {cost}");
+            var withCoins = wallet.CanAfford(cost);
+            GUI.enabled = session.Status == GameStatus.Playing && (withCoins || ads.RewardedReady);
+            var clicked = GUI.Button(rect, $"{label} · {(withCoins ? cost.ToString() : "reclamă")}");
             GUI.enabled = true;
-            if (!clicked || !use()) return false;
-            wallet.TrySpend(cost);
+            if (!clicked) return;
+            if (withCoins)
+            {
+                if (Use(booster, use)) wallet.TrySpend(cost);
+                return;
+            }
+            ads.ShowRewarded(AdPlacement.Booster, watched =>
+            {
+                if (watched && session.Status == GameStatus.Playing) Use(booster, use);
+            });
+        }
+
+        private bool Use(Booster booster, Func<bool> use)
+        {
+            if (!use()) return false;
+            if (booster == Booster.Shuffle) BasketsMoved?.Invoke();
             BoosterUsed?.Invoke(Economy.Name(booster));
             return true;
         }
