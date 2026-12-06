@@ -97,7 +97,8 @@ Each new element gets a 1-level tutorial and a showcase level.
 
 - **Coins:** earned per basket (x combo) and per won level. Spent on capsules and boosters.
 - **Collection:** 17 breeds at launch. The player equips one breed per gameplay color, and
-  any breed can go on any color. Cosmetic only; it never changes difficulty.
+  any breed can go on any color, even on several at once. Cosmetic only; it never changes
+  difficulty. In code: `Breeds`, `Collection` and `Capsule` in `Core`.
 
   | Rarity | Breeds |
   |---|---|
