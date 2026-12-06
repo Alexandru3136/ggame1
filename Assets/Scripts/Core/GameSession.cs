@@ -98,7 +98,8 @@ namespace CatConveyor.Core
             var dropped = DropMatchingCats();
             ClearFullBaskets();
             TrySpawn();
-            TicksWithoutDrop = dropped ? 0 : TicksWithoutDrop + 1;
+            // Counts only full-belt ticks: the level is lost after a whole rotation at capacity with no drop.
+            TicksWithoutDrop = dropped || Belt.Count < Capacity ? 0 : TicksWithoutDrop + 1;
             CheckEnd();
         }
 
