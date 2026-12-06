@@ -20,6 +20,15 @@ namespace CatConveyor.Core
     {
         public const int Cost = 300;
 
+        /// <summary>Pays <see cref="Cost"/> and opens a capsule; a duplicate's coins go to the wallet. Null if the coins are not there.</summary>
+        public static CapsuleResult? Buy(Wallet wallet, Collection collection, Rng rng)
+        {
+            if (!wallet.TrySpend(Cost)) return null;
+            var result = Open(collection, rng);
+            wallet.Add(result.Coins);
+            return result;
+        }
+
         public static CapsuleResult Open(Collection collection, Rng rng)
         {
             var roll = rng.Next(100);

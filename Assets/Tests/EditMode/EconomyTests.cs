@@ -1,0 +1,105 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+
+namespace CatConveyor.Core.Tests
+{
+    public class EconomyTests
+    {
+        [Test]
+        public void WalletNeverGoesNegative()
+        {
+            var wallet = new Wallet(100);
+            Assert.That(wallet.TrySpend(150), Is.False);
+            Assert.That(wallet.Coins, Is.EqualTo(100));
+            Assert.That(wallet.TrySpend(100), Is.True);
+            Assert.That(wallet.Coins, Is.Zero);
+            Assert.That(new Wallet(-5).Coins, Is.Zero);
+            Assert.That(new Wallet().Coins, Is.EqualTo(Economy.StartCoins));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => wallet.Add(-1));
+        }
+
+        [Test]
+        public void BoostersHaveTheAgreedPricesAndAnalyticsNames()
+        {
+            Assert.That(Economy.Cost(Booster.AddSlots), Is.EqualTo(150));
+            Assert.That(Economy.Cost(Booster.Magnet), Is.EqualTo(200));
+            Assert.That(Economy.Cost(Booster.Shuffle), Is.EqualTo(100));
+            Assert.That(new[] { Booster.AddSlots, Booster.Magnet, Booster.Shuffle }.Select(Economy.Name),
+                Is.EqualTo(new[] { "add_slots", "magnet", "shuffle" }));
+        }
+
+        [Test]
+        public void BasketPaysMoreWithTheComboUpToACap()
+        {
+            Assert.That(new[] { 1, 2, 3, 4, 5, 20 }.Select(Economy.BasketReward), Is.EqualTo(new[] { 3, 4, 5, 6, 6, 6 }));
+        }
+
+        [Test]
+        public void WinPaysMoreOnSpikes()
+        {
+            Assert.That(Economy.WinReward(LevelTier.Normal), Is.EqualTo(100));
+            Assert.That(Economy.WinReward(LevelTier.Relief), Is.EqualTo(100));
+            Assert.That(Economy.WinReward(LevelTier.Hard), Is.EqualTo(200));
+            Assert.That(Economy.WinReward(LevelTier.SuperHard), Is.EqualTo(300));
+        }
+
+        [Test]
+        public void AWonLevelPaysEveryBasketByItsComboPlusTheWin()
+        {
+            var events = PlayLevel12();
+            var cleared = events.Where(e => e.Type == GameEventType.BasketCleared).ToList();
+            Assert.That(events.Any(e => e.Type == GameEventType.Won), Is.True);
+            Assert.That(cleared.Count, Is.EqualTo(45));
+
+            var paid = events.Sum(e => Economy.Reward(e, LevelTier.Normal));
+
+            Assert.That(paid, Is.EqualTo(cleared.Sum(e => System.Math.Min(6, 2 + e.Combo)) + 100));
+            Assert.That(paid, Is.InRange(250, 400), "a normal level pays about 250-300 coins");
+            Assert.That(events.Where(e => e.Type != GameEventType.BasketCleared && e.Type != GameEventType.Won)
+                .All(e => Economy.Reward(e, LevelTier.Normal) == 0), Is.True);
+        }
+
+        [Test]
+        public void CapsulePurchaseSpendsAndRefundsDuplicates()
+        {
+            var collection = new Collection();
+            var poor = new Wallet(Capsule.Cost - 1);
+            Assert.That(Capsule.Buy(poor, collection, new Rng(1)), Is.Null);
+            Assert.That(poor.Coins, Is.EqualTo(Capsule.Cost - 1));
+            Assert.That(collection.Owned.Count, Is.EqualTo(5));
+
+            var wallet = new Wallet(100 * Capsule.Cost);
+            var rng = new Rng(7);
+            for (var i = 0; i < 40; i++)
+            {
+                var before = wallet.Coins;
+                var result = Capsule.Buy(wallet, collection, rng).Value;
+                Assert.That(wallet.Coins, Is.EqualTo(before - Capsule.Cost + result.Coins));
+                Assert.That(result.Coins, Is.EqualTo(result.IsNew ? 0 : Breeds.DuplicateCoins(result.Breed.Rarity)));
+            }
+        }
+
+        // Level 12 with a greedy player, keeping every event the session produced.
+        private static List<GameEvent> PlayLevel12()
+        {
+            var session = new GameSession(TestLevels.Level12(), BeltLayout.Default);
+            var events = new List<GameEvent>();
+            for (var tick = 0; tick < 3000 && session.Status == GameStatus.Playing; tick++)
+            {
+                if (session.PendingCount == 0 && session.Belt.Count + Crate.CatCount <= session.Capacity)
+                {
+                    var wanted = Enumerable.Range(0, session.BasketColumnCount).Select(session.ActiveBasket)
+                        .Where(b => b != null).Select(b => b.Coat).ToList();
+                    var crate = Enumerable.Range(0, session.CrateColumnCount)
+                        .Where(c => session.FrontCrate(c) != null && !session.FrontCrate(c).Sleepy)
+                        .OrderByDescending(c => wanted.Contains(session.FrontCrate(c).Coat)).Cast<int?>().FirstOrDefault() ?? -1;
+                    if (crate >= 0) session.TapCrate(crate);
+                }
+                session.Tick();
+                events.AddRange(session.DrainEvents());
+            }
+            return events;
+        }
+    }
+}
