@@ -84,6 +84,7 @@ namespace CatConveyor.Core
                 next.Hidden = false;
                 events.Add(new GameEvent(GameEventType.CrateRevealed, column));
             }
+            TrySpawn(); // Cats fall at once into the free slots under the neck; the rest wait for the next ones.
             return TapResult.Opened;
         }
 
@@ -148,13 +149,17 @@ namespace CatConveyor.Core
             }
         }
 
+        // Fills every free slot under the neck, in the layout's order, while the belt is below capacity.
         private void TrySpawn()
         {
-            var entry = Layout.EntrySlot;
-            if (pending.Count == 0 || Belt[entry] != null || Belt.Count >= Capacity) return;
-            var cat = new Cat(nextCatId++, pending.Dequeue());
-            Belt.Place(entry, cat);
-            events.Add(new GameEvent(GameEventType.CatSpawned, slot: entry, cat: cat));
+            foreach (var entry in Layout.EntrySlots)
+            {
+                if (pending.Count == 0 || Belt.Count >= Capacity) return;
+                if (Belt[entry] != null) continue;
+                var cat = new Cat(nextCatId++, pending.Dequeue());
+                Belt.Place(entry, cat);
+                events.Add(new GameEvent(GameEventType.CatSpawned, slot: entry, cat: cat));
+            }
         }
 
         // Lost when the belt is at capacity and a full rotation passed without any cat dropping.

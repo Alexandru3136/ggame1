@@ -10,7 +10,6 @@ namespace CatConveyor.Core.Tests
         {
             var session = new GameSession(TestLevels.JamLevel(8), TestLevels.SmallLayout());
             session.TapCrate(0);
-            session.Tick();
             Assert.That(session.Belt[0], Is.Not.Null);
 
             for (var i = 0; i < session.Belt.SlotCount; i++) session.Belt.Rotate();
@@ -20,16 +19,27 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
-        public void Spawn_OneCatPerTickAndOnlyIntoFreeEntry()
+        public void Spawn_FallsAtOnceThenOneCatPerTickIntoFreeEntry()
         {
             var session = new GameSession(TestLevels.JamLevel(8), TestLevels.SmallLayout());
             session.TapCrate(0);
-
-            session.Tick();
             Assert.That(session.Belt.Count, Is.EqualTo(1));
+
             session.Tick();
             Assert.That(session.Belt.Count, Is.EqualTo(2));
             Assert.That(session.PendingCount, Is.EqualTo(Crate.CatCount - 2));
+        }
+
+        [Test]
+        public void Spawn_FillsEveryFreeSlotUnderTheNeck()
+        {
+            var session = new GameSession(TestLevels.Level12(), BeltLayout.Default);
+            session.TapCrate(0);
+            Assert.That(session.Belt.Count, Is.EqualTo(3), "three slots under the neck fill on the tap");
+
+            session.Tick();
+            Assert.That(session.Belt.Count, Is.EqualTo(4), "then one new free slot passes under the neck per tick");
+            foreach (var slot in BeltLayout.Default.EntrySlots) Assert.That(session.Belt[slot], Is.Not.Null);
         }
 
         [Test]
