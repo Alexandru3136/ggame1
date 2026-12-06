@@ -4,8 +4,8 @@ namespace CatConveyor.Core
 {
     /// <summary>
     /// Placeholder breed faces drawn from code until the real art exists: a round sticker with a
-    /// white rim, the breed's fur and markings, eyes, nose and whiskers. Engine-free, so tests can
-    /// check it; the game turns the pixels into a texture.
+    /// white rim, the breed's fur and markings, eyes, nose and whiskers, in each <see cref="Mood"/>.
+    /// Engine-free, so tests can check it; the game turns the pixels into a texture.
     /// </summary>
     public static class FaceArt
     {
@@ -15,7 +15,7 @@ namespace CatConveyor.Core
         /// The face of a breed, <paramref name="size"/> x <paramref name="size"/> pixels, rows top to
         /// bottom, each pixel 0xRRGGBBAA. Outside the sticker the pixels are fully transparent.
         /// </summary>
-        public static uint[] Pixels(Breed breed, int size)
+        public static uint[] Pixels(Breed breed, int size, Mood mood = Mood.Normal)
         {
             if (size < 8) throw new ArgumentOutOfRangeException(nameof(size), "A face is at least 8 pixels wide.");
             var look = FaceLooks.Of(breed.Id);
@@ -29,7 +29,7 @@ namespace CatConveyor.Core
                 {
                     var x = ((col + (sx + .5) / Samples) / size) * 2 - 1;
                     var y = 1 - ((row + (sy + .5) / Samples) / size) * 2;
-                    var c = Sample(look, x, y);
+                    var c = Sample(look, mood, x, y);
                     if (c == null) continue;
                     r += c.Value.R;
                     g += c.Value.G;
@@ -42,39 +42,29 @@ namespace CatConveyor.Core
         }
 
         // The face at (x, y), both in [-1, 1] with y up; null outside the sticker.
-        private static Rgb? Sample(FaceLook look, double x, double y)
+        private static Rgb? Sample(FaceLook look, Mood mood, double x, double y)
         {
             var d = Math.Sqrt(x * x + y * y);
             if (d > 1) return null;
             if (d > .88) return Rgb.White;
             if (d > .86) return Rgb.Rim; // Keeps pale fur apart from the white rim.
-            var eye = Eye(look, x, y);
+            var eye = FaceEyes.Eye(look, mood, x, y);
             if (eye != null) return eye;
             if (Sq(x / .11) + Sq((y + .2) / .07) < 1) return look.Nose;
-            if (InMouth(x, y)) return Rgb.Ink;
+            if (mood == Mood.Grumpy ? InFrown(x, y) : InMouth(x, y)) return look.LineAt(x, y);
             if (InWhisker(x, y)) return look.Whiskers;
-            return look.Fur(x, y);
+            var fur = look.Fur(x, y);
+            return mood == Mood.Happy && InBlush(x, y) ? Rgb.Mix(fur, Blush, .55) : fur;
         }
 
-        // Big round eyes with a slit pupil and a highlight, or closed happy arcs.
-        private static Rgb? Eye(FaceLook look, double x, double y)
-        {
-            if (look.EyeOpen < .3) return InClosedEye(x, y) ? Rgb.Ink : (Rgb?)null;
-            var dx = Math.Abs(x) - .36;
-            var dy = y - .12;
-            if (Sq(dx / .19) + Sq(dy / (.2 * look.EyeOpen)) >= 1) return null;
-            var ex = x - (x < 0 ? -.36 : .36); // The highlight sits top left on both eyes.
-            if (Sq((ex + .06) / .05) + Sq((dy - .08 * look.EyeOpen) / .05) < 1) return Rgb.White;
-            return Sq(dx / .07) + Sq(dy / (.17 * look.EyeOpen)) < 1 ? Rgb.Ink : look.Eyes;
-        }
+        private static readonly Rgb Blush = new Rgb(0xff6f91);
 
-        // Happy closed eyes: two arcs, like ^ ^.
-        private static bool InClosedEye(double x, double y)
-        {
-            var dx = Math.Abs(x) - .36;
-            var arc = Math.Sqrt(dx * dx + Sq(y - .02));
-            return y > .06 && Math.Abs(arc - .15) < .035;
-        }
+        // Rosy cheeks under the eyes.
+        private static bool InBlush(double x, double y) => Sq((Math.Abs(x) - .56) / .13) + Sq((y + .08) / .08) < 1;
+
+        // A grumpy downturned mouth: the top of an arc under the nose.
+        private static bool InFrown(double x, double y) =>
+            y > -.4 && Math.Abs(Math.Sqrt(x * x + Sq(y + .46)) - .12) < .025;
 
         // A small "w" under the nose.
         private static bool InMouth(double x, double y)

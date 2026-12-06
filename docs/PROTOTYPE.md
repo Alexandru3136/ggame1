@@ -26,6 +26,8 @@ the odds and opens a capsule for 300 coins, or the daily free one after a reward
 duplicate turns into coins. The game pauses while either screen is open. Balls show the face
 of the breed equipped on their color on the belt and in baskets, not in the funnel. The faces
 are placeholders drawn from code (`FaceArt`), shown as a sticker turned toward the camera.
+Faces change mood (`Moods`): happy in baskets and on a win, grumpy after a whole lap or on a
+nearly full belt, sleepy after 6 seconds without a tap.
 
 ## Assemblies
 

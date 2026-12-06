@@ -23,6 +23,7 @@ namespace CatConveyor.Game
         private readonly CapsuleScreen capsuleScreen = new CapsuleScreen();
         private IAnalytics analytics;
         private int continues;
+        private float idle; // Seconds since the player's last tap, for sleepy faces.
         private Profile profile;
         private Func<bool> screen; // The open meta screen; it returns false once closed.
         private MachineView machine;
@@ -67,7 +68,7 @@ namespace CatConveyor.Game
                 Persist();
             };
             profile = Profile.Load();
-            balls.FaceOf = coat => faces.Of(profile.Collection.EquippedOn(coat));
+            balls.FaceOf = (coat, mood) => faces.Of(profile.Collection.EquippedOn(coat), mood);
         }
 
         private void Start() => Load(profile.Reached);
@@ -86,9 +87,10 @@ namespace CatConveyor.Game
             ads.Tick(Time.unscaledDeltaTime);
             if (ads.Showing || screen != null) return; // The game pauses under an ad or a meta screen.
             driver.Advance(Mathf.Min(Time.deltaTime, MaxFrame));
+            idle += Time.deltaTime;
             foreach (var e in driver.Session.DrainEvents()) Apply(e);
             machine.Follow(driver);
-            balls.Follow(driver);
+            balls.Follow(driver, idle);
         }
 
         private void OnGUI()
@@ -104,8 +106,9 @@ namespace CatConveyor.Game
                 if (!screen()) screen = null;
                 return;
             }
-            hud.Draw(driver.Session, level.Number, level.Tier, profile.Wallet, ads);
             var e = Event.current;
+            if (e.type == EventType.MouseDown) idle = 0; // Before the HUD buttons use the click.
+            hud.Draw(driver.Session, level.Number, level.Tier, profile.Wallet, ads);
             if (e.type != EventType.MouseDown) return; // Buttons above have already used their clicks.
             var ray = view.ScreenPointToRay(new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y));
             if (Physics.Raycast(ray, out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate))
@@ -119,6 +122,7 @@ namespace CatConveyor.Game
             Persist();
             driver = new MachineDriver(level.Data, number);
             continues = 0;
+            idle = 0;
             analytics.Log(Analytics.LevelStart(number, level.Tier));
             balls.ResetAll();
             board.Rebuild(driver.Session);
