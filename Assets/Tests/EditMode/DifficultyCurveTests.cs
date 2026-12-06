@@ -16,6 +16,15 @@ namespace CatConveyor.Core.Tests
             Assert.That(DifficultyCurve.TierOf(level), Is.EqualTo(tier));
         }
 
+        [TestCase(LevelTier.SuperHard, LevelTier.Hard)]
+        [TestCase(LevelTier.Hard, LevelTier.Normal)]
+        [TestCase(LevelTier.Normal, LevelTier.Relief)]
+        [TestCase(LevelTier.Relief, LevelTier.Relief)]
+        public void FallbackStepsDownOneTierAtATime(LevelTier tier, LevelTier easier)
+        {
+            Assert.That(DifficultyCurve.Easier(tier), Is.EqualTo(easier));
+        }
+
         [Test]
         public void SpikesAreTighterThanTheirNeighbors()
         {
