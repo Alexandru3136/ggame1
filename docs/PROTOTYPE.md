@@ -20,6 +20,13 @@ the reward, and an interstitial after levels 6, 9, 12 and so on. Progress (level
 `save.json` under `Application.persistentDataPath`; a level reached by the first prototype
 in `PlayerPrefs` is carried over.
 
+**Colecție** (left, under the boosters) opens the collection: pick a color, then an owned
+breed to print on it; breeds not owned yet show only their rarity. **Capsule** (right) shows
+the odds and opens a capsule for 300 coins, or the daily free one after a rewarded ad; a
+duplicate turns into coins. The game pauses while either screen is open. Balls show the face
+of the breed equipped on their color on the belt and in baskets, not in the funnel. The faces
+are placeholders drawn from code (`FaceArt`), shown as a sticker turned toward the camera.
+
 ## Assemblies
 
 | Assembly | Engine | What it holds |

@@ -1,3 +1,4 @@
+using System;
 using CatConveyor.Core;
 using CatConveyor.Machine;
 using UnityEngine;
@@ -8,7 +9,8 @@ namespace CatConveyor.Game
     /// The whole prototype: add this one component to an empty GameObject in an empty scene and
     /// press Play. It builds the machine from primitives, sets up the camera and light, plays the
     /// catalog's levels through <see cref="MachineDriver"/>, pays coins for baskets and wins, shows
-    /// simulated ads (<see cref="FakeAdService"/>), and keeps progress in <see cref="Profile"/>.
+    /// simulated ads (<see cref="FakeAdService"/>), opens the collection and capsule screens, and
+    /// keeps progress in <see cref="Profile"/>.
     /// </summary>
     public sealed class GameRunner : MonoBehaviour
     {
@@ -17,9 +19,12 @@ namespace CatConveyor.Game
         private readonly Hud hud = new Hud();
         private readonly FakeAdService ads = new FakeAdService();
         private readonly FaceSprites faces = new FaceSprites();
+        private readonly CollectionScreen collectionScreen = new CollectionScreen();
+        private readonly CapsuleScreen capsuleScreen = new CapsuleScreen();
         private IAnalytics analytics;
         private int continues;
         private Profile profile;
+        private Func<bool> screen; // The open meta screen; it returns false once closed.
         private MachineView machine;
         private BoardView board;
         private BasketView baskets;
@@ -53,6 +58,14 @@ namespace CatConveyor.Game
                 analytics.Log(Analytics.BoosterUsed(level.Number, booster));
                 Persist();
             };
+            hud.OpenCollection += () => screen = () => collectionScreen.Draw(profile.Collection, faces);
+            hud.OpenCapsules += () => screen = () => capsuleScreen.Draw(profile, ads, faces);
+            collectionScreen.Equipped += Persist;
+            capsuleScreen.Opened += result =>
+            {
+                analytics.Log(Analytics.CapsuleOpened(result));
+                Persist();
+            };
             profile = Profile.Load();
             balls.FaceOf = coat => faces.Of(profile.Collection.EquippedOn(coat));
         }
@@ -71,7 +84,7 @@ namespace CatConveyor.Game
             if (driver == null) return;
             FitCamera();
             ads.Tick(Time.unscaledDeltaTime);
-            if (ads.Showing) return; // The game pauses under an ad.
+            if (ads.Showing || screen != null) return; // The game pauses under an ad or a meta screen.
             driver.Advance(Mathf.Min(Time.deltaTime, MaxFrame));
             foreach (var e in driver.Session.DrainEvents()) Apply(e);
             machine.Follow(driver);
@@ -84,6 +97,11 @@ namespace CatConveyor.Game
             if (ads.Showing)
             {
                 ads.Draw();
+                return;
+            }
+            if (screen != null)
+            {
+                if (!screen()) screen = null;
                 return;
             }
             hud.Draw(driver.Session, level.Number, level.Tier, profile.Wallet, ads);
