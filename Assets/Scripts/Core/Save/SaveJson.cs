@@ -27,6 +27,7 @@ namespace CatConveyor.Core
                 Pair("sound", save.Sound),
                 Pair("haptics", save.Haptics),
                 Pair("free_capsule_day", save.FreeCapsuleDay),
+                Pair("tutorials", save.Tutorials.Cast<object>().ToList()),
             });
         }
 
@@ -46,6 +47,8 @@ namespace CatConveyor.Core
             if (root.TryGetValue("sound", out var sound) && sound is bool s) save.Sound = s;
             if (root.TryGetValue("haptics", out var haptics) && haptics is bool h) save.Haptics = h;
             if (root.TryGetValue("free_capsule_day", out var day) && day is string d) save.FreeCapsuleDay = d;
+            if (root.TryGetValue("tutorials", out var tutorials) && tutorials is List<object> shown)
+                save.Tutorials = shown.OfType<string>().Distinct().ToList();
             return save;
         }
 

@@ -6,7 +6,7 @@ namespace CatConveyor.Core
 {
     /// <summary>
     /// Everything the game keeps between sessions: reached level, coins, owned and equipped breeds,
-    /// and settings. Written as JSON by <see cref="SaveJson"/>; the game turns it into a
+    /// settings and the tutorials already shown. Written as JSON by <see cref="SaveJson"/>; the game turns it into a
     /// <see cref="Wallet"/> and a <see cref="Collection"/> on load.
     /// </summary>
     public sealed class SaveData
@@ -23,9 +23,12 @@ namespace CatConveyor.Core
         public bool Haptics { get; set; } = true;
         /// <summary>The day the last free capsule was taken (<see cref="AdRules.Day"/>); null if never.</summary>
         public string FreeCapsuleDay { get; set; }
+        /// <summary>The tutorials already shown, by <see cref="Tutorials.Key"/>.</summary>
+        public List<string> Tutorials { get; set; } = new List<string>();
 
         /// <summary>A snapshot of the live game state.</summary>
-        public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics, string freeCapsuleDay = null) => new SaveData
+        public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics, string freeCapsuleDay = null,
+            IEnumerable<Tutorial> tutorials = null) => new SaveData
         {
             Level = level,
             Coins = wallet.Coins,
@@ -34,6 +37,7 @@ namespace CatConveyor.Core
             Sound = sound,
             Haptics = haptics,
             FreeCapsuleDay = freeCapsuleDay,
+            Tutorials = (tutorials ?? Enumerable.Empty<Tutorial>()).OrderBy(t => t).Select(Core.Tutorials.Key).ToList(),
         };
 
         public Wallet ToWallet() => new Wallet(Coins);
