@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+
+namespace CatConveyor.Core.Tests
+{
+    public class SaveTests
+    {
+        private static SaveData Played()
+        {
+            var collection = new Collection();
+            collection.Add("galaxy");
+            collection.Add("siamese");
+            collection.Equip(Coat.Blue, "galaxy");
+            collection.Equip(Coat.Purple, "galaxy");
+            return SaveData.Capture(42, new Wallet(1234), collection, sound: false, haptics: true);
+        }
+
+        [Test]
+        public void ANewSaveIsANewPlayer()
+        {
+            var save = new SaveData();
+            Assert.That(save.Level, Is.EqualTo(1));
+            Assert.That(save.Coins, Is.EqualTo(Economy.StartCoins));
+            Assert.That(save.ToCollection().Owned, Is.EquivalentTo(new Collection().Owned));
+            Assert.That(save.Sound && save.Haptics, Is.True);
+        }
+
+        [Test]
+        public void WrittenSaveReadsBackTheSameState()
+        {
+            var json = SaveJson.Write(Played());
+            var back = SaveJson.Read(json);
+
+            Assert.That(back.Level, Is.EqualTo(42));
+            Assert.That(back.ToWallet().Coins, Is.EqualTo(1234));
+            var collection = back.ToCollection();
+            Assert.That(collection.Owned.Count, Is.EqualTo(7));
+            Assert.That(collection.EquippedOn(Coat.Blue), Is.EqualTo("galaxy"));
+            Assert.That(collection.EquippedOn(Coat.Purple), Is.EqualTo("galaxy"));
+            Assert.That(collection.EquippedOn(Coat.Red), Is.EqualTo(new Collection().EquippedOn(Coat.Red)));
+            Assert.That(back.Sound, Is.False);
+            Assert.That(back.Haptics, Is.True);
+            Assert.That(SaveJson.Write(back), Is.EqualTo(json), "writing is stable");
+        }
+
+        [Test]
+        public void WrittenSaveIsPlainReadableJson()
+        {
+            var json = SaveJson.Write(Played());
+            StringAssert.Contains("\"level\": 42", json);
+            StringAssert.Contains("\"coins\": 1234", json);
+            StringAssert.Contains("\"blue\": \"galaxy\"", json);
+            StringAssert.Contains("\"sound\": false", json);
+            var root = (Dictionary<string, object>)MiniJson.Parse(json);
+            Assert.That(root.Keys, Is.EqualTo(new[] { "version", "level", "coins", "owned", "equipped", "sound", "haptics" }));
+            Assert.That(root["version"], Is.EqualTo((long)SaveData.CurrentVersion));
+        }
+
+        [Test]
+        public void ReadingIsForgiving()
+        {
+            var save = SaveJson.Read("{\"level\": 0, \"coins\": -50, \"future_field\": {\"x\": [1, 2.5, null]}, " +
+                                     "\"sound\": \"yes\", \"owned\": [\"ginger\", \"unicorn\", 7, \"ginger\"], \"equipped\": {\"red\": \"unicorn\"}}");
+
+            Assert.That(save.Level, Is.EqualTo(1), "level is at least 1");
+            Assert.That(save.Coins, Is.Zero, "coins are never negative");
+            Assert.That(save.Sound, Is.True, "a mistyped field keeps its default");
+            var collection = save.ToCollection();
+            Assert.That(collection.Owned, Is.EquivalentTo(new[] { "ginger" }), "unknown breeds and duplicates are dropped");
+            Assert.That(collection.EquippedOn(Coat.Red), Is.EqualTo("ginger"));
+
+            Assert.That(SaveJson.Read("{}").Coins, Is.EqualTo(Economy.StartCoins), "missing fields keep their defaults");
+            Assert.That(SaveJson.Read("{\"owned\": [\"unicorn\"]}").ToCollection().Owned.Count, Is.EqualTo(5), "no known breed left: a new player's collection");
+        }
+
+        [TestCase(""), TestCase("not json"), TestCase("[1, 2]"), TestCase("{\"level\": 3"), TestCase("{\"level\": 3} x"), TestCase("{\"a\" 1}")]
+        public void TextThatIsNotASaveThrows(string text)
+        {
+            Assert.Throws<FormatException>(() => SaveJson.Read(text));
+        }
+
+        [Test]
+        public void MiniJsonRoundTripsEscapesAndNesting()
+        {
+            var tricky = "quote \" backslash \\ tab \t newline \n control \u0001 unicode ă";
+            var json = MiniJson.Write(new List<KeyValuePair<string, object>>
+            {
+                new KeyValuePair<string, object>("s", tricky),
+                new KeyValuePair<string, object>("list", new List<object> { 1, -2L, true, null, new List<object>() }),
+                new KeyValuePair<string, object>("empty", new Dictionary<string, object>()),
+            });
+            var back = (Dictionary<string, object>)MiniJson.Parse(json);
+
+            Assert.That(back["s"], Is.EqualTo(tricky));
+            Assert.That(back["list"], Is.EqualTo(new List<object> { 1L, -2L, true, null, new List<object>() }));
+            Assert.That(back["empty"], Is.Empty);
+            Assert.That(MiniJson.Parse("\"\\u0041\\/\\b\\f\\r\""), Is.EqualTo("A/\b\f\r"));
+            Assert.That(MiniJson.Parse(" 1.5e2 "), Is.EqualTo(150.0));
+        }
+    }
+}
