@@ -103,7 +103,8 @@ Each new element gets a 1-level tutorial and a showcase level.
   `Wallet` in `Core`.
 - **Collection:** 17 breeds at launch. The player equips one breed per gameplay color, and
   any breed can go on any color, even on several at once. Cosmetic only; it never changes
-  difficulty. In code: `Breeds`, `Collection` and `Capsule` in `Core`.
+  difficulty. In code: `Breeds`, `Collection` and `Capsule` in `Core`; until the real art
+  exists, `FaceArt` draws a placeholder face per breed from code (fur, markings, eyes).
 
   | Rarity | Breeds |
   |---|---|
