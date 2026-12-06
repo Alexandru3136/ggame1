@@ -56,6 +56,17 @@ namespace CatConveyor.Core
 
         public static LevelParams For(int level) => For(level, TierOf(level));
 
+        /// <summary>The next tier down, for a level whose own tier found no winnable seed; relief is the floor.</summary>
+        public static LevelTier Easier(LevelTier tier)
+        {
+            switch (tier)
+            {
+                case LevelTier.SuperHard: return LevelTier.Hard;
+                case LevelTier.Hard: return LevelTier.Normal;
+                default: return LevelTier.Relief;
+            }
+        }
+
         /// <summary>Params for <paramref name="level"/> as if it were a <paramref name="tier"/> level.</summary>
         public static LevelParams For(int level, LevelTier tier)
         {
