@@ -21,9 +21,11 @@ namespace CatConveyor.Core
         public Dictionary<Coat, string> Equipped { get; set; } = Collection.AllCoats.ToDictionary(c => c, new Collection().EquippedOn);
         public bool Sound { get; set; } = true;
         public bool Haptics { get; set; } = true;
+        /// <summary>The day the last free capsule was taken (<see cref="AdRules.Day"/>); null if never.</summary>
+        public string FreeCapsuleDay { get; set; }
 
         /// <summary>A snapshot of the live game state.</summary>
-        public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics) => new SaveData
+        public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics, string freeCapsuleDay = null) => new SaveData
         {
             Level = level,
             Coins = wallet.Coins,
@@ -31,6 +33,7 @@ namespace CatConveyor.Core
             Equipped = Collection.AllCoats.ToDictionary(c => c, collection.EquippedOn),
             Sound = sound,
             Haptics = haptics,
+            FreeCapsuleDay = freeCapsuleDay,
         };
 
         public Wallet ToWallet() => new Wallet(Coins);

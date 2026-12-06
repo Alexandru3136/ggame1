@@ -14,7 +14,7 @@ namespace CatConveyor.Core.Tests
             collection.Add("siamese");
             collection.Equip(Coat.Blue, "galaxy");
             collection.Equip(Coat.Purple, "galaxy");
-            return SaveData.Capture(42, new Wallet(1234), collection, sound: false, haptics: true);
+            return SaveData.Capture(42, new Wallet(1234), collection, sound: false, haptics: true, freeCapsuleDay: "2026-12-06");
         }
 
         [Test]
@@ -42,6 +42,9 @@ namespace CatConveyor.Core.Tests
             Assert.That(collection.EquippedOn(Coat.Red), Is.EqualTo(new Collection().EquippedOn(Coat.Red)));
             Assert.That(back.Sound, Is.False);
             Assert.That(back.Haptics, Is.True);
+            Assert.That(back.FreeCapsuleDay, Is.EqualTo("2026-12-06"));
+            Assert.That(new SaveData().FreeCapsuleDay, Is.Null, "a new player has a free capsule waiting");
+            Assert.That(SaveJson.Read(SaveJson.Write(new SaveData())).FreeCapsuleDay, Is.Null);
             Assert.That(SaveJson.Write(back), Is.EqualTo(json), "writing is stable");
         }
 
@@ -54,7 +57,7 @@ namespace CatConveyor.Core.Tests
             StringAssert.Contains("\"blue\": \"galaxy\"", json);
             StringAssert.Contains("\"sound\": false", json);
             var root = (Dictionary<string, object>)MiniJson.Parse(json);
-            Assert.That(root.Keys, Is.EqualTo(new[] { "version", "level", "coins", "owned", "equipped", "sound", "haptics" }));
+            Assert.That(root.Keys, Is.EqualTo(new[] { "version", "level", "coins", "owned", "equipped", "sound", "haptics", "free_capsule_day" }));
             Assert.That(root["version"], Is.EqualTo((long)SaveData.CurrentVersion));
         }
 
