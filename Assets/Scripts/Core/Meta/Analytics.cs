@@ -1,0 +1,59 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CatConveyor.Core
+{
+    /// <summary>One analytics event: a snake_case name and string parameters, ready for any backend.</summary>
+    public readonly struct AnalyticsEvent
+    {
+        public AnalyticsEvent(string name, IReadOnlyDictionary<string, string> parameters)
+        {
+            Name = name;
+            Parameters = parameters;
+        }
+
+        public string Name { get; }
+        public IReadOnlyDictionary<string, string> Parameters { get; }
+
+        public override string ToString() => Name + " " + string.Join(" ", Parameters.Select(p => p.Key + "=" + p.Value));
+    }
+
+    /// <summary>Where events go: a local log in v0.1, an analytics SDK later.</summary>
+    public interface IAnalytics
+    {
+        void Log(AnalyticsEvent e);
+    }
+
+    /// <summary>Keeps events in memory, for tests and for a debug overlay.</summary>
+    public sealed class MemoryAnalytics : IAnalytics
+    {
+        public List<AnalyticsEvent> Events { get; } = new List<AnalyticsEvent>();
+        public void Log(AnalyticsEvent e) => Events.Add(e);
+    }
+
+    /// <summary>The v0.1 events from the GDD, with the parameters each one carries.</summary>
+    public static class Analytics
+    {
+        public static AnalyticsEvent LevelStart(int level, LevelTier tier) =>
+            Make("level_start", ("level", level), ("tier", tier));
+
+        public static AnalyticsEvent LevelWin(int level, LevelTier tier, GameSession session, int continues) =>
+            Make("level_win", ("level", level), ("tier", tier), ("ticks", session.TickCount), ("continues", continues));
+
+        public static AnalyticsEvent LevelLose(int level, LevelTier tier, GameSession session, int continues) =>
+            Make("level_lose", ("level", level), ("tier", tier), ("ticks", session.TickCount), ("continues", continues),
+                ("baskets_left", Enumerable.Range(0, session.BasketColumnCount).Sum(c => session.BasketColumn(c).Count)));
+
+        public static AnalyticsEvent BoosterUsed(int level, string booster) =>
+            Make("booster_used", ("level", level), ("booster", booster));
+
+        public static AnalyticsEvent AdShown(string placement) => Make("ad_shown", ("placement", placement));
+
+        public static AnalyticsEvent CapsuleOpened(CapsuleResult result) =>
+            Make("capsule_opened", ("breed", result.Breed.Id), ("rarity", result.Breed.Rarity), ("new", result.IsNew));
+
+        private static AnalyticsEvent Make(string name, params (string Key, object Value)[] parameters) =>
+            new AnalyticsEvent(name, parameters.ToDictionary(p => p.Key,
+                p => p.Value is bool b ? (b ? "true" : "false") : p.Value is LevelTier || p.Value is Rarity ? p.Value.ToString().ToLowerInvariant() : p.Value.ToString()));
+    }
+}
