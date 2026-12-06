@@ -95,7 +95,10 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 | Rainbow ball | Matches any basket. Reward, not an obstacle. | 50 |
 | Locked crate + key | A key ball must be dropped to unlock the crate. | 70 |
 
-Each new element gets a 1-level tutorial and a showcase level.
+Each new element gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
+on the first crate to tap on level 1, then a short panel with an arrow the first time a level
+has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. In code:
+`Tutorials` in `Core`; `TutorialFlow` and `TutorialView` in `Game`.
 
 ## Meta
 
@@ -236,7 +239,7 @@ Designed on purpose, each must work as a 10-second clip:
   with a countdown that can be watched to the end or closed early.
 - Analytics: level start, win, lose, booster used, ad shown, capsule opened, behind
   `IAnalytics`. In v0.1, `LocalAnalytics` writes them to the console and `analytics.jsonl`.
-- Save: local JSON (level, coins, owned and equipped breeds, settings). In code:
+- Save: local JSON (level, coins, owned and equipped breeds, settings, tutorials shown). In code:
   `SaveData` and `SaveJson` (a small JSON reader and writer, no dependency) in `Core`, and
   `SaveStore` in `Game`, which writes `save.json` through a temporary file.
 - Sound and haptics: `FeedbackRules` in `Core` maps game events to sounds (crate open, ball
