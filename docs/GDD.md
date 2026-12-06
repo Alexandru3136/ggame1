@@ -177,7 +177,9 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   noise-free bot and no two levels are the same. Super hard < hard < normal holds in
   every block of ten but one: level 530 found no super hard seed both bots win and fell
   back to relief. Generation takes about 25 ms on average and up to about 130 ms on a
-  desktop, so the game builds the next level in the background.
+  desktop, so the game builds the next level in the background. In code:
+  `tools/LevelAudit` (`quick` for levels 1–200, `full` for 1–1000) re-runs this audit
+  and exits with 1 when a hard check fails; drift from the bands is only reported.
 - Tuning comes from real players: the band per tier is the knob to move once closed-test
   win rates per level are known.
 - A new mechanic every ~10 levels keeps the content fresh (the reference game added a

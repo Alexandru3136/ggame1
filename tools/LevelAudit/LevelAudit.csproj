@@ -1,0 +1,21 @@
+<!-- Audits the level catalog with plain .NET: invariants, determinism, duplicates and bot win rates.
+     Run it from the repository root (see docs/PROTOTYPE.md for the exact command):
+       quick  levels 1 to 200
+       full   levels 1 to 1000
+     Exits with 1 when a hard check fails; drift from the bands is only reported. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../Assets/Scripts/Core/**/*.cs" />
+    <Compile Include="*.cs" />
+  </ItemGroup>
+
+</Project>
