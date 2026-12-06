@@ -17,7 +17,7 @@ namespace CatConveyor.Core
         public bool Hidden { get; }
         public bool Sleepy { get; }
 
-        /// <summary>Parses "G", "G?" (hidden) or "G*" (sleepy).</summary>
+        /// <summary>Parses "R", "R?" (hidden) or "R*" (sleepy).</summary>
         public static CrateSpec Parse(string token)
         {
             if (string.IsNullOrEmpty(token) || token.Length > 2)

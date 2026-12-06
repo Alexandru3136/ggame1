@@ -47,7 +47,7 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void MatchingCatsDropAndFullBasketClears()
         {
-            var level = LevelData.Parse(8, new[] { new[] { "G" } }, new[] { new[] { "G" } });
+            var level = LevelData.Parse(8, new[] { new[] { "R" } }, new[] { new[] { "R" } });
             var session = new GameSession(level, TestLevels.SmallLayout());
             session.TapCrate(0);
 
@@ -101,7 +101,7 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void QuickConsecutiveClearsBuildCombo()
         {
-            var level = LevelData.Parse(8, new[] { new[] { "G", "G" } }, new[] { new[] { "G", "G" } });
+            var level = LevelData.Parse(8, new[] { new[] { "R", "R" } }, new[] { new[] { "R", "R" } });
             var session = new GameSession(level, TestLevels.SmallLayout());
             session.TapCrate(0);
             session.TapCrate(0);

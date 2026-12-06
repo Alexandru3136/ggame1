@@ -15,7 +15,7 @@ namespace CatConveyor.Core.Tests
         {
             Assert.That(session.TapCrate(0), Is.EqualTo(TapResult.Opened));
             Assert.That(session.PendingCount, Is.EqualTo(Crate.CatCount));
-            Assert.That(session.FrontCrate(0).Coat, Is.EqualTo(Coat.Siamese));
+            Assert.That(session.FrontCrate(0).Coat, Is.EqualTo(Coat.Purple));
         }
 
         [Test]
@@ -43,7 +43,7 @@ namespace CatConveyor.Core.Tests
             session.TapCrate(1);
 
             Assert.That(session.FrontCrate(1).Hidden, Is.False);
-            Assert.That(session.FrontCrate(1).Coat, Is.EqualTo(Coat.White));
+            Assert.That(session.FrontCrate(1).Coat, Is.EqualTo(Coat.Yellow));
         }
 
         [Test]

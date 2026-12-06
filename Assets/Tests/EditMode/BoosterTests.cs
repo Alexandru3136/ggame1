@@ -17,7 +17,7 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void Magnet_PullsMatchingCatsFromAnySlot()
         {
-            var level = LevelData.Parse(8, new[] { new[] { "G" } }, new[] { new[] { "G" } });
+            var level = LevelData.Parse(8, new[] { new[] { "R" } }, new[] { new[] { "R" } });
             var session = new GameSession(level, TestLevels.SmallLayout());
             session.TapCrate(0);
             for (var i = 0; i < 3; i++) session.Tick();
@@ -35,20 +35,20 @@ namespace CatConveyor.Core.Tests
             session.TapCrate(0);
 
             Assert.That(session.Shuffle(), Is.True);
-            Assert.That(session.ActiveBasket(0).Coat, Is.EqualTo(Coat.Ginger));
+            Assert.That(session.ActiveBasket(0).Coat, Is.EqualTo(Coat.Red));
         }
 
         [Test]
         public void Shuffle_LeavesStartedBasketsAlone()
         {
-            var level = LevelData.Parse(8, new[] { new[] { "G", "S" } }, new[] { new[] { "S", "G" } });
+            var level = LevelData.Parse(8, new[] { new[] { "R", "B" } }, new[] { new[] { "B", "R" } });
             var session = new GameSession(level, TestLevels.SmallLayout());
             session.TapCrate(0);
             for (var i = 0; i < 5; i++) session.Tick();
             Assert.That(session.ActiveBasket(0).Count, Is.GreaterThan(0));
 
             Assert.That(session.Shuffle(), Is.False);
-            Assert.That(session.ActiveBasket(0).Coat, Is.EqualTo(Coat.Smoke));
+            Assert.That(session.ActiveBasket(0).Coat, Is.EqualTo(Coat.Blue));
         }
     }
 }
