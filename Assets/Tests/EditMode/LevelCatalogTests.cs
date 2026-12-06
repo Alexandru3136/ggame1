@@ -62,6 +62,19 @@ namespace CatConveyor.Core.Tests
             Assert.That(LevelCatalog.TryGenerate(21, hopeless, 0), Is.Null);
         }
 
+        [Test]
+        public void ASpikeWithNoWinnableSeedStepsDownOneTier()
+        {
+            // Level 530 is the one spike in levels 1-1000 whose own tier never produced a seed both bots win.
+            Assert.That(LevelCatalog.TryGenerate(530, DifficultyCurve.For(530), 0), Is.Null);
+            var level = LevelCatalog.Get(530);
+            Assert.That(level.Tier, Is.EqualTo(LevelTier.Hard));
+            Assert.That(level.Attempt, Is.InRange(LevelCatalog.Attempts, 2 * LevelCatalog.Attempts - 1), "fresh seeds for the second tier");
+            var expected = LevelGenerator.Generate(DifficultyCurve.For(530, LevelTier.Hard), Rng.Seed(530, level.Attempt));
+            Assert.That(LevelText.FormatCrates(level.Data), Is.EqualTo(LevelText.FormatCrates(expected)));
+            Assert.That(level.Data.Capacity, Is.EqualTo(DifficultyCurve.For(530, LevelTier.Hard).Capacity));
+        }
+
         private static bool Near((double, double) a, (double, double) b) =>
             System.Math.Abs(a.Item1 - b.Item1) < 1e-9 && System.Math.Abs(a.Item2 - b.Item2) < 1e-9;
     }

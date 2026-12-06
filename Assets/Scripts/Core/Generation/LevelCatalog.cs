@@ -42,14 +42,22 @@ namespace CatConveyor.Core
         }
 
         /// <summary>
-        /// Never fails: if no attempt at the level's own tier was ever won, it falls back to relief params,
-        /// and as a last resort to a handcrafted level (all of which are known to be solvable).
+        /// Never fails: if no attempt at the level's own tier was ever won, it steps one tier down at a
+        /// time (super hard, hard, normal, relief; see <see cref="DifficultyCurve.Easier"/>) with fresh
+        /// seeds, so a spike stays as hard as it can, and as a last resort takes a handcrafted level
+        /// (all of which are known to be solvable).
         /// </summary>
         public static CatalogLevel Generate(int number)
         {
-            return TryGenerate(number, DifficultyCurve.For(number), 0)
-                ?? TryGenerate(number, DifficultyCurve.For(number, LevelTier.Relief), Attempts)
-                ?? new CatalogLevel(number, LevelTier.Relief, HandcraftedLevels.Get((number - 1) % HandcraftedLevels.Count + 1), double.NaN, -1);
+            var tier = DifficultyCurve.TierOf(number);
+            for (var step = 0; ; step++)
+            {
+                var level = TryGenerate(number, DifficultyCurve.For(number, tier), step * Attempts);
+                if (level != null) return level.Value;
+                if (tier == LevelTier.Relief) break;
+                tier = DifficultyCurve.Easier(tier);
+            }
+            return new CatalogLevel(number, LevelTier.Relief, HandcraftedLevels.Get((number - 1) % HandcraftedLevels.Count + 1), double.NaN, -1);
         }
 
         /// <summary>

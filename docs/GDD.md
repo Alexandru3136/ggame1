@@ -181,13 +181,14 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   level in band when it is measured again. A kept level always has a nonzero win rate, so
   a bot game proved it solvable. It must also be won at least once by the bot with no
   random taps, so careful play can beat it, not only luck. If no seed passes, the level
-  falls back to relief params, then to a handcrafted level, so generation never fails.
+  steps down one tier at a time with fresh seeds (super hard, hard, normal, relief), then
+  takes a handcrafted level, so generation never fails and a spike stays as hard as it can.
 - Audit on levels 1–1000, re-measured with 200 fresh games each: average win rate is
   0.86 for normal, 0.49 for hard, 0.96 for relief and 0.24 for super hard (levels
   201–1000; 0.87 / 0.51 / 0.96 / 0.25 on the ramp). Every level was won by the
   noise-free bot and no two levels are the same. Super hard < hard < normal holds in
-  every block of ten but one: level 530 found no super hard seed both bots win and fell
-  back to relief. Generation takes about 25 ms on average and up to about 130 ms on a
+  every block of ten but one: level 530 found no super hard seed both bots win and is a
+  hard level instead (win rate about 0.5, badge "Greu"). Generation takes about 25 ms on average and up to about 130 ms on a
   desktop, so the game builds the next level in the background. In code:
   `tools/LevelAudit` (`quick` for levels 1–200, `full` for 1–1000) re-runs this audit
   and exits with 1 when a hard check fails; drift from the bands is only reported.
