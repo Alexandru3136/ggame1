@@ -4,10 +4,10 @@ Working title. Android first (Google Play), portrait, offline.
 
 ## Pitch
 
-A conveyor marble-sorting puzzle where every marble is a glossy ball with a cat face.
-Open crates, balls ride a looping belt and drop into the basket of their color.
-Three balls fill a basket. Between levels, players collect cat breeds from capsules;
-the equipped breed of each color appears on every ball of that color.
+A conveyor marble-sorting puzzle where every marble is a glossy ball in a vivid color
+with a cat face printed on it. Open crates, balls ride a looping belt and drop into the
+basket of their color. Nine balls fill a basket. Between levels, players collect cat breeds
+from capsules; the equipped breeds appear as the faces printed on the balls.
 
 Differentiation vs. existing marble sorters:
 - Cat faces with moods (happy, sleepy, grumpy): short-video friendly.
@@ -15,8 +15,10 @@ Differentiation vs. existing marble sorters:
 - Special balls instead of generic obstacles.
 - Cascading combos when a new basket rises.
 
-Why balls: a sphere with a painted face looks polished without character modeling,
-and the gameplay stays identical to a proven mechanic. Name, art and levels are our own;
+Why balls: a sphere with a printed face looks polished without character modeling,
+and the gameplay stays identical to a proven mechanic. The color (gameplay) and the cat
+(cosmetic) are separate: sorting reads as clearly as in the reference game, and a rare
+breed is visible on every ball. Name, art and levels are our own;
 only the mechanic is shared.
 
 Playable mockup: https://claude.ai/artifact/JJsmTRdzbeWR2E2b46ycUX
@@ -25,29 +27,31 @@ Playable mockup: https://claude.ai/artifact/JJsmTRdzbeWR2E2b46ycUX
 
 Top to bottom, as in the mockup:
 1. **HUD:** settings, level, coins; boosters row with Collection (left) and Capsules (right).
-2. **Machine:** a framed grid of crates (5 columns x 3 rows) on tiles.
+2. **Machine:** a framed grid of crates (5 columns x 3 rows) on tiles. Each crate holds
+   9 balls in a 3x3 grid; small balls in crates show only their shell color.
 3. **Funnel:** the machine narrows into a neck wide enough for three balls side by side.
    Opened crates pour their balls into the funnel from above; balls bounce, collide,
    roll down and settle in the neck (light physics, no fixed queue order).
-4. **Belt:** a stadium-shaped loop with one round pocket per slot. The neck ends on three
-   entry slots; a ball at the bottom of the neck drops into the free pocket below it.
-5. **Baskets:** four columns stacked directly under the belt. A matching ball drops from
-   the belt into the active basket of the column below it.
+4. **Belt:** a stadium-shaped loop with 26 round pockets. The neck ends on three entry
+   slots; a ball at the bottom of the neck drops into the free pocket below it. On the belt
+   and in baskets the balls are larger and show the cat face.
+5. **Baskets:** four columns of square baskets with 9 places (3x3) under the belt; three
+   rows are visible. A matching ball drops from the belt into the active basket below it.
 
 ## Core rules
 
 | Element | Rule |
 |---|---|
 | Board | Grid of crates, columns of stacked crates. Only the front crate of each column is tappable. When it is opened, the crate behind slides forward. |
-| Crate | Holds 3 balls of one color. One crate fills exactly one basket. In code and level data a ball is a `Cat` and its color a `Coat`. |
-| Belt | Closed loop with a fixed number of slots (20). Moves one slot per tick. A level sets the usable capacity (default 12). |
+| Crate | Holds 9 balls of one color. One crate fills exactly one basket. In code and level data a ball is a `Cat` and its color a `Coat`. |
+| Belt | Closed loop with a fixed number of slots (26). Moves one slot per tick. A level sets the usable capacity (default 18). |
 | Entry | Balls enter from the bottom of the funnel neck into any free entry slot (3 slots under the neck), only while capacity is not reached. |
-| Baskets | 4 columns, each a queue. Only the top basket is active. It accepts 3 balls of its color. |
+| Baskets | 4 columns, each a queue. Only the top basket is active. It accepts 9 balls of its color. |
 | Drop | Each column has a fixed drop slot on the belt, above it. A ball on that slot drops if its color matches the active basket and the basket is not full. |
 | Clear | A full basket leaves and the next one in the column becomes active. |
-| Combo | Baskets cleared less than 1.5 s apart increase the combo multiplier. |
+| Combo | Baskets cleared within 12 ticks (about 3 s) of each other increase the combo multiplier. |
 | Win | All baskets cleared. |
-| Lose | The belt is at capacity and no ball dropped during one full rotation. |
+| Lose | The belt stayed at capacity for one full rotation without any ball dropping. |
 
 Level invariant: for every color, the number of crates equals the number of baskets.
 
@@ -59,10 +63,13 @@ specific waiting ball.
 ## Art direction
 
 Glossy 3D toy style, in the same family as current Voodoo puzzle games:
-- Clearcoat spheres with a painted cat face texture and two small ears; one texture per
-  breed and mood. Five gameplay colors: orange, grey, black, white, brown.
+- Clearcoat spheres in five vivid, color-blind-safe gameplay colors (red, blue, green,
+  yellow, purple) with two small ears in the shell color. The cat face is a round sticker
+  printed on the shell with a white rim; one texture per breed, color and mood.
+- A thin dark outline around every ball keeps it readable on the belt and in baskets.
+- Face art is icon-like (big eyes, few details) so it stays readable at phone size.
 - Moods on the face texture: closed eyes when sleepy, half lids and frown when grumpy.
-- Rounded glossy crates (3 pockets) and baskets tinted by color, dark machine frame and
+- Rounded glossy crates (3x3 pockets, tinted darker than their balls) and baskets tinted by color, dark machine frame and
   funnel, dark rubber belt with round pockets, blue-to-purple background gradient.
 - UI: chunky glossy buttons (purple header, green boosters, yellow currency, pink capsules).
 - Production: real-time 3D in Unity, one sphere mesh, materials swapped per breed and
@@ -84,16 +91,15 @@ Each new element gets a 1-level tutorial and a showcase level.
 ## Meta
 
 - **Coins:** earned per basket (x combo) and per won level. Spent on capsules and boosters.
-- **Collection:** 17 breeds at launch, 3–4 per gameplay color. The player equips one breed
-  per color; it is cosmetic only and never changes difficulty.
+- **Collection:** 17 breeds at launch. The player equips one breed per gameplay color, and
+  any breed can go on any color. Cosmetic only; it never changes difficulty.
 
-  | Color | Common | Rare | Epic | Legendary |
-  |---|---|---|---|---|
-  | Orange | Ginger | Red Persian | Calico | Golden Maneki |
-  | Grey | British | Russian Blue | Scottish Fold | |
-  | Black | Black | Tuxedo | Bombay | Cosmic cat |
-  | White | Snow | Siamese | Ragdoll | |
-  | Brown | Chocolate | Bengal | Abyssinian | |
+  | Rarity | Breeds |
+  |---|---|
+  | Common | Ginger, British, Black, Snow, Chocolate |
+  | Rare | Red Persian, Russian Blue, Tuxedo, Siamese, Bengal |
+  | Epic | Calico, Scottish Fold, Bombay, Ragdoll, Abyssinian |
+  | Legendary | Golden Maneki, Cosmic cat |
 
 - **Capsules:** 300 coins, or one free per day with a rewarded ad. Odds: common 60%,
   rare 28%, epic 10%, legendary 2%. A duplicate converts to coins (25 / 60 / 150 / 500).
@@ -114,9 +120,13 @@ Each new element gets a 1-level tutorial and a showcase level.
 
 ## Monetization
 
-- Rewarded: boosters, Continue and the daily free capsule (main revenue source).
+Reference: in Marble Sort! (Voodoo), about 85% of in-app revenue comes from a single
+pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
+
+- IAP: a cheap starter pack (boosters, coins and one rare breed) shown after level 5;
+  coin packs for capsules; No Ads at $4.99 (removes interstitials only, rewarded stays).
+- Rewarded: boosters, Continue and the daily free capsule.
 - Interstitial: after every 3rd won level, never during the first 5 levels.
-- IAP: coin packs (capsules), No Ads at $4.99 (removes interstitials only, rewarded stays).
 - Banner: none in v0.1.
 
 ## Level design
@@ -126,16 +136,20 @@ Each new element gets a 1-level tutorial and a showcase level.
 - A solver (greedy plus bounded search) verifies each level is solvable and estimates
   difficulty by the number of failed simulated playthroughs.
 - Difficulty curve: sawtooth. Every 5th level is "hard", followed by an easy one.
+- Levels 1–3: two colors, no specials, about 30 seconds each.
+- A new mechanic every ~10 levels keeps the content fresh (the reference game added a
+  rocket booster, ordered boxes and an elevator after launch).
 
 ```json
 {
   "id": 12,
-  "capacity": 12,
-  "crates": [["S", "P", "G"], ["G?", "W?", "S"], ["W", "B", "P*"], ["P", "G?", "W"], ["B", "S", "B"]],
-  "baskets": [["G", "P", "S", "B"], ["S", "W", "G", "P"], ["W", "B", "G", "S"], ["B", "P", "W"]]
+  "capacity": 18,
+  "crates": [["B", "P", "R"], ["R?", "Y?", "B"], ["Y", "G", "P*"], ["P", "R?", "Y"], ["G", "B", "G"]],
+  "baskets": [["R", "P", "B", "G"], ["B", "Y", "R", "P"], ["Y", "G", "R", "B"], ["G", "P", "Y"]]
 }
 ```
-`?` = hidden crate, `*` = sleepy crate. Each crate column is listed back to front.
+Color codes: R red, B blue, G green, Y yellow, P purple. `?` = hidden crate,
+`*` = sleepy crate. Each crate column is listed back to front.
 
 ## Video moments (marketing)
 
@@ -163,6 +177,7 @@ Designed on purpose, each must work as a 10-second clip:
 - 40 levels, generated and verified by the solver.
 - 3 boosters (coins only, ads stubbed), Continue.
 - Collection with 17 breeds, equip per color, capsules (coins and stubbed rewarded ad).
+- Sound and haptics: ball click, drop into basket, basket lid, combo, loss.
 - Analytics events logged locally.
 
 Out of scope for v0.1: real ads, IAP, cloud save, events, lives.
@@ -175,6 +190,16 @@ Out of scope for v0.1: real ads, IAP, cloud save, events, lives.
 | D7 retention | >= 15% |
 | Avg. session | >= 8 min |
 | Level 10 funnel | >= 60% of installs |
+
+## Quality checks (before each external test)
+
+| Check | How | Pass |
+|---|---|---|
+| Readability | Screenshot at real phone size, viewed at 40 cm | Every color recognized within 1 s |
+| Color blindness | Deuteranopia and protanopia simulation | No pair of colors confused |
+| 3-second test | Someone new looks at the screen | Knows what to tap |
+| Performance | Low-end Android, 3 GB RAM | Stable 60 fps |
+| First minute | 5 people play, nobody helps | Nobody asks what to do |
 
 ## Open questions
 
