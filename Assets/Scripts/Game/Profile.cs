@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CatConveyor.Core;
 
 namespace CatConveyor.Game
@@ -13,6 +14,7 @@ namespace CatConveyor.Game
         public bool Sound { get; set; }
         public bool Haptics { get; set; }
         public string FreeCapsuleDay { get; set; }
+        public HashSet<Tutorial> SeenTutorials { get; private set; }
 
         public bool FreeCapsuleToday => AdRules.FreeCapsuleAvailable(FreeCapsuleDay, DateTime.Now);
 
@@ -27,9 +29,10 @@ namespace CatConveyor.Game
                 Sound = save.Sound,
                 Haptics = save.Haptics,
                 FreeCapsuleDay = save.FreeCapsuleDay,
+                SeenTutorials = Tutorials.Parse(save.Tutorials),
             };
         }
 
-        public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay));
+        public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials));
     }
 }

@@ -16,6 +16,10 @@ namespace CatConveyor.Game
     {
         private const float Width = 1.1f, Height = .3f, Depth = .92f, Grid = .3f, CatScale = .27f;
 
+        /// <summary>The top middle of crate <paramref name="index"/> in a column, in world space.</summary>
+        public static Vector3 CrateTop(GameSession session, int column, int index) =>
+            World(CratePoint(column, index, session.CrateColumn(column).Count), Height);
+
         public void Rebuild(GameSession session)
         {
             Clear(transform);

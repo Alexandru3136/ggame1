@@ -17,9 +17,13 @@ coins held as "+N la final"; a retry drops them); the HUD buttons are the three
 boosters, bought with coins, or with a rewarded ad when the coins are short. After a loss you
 can continue with 4 more slots by watching a rewarded ad, or retry. Ads are simulated
 (`FakeAdService`): a 3-second panel that can be watched to the end or closed early without
-the reward, and an interstitial after levels 6, 9, 12 and so on. Progress (level, coins, collection, settings) is kept in
+the reward, and an interstitial after levels 6, 9, 12 and so on. Progress (level, coins, collection, settings, tutorials shown) is kept in
 `save.json` under `Application.persistentDataPath`; a level reached by the first prototype
 in `PlayerPrefs` is carried over.
+
+Tutorials show once each: on level 1 an arrow points at the first crate to tap; the first level
+with hidden crates (8) and with sleepy crates (13) opens a short panel, with an arrow on such a
+crate, that pauses the game until "Am înțeles".
 
 **Colecție** (left, under the boosters) opens the collection: pick a color, then an owned
 breed to print on it; breeds not owned yet show only their rarity. **Capsule** (right) shows

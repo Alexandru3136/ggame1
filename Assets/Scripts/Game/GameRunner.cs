@@ -9,8 +9,8 @@ namespace CatConveyor.Game
     /// The whole prototype: add this one component to an empty GameObject in an empty scene and
     /// press Play. It builds the machine from primitives, sets up the camera and light, plays the
     /// catalog's levels through <see cref="MachineDriver"/>, pays coins for won levels, shows
-    /// simulated ads (<see cref="FakeAdService"/>), opens the collection, capsule and settings
-    /// screens, plays sounds and vibrations, and keeps progress in <see cref="Profile"/>.
+    /// simulated ads (<see cref="FakeAdService"/>), shows the tutorials, opens the collection, capsule
+    /// and settings screens, plays sounds and vibrations, and keeps progress in <see cref="Profile"/>.
     /// </summary>
     public sealed class GameRunner : MonoBehaviour
     {
@@ -23,6 +23,7 @@ namespace CatConveyor.Game
         private readonly CapsuleScreen capsuleScreen = new CapsuleScreen();
         private readonly SettingsScreen settingsScreen = new SettingsScreen();
         private FeedbackPlayer feedback;
+        private TutorialFlow tutorials;
         private IAnalytics analytics;
         private int continues;
         private LevelPurse purse; // Basket coins held until the level is won.
@@ -74,6 +75,7 @@ namespace CatConveyor.Game
                 Persist();
             };
             profile = Profile.Load();
+            tutorials = new TutorialFlow(profile, view);
             balls.FaceOf = (coat, mood) => faces.Of(profile.Collection.EquippedOn(coat), mood);
         }
 
@@ -115,6 +117,7 @@ namespace CatConveyor.Game
             var e = Event.current;
             if (e.type == EventType.MouseDown) idle = 0; // Before the HUD buttons use the click.
             hud.Draw(driver.Session, level.Number, level.Tier, profile.Wallet, purse.Pending, ads);
+            tutorials.DrawHint(driver.Session);
             if (e.type != EventType.MouseDown) return; // Buttons above have already used their clicks.
             var ray = view.ScreenPointToRay(new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y));
             if (Physics.Raycast(ray, out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate))
@@ -134,12 +137,14 @@ namespace CatConveyor.Game
             balls.ResetAll();
             board.Rebuild(driver.Session);
             baskets.Rebuild(driver.Session);
+            screen = tutorials.Start(driver.Session, number);
         }
 
         private void Apply(GameEvent e)
         {
             profile.Wallet.Add(purse.Take(e));
             feedback.Play(e, profile);
+            tutorials.Apply(e);
             switch (e.Type)
             {
                 case GameEventType.CrateOpened:
