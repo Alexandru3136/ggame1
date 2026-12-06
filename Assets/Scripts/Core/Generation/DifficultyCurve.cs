@@ -1,0 +1,97 @@
+using System;
+
+namespace CatConveyor.Core
+{
+    public enum LevelTier { Normal, Relief, Hard, SuperHard }
+
+    /// <summary>Generator knobs for one level, plus the casual-bot win rate band it must land in.</summary>
+    public readonly struct LevelParams
+    {
+        public LevelParams(LevelTier tier, int colors, int crates, int capacity, double hiddenRatio, double sleepyRatio, double spread, double minWin, double maxWin)
+        {
+            Tier = tier;
+            Colors = colors;
+            Crates = crates;
+            Capacity = capacity;
+            HiddenRatio = hiddenRatio;
+            SleepyRatio = sleepyRatio;
+            Spread = spread;
+            MinWin = minWin;
+            MaxWin = maxWin;
+        }
+
+        public LevelTier Tier { get; }
+        public int Colors { get; }
+        public int Crates { get; }
+        public int Capacity { get; }
+        /// <summary>Share of non-front crates that start hidden.</summary>
+        public double HiddenRatio { get; }
+        /// <summary>Share of front crates that start sleepy.</summary>
+        public double SleepyRatio { get; }
+        /// <summary>0 = baskets follow the natural crate order, 1 = fully shuffled.</summary>
+        public double Spread { get; }
+        public double MinWin { get; }
+        public double MaxWin { get; }
+    }
+
+    /// <summary>
+    /// Sawtooth difficulty: a slow ramp over levels, with a hard level at every x5, a super hard one at
+    /// every x0 and a relief level right after the hard one.
+    /// </summary>
+    public static class DifficultyCurve
+    {
+        public const int MaxColors = 5, MaxCrates = 15, MinCapacity = 12, MaxCapacity = 22;
+
+        public static LevelTier TierOf(int level)
+        {
+            if (level < 1) throw new ArgumentOutOfRangeException(nameof(level));
+            switch (level % 10)
+            {
+                case 0: return LevelTier.SuperHard;
+                case 5: return LevelTier.Hard;
+                case 6: return LevelTier.Relief;
+                default: return LevelTier.Normal;
+            }
+        }
+
+        public static LevelParams For(int level) => For(level, TierOf(level));
+
+        /// <summary>Params for <paramref name="level"/> as if it were a <paramref name="tier"/> level.</summary>
+        public static LevelParams For(int level, LevelTier tier)
+        {
+            if (level < 1) throw new ArgumentOutOfRangeException(nameof(level));
+            // Ramp 0..1 over the first 100 levels, then flat: later variety comes from seeds and tiers.
+            // The ramp moves once per block of ten, so a spike is always measured against its own neighbors.
+            var ramp = Math.Min(1.0, (level - 1) / 10 * 10 / 100.0);
+            // Full boards early: normal levels use 12-13 of the 15 crate places with four colors, and the
+            // spikes fill the board. Calibrated with the casual bot, whose win rate moves in steps of
+            // capacity (16 and 19 are the edges), so the belt size sets the tier and the crate count,
+            // basket order and hidden/sleepy crates set the texture.
+            var colors = 4;
+            var crates = 12 + (int)Math.Round(ramp);
+            var capacity = 20;
+            var spread = 0.2;
+            var hidden = 0.15 + 0.2 * ramp;
+            var sleepy = 0.05 + 0.1 * ramp;
+            switch (tier)
+            {
+                case LevelTier.Hard: crates = MaxCrates; capacity = 16; spread = 0.35; hidden += 0.1; sleepy += 0.05; break;
+                case LevelTier.SuperHard: colors = MaxColors; crates = MaxCrates; capacity = 16; spread = 0.4; hidden += 0.1; sleepy += 0.1; break;
+                case LevelTier.Relief: colors = 3; crates = 10; capacity = 21; hidden *= 0.5; sleepy = 0; break;
+            }
+            colors = Clamp(colors, 2, MaxColors);
+            crates = Clamp(crates, colors, MaxCrates);
+            capacity = Clamp(capacity, MinCapacity, MaxCapacity);
+
+            switch (tier)
+            {
+                case LevelTier.SuperHard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.15, 0.30);
+                case LevelTier.Hard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.40, 0.60);
+                case LevelTier.Relief: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.90, 1.00);
+                default: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.80, 1.00);
+            }
+        }
+
+        private static int Clamp(int value, int min, int max) => value < min ? min : value > max ? max : value;
+    }
+}

@@ -46,8 +46,8 @@ Top to bottom, as in the mockup:
 |---|---|
 | Board | Grid of crates, columns of stacked crates. Only the front crate of each column is tappable. When it is opened, the crate behind slides forward. |
 | Crate | Holds 9 balls of one color. One crate fills exactly three baskets. In code and level data a ball is a `Cat` and its color a `Coat`. |
-| Belt | Closed loop with a fixed number of slots (26). Moves one slot per tick. A level sets the usable capacity (default 18). |
-| Entry | Balls enter from the bottom of the funnel neck into any free entry slot (3 slots under the neck), only while capacity is not reached. |
+| Belt | Closed loop with a fixed number of slots (26). Moves one slot per tick. A level sets the usable capacity (20 on normal levels, 16 on spikes). |
+| Entry | Balls fall at once from the bottom of the funnel neck into any free entry slot (3 slots under the neck): on the tap and again on every tick. A ball waits only while all three slots are taken or the belt is at capacity. |
 | Baskets | 4 columns, each a queue. Only the top basket is active. It accepts 3 balls of its color. |
 | Drop | Each column has a fixed drop slot on the belt, above it. A ball on that slot drops if its color matches the active basket and the basket is not full. |
 | Clear | A full basket leaves and the next one in the column becomes active. |
@@ -59,10 +59,10 @@ Level invariant: for every color, baskets = 3 x crates. Nine balls released agai
 three-hole baskets is what keeps the belt busy: the surplus has to circle until the next
 basket of its color rises.
 
-Code follow-up: `GameSession` still has a single entry slot and a first-in, first-out
-pending queue. With the funnel, the presentation's physics decides which waiting ball
-reaches the neck first, so `Core` needs three entry slots and a call that spawns a
-specific waiting ball.
+Code follow-up: `GameSession` has the three entry slots, but its pending queue is still
+first in, first out. With the funnel, the presentation's physics decides which waiting
+ball reaches the neck first, so `Core` still needs a call that spawns a specific waiting
+ball (it only matters when two opened crates are waiting at once).
 
 ## Art direction
 
@@ -135,12 +135,49 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 
 ## Level design
 
-- Levels are data (JSON in v0.1, ScriptableObject import in the editor).
-- A generator builds levels from parameters (colors, crates, capacity, specials).
-- A solver (greedy plus bounded search) verifies each level is solvable and estimates
-  difficulty by the number of failed simulated playthroughs.
-- Difficulty curve: sawtooth. Every 5th level is "hard", followed by an easy one.
-- Levels 1–3: two colors, no specials, about 30 seconds each.
+- Levels 1–20 are handcrafted and frozen (`HandcraftedLevels`): 1–3 two colors, 4 three
+  colors, 8 hidden crates, 10 a first taste of four colors, 13 sleepy crates, 14 four
+  colors for good; the board fills from 4 crates to 12, and 20 is a full 15. Their spikes
+  are deliberately softer than the bands below (about 60% and 50%) while players learn.
+  From level 21 levels are generated without end (`LevelCatalog`), the same level for
+  every player.
+- Sawtooth difficulty (`DifficultyCurve`), repeating every ten levels:
+
+  | Level in block | Tier | Badge | Coins | Casual-bot win rate |
+  |---|---|---|---|---|
+  | x1–x4, x7–x9 | Normal | none | 100 | 80–100% |
+  | x5 | Hard | red "Greu" | x2 | 40–60% |
+  | x6 | Relief | none | 100 | 90–100% |
+  | x0 | Super hard | purple "Super greu" | x3 | 15–30% |
+
+- Full boards early. The base ramps once per block of ten over the first 100 levels, then
+  stays flat (variety comes from seeds): normal levels use four colors, 12 to 13 of the 15
+  crate places and capacity 20, with hidden crates from 15% to 35% and sleepy ones from 5%
+  to 15%. Hard fills the board (15 crates) on capacity 16 with a more shuffled basket
+  order; super hard does the same with the fifth color; relief is three colors, 10 crates
+  and capacity 21. The bot's win rate moves in steps of capacity (16 and 19 are the edges),
+  so the belt size sets the tier and the rest sets the texture.
+- Generator (`LevelGenerator`): balanced colors, crates spread evenly over 5 columns
+  (depth up to 3), hidden crates only behind the front one, sleepy crates only in front
+  and never on two neighbors. Baskets follow the order crates are met, displaced by a
+  "spread" knob, and are dealt round-robin, so one crate's three baskets sit side by side.
+- Bot (`LevelBot`): plays like a casual player (sees front crates and active baskets,
+  35% random taps, no boosters). For each generated level the catalog tries up to 24
+  seeds and keeps the first whose win rate over 50 games lands in the middle half of the
+  tier's band (else the closest): 50 games are noisy, so aiming at the middle keeps the
+  level in band when it is measured again. A kept level always has a nonzero win rate, so
+  a bot game proved it solvable. It must also be won at least once by the bot with no
+  random taps, so careful play can beat it, not only luck. If no seed passes, the level
+  falls back to relief params, then to a handcrafted level, so generation never fails.
+- Audit on levels 1–1000, re-measured with 200 fresh games each: average win rate is
+  0.85 for normal, 0.48 for hard, 0.96 for relief and 0.23 for super hard (levels
+  201–1000; 0.86 / 0.47 / 0.96 / 0.22 on the ramp). Every generated level found an
+  in-band seed, every one was won by the noise-free bot, and no two levels are the same.
+  Super hard < hard < normal holds in every block of ten but one (block 65: hard 0.28,
+  super hard 0.31, within measuring noise). Generation takes about 25 ms on average and
+  up to about 120 ms on a desktop, so the game builds the next level in the background.
+- Tuning comes from real players: the band per tier is the knob to move once closed-test
+  win rates per level are known.
 - A new mechanic every ~10 levels keeps the content fresh (the reference game added a
   rocket booster, ordered boxes and an elevator after launch).
 

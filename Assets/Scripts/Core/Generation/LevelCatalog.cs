@@ -1,0 +1,95 @@
+using System;
+
+namespace CatConveyor.Core
+{
+    public readonly struct CatalogLevel
+    {
+        public CatalogLevel(int number, LevelTier tier, LevelData data, double winRate, int attempt)
+        {
+            Number = number;
+            Tier = tier;
+            Data = data;
+            WinRate = winRate;
+            Attempt = attempt;
+        }
+
+        public int Number { get; }
+        public LevelTier Tier { get; }
+        public LevelData Data { get; }
+        /// <summary>Casual-bot win rate measured when the level was picked.</summary>
+        public double WinRate { get; }
+        /// <summary>Generator attempt that was kept; -1 for a handcrafted level.</summary>
+        public int Attempt { get; }
+    }
+
+    /// <summary>
+    /// Every level by number: the handcrafted ones first, then generated ones without end. A generated
+    /// level is the first seed attempt whose casual-bot win rate lands near the middle of its tier's band
+    /// (else the closest one), among those the noise-free bot also wins at least once, so a kept level is
+    /// both proved solvable and winnable by careful play rather than only by luck.
+    /// </summary>
+    public static class LevelCatalog
+    {
+        public const int Attempts = 24, Games = 50, SkilledGames = 10;
+        public const double CasualNoise = 0.35, SelectionMargin = 0.25;
+
+        public static CatalogLevel Get(int number)
+        {
+            if (number < 1) throw new ArgumentOutOfRangeException(nameof(number));
+            if (number <= HandcraftedLevels.Count)
+                return new CatalogLevel(number, DifficultyCurve.TierOf(number), HandcraftedLevels.Get(number), double.NaN, -1);
+            return Generate(number);
+        }
+
+        /// <summary>
+        /// Never fails: if no attempt at the level's own tier was ever won, it falls back to relief params,
+        /// and as a last resort to a handcrafted level (all of which are known to be solvable).
+        /// </summary>
+        public static CatalogLevel Generate(int number)
+        {
+            return TryGenerate(number, DifficultyCurve.For(number), 0)
+                ?? TryGenerate(number, DifficultyCurve.For(number, LevelTier.Relief), Attempts)
+                ?? new CatalogLevel(number, LevelTier.Relief, HandcraftedLevels.Get((number - 1) % HandcraftedLevels.Count + 1), double.NaN, -1);
+        }
+
+        /// <summary>
+        /// Tries <see cref="Attempts"/> seeds from <paramref name="firstAttempt"/> and keeps the first whose
+        /// win rate lands in <see cref="SelectionBand"/>, else the closest; null if none was won by both bots.
+        /// </summary>
+        public static CatalogLevel? TryGenerate(int number, LevelParams p, int firstAttempt)
+        {
+            var (min, max) = SelectionBand(p);
+            CatalogLevel? best = null;
+            var bestDistance = double.MaxValue;
+            for (var attempt = firstAttempt; attempt < firstAttempt + Attempts; attempt++)
+            {
+                var data = LevelGenerator.Generate(p, Rng.Seed(number, attempt));
+                var rate = LevelBot.WinRate(data, BeltLayout.Default, Games, CasualNoise, Rng.Seed(number, attempt) + 1);
+                if (rate <= 0) continue;
+                var distance = rate < min ? min - rate : rate > max ? rate - max : 0;
+                if (distance < bestDistance && WonBySkill(data, Rng.Seed(number, attempt) + 2))
+                {
+                    best = new CatalogLevel(number, p.Tier, data, rate, attempt);
+                    bestDistance = distance;
+                }
+                if (distance == 0) break;
+            }
+            return best;
+        }
+
+        // A level that only luck can win feels unfair to a careful player: the noise-free bot must win at least once.
+        private static bool WonBySkill(LevelData data, ulong seed) =>
+            LevelBot.WinRate(data, BeltLayout.Default, SkilledGames, 0, seed) > 0;
+
+        /// <summary>
+        /// The tier band shrunk by a quarter of its width on each side (an upper bound of 1 stays):
+        /// a rate measured over 50 games is noisy, so picking near the middle keeps the level in band
+        /// when real play re-measures it.
+        /// </summary>
+        public static (double Min, double Max) SelectionBand(LevelParams p)
+        {
+            var margin = SelectionMargin * (p.MaxWin - p.MinWin);
+            return (p.MinWin + margin, p.MaxWin >= 1 ? 1 : p.MaxWin - margin);
+        }
+    }
+}

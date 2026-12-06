@@ -11,10 +11,11 @@ namespace CatConveyor.Core.Tests
         public void SetUp() => session = new GameSession(TestLevels.Level12(), BeltLayout.Default);
 
         [Test]
-        public void Tap_OpensFrontCrateAndQueuesThreeCats()
+        public void Tap_OpensFrontCrateAndDropsCatsUnderTheNeck()
         {
             Assert.That(session.TapCrate(0), Is.EqualTo(TapResult.Opened));
-            Assert.That(session.PendingCount, Is.EqualTo(Crate.CatCount));
+            Assert.That(session.Belt.Count, Is.EqualTo(BeltLayout.Default.EntrySlots.Count));
+            Assert.That(session.PendingCount, Is.EqualTo(Crate.CatCount - BeltLayout.Default.EntrySlots.Count));
             Assert.That(session.FrontCrate(0).Coat, Is.EqualTo(Coat.Purple));
         }
 

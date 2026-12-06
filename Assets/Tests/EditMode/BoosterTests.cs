@@ -20,7 +20,7 @@ namespace CatConveyor.Core.Tests
             var level = LevelData.Parse(8, new[] { new[] { "R" } }, new[] { TestLevels.Fill("R") });
             var session = new GameSession(level, TestLevels.SmallLayout());
             session.TapCrate(0);
-            for (var i = 0; i < 5; i++) session.Tick();
+            for (var i = 0; i < 4; i++) session.Tick(); // One cat falls on the tap, one per tick after.
             Assert.That(session.Belt.Count, Is.EqualTo(5));
 
             Assert.That(session.Magnet(), Is.EqualTo(5));
