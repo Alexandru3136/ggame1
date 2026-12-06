@@ -26,6 +26,7 @@ namespace CatConveyor.Core
                 Pair("equipped", equipped),
                 Pair("sound", save.Sound),
                 Pair("haptics", save.Haptics),
+                Pair("free_capsule_day", save.FreeCapsuleDay),
             });
         }
 
@@ -44,6 +45,7 @@ namespace CatConveyor.Core
                     if (map.TryGetValue(Key(coat), out var id) && id is string breed) save.Equipped[coat] = breed;
             if (root.TryGetValue("sound", out var sound) && sound is bool s) save.Sound = s;
             if (root.TryGetValue("haptics", out var haptics) && haptics is bool h) save.Haptics = h;
+            if (root.TryGetValue("free_capsule_day", out var day) && day is string d) save.FreeCapsuleDay = d;
             return save;
         }
 

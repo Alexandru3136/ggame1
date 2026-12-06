@@ -137,7 +137,8 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 - IAP: a cheap starter pack (boosters, coins and one rare breed) shown after level 5;
   coin packs for capsules; No Ads at $4.99 (removes interstitials only, rewarded stays).
 - Rewarded: boosters, Continue and the daily free capsule.
-- Interstitial: after every 3rd won level, never during the first 5 levels.
+- Interstitial: after every 3rd won level, never during the first 5 levels (counted by
+  level number: after levels 6, 9, 12 and so on, so a retried level never adds one).
 - Banner: none in v0.1.
 
 ## Level design
@@ -223,6 +224,9 @@ Designed on purpose, each must work as a 10-second clip:
 - `Game` assembly: presentation, input, animation, audio. Reads `Core` and `Machine` state.
   A prototype built from code is described in [PROTOTYPE.md](PROTOTYPE.md).
 - Ads: one mediation SDK (AppLovin MAX or LevelPlay), behind an `IAdService` interface.
+  In code: `IAdService` and `AdRules` (when interstitials and the free capsule are allowed)
+  in `Core`; until the SDK is chosen, the prototype uses `FakeAdService`, a simulated ad
+  with a countdown that can be watched to the end or closed early.
 - Analytics: level start, win, lose, booster used, ad shown, capsule opened, behind
   `IAnalytics`. In v0.1, `LocalAnalytics` writes them to the console and `analytics.jsonl`.
 - Save: local JSON (level, coins, owned and equipped breeds, settings). In code:

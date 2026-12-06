@@ -13,8 +13,10 @@ catalog through the same rules and funnel physics the tests use.
 4. Press Play. Set the Game view to a portrait size, such as 1080x1920.
 
 Tap a front crate to open it. Baskets and wins pay coins; the HUD buttons are the three
-boosters, bought with coins. After a loss you can continue with 4 more slots (free until
-rewarded ads are stubbed) or retry. Progress (level, coins, collection, settings) is kept in
+boosters, bought with coins, or with a rewarded ad when the coins are short. After a loss you
+can continue with 4 more slots by watching a rewarded ad, or retry. Ads are simulated
+(`FakeAdService`): a 3-second panel that can be watched to the end or closed early without
+the reward, and an interstitial after levels 6, 9, 12 and so on. Progress (level, coins, collection, settings) is kept in
 `save.json` under `Application.persistentDataPath`; a level reached by the first prototype
 in `PlayerPrefs` is carried over.
 

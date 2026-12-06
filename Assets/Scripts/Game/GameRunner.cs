@@ -7,19 +7,21 @@ namespace CatConveyor.Game
     /// <summary>
     /// The whole prototype: add this one component to an empty GameObject in an empty scene and
     /// press Play. It builds the machine from primitives, sets up the camera and light, plays the
-    /// catalog's levels through <see cref="MachineDriver"/>, pays coins for baskets and wins, and
-    /// keeps progress in <see cref="SaveStore"/>.
+    /// catalog's levels through <see cref="MachineDriver"/>, pays coins for baskets and wins, shows
+    /// simulated ads (<see cref="FakeAdService"/>), and keeps progress in <see cref="SaveStore"/>.
     /// </summary>
     public sealed class GameRunner : MonoBehaviour
     {
         private const float MaxFrame = .05f, FovPortrait = 26f, DesignAspect = 360f / 740f;
 
         private readonly Hud hud = new Hud();
+        private readonly FakeAdService ads = new FakeAdService();
         private IAnalytics analytics;
         private int continues, reached;
         private Wallet wallet;
         private Collection collection;
         private bool sound = true, haptics = true;
+        private string freeCapsuleDay;
         private MachineView machine;
         private BoardView board;
         private BasketView baskets;
@@ -37,10 +39,16 @@ namespace CatConveyor.Game
             SetUpCamera();
             if (FindFirstObjectByType<Light>() == null)
                 new GameObject("Light", typeof(Light)).GetComponent<Light>().type = LightType.Directional;
-            hud.Next += () => Load(level.Number + 1);
+            hud.Next += () =>
+            {
+                var next = level.Number + 1;
+                if (AdRules.InterstitialAfterWin(level.Number, noAds: false)) ads.ShowInterstitial(() => Load(next));
+                else Load(next);
+            };
             hud.Retry += () => Load(level.Number);
             hud.BasketsMoved += () => baskets.Rebuild(driver.Session); // Shuffle sends no event.
             analytics = new LocalAnalytics();
+            ads.Shown += placement => analytics.Log(Analytics.AdShown(Ads.Name(placement)));
             hud.BoosterUsed += booster =>
             {
                 if (booster == "continue") continues++;
@@ -53,6 +61,7 @@ namespace CatConveyor.Game
             sound = save.Sound;
             haptics = save.Haptics;
             reached = save.Level;
+            freeCapsuleDay = save.FreeCapsuleDay;
         }
 
         private void Start() => Load(reached);
@@ -68,6 +77,8 @@ namespace CatConveyor.Game
         {
             if (driver == null) return;
             FitCamera();
+            ads.Tick(Time.unscaledDeltaTime);
+            if (ads.Showing) return; // The game pauses under an ad.
             driver.Advance(Mathf.Min(Time.deltaTime, MaxFrame));
             foreach (var e in driver.Session.DrainEvents()) Apply(e);
             machine.Follow(driver);
@@ -77,7 +88,12 @@ namespace CatConveyor.Game
         private void OnGUI()
         {
             if (driver == null) return;
-            hud.Draw(driver.Session, level.Number, level.Tier, wallet);
+            if (ads.Showing)
+            {
+                ads.Draw();
+                return;
+            }
+            hud.Draw(driver.Session, level.Number, level.Tier, wallet, ads);
             var e = Event.current;
             if (e.type != EventType.MouseDown) return; // Buttons above have already used their clicks.
             var ray = view.ScreenPointToRay(new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y));
@@ -130,7 +146,7 @@ namespace CatConveyor.Game
         private void Persist()
         {
             if (wallet == null) return;
-            SaveStore.Save(SaveData.Capture(reached, wallet, collection, sound, haptics));
+            SaveStore.Save(SaveData.Capture(reached, wallet, collection, sound, haptics, freeCapsuleDay));
         }
 
         private void SetUpCamera()
