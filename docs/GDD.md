@@ -59,10 +59,11 @@ Level invariant: for every color, baskets = 3 x crates. Nine balls released agai
 three-hole baskets is what keeps the belt busy: the surplus has to circle until the next
 basket of its color rises.
 
-Code follow-up: `GameSession` has the three entry slots, but its pending queue is still
-first in, first out. With the funnel, the presentation's physics decides which waiting
-ball reaches the neck first, so `Core` still needs a call that spawns a specific waiting
-ball (it only matters when two opened crates are waiting at once).
+In code: with the funnel, the presentation's physics decides which waiting ball reaches
+the neck first. A tap gives every ball its id up front (`GameSession.Waiting`); the game
+sets `AutoSpawn = false` and calls `SpawnWaiting(catId, entrySlot)` when a ball reaches a
+free slot under the neck, and Core checks the slot, the capacity and that the ball is
+waiting. Headless play (tests, the difficulty bot) keeps `AutoSpawn`: oldest ball first.
 
 ## Art direction
 
