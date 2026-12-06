@@ -209,7 +209,10 @@ Designed on purpose, each must work as a 10-second clip:
 - Unity 6 LTS, C#, 3D (URP), portrait 1080x1920 reference.
 - `Core` assembly: pure C# game state, rules, collection and capsule odds, generator,
   solver. No `UnityEngine` dependency. Covered by EditMode tests.
-- `Game` assembly: presentation, funnel physics, input, animation, audio. Reads `Core` state.
+- `Machine` assembly: machine geometry, funnel physics and `MachineDriver`, which runs the
+  rules and the funnel on one clock. Engine-free and tested; Core's belt layout is checked
+  against this geometry.
+- `Game` assembly: presentation, input, animation, audio. Reads `Core` and `Machine` state.
 - Ads: one mediation SDK (AppLovin MAX or LevelPlay), behind an `IAdService` interface.
 - Analytics: level start, win, lose, booster used, ad shown, behind `IAnalytics`.
 - Save: local JSON (level, coins, owned and equipped breeds, settings).
