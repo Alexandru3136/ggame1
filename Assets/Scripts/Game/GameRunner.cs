@@ -16,6 +16,7 @@ namespace CatConveyor.Game
 
         private readonly Hud hud = new Hud();
         private readonly FakeAdService ads = new FakeAdService();
+        private readonly FaceSprites faces = new FaceSprites();
         private IAnalytics analytics;
         private int continues;
         private Profile profile;
@@ -53,6 +54,7 @@ namespace CatConveyor.Game
                 Persist();
             };
             profile = Profile.Load();
+            balls.FaceOf = coat => faces.Of(profile.Collection.EquippedOn(coat));
         }
 
         private void Start() => Load(profile.Reached);
