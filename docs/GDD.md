@@ -99,12 +99,13 @@ Each new element gets a 1-level tutorial and a showcase level.
 
 ## Meta
 
-- **Coins:** earned per basket (more with the combo) and per won level. Spent on capsules and
+- **Coins:** earned per basket (more with the combo) and per won level, all paid only when
+  the level is won: a loss keeps them for a Continue, a retry drops them. Spent on capsules and
   boosters. A basket pays 3, plus 1 per combo step up to 6 (combos chain long, 7-9 on
   average, so an uncapped multiplier would pay thousands per level). A win pays 100, x2 on
   hard and x3 on super hard. A normal level pays about 250-300. Prices: capsule 300, +4 slots
-  150, Magnet 200, Shuffle 100; a new player starts with 300. In code: `Economy` and
-  `Wallet` in `Core`.
+  150, Magnet 200, Shuffle 100; a new player starts with 300. In code: `Economy`,
+  `LevelPurse` and `Wallet` in `Core`.
 - **Collection:** 17 breeds at launch. The player equips one breed per gameplay color, and
   any breed can go on any color, even on several at once. Cosmetic only; it never changes
   difficulty. In code: `Breeds`, `Collection` and `Capsule` in `Core`; until the real art
