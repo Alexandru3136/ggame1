@@ -36,6 +36,9 @@ can continue with 4 more slots or retry. The reached level is kept in `PlayerPre
   level catalog. About 6 s for levels 1–200 and 45 s for 1–1000; exit code 1 on a hard
   failure.
 
+CI (`.github/workflows/ci.yml`) runs all three, the audit in `quick` mode, on every pull
+request and on every push to `main`.
+
 ## Known limits
 
 - The HUD uses IMGUI, which works with either input backend. On a phone with only the
