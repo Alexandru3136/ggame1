@@ -12,7 +12,8 @@ namespace CatConveyor.Game
     /// <summary>
     /// One sphere per cat, keyed by id: it follows the funnel physics, then its belt slot, then flies
     /// into a basket hole and stays there until the basket clears. On the belt and in baskets it shows
-    /// the face of the breed equipped on its color, as a sticker turned toward the camera.
+    /// the face of the breed equipped on its color, in its current <see cref="Mood"/>, as a sticker
+    /// turned toward the camera.
     /// </summary>
     public sealed class BallView : MonoBehaviour
     {
@@ -29,12 +30,14 @@ namespace CatConveyor.Game
         private readonly Dictionary<int, GameObject> live = new Dictionary<int, GameObject>();
         private readonly List<Flight>[] flights = { new List<Flight>(), new List<Flight>(), new List<Flight>(), new List<Flight>() };
         private readonly int[] filled = new int[4];
-        private readonly Dictionary<SpriteRenderer, Coat> faces = new Dictionary<SpriteRenderer, Coat>();
+        private readonly Dictionary<SpriteRenderer, Cat> faces = new Dictionary<SpriteRenderer, Cat>();
+        private readonly HashSet<SpriteRenderer> inBasket = new HashSet<SpriteRenderer>();
 
-        /// <summary>The face sprite printed on balls of a color; no faces while unset.</summary>
-        public Func<Coat, Sprite> FaceOf { get; set; }
+        /// <summary>The face sprite printed on balls of a color, in a mood; no faces while unset.</summary>
+        public Func<Coat, Mood, Sprite> FaceOf { get; set; }
 
-        public void Follow(MachineDriver driver)
+        /// <param name="idleSeconds">Time since the player's last tap, for the sleepy mood.</param>
+        public void Follow(MachineDriver driver, double idleSeconds)
         {
             var waiting = driver.Session.Waiting.ToDictionary(c => c.Id);
             foreach (var b in driver.Funnel.Balls)
@@ -53,7 +56,7 @@ namespace CatConveyor.Game
                 Face(ball).enabled = true;
             }
             foreach (var column in flights) foreach (var f in column.ToList()) Fly(f, column);
-            TurnFaces();
+            TurnFaces(driver.Session, idleSeconds);
         }
 
         /// <summary>A cat left the belt (drop or magnet) for basket column <paramref name="column"/>.</summary>
@@ -62,6 +65,7 @@ namespace CatConveyor.Game
             var ball = Get(cat);
             live.Remove(cat.Id);
             Face(ball).enabled = true;
+            inBasket.Add(Face(ball));
             var hole = filled[column]++ % Basket.PerCrate;
             var to = World(BasketHolePoint(column, hole), BasketView.Height + BallRadius * .6f);
             flights[column].Add(new Flight { Ball = ball, From = ball.transform.localPosition, To = to });
@@ -78,6 +82,7 @@ namespace CatConveyor.Game
             Shapes.Clear(transform);
             live.Clear();
             faces.Clear();
+            inBasket.Clear();
             foreach (var column in flights) column.Clear();
             for (var i = 0; i < filled.Length; i++) filled[i] = 0;
         }
@@ -89,6 +94,7 @@ namespace CatConveyor.Game
             f.Ball.transform.localPosition = Vector3.Lerp(f.From, f.To, t) + Vector3.up * (Arc * 4 * t * (1 - t));
             if (t < 1 || !f.Vanish) return;
             faces.Remove(Face(f.Ball));
+            inBasket.Remove(Face(f.Ball));
             Destroy(f.Ball);
             column.Remove(f);
         }
@@ -101,7 +107,7 @@ namespace CatConveyor.Game
             var face = new GameObject("Face", typeof(SpriteRenderer));
             face.transform.SetParent(ball.transform, false);
             face.transform.localScale = Vector3.one * FaceSize;
-            faces[face.GetComponent<SpriteRenderer>()] = cat.Coat;
+            faces[face.GetComponent<SpriteRenderer>()] = cat;
             live[cat.Id] = ball;
             return ball;
         }
@@ -109,7 +115,7 @@ namespace CatConveyor.Game
         private static SpriteRenderer Face(GameObject ball) => ball.transform.GetChild(0).GetComponent<SpriteRenderer>();
 
         // Every face sits on the side of its ball facing the camera, with the breed equipped now.
-        private void TurnFaces()
+        private void TurnFaces(GameSession session, double idleSeconds)
         {
             var view = Camera.main;
             if (view == null) return;
@@ -119,7 +125,8 @@ namespace CatConveyor.Game
                 var face = pair.Key.transform;
                 face.localPosition = face.parent.InverseTransformDirection(toCamera) * .51f;
                 face.rotation = view.transform.rotation;
-                pair.Key.sprite = FaceOf?.Invoke(pair.Value);
+                var mood = inBasket.Contains(pair.Key) ? Moods.InBasket : Moods.OnBelt(pair.Value, session, idleSeconds);
+                pair.Key.sprite = FaceOf?.Invoke(pair.Value.Coat, mood);
             }
         }
     }
