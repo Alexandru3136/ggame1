@@ -9,8 +9,8 @@ namespace CatConveyor.Game
     /// The whole prototype: add this one component to an empty GameObject in an empty scene and
     /// press Play. It builds the machine from primitives, sets up the camera and light, plays the
     /// catalog's levels through <see cref="MachineDriver"/>, pays coins for baskets and wins, shows
-    /// simulated ads (<see cref="FakeAdService"/>), opens the collection and capsule screens,
-    /// plays sounds and vibrations, and keeps progress in <see cref="Profile"/>.
+    /// simulated ads (<see cref="FakeAdService"/>), opens the collection, capsule and settings
+    /// screens, plays sounds and vibrations, and keeps progress in <see cref="Profile"/>.
     /// </summary>
     public sealed class GameRunner : MonoBehaviour
     {
@@ -21,6 +21,7 @@ namespace CatConveyor.Game
         private readonly FaceSprites faces = new FaceSprites();
         private readonly CollectionScreen collectionScreen = new CollectionScreen();
         private readonly CapsuleScreen capsuleScreen = new CapsuleScreen();
+        private readonly SettingsScreen settingsScreen = new SettingsScreen();
         private FeedbackPlayer feedback;
         private IAnalytics analytics;
         private int continues;
@@ -62,7 +63,9 @@ namespace CatConveyor.Game
             };
             hud.OpenCollection += () => screen = () => collectionScreen.Draw(profile.Collection, faces);
             hud.OpenCapsules += () => screen = () => capsuleScreen.Draw(profile, ads, faces);
+            hud.OpenSettings += () => screen = () => settingsScreen.Draw(profile);
             collectionScreen.Equipped += Persist;
+            settingsScreen.Changed += Persist;
             feedback = new FeedbackPlayer(gameObject);
             capsuleScreen.Opened += result =>
             {

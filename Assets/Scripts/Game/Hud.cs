@@ -7,12 +7,12 @@ namespace CatConveyor.Game
     /// <summary>
     /// Prototype HUD drawn with IMGUI, which works with either input backend: level, coins, belt
     /// load, boosters (coins, or a rewarded ad when the coins are short), the Collection and Capsules
-    /// buttons (left and right, as in the GDD), and the win and loss
+    /// buttons (left and right, as in the GDD) with Settings between them, and the win and loss
     /// panels, where Continue costs a rewarded ad. Player-facing text is Romanian, like the mockup.
     /// </summary>
     public sealed class Hud
     {
-        public event Action Next, Retry, BasketsMoved, OpenCollection, OpenCapsules;
+        public event Action Next, Retry, BasketsMoved, OpenCollection, OpenCapsules, OpenSettings;
         public event Action<string> BoosterUsed;
 
         public void Draw(GameSession session, int level, LevelTier tier, Wallet wallet, IAdService ads)
@@ -30,6 +30,7 @@ namespace CatConveyor.Game
             Offer(new Rect(48 * u + 2 * bw, y, bw, h), "Amestecă", Booster.Shuffle, session, wallet, ads, session.Shuffle);
             if (GUI.Button(new Rect(16 * u, y + h + 8 * u, bw, h * .8f), "Colecție")) OpenCollection?.Invoke();
             if (GUI.Button(new Rect(48 * u + 2 * bw, y + h + 8 * u, bw, h * .8f), "Capsule")) OpenCapsules?.Invoke();
+            if (GUI.Button(new Rect(32 * u + bw, y + h + 8 * u, bw, h * .8f), "Setări")) OpenSettings?.Invoke();
 
             if (session.Status == GameStatus.Playing) return;
             var panel = new Rect(w / 2f - 160 * u, Screen.height / 2f - 70 * u, 320 * u, 140 * u);
