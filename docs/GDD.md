@@ -214,8 +214,10 @@ Designed on purpose, each must work as a 10-second clip:
   rules and the funnel on one clock. Engine-free and tested; Core's belt layout is checked
   against this geometry.
 - `Game` assembly: presentation, input, animation, audio. Reads `Core` and `Machine` state.
+  A prototype built from code is described in [PROTOTYPE.md](PROTOTYPE.md).
 - Ads: one mediation SDK (AppLovin MAX or LevelPlay), behind an `IAdService` interface.
-- Analytics: level start, win, lose, booster used, ad shown, behind `IAnalytics`.
+- Analytics: level start, win, lose, booster used, ad shown, capsule opened, behind
+  `IAnalytics`. In v0.1, `LocalAnalytics` writes them to the console and `analytics.jsonl`.
 - Save: local JSON (level, coins, owned and equipped breeds, settings).
 
 ## v0.1 scope (vertical slice)
