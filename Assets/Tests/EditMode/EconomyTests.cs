@@ -61,6 +61,52 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void PurseHoldsBasketCoinsUntilTheWinThenPaysThemAll()
+        {
+            var events = PlayLevel12();
+            var purse = new LevelPurse(LevelTier.Hard);
+            var paid = events.Select(purse.Take).ToList();
+            var won = events.FindIndex(e => e.Type == GameEventType.Won);
+
+            Assert.That(paid.Take(won).All(c => c == 0), Is.True, "nothing is paid before the win");
+            Assert.That(paid[won], Is.EqualTo(events.Sum(e => Economy.Reward(e, LevelTier.Hard))));
+            Assert.That(purse.Pending, Is.Zero);
+        }
+
+        [Test]
+        public void LostLevelPaysNothing()
+        {
+            var session = ClearRedThenJamOnGreen();
+            var purse = new LevelPurse(LevelTier.Normal);
+            var events = session.DrainEvents();
+
+            Assert.That(session.Status, Is.EqualTo(GameStatus.Lost));
+            Assert.That(events.Any(e => e.Type == GameEventType.BasketCleared), Is.True, "baskets cleared before the jam");
+            Assert.That(events.Sum(purse.Take), Is.Zero);
+            Assert.That(purse.Pending, Is.Positive, "the purse waits for a Continue");
+        }
+
+        [Test]
+        public void ContinueThatWinsPaysTheBasketsFromBeforeTheLoss()
+        {
+            var session = ClearRedThenJamOnGreen();
+            var purse = new LevelPurse(LevelTier.Normal);
+            var beforeLoss = session.DrainEvents();
+            Assert.That(beforeLoss.Sum(purse.Take), Is.Zero);
+            var held = purse.Pending;
+            Assert.That(held, Is.Positive);
+
+            session.Continue();
+            session.TapCrate(0);
+            TestLevels.TickUntil(session, () => session.Status != GameStatus.Playing);
+            var afterContinue = session.DrainEvents();
+
+            Assert.That(session.Status, Is.EqualTo(GameStatus.Won));
+            Assert.That(afterContinue.Sum(purse.Take),
+                Is.EqualTo(held + afterContinue.Sum(e => Economy.Reward(e, LevelTier.Normal))));
+        }
+
+        [Test]
         public void CapsulePurchaseSpendsAndRefundsDuplicates()
         {
             var collection = new Collection();
@@ -93,6 +139,18 @@ namespace CatConveyor.Core.Tests
                 Assert.That(wallet.Coins, Is.EqualTo(before + result.Coins));
             }
             Assert.That(wallet.Coins, Is.Positive, "40 capsules bring duplicates");
+        }
+
+        // Red baskets clear, then the green crate jams a 6-slot belt while the baskets want blue.
+        private static GameSession ClearRedThenJamOnGreen()
+        {
+            var level = LevelData.Parse(6, new[] { new[] { "B", "G", "R" } }, new[] { TestLevels.Fill("R", "B", "G") });
+            var session = new GameSession(level, TestLevels.SmallLayout());
+            session.TapCrate(0);
+            TestLevels.TickUntil(session, () => session.PendingCount == 0 && session.Belt.Count == 0);
+            session.TapCrate(0);
+            TestLevels.TickUntil(session, () => session.Status != GameStatus.Playing);
+            return session;
         }
 
         // Level 12 with a greedy player, keeping every event the session produced.

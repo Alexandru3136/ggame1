@@ -8,7 +8,8 @@ namespace CatConveyor.Core
     /// Coin prices and rewards. A cleared basket pays 3 coins, plus 1 per combo step up to 6 (combos
     /// chain long, 7-9 on average, so an uncapped multiplier would pay thousands per level), and a
     /// win pays 100, doubled on hard and tripled on super hard levels. A normal level pays about
-    /// 250-300 coins. Tune here once closed-test data is in.
+    /// 250-300 coins, all paid on the win (<see cref="LevelPurse"/>). Tune here once closed-test
+    /// data is in.
     /// </summary>
     public static class Economy
     {

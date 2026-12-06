@@ -8,7 +8,7 @@ namespace CatConveyor.Game
     /// <summary>
     /// The whole prototype: add this one component to an empty GameObject in an empty scene and
     /// press Play. It builds the machine from primitives, sets up the camera and light, plays the
-    /// catalog's levels through <see cref="MachineDriver"/>, pays coins for baskets and wins, shows
+    /// catalog's levels through <see cref="MachineDriver"/>, pays coins for won levels, shows
     /// simulated ads (<see cref="FakeAdService"/>), opens the collection, capsule and settings
     /// screens, plays sounds and vibrations, and keeps progress in <see cref="Profile"/>.
     /// </summary>
@@ -25,6 +25,7 @@ namespace CatConveyor.Game
         private FeedbackPlayer feedback;
         private IAnalytics analytics;
         private int continues;
+        private LevelPurse purse; // Basket coins held until the level is won.
         private float idle; // Seconds since the player's last tap, for sleepy faces.
         private Profile profile;
         private Func<bool> screen; // The open meta screen; it returns false once closed.
@@ -113,7 +114,7 @@ namespace CatConveyor.Game
             }
             var e = Event.current;
             if (e.type == EventType.MouseDown) idle = 0; // Before the HUD buttons use the click.
-            hud.Draw(driver.Session, level.Number, level.Tier, profile.Wallet, ads);
+            hud.Draw(driver.Session, level.Number, level.Tier, profile.Wallet, purse.Pending, ads);
             if (e.type != EventType.MouseDown) return; // Buttons above have already used their clicks.
             var ray = view.ScreenPointToRay(new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y));
             if (Physics.Raycast(ray, out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate))
@@ -127,6 +128,7 @@ namespace CatConveyor.Game
             Persist();
             driver = new MachineDriver(level.Data, number);
             continues = 0;
+            purse = new LevelPurse(level.Tier);
             idle = 0;
             analytics.Log(Analytics.LevelStart(number, level.Tier));
             balls.ResetAll();
@@ -136,7 +138,7 @@ namespace CatConveyor.Game
 
         private void Apply(GameEvent e)
         {
-            profile.Wallet.Add(Economy.Reward(e, level.Tier));
+            profile.Wallet.Add(purse.Take(e));
             feedback.Play(e, profile);
             switch (e.Type)
             {
