@@ -51,7 +51,7 @@ namespace CatConveyor.Core
             var counts = new Dictionary<Coat, int>();
             for (var slot = 0; slot < Belt.SlotCount; slot++)
                 if (Belt[slot] != null) Increment(counts, Belt[slot].Coat);
-            foreach (var coat in pending) Increment(counts, coat);
+            foreach (var cat in pending) Increment(counts, cat.Coat);
 
             var changed = false;
             foreach (var column in baskets)

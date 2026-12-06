@@ -1,4 +1,4 @@
-<!-- Runs the Unity Core assembly and its EditMode tests with plain .NET, outside the Unity Editor:
+<!-- Runs the engine-free Core and Machine assemblies and their EditMode tests with plain .NET, outside the Unity Editor:
      dotnet test tools/CoreTests -->
 <Project Sdk="Microsoft.NET.Sdk">
 
@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <Compile Include="../../Assets/Scripts/Core/**/*.cs" />
+    <Compile Include="../../Assets/Scripts/Machine/**/*.cs" />
     <Compile Include="../../Assets/Tests/EditMode/**/*.cs" />
   </ItemGroup>
 

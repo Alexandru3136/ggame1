@@ -49,7 +49,7 @@ Top to bottom, as in the mockup:
 | Belt | Closed loop with a fixed number of slots (26). Moves one slot per tick. A level sets the usable capacity (20 on normal levels, 16 on spikes). |
 | Entry | Balls fall at once from the bottom of the funnel neck into any free entry slot (3 slots under the neck): on the tap and again on every tick. A ball waits only while all three slots are taken or the belt is at capacity. |
 | Baskets | 4 columns, each a queue. Only the top basket is active. It accepts 3 balls of its color. |
-| Drop | Each column has a fixed drop slot on the belt, above it. A ball on that slot drops if its color matches the active basket and the basket is not full. |
+| Drop | Each column has a fixed drop slot on the belt, the one nearest its basket's centre. The baskets sit edge to edge, so the drop slots are 3, 3 and 2 slots apart. A ball on that slot drops if its color matches the active basket and the basket is not full. |
 | Clear | A full basket leaves and the next one in the column becomes active. |
 | Combo | Baskets cleared within 12 ticks (about 3 s) of each other increase the combo multiplier. |
 | Win | All baskets cleared. |
@@ -59,10 +59,11 @@ Level invariant: for every color, baskets = 3 x crates. Nine balls released agai
 three-hole baskets is what keeps the belt busy: the surplus has to circle until the next
 basket of its color rises.
 
-Code follow-up: `GameSession` has the three entry slots, but its pending queue is still
-first in, first out. With the funnel, the presentation's physics decides which waiting
-ball reaches the neck first, so `Core` still needs a call that spawns a specific waiting
-ball (it only matters when two opened crates are waiting at once).
+In code: with the funnel, the presentation's physics decides which waiting ball reaches
+the neck first. A tap gives every ball its id up front (`GameSession.Waiting`); the game
+sets `AutoSpawn = false` and calls `SpawnWaiting(catId, entrySlot)` when a ball reaches a
+free slot under the neck, and Core checks the slot, the capacity and that the ball is
+waiting. Headless play (tests, the difficulty bot) keeps `AutoSpawn`: oldest ball first.
 
 ## Art direction
 
@@ -96,7 +97,8 @@ Each new element gets a 1-level tutorial and a showcase level.
 
 - **Coins:** earned per basket (x combo) and per won level. Spent on capsules and boosters.
 - **Collection:** 17 breeds at launch. The player equips one breed per gameplay color, and
-  any breed can go on any color. Cosmetic only; it never changes difficulty.
+  any breed can go on any color, even on several at once. Cosmetic only; it never changes
+  difficulty. In code: `Breeds`, `Collection` and `Capsule` in `Core`.
 
   | Rarity | Breeds |
   |---|---|
@@ -170,12 +172,12 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   random taps, so careful play can beat it, not only luck. If no seed passes, the level
   falls back to relief params, then to a handcrafted level, so generation never fails.
 - Audit on levels 1–1000, re-measured with 200 fresh games each: average win rate is
-  0.85 for normal, 0.48 for hard, 0.96 for relief and 0.23 for super hard (levels
-  201–1000; 0.86 / 0.47 / 0.96 / 0.22 on the ramp). Every generated level found an
-  in-band seed, every one was won by the noise-free bot, and no two levels are the same.
-  Super hard < hard < normal holds in every block of ten but one (block 65: hard 0.28,
-  super hard 0.31, within measuring noise). Generation takes about 25 ms on average and
-  up to about 120 ms on a desktop, so the game builds the next level in the background.
+  0.86 for normal, 0.49 for hard, 0.96 for relief and 0.24 for super hard (levels
+  201–1000; 0.87 / 0.51 / 0.96 / 0.25 on the ramp). Every level was won by the
+  noise-free bot and no two levels are the same. Super hard < hard < normal holds in
+  every block of ten but one: level 530 found no super hard seed both bots win and fell
+  back to relief. Generation takes about 25 ms on average and up to about 130 ms on a
+  desktop, so the game builds the next level in the background.
 - Tuning comes from real players: the band per tier is the knob to move once closed-test
   win rates per level are known.
 - A new mechanic every ~10 levels keeps the content fresh (the reference game added a
@@ -208,9 +210,14 @@ Designed on purpose, each must work as a 10-second clip:
 - Unity 6 LTS, C#, 3D (URP), portrait 1080x1920 reference.
 - `Core` assembly: pure C# game state, rules, collection and capsule odds, generator,
   solver. No `UnityEngine` dependency. Covered by EditMode tests.
-- `Game` assembly: presentation, funnel physics, input, animation, audio. Reads `Core` state.
+- `Machine` assembly: machine geometry, funnel physics and `MachineDriver`, which runs the
+  rules and the funnel on one clock. Engine-free and tested; Core's belt layout is checked
+  against this geometry.
+- `Game` assembly: presentation, input, animation, audio. Reads `Core` and `Machine` state.
+  A prototype built from code is described in [PROTOTYPE.md](PROTOTYPE.md).
 - Ads: one mediation SDK (AppLovin MAX or LevelPlay), behind an `IAdService` interface.
-- Analytics: level start, win, lose, booster used, ad shown, behind `IAnalytics`.
+- Analytics: level start, win, lose, booster used, ad shown, capsule opened, behind
+  `IAnalytics`. In v0.1, `LocalAnalytics` writes them to the console and `analytics.jsonl`.
 - Save: local JSON (level, coins, owned and equipped breeds, settings).
 
 ## v0.1 scope (vertical slice)

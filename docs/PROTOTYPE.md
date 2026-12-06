@@ -1,0 +1,41 @@
+# Unity prototype
+
+A playable prototype built from code, with no scenes, prefabs or art. It plays the level
+catalog through the same rules and funnel physics the tests use.
+
+## Run it
+
+1. In Unity Hub, create a Unity 6 LTS project from the **3D (URP)** template.
+2. Copy this repository's `Assets/Scripts` and `Assets/Tests` into its `Assets` folder, or
+   create the project in the repository folder itself (the `.gitignore` already skips
+   `Library/`, `Temp/` and the rest of Unity's generated files).
+3. Open an empty scene, add an empty GameObject and give it the `GameRunner` component.
+4. Press Play. Set the Game view to a portrait size, such as 1080x1920.
+
+Tap a front crate to open it. The HUD buttons are the three boosters; after a loss you
+can continue with 4 more slots or retry. The reached level is kept in `PlayerPrefs`.
+
+## Assemblies
+
+| Assembly | Engine | What it holds |
+|---|---|---|
+| `CatConveyor.Core` | no | Rules, level generator, difficulty bot, catalog |
+| `CatConveyor.Machine` | no | Machine geometry, funnel physics, `MachineDriver` (rules + funnel on one clock) |
+| `CatConveyor.Game` | yes | Views built from primitives, IMGUI HUD, `GameRunner` |
+
+`MachineTests` checks that Core's belt layout matches the machine geometry, and plays whole
+levels through the funnel without Unity.
+
+## Checks outside Unity
+
+- `dotnet test tools/CoreTests`: Core and Machine with their EditMode tests.
+- `dotnet build tools/GameCompileCheck`: compiles the Game scripts against UnityEngine
+  reference assemblies (the 2021.3 API, from NuGet). It catches compile errors only; the
+  scene itself still has to be checked in the Editor.
+
+## Known limits
+
+- The HUD uses IMGUI, which works with either input backend. On a phone with only the
+  new Input System enabled, check that taps still reach it.
+- Materials use URP Lit and fall back to Standard. A player build may strip a shader that
+  is only found by name. For a build, add it to *Always Included Shaders*.
