@@ -95,7 +95,12 @@ Each new element gets a 1-level tutorial and a showcase level.
 
 ## Meta
 
-- **Coins:** earned per basket (x combo) and per won level. Spent on capsules and boosters.
+- **Coins:** earned per basket (more with the combo) and per won level. Spent on capsules and
+  boosters. A basket pays 3, plus 1 per combo step up to 6 (combos chain long, 7-9 on
+  average, so an uncapped multiplier would pay thousands per level). A win pays 100, x2 on
+  hard and x3 on super hard. A normal level pays about 250-300. Prices: capsule 300, +4 slots
+  150, Magnet 200, Shuffle 100; a new player starts with 300. In code: `Economy` and
+  `Wallet` in `Core`.
 - **Collection:** 17 breeds at launch. The player equips one breed per gameplay color, and
   any breed can go on any color, even on several at once. Cosmetic only; it never changes
   difficulty. In code: `Breeds`, `Collection` and `Capsule` in `Core`.
@@ -220,7 +225,9 @@ Designed on purpose, each must work as a 10-second clip:
 - Ads: one mediation SDK (AppLovin MAX or LevelPlay), behind an `IAdService` interface.
 - Analytics: level start, win, lose, booster used, ad shown, capsule opened, behind
   `IAnalytics`. In v0.1, `LocalAnalytics` writes them to the console and `analytics.jsonl`.
-- Save: local JSON (level, coins, owned and equipped breeds, settings).
+- Save: local JSON (level, coins, owned and equipped breeds, settings). In code:
+  `SaveData` and `SaveJson` (a small JSON reader and writer, no dependency) in `Core`, and
+  `SaveStore` in `Game`, which writes `save.json` through a temporary file.
 
 ## v0.1 scope (vertical slice)
 
