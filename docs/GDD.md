@@ -6,7 +6,8 @@ Working title. Android first (Google Play), portrait, offline.
 
 A conveyor marble-sorting puzzle where every marble is a glossy ball in a vivid color
 with a cat face printed on it. Open crates, balls ride a looping belt and drop into the
-basket of their color. Nine balls fill a basket. Between levels, players collect cat breeds
+basket of their color. A crate holds nine balls; a basket takes three, so one crate
+fills three baskets. Between levels, players collect cat breeds
 from capsules; the equipped breeds appear as the faces printed on the balls.
 
 Differentiation vs. existing marble sorters:
@@ -35,25 +36,28 @@ Top to bottom, as in the mockup:
 4. **Belt:** a stadium-shaped loop with 26 round pockets. The neck ends on three entry
    slots; a ball at the bottom of the neck drops into the free pocket below it. On the belt
    and in baskets the balls are larger and show the cat face.
-5. **Baskets:** four columns of square baskets with 9 places (3x3) under the belt; three
-   rows are visible. A matching ball drops from the belt into the active basket below it.
+5. **Baskets:** four columns of stacked baskets under the belt, each basket a bar with
+   3 holes; three baskets per column are visible. A matching ball drops from the belt into
+   the active (top) basket; when it fills, it leaves and the stack rises.
 
 ## Core rules
 
 | Element | Rule |
 |---|---|
 | Board | Grid of crates, columns of stacked crates. Only the front crate of each column is tappable. When it is opened, the crate behind slides forward. |
-| Crate | Holds 9 balls of one color. One crate fills exactly one basket. In code and level data a ball is a `Cat` and its color a `Coat`. |
+| Crate | Holds 9 balls of one color. One crate fills exactly three baskets. In code and level data a ball is a `Cat` and its color a `Coat`. |
 | Belt | Closed loop with a fixed number of slots (26). Moves one slot per tick. A level sets the usable capacity (default 18). |
 | Entry | Balls enter from the bottom of the funnel neck into any free entry slot (3 slots under the neck), only while capacity is not reached. |
-| Baskets | 4 columns, each a queue. Only the top basket is active. It accepts 9 balls of its color. |
+| Baskets | 4 columns, each a queue. Only the top basket is active. It accepts 3 balls of its color. |
 | Drop | Each column has a fixed drop slot on the belt, above it. A ball on that slot drops if its color matches the active basket and the basket is not full. |
 | Clear | A full basket leaves and the next one in the column becomes active. |
 | Combo | Baskets cleared within 12 ticks (about 3 s) of each other increase the combo multiplier. |
 | Win | All baskets cleared. |
 | Lose | The belt stayed at capacity for one full rotation without any ball dropping. |
 
-Level invariant: for every color, the number of crates equals the number of baskets.
+Level invariant: for every color, baskets = 3 x crates. Nine balls released against
+three-hole baskets is what keeps the belt busy: the surplus has to circle until the next
+basket of its color rises.
 
 Code follow-up: `GameSession` still has a single entry slot and a first-in, first-out
 pending queue. With the funnel, the presentation's physics decides which waiting ball
@@ -114,7 +118,7 @@ Each new element gets a 1-level tutorial and a showcase level.
 | Booster | Effect | Obtained by |
 |---|---|---|
 | +4 slots | Belt capacity +4, up to the physical slot count | Coins or rewarded ad |
-| Magnet | Pulls matching balls from the belt into all active baskets | Coins or rewarded ad |
+| Magnet | Pulls matching balls from the belt into the active baskets, moving on to the next basket as each fills | Coins or rewarded ad |
 | Shuffle | Brings forward, in each empty-active column, the basket whose color is most common on the belt | Coins or rewarded ad |
 | Continue | After a loss: +4 slots and resume | Rewarded ad |
 
@@ -145,11 +149,12 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   "id": 12,
   "capacity": 18,
   "crates": [["B", "P", "R"], ["R?", "Y?", "B"], ["Y", "G", "P*"], ["P", "R?", "Y"], ["G", "B", "G"]],
-  "baskets": [["R", "P", "B", "G"], ["B", "Y", "R", "P"], ["Y", "G", "R", "B"], ["G", "P", "Y"]]
+  "baskets": [["R", "R", "R", "P", "P", "P", "B", "B", "B", "G", "G", "G"], ["B", "B", "B", "Y", "Y", "Y", "R", "R", "R", "P", "P", "P"], ["Y", "Y", "Y", "G", "G", "G", "R", "R", "R", "B", "B", "B"], ["G", "G", "G", "P", "P", "P", "Y", "Y", "Y"]]
 }
 ```
 Color codes: R red, B blue, G green, Y yellow, P purple. `?` = hidden crate,
-`*` = sleepy crate. Each crate column is listed back to front.
+`*` = sleepy crate. Each crate column is listed back to front; each basket column is
+listed top (active) first, one token per basket.
 
 ## Video moments (marketing)
 
