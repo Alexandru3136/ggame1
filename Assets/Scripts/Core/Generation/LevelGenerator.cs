@@ -1,0 +1,102 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CatConveyor.Core
+{
+    /// <summary>Builds a valid level from <see cref="LevelParams"/> and a seed. Same input, same level.</summary>
+    public static class LevelGenerator
+    {
+        public const int CrateColumns = 5, MaxDepth = 3, BasketColumns = 4;
+
+        public static LevelData Generate(LevelParams p, ulong seed)
+        {
+            if (p.Crates > CrateColumns * MaxDepth) throw new ArgumentException("Too many crates for the board.");
+            if (p.Colors < 1 || p.Colors > p.Crates) throw new ArgumentException("Colors must be between 1 and the crate count.");
+            var rng = new Rng(seed);
+
+            var coats = Enum.GetValues(typeof(Coat)).Cast<Coat>().ToList();
+            rng.Shuffle(coats);
+            var crateCoats = new List<Coat>();
+            for (var i = 0; i < p.Crates; i++) crateCoats.Add(coats[i % p.Colors]); // Balanced: counts differ by at most one.
+            rng.Shuffle(crateCoats);
+
+            var columns = DealColumns(crateCoats, rng);
+            var crates = AddModifiers(columns, p, rng);
+            var baskets = BuildBaskets(columns, p.Spread, rng);
+            return new LevelData(p.Capacity, crates, baskets);
+        }
+
+        // Spreads crates over the columns as evenly as possible; deeper columns go to random positions.
+        private static List<List<Coat>> DealColumns(List<Coat> crateCoats, Rng rng)
+        {
+            var depths = Enumerable.Repeat(crateCoats.Count / CrateColumns, CrateColumns).ToArray();
+            var order = Enumerable.Range(0, CrateColumns).ToList();
+            rng.Shuffle(order);
+            for (var i = 0; i < crateCoats.Count % CrateColumns; i++) depths[order[i]]++;
+            var columns = new List<List<Coat>>();
+            var next = 0;
+            foreach (var depth in depths)
+            {
+                columns.Add(crateCoats.GetRange(next, depth));
+                next += depth;
+            }
+            return columns;
+        }
+
+        // Hidden only behind the front crate (the front is always readable). Sleepy only on front crates,
+        // never on two neighbors and never on every column, so a tap can always wake each one.
+        private static IReadOnlyList<IReadOnlyList<CrateSpec>> AddModifiers(List<List<Coat>> columns, LevelParams p, Rng rng)
+        {
+            var sleepy = new bool[columns.Count];
+            var sleepyCount = 0;
+            var order = Enumerable.Range(0, columns.Count).ToList();
+            rng.Shuffle(order);
+            foreach (var c in order)
+            {
+                if (columns[c].Count == 0 || rng.NextDouble() >= p.SleepyRatio) continue;
+                if ((c > 0 && sleepy[c - 1]) || (c + 1 < columns.Count && sleepy[c + 1])) continue;
+                if (!HasAwakeNeighbor(columns, sleepy, c) || sleepyCount + 1 >= columns.Count(col => col.Count > 0)) continue;
+                sleepy[c] = true;
+                sleepyCount++;
+            }
+            return columns.Select((col, c) => (IReadOnlyList<CrateSpec>)col.Select((coat, k) =>
+            {
+                var front = k == col.Count - 1;
+                return new CrateSpec(coat, hidden: !front && rng.NextDouble() < p.HiddenRatio, sleepy: front && sleepy[c]);
+            }).ToList()).ToList();
+        }
+
+        private static bool HasAwakeNeighbor(List<List<Coat>> columns, bool[] sleepy, int c) =>
+            (c > 0 && columns[c - 1].Count > 0 && !sleepy[c - 1]) || (c + 1 < columns.Count && columns[c + 1].Count > 0 && !sleepy[c + 1]);
+
+        // Natural order = the order a player meets the crates (front row first). Each crate becomes
+        // Basket.PerCrate baskets, then each position swaps with one up to Spread * length ahead (a basket
+        // carried forward can be carried again, so a few travel further). They are dealt round-robin to
+        // the columns, so a crate's three baskets sit side by side instead of stacked in one column.
+        private static IReadOnlyList<IReadOnlyList<Coat>> BuildBaskets(List<List<Coat>> columns, double spread, Rng rng)
+        {
+            var natural = new List<Coat>();
+            var maxDepth = columns.Max(c => c.Count);
+            var order = columns.ToList();
+            for (var row = 0; row < maxDepth; row++)
+            {
+                rng.Shuffle(order);
+                foreach (var col in order)
+                    if (row < col.Count) natural.Add(col[col.Count - 1 - row]);
+            }
+
+            var sequence = natural.SelectMany(c => Enumerable.Repeat(c, Basket.PerCrate)).ToList();
+            var window = (int)Math.Round(spread * sequence.Count);
+            for (var i = 0; i < sequence.Count && window > 0; i++)
+            {
+                var j = Math.Min(sequence.Count - 1, i + rng.Next(window + 1));
+                (sequence[i], sequence[j]) = (sequence[j], sequence[i]);
+            }
+
+            var baskets = Enumerable.Range(0, BasketColumns).Select(_ => new List<Coat>()).ToList();
+            for (var i = 0; i < sequence.Count; i++) baskets[i % BasketColumns].Add(sequence[i]);
+            return baskets.Select(b => (IReadOnlyList<Coat>)b).ToList();
+        }
+    }
+}
