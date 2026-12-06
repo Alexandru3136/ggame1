@@ -1,0 +1,76 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+
+namespace CatConveyor.Core.Tests
+{
+    public class FeedbackTests
+    {
+        [Test]
+        public void ARealLevelSoundsEveryLandingDropAndBasketAndVibratesOnlyOnBigMoments()
+        {
+            var events = PlayLevel12();
+            Assert.That(events.Last().Type, Is.EqualTo(GameEventType.Won));
+            var sounds = events.SelectMany(FeedbackRules.Sounds).ToList();
+            int Count(GameEventType t) => events.Count(e => e.Type == t);
+
+            Assert.That(sounds.Count(s => s.Cue == Cue.Click), Is.EqualTo(Count(GameEventType.CatSpawned)));
+            Assert.That(sounds.Count(s => s.Cue == Cue.Drop), Is.EqualTo(Count(GameEventType.CatDropped)));
+            Assert.That(sounds.Count(s => s.Cue == Cue.Lid), Is.EqualTo(Count(GameEventType.BasketCleared)));
+            Assert.That(sounds.Count(s => s.Cue == Cue.CrateOpen), Is.EqualTo(Count(GameEventType.CrateOpened)));
+            Assert.That(sounds.Count(s => s.Cue == Cue.Win), Is.EqualTo(1));
+            var combos = events.Where(e => e.Type == GameEventType.BasketCleared && e.Combo >= 2).Select(e => e.Combo).ToList();
+            Assert.That(combos, Is.Not.Empty, "a greedy player chains baskets");
+            Assert.That(sounds.Where(s => s.Cue == Cue.Combo).Select(s => s.Step), Is.EqualTo(combos));
+
+            var buzzing = events.Where(e => FeedbackRules.HapticFor(e) != Haptic.None).Select(e => e.Type).Distinct();
+            Assert.That(buzzing, Is.EquivalentTo(new[] { GameEventType.CrateOpened, GameEventType.BasketCleared, GameEventType.Won }));
+            Assert.That(FeedbackRules.HapticFor(events.Last()), Is.EqualTo(Haptic.Success));
+        }
+
+        [Test]
+        public void ALossSoundsAndVibratesHard()
+        {
+            var lost = new GameEvent(GameEventType.Lost);
+            Assert.That(FeedbackRules.Sounds(lost).Select(s => s.Cue), Is.EqualTo(new[] { Cue.Lose }));
+            Assert.That(FeedbackRules.HapticFor(lost), Is.EqualTo(Haptic.Heavy));
+            Assert.That(FeedbackRules.Sounds(new GameEvent(GameEventType.CrateRevealed, 0)), Is.Empty);
+        }
+
+        [Test]
+        public void EveryVibrationIsAValidAndroidWaveform()
+        {
+            foreach (var haptic in new[] { Haptic.Light, Haptic.Medium, Haptic.Heavy, Haptic.Success })
+            {
+                var timings = HapticPattern.Timings(haptic);
+                var amplitudes = HapticPattern.Amplitudes(haptic);
+                Assert.That(amplitudes.Length, Is.EqualTo(timings.Length), haptic.ToString());
+                Assert.That(timings.All(t => t >= 0) && timings.Sum() <= 200, Is.True, haptic + ": short");
+                Assert.That(amplitudes.All(a => a >= 0 && a <= 255) && amplitudes.Max() > 0, Is.True, haptic.ToString());
+            }
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => HapticPattern.Timings(Haptic.None));
+        }
+
+        // Level 12 with a greedy player, keeping every event the session produced.
+        private static List<GameEvent> PlayLevel12()
+        {
+            var session = new GameSession(TestLevels.Level12(), BeltLayout.Default);
+            var events = new List<GameEvent>();
+            for (var tick = 0; tick < 3000 && session.Status == GameStatus.Playing; tick++)
+            {
+                if (session.PendingCount == 0 && session.Belt.Count + Crate.CatCount <= session.Capacity)
+                {
+                    var wanted = Enumerable.Range(0, session.BasketColumnCount).Select(session.ActiveBasket)
+                        .Where(b => b != null).Select(b => b.Coat).ToList();
+                    var crate = Enumerable.Range(0, session.CrateColumnCount)
+                        .Where(c => session.FrontCrate(c) != null && !session.FrontCrate(c).Sleepy)
+                        .OrderByDescending(c => wanted.Contains(session.FrontCrate(c).Coat)).Cast<int?>().FirstOrDefault() ?? -1;
+                    if (crate >= 0) session.TapCrate(crate);
+                }
+                session.Tick();
+                events.AddRange(session.DrainEvents());
+            }
+            return events;
+        }
+    }
+}

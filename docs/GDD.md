@@ -238,6 +238,12 @@ Designed on purpose, each must work as a 10-second clip:
 - Save: local JSON (level, coins, owned and equipped breeds, settings). In code:
   `SaveData` and `SaveJson` (a small JSON reader and writer, no dependency) in `Core`, and
   `SaveStore` in `Game`, which writes `save.json` through a temporary file.
+- Sound and haptics: `FeedbackRules` in `Core` maps game events to sounds (crate open, ball
+  click on the belt, drop, basket lid, a combo note climbing a pentatonic scale from combo 2,
+  win, loss) and vibrations (crate open, basket, win, loss; none on the frequent landings and
+  drops). Until the final audio exists, `SoundSynth` synthesizes placeholder sounds from code.
+  In `Game`, `HapticPlayer` plays Android waveforms (Android 8+, Unity's default buzz before),
+  and both follow the Sound and Vibrations settings.
 
 ## v0.1 scope (vertical slice)
 

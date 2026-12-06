@@ -29,6 +29,10 @@ are placeholders drawn from code (`FaceArt`), shown as a sticker turned toward t
 Faces change mood (`Moods`): happy in baskets and on a win, grumpy after a whole lap or on a
 nearly full belt, sleepy after 6 seconds without a tap.
 
+Events make sounds and, on Android, vibrations. The sounds are placeholders synthesized from
+code (`SoundSynth`), with no audio files. **Setări** (between Colecție and Capsule) turns
+sound and vibrations on or off; both are saved. Vibrations do nothing in the Editor.
+
 ## Assemblies
 
 | Assembly | Engine | What it holds |
