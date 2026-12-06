@@ -7,10 +7,10 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void AddSlots_IsCappedBySlotCount()
         {
-            var session = new GameSession(TestLevels.JamLevel(6), TestLevels.SmallLayout());
+            var session = new GameSession(TestLevels.JamLevel(10), TestLevels.SmallLayout());
 
             Assert.That(session.AddSlots(), Is.True);
-            Assert.That(session.Capacity, Is.EqualTo(8));
+            Assert.That(session.Capacity, Is.EqualTo(12));
             Assert.That(session.AddSlots(), Is.False);
         }
 
@@ -20,11 +20,13 @@ namespace CatConveyor.Core.Tests
             var level = LevelData.Parse(8, new[] { new[] { "R" } }, new[] { new[] { "R" } });
             var session = new GameSession(level, TestLevels.SmallLayout());
             session.TapCrate(0);
-            for (var i = 0; i < 3; i++) session.Tick();
-            Assert.That(session.Belt.Count, Is.EqualTo(3));
+            for (var i = 0; i < 5; i++) session.Tick();
+            Assert.That(session.Belt.Count, Is.EqualTo(5));
 
-            Assert.That(session.Magnet(), Is.EqualTo(3));
+            Assert.That(session.Magnet(), Is.EqualTo(5));
             Assert.That(session.Belt.Count, Is.Zero);
+            Assert.That(session.ActiveBasket(0).Count, Is.EqualTo(5));
+            TestLevels.TickUntil(session, () => session.Status != GameStatus.Playing);
             Assert.That(session.Status, Is.EqualTo(GameStatus.Won));
         }
 
@@ -44,7 +46,7 @@ namespace CatConveyor.Core.Tests
             var level = LevelData.Parse(8, new[] { new[] { "R", "B" } }, new[] { new[] { "B", "R" } });
             var session = new GameSession(level, TestLevels.SmallLayout());
             session.TapCrate(0);
-            for (var i = 0; i < 5; i++) session.Tick();
+            for (var i = 0; i < 8; i++) session.Tick();
             Assert.That(session.ActiveBasket(0).Count, Is.GreaterThan(0));
 
             Assert.That(session.Shuffle(), Is.False);

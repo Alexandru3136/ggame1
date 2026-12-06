@@ -14,7 +14,7 @@ namespace CatConveyor.Core
     /// </summary>
     public sealed partial class GameSession
     {
-        public const int ComboWindowTicks = 6;
+        public const int ComboWindowTicks = 12;
         public const int ExtraSlots = 4;
 
         private readonly List<List<Crate>> crates;

@@ -2,7 +2,7 @@ namespace CatConveyor.Core
 {
     public sealed class Basket
     {
-        public const int Size = 3;
+        public const int Size = 9;
 
         public Basket(Coat coat)
         {

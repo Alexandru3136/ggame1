@@ -13,7 +13,7 @@ namespace CatConveyor.Core.Tests
             session.Tick();
             Assert.That(session.Belt[0], Is.Not.Null);
 
-            for (var i = 0; i < 8; i++) session.Belt.Rotate();
+            for (var i = 0; i < session.Belt.SlotCount; i++) session.Belt.Rotate();
 
             Assert.That(session.Belt[0], Is.Not.Null);
             Assert.That(session.Belt.Count, Is.EqualTo(1));
@@ -29,7 +29,7 @@ namespace CatConveyor.Core.Tests
             Assert.That(session.Belt.Count, Is.EqualTo(1));
             session.Tick();
             Assert.That(session.Belt.Count, Is.EqualTo(2));
-            Assert.That(session.PendingCount, Is.EqualTo(1));
+            Assert.That(session.PendingCount, Is.EqualTo(Crate.CatCount - 2));
         }
 
         [Test]
@@ -41,7 +41,7 @@ namespace CatConveyor.Core.Tests
             for (var i = 0; i < 5; i++) session.Tick();
 
             Assert.That(session.Belt.Count, Is.EqualTo(2));
-            Assert.That(session.PendingCount, Is.EqualTo(1));
+            Assert.That(session.PendingCount, Is.EqualTo(Crate.CatCount - 2));
         }
 
         [Test]
@@ -54,7 +54,7 @@ namespace CatConveyor.Core.Tests
             TestLevels.TickUntil(session, () => session.Status != GameStatus.Playing);
 
             var events = session.DrainEvents();
-            Assert.That(events.Count(e => e.Type == GameEventType.CatDropped), Is.EqualTo(3));
+            Assert.That(events.Count(e => e.Type == GameEventType.CatDropped), Is.EqualTo(Basket.Size));
             Assert.That(events.Count(e => e.Type == GameEventType.BasketCleared), Is.EqualTo(1));
             Assert.That(session.Status, Is.EqualTo(GameStatus.Won));
         }
@@ -67,7 +67,7 @@ namespace CatConveyor.Core.Tests
 
             for (var i = 0; i < 12; i++) session.Tick();
 
-            Assert.That(session.Belt.Count, Is.EqualTo(3));
+            Assert.That(session.Belt.Count, Is.EqualTo(8));
             Assert.That(session.ActiveBasket(0).Count, Is.Zero);
         }
 
@@ -86,12 +86,12 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void ContinueAfterLossCanStillWin()
         {
-            var session = new GameSession(TestLevels.JamLevel(3), TestLevels.SmallLayout());
+            var session = new GameSession(TestLevels.JamLevel(8), TestLevels.SmallLayout());
             session.TapCrate(0);
             TestLevels.TickUntil(session, () => session.Status != GameStatus.Playing);
 
             Assert.That(session.Continue(), Is.True);
-            Assert.That(session.Capacity, Is.EqualTo(3 + GameSession.ExtraSlots));
+            Assert.That(session.Capacity, Is.EqualTo(8 + GameSession.ExtraSlots));
             session.TapCrate(0);
             TestLevels.TickUntil(session, () => session.Status != GameStatus.Playing);
 

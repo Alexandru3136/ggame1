@@ -3,7 +3,7 @@ namespace CatConveyor.Core
     /// <summary>Runtime crate on the board. Created from a <see cref="CrateSpec"/>.</summary>
     public sealed class Crate
     {
-        public const int CatCount = 3;
+        public const int CatCount = 9;
 
         public Crate(CrateSpec spec)
         {

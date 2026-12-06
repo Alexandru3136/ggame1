@@ -21,7 +21,7 @@ namespace CatConveyor.Core
         public int EntrySlot { get; }
         public IReadOnlyList<int> DropSlots { get; }
 
-        /// <summary>20-slot loop with 4 basket columns, matching the mockup.</summary>
-        public static BeltLayout Default => new BeltLayout(20, 3, new[] { 16, 14, 12, 10 });
+        /// <summary>26-slot loop with 4 basket columns, matching the mockup.</summary>
+        public static BeltLayout Default => new BeltLayout(26, 3, new[] { 21, 19, 17, 15 });
     }
 }
