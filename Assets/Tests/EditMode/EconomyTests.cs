@@ -80,6 +80,21 @@ namespace CatConveyor.Core.Tests
             }
         }
 
+        [Test]
+        public void FreeCapsuleCostsNothingAndRefundsDuplicates()
+        {
+            var collection = new Collection();
+            var wallet = new Wallet(0);
+            var rng = new Rng(11);
+            for (var i = 0; i < 40; i++)
+            {
+                var before = wallet.Coins;
+                var result = Capsule.OpenFree(wallet, collection, rng);
+                Assert.That(wallet.Coins, Is.EqualTo(before + result.Coins));
+            }
+            Assert.That(wallet.Coins, Is.Positive, "40 capsules bring duplicates");
+        }
+
         // Level 12 with a greedy player, keeping every event the session produced.
         private static List<GameEvent> PlayLevel12()
         {

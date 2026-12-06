@@ -24,6 +24,12 @@ namespace CatConveyor.Core
         public static CapsuleResult? Buy(Wallet wallet, Collection collection, Rng rng)
         {
             if (!wallet.TrySpend(Cost)) return null;
+            return OpenFree(wallet, collection, rng);
+        }
+
+        /// <summary>Opens a capsule without paying (the daily one, after a rewarded ad); a duplicate's coins go to the wallet.</summary>
+        public static CapsuleResult OpenFree(Wallet wallet, Collection collection, Rng rng)
+        {
             var result = Open(collection, rng);
             wallet.Add(result.Coins);
             return result;
