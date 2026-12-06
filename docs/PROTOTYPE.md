@@ -32,6 +32,9 @@ can continue with 4 more slots or retry. The reached level is kept in `PlayerPre
 - `dotnet build tools/GameCompileCheck`: compiles the Game scripts against UnityEngine
   reference assemblies (the 2021.3 API, from NuGet). It catches compile errors only; the
   scene itself still has to be checked in the Editor.
+- `dotnet run -c Release --project tools/LevelAudit -- quick` (or `full`): audits the
+  level catalog. About 6 s for levels 1–200 and 45 s for 1–1000; exit code 1 on a hard
+  failure.
 
 ## Known limits
 

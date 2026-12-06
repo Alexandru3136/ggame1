@@ -1,0 +1,56 @@
+using System.Collections.Generic;
+using System.Linq;
+using CatConveyor.Core;
+
+namespace CatConveyor.LevelAudit
+{
+    /// <summary>Structural rules every catalog level must follow, whatever its win rate.</summary>
+    public static class LevelChecks
+    {
+        public static string Text(LevelData d) =>
+            d.Capacity + ";" + LevelText.FormatCrates(d) + ";" + LevelText.FormatBaskets(d);
+
+        /// <param name="p">The params of the tier the level was actually built with (a spike can fall back to relief).</param>
+        public static List<string> Errors(LevelData d, LevelParams p, bool generated)
+        {
+            var e = new List<string>();
+            var cols = d.Crates;
+            if (cols.Sum(c => c.Count) > DifficultyCurve.MaxCrates) e.Add("too many crates");
+            for (var c = 0; c < cols.Count; c++)
+                for (var k = 0; k < cols[c].Count; k++)
+                {
+                    var front = k == cols[c].Count - 1;
+                    if (front && cols[c][k].Hidden) e.Add($"hidden front crate in column {c}");
+                    if (!front && cols[c][k].Sleepy) e.Add($"sleepy crate behind the front in column {c}");
+                    if (cols[c][k].Hidden && cols[c][k].Sleepy) e.Add("crate both hidden and sleepy");
+                }
+
+            bool Sleepy(int c) => c >= 0 && c < cols.Count && cols[c].Count > 0 && cols[c][cols[c].Count - 1].Sleepy;
+            bool Awake(int c) => c >= 0 && c < cols.Count && cols[c].Count > 0 && !Sleepy(c);
+            var nonEmpty = Enumerable.Range(0, cols.Count).Count(c => cols[c].Count > 0);
+            var sleepy = Enumerable.Range(0, cols.Count).Count(Sleepy);
+            if (sleepy > 0 && sleepy >= nonEmpty) e.Add("every front crate sleepy");
+            for (var c = 0; c < cols.Count; c++)
+            {
+                if (!Sleepy(c)) continue;
+                if (Sleepy(c + 1)) e.Add("adjacent sleepy crates");
+                if (!Awake(c - 1) && !Awake(c + 1)) e.Add("sleepy crate without an awake neighbor");
+            }
+            if (d.Baskets.Count != 4) e.Add("basket columns != 4");
+
+            if (generated)
+            {
+                var coats = cols.SelectMany(c => c).Select(s => s.Coat).ToList();
+                if (coats.Distinct().Count() != p.Colors) e.Add($"colors {coats.Distinct().Count()} != {p.Colors}");
+                if (coats.Count != p.Crates) e.Add($"crates {coats.Count} != {p.Crates}");
+                if (d.Capacity != p.Capacity) e.Add($"capacity {d.Capacity} != {p.Capacity}");
+                var counts = coats.GroupBy(x => x).Select(g => g.Count()).ToList();
+                if (counts.Max() - counts.Min() > 1) e.Add("unbalanced colors");
+            }
+
+            var back = LevelText.Parse(d.Capacity, LevelText.FormatCrates(d), LevelText.FormatBaskets(d));
+            if (Text(back) != Text(d)) e.Add("text round trip differs");
+            return e;
+        }
+    }
+}
