@@ -34,6 +34,23 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void EveryMoodChangesEveryFace()
+        {
+            var moods = (Mood[])System.Enum.GetValues(typeof(Mood));
+            foreach (var breed in Breeds.All)
+            {
+                var faces = moods.Select(m => FaceArt.Pixels(breed, Size, m)).ToList();
+                Assert.That(faces[0], Is.EqualTo(FaceArt.Pixels(breed, Size)), breed.Id + ": Normal is the default");
+                for (var i = 0; i < faces.Count; i++)
+                for (var j = i + 1; j < faces.Count; j++)
+                {
+                    var differing = Enumerable.Range(0, Size * Size).Count(p => faces[i][p] != faces[j][p]);
+                    Assert.That(differing, Is.GreaterThan(Size * Size / 100), $"{breed.Id}: {moods[i]} vs {moods[j]}");
+                }
+            }
+        }
+
+        [Test]
         public void TooSmallAFaceIsRefused()
         {
             Assert.Throws<System.ArgumentOutOfRangeException>(() => FaceArt.Pixels(Breeds.Get("ginger"), 4));

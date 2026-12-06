@@ -16,6 +16,10 @@ namespace CatConveyor.Core
         public int B { get; }
 
         public static readonly Rgb White = new Rgb(0xffffff), Ink = new Rgb(0x1d1b26), Rim = new Rgb(0xc9cdd8);
+
+        /// <summary>From <paramref name="a"/> (t = 0) to <paramref name="b"/> (t = 1).</summary>
+        public static Rgb Mix(Rgb a, Rgb b, double t) => new Rgb(
+            (int)(a.R + (b.R - a.R) * t) << 16 | (int)(a.G + (b.G - a.G) * t) << 8 | (int)(a.B + (b.B - a.B) * t));
     }
 
     /// <summary>How one breed's placeholder face looks: fur (by position), eye color and shape.</summary>
@@ -25,6 +29,13 @@ namespace CatConveyor.Core
         public Rgb Eyes { get; set; } = new Rgb(0x8bd450);
         public Rgb Nose { get; set; } = new Rgb(0xff8fa3);
         public Rgb Whiskers { get; set; } = new Rgb(0x6b6f7d);
+
+        /// <summary>The color of mouth and closed-eye lines at (x, y): dark on pale fur, light on dark fur.</summary>
+        public Rgb LineAt(double x, double y)
+        {
+            var fur = Fur(x, y);
+            return .3 * fur.R + .59 * fur.G + .11 * fur.B < 90 ? new Rgb(0xd8d8e2) : Rgb.Ink;
+        }
         /// <summary>1 is a round eye, more is bigger; under .3 the eyes are closed happy arcs.</summary>
         public double EyeOpen { get; set; } = 1;
     }
@@ -127,8 +138,7 @@ namespace CatConveyor.Core
 
         private static bool InMuzzle(double x, double y) => Sq(x / .36) + Sq((y + .3) / .24) < 1;
 
-        private static Rgb Mix(Rgb a, Rgb b, double t) => new Rgb(
-            (int)(a.R + (b.R - a.R) * t) << 16 | (int)(a.G + (b.G - a.G) * t) << 8 | (int)(a.B + (b.B - a.B) * t));
+        private static Rgb Mix(Rgb a, Rgb b, double t) => Rgb.Mix(a, b, t);
 
         // A stable pseudo-random value in [0, 1) per grid cell, so every face is the same each run.
         private static double Hash(int x, int y, int salt) =>
