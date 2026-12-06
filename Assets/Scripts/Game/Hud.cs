@@ -5,8 +5,8 @@ using UnityEngine;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// Prototype HUD drawn with IMGUI, which works with either input backend: level, coins, belt
-    /// load, boosters (coins, or a rewarded ad when the coins are short), the Collection and Capsules
+    /// Prototype HUD drawn with IMGUI, which works with either input backend: level, coins (and
+    /// those the level holds until the win), belt load, boosters (coins, or a rewarded ad when the coins are short), the Collection and Capsules
     /// buttons (left and right, as in the GDD) with Settings between them, and the win and loss
     /// panels, where Continue costs a rewarded ad. Player-facing text is Romanian, like the mockup.
     /// </summary>
@@ -15,7 +15,7 @@ namespace CatConveyor.Game
         public event Action Next, Retry, BasketsMoved, OpenCollection, OpenCapsules, OpenSettings;
         public event Action<string> BoosterUsed;
 
-        public void Draw(GameSession session, int level, LevelTier tier, Wallet wallet, IAdService ads)
+        public void Draw(GameSession session, int level, LevelTier tier, Wallet wallet, int pending, IAdService ads)
         {
             var u = Mathf.Max(1f, Screen.height / 800f);
             GUI.skin.label.fontSize = GUI.skin.button.fontSize = Mathf.RoundToInt(18 * u);
@@ -23,6 +23,7 @@ namespace CatConveyor.Game
             GUI.Label(new Rect(16 * u, 12 * u, w, 30 * u), $"Nivel {level}{TierLabel(tier)}");
             GUI.Label(new Rect(16 * u, 40 * u, w, 30 * u), $"Pe bandă {session.Belt.Count} / {session.Capacity}");
             GUI.Label(new Rect(w - 160 * u, 12 * u, 150 * u, 30 * u), $"Monede {wallet.Coins}");
+            if (pending > 0) GUI.Label(new Rect(w - 160 * u, 40 * u, 150 * u, 30 * u), $"+{pending} la final");
 
             float bw = (w - 64 * u) / 3, y = 76 * u, h = 44 * u;
             Offer(new Rect(16 * u, y, bw, h), "+4 locuri", Booster.AddSlots, session, wallet, ads, session.AddSlots);
