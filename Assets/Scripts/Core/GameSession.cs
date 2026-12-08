@@ -94,7 +94,7 @@ namespace CatConveyor.Core
             TickCount++;
             Belt.Rotate();
             for (var slot = 0; slot < Belt.SlotCount; slot++)
-                if (Belt[slot] != null) Belt[slot].Age++;
+                if (Belt[slot] != null && !Belt.IsTail(slot)) Belt[slot].Age++;
 
             var dropped = DropMatchingCats();
             ClearFullBaskets();
