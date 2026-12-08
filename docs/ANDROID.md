@@ -2,6 +2,7 @@
 
 How to build the prototype as an APK on Windows and run it on an Android phone or on the
 Android Studio emulator. Start from a project set up as in `PROTOTYPE.md` (Run it, steps 1–3).
+To skip the local build, download the APK that GitHub builds (`BUILDS.md`) and go to step 3.
 
 ## 1. Install the Android tools
 
@@ -11,7 +12,7 @@ Android Studio emulator. Start from a project set up as in `PROTOTYPE.md` (Run i
 
 ## 2. Set the project up for Android
 
-1. Save the scene with the `GameRunner` object as `Assets/Scenes/Main.unity`.
+1. Save the empty scene as `Assets/Scenes/Main.unity` (`Bootstrap` starts the game in it).
 2. *File > Build Profiles*: add the open scene (*Open Scene List > Add Open Scenes*), select
    **Android** and press **Switch Platform**.
 3. *Edit > Project Settings > Player*, Android tab:

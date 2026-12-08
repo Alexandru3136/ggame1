@@ -9,10 +9,12 @@ catalog through the same rules and funnel physics the tests use.
 2. Copy this repository's `Assets/Scripts`, `Assets/Tests` and `Assets/Plugins` into its `Assets` folder, or
    create the project in the repository folder itself (the `.gitignore` already skips
    `Library/`, `Temp/` and the rest of Unity's generated files).
-3. Open an empty scene, add an empty GameObject and give it the `GameRunner` component.
+3. Open an empty scene. `Bootstrap` adds the `GameRunner` when Play starts (a scene that
+   already has one keeps it).
 4. Press Play. Set the Game view to a portrait size, such as 1080x1920.
 
-To play it on an Android phone or the emulator, see `ANDROID.md`.
+To play it on an Android phone or the emulator, see `ANDROID.md`; for APK and iOS builds made
+on GitHub without a local Unity, see `BUILDS.md`.
 
 Tap a front crate to open it. Baskets and wins pay coins, all on the win (the HUD shows the
 coins held as "+N la final"; a retry drops them); the HUD buttons are the three
