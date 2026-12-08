@@ -177,6 +177,14 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   (depth up to 3), hidden crates only behind the front one, sleepy crates only in front
   and never on two neighbors. Baskets follow the order crates are met, displaced by a
   "spread" knob, and are dealt round-robin, so one crate's three baskets sit side by side.
+- Patterns (`LevelPatterns`): from level 21, the normal levels at x2, x3, x8 and x9 of each
+  block take a pattern, in an order that rotates every block; the others stay plain. Fog:
+  every crate behind the front is hidden. Sleepers: as many sleepy front crates as the rules
+  allow. Tight belt: one belt place less, but nothing hidden or sleepy and the baskets in the
+  order crates are met. Spikes and relief stay plain, so their calibration holds, and a
+  patterned level is picked into its tier's band like any other. A buried color (one crate
+  at the back of a column, its baskets early) was tried and dropped: the casual bot does not
+  dig for it, so its win rate stayed at 0.4–0.75 even with a bigger belt.
 - Bot (`LevelBot`): plays like a casual player (sees front crates and active baskets,
   35% random taps, no boosters). For each generated level the catalog tries up to 24
   seeds and keeps the first whose win rate over 50 games lands in the middle half of the
