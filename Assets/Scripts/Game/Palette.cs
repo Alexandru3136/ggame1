@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CatConveyor.Core;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace CatConveyor.Game
 {
@@ -24,6 +25,39 @@ namespace CatConveyor.Game
             var material = new Material(shader) { color = color };
             Cache[color] = material;
             return material;
+        }
+
+        private static readonly Dictionary<Color, Material> GlossyCache = new Dictionary<Color, Material>();
+        private static Material outline;
+        private static bool outlineTried;
+
+        /// <summary>A shinier copy of <see cref="Material"/>, for the cat balls.</summary>
+        public static Material Glossy(Color color)
+        {
+            if (GlossyCache.TryGetValue(color, out var cached)) return cached;
+            var material = new Material(Material(color));
+            material.SetFloat("_Smoothness", .85f); // URP Lit
+            material.SetFloat("_Glossiness", .85f); // Standard
+            GlossyCache[color] = material;
+            return material;
+        }
+
+        /// <summary>
+        /// The balls' dark outline: an unlit shell drawn from the inside (front faces culled). Null
+        /// without URP, whose Unlit shader is the one that can cull front faces.
+        /// </summary>
+        public static Material Outline
+        {
+            get
+            {
+                if (outlineTried) return outline;
+                outlineTried = true;
+                var shader = Shader.Find("Universal Render Pipeline/Unlit");
+                if (shader == null) return null;
+                outline = new Material(shader) { color = new Color(.106f, .071f, .22f) };
+                outline.SetFloat("_Cull", (float)CullMode.Front);
+                return outline;
+            }
         }
 
         public static Color Dim(Color color, float amount) => Color.Lerp(color, Color.black, amount);
