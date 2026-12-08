@@ -6,31 +6,27 @@ namespace CatConveyor.Core
 {
     public readonly struct CrateSpec
     {
-        public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, bool big = false)
+        public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false)
         {
             Coat = coat;
             Hidden = hidden;
             Sleepy = sleepy;
-            Big = big;
         }
 
         public Coat Coat { get; }
         public bool Hidden { get; }
         public bool Sleepy { get; }
-        public bool Big { get; }
 
-        /// <summary>Parses "R", then "+" (big cats) and "?" (hidden) or "*" (sleepy): "R+", "R?", "R+*".</summary>
+        /// <summary>Parses "R", "R?" (hidden) or "R*" (sleepy).</summary>
         public static CrateSpec Parse(string token)
         {
-            if (string.IsNullOrEmpty(token) || token.Length > 3)
+            if (string.IsNullOrEmpty(token) || token.Length > 2)
                 throw new FormatException($"Invalid crate token '{token}'.");
             var coat = CoatCodes.Parse(token[0]);
-            var modifiers = token.Substring(1);
-            var big = modifiers.StartsWith("+");
-            var rest = big ? modifiers.Substring(1) : modifiers;
-            if (rest != "" && rest != "?" && rest != "*")
+            var modifier = token.Length == 2 ? token[1] : ' ';
+            if (modifier != ' ' && modifier != '?' && modifier != '*')
                 throw new FormatException($"Invalid crate modifier in '{token}'.");
-            return new CrateSpec(coat, rest == "?", rest == "*", big);
+            return new CrateSpec(coat, modifier == '?', modifier == '*');
         }
     }
 
