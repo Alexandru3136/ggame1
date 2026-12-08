@@ -36,6 +36,6 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
 
 - It runs on every push to `main`. To run it on any branch: *Actions > Builds > Run workflow*.
 - A run takes about 20–40 minutes; the Unity `Library` folder is cached between runs.
-- When it finishes, the run page lists the artifacts: **Android** (`Android.tgz`, with the APK
-  inside) and **iOS** (the Xcode project). Unpack the APK and install it as in `ANDROID.md`.
+- When it finishes, the run page lists the artifacts: **CatConveyor.apk**, downloaded as the APK
+  itself, to install as in `ANDROID.md`, and **iOS** (the Xcode project, zipped).
   Artifacts are kept 14 days.
