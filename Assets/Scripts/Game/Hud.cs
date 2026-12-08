@@ -25,13 +25,14 @@ namespace CatConveyor.Game
             GUI.Label(new Rect(w - 160 * u, 12 * u, 150 * u, 30 * u), $"Monede {wallet.Coins}");
             if (pending > 0) GUI.Label(new Rect(w - 160 * u, 40 * u, 150 * u, 30 * u), $"+{pending} la final");
 
-            float bw = (w - 64 * u) / 3, y = 76 * u, h = 44 * u;
-            Offer(new Rect(16 * u, y, bw, h), "+4 locuri", Booster.AddSlots, session, wallet, ads, session.AddSlots);
-            Offer(new Rect(32 * u + bw, y, bw, h), "Magnet", Booster.Magnet, session, wallet, ads, () => session.Magnet() > 0);
-            Offer(new Rect(48 * u + 2 * bw, y, bw, h), "Amestecă", Booster.Shuffle, session, wallet, ads, session.Shuffle);
-            if (GUI.Button(new Rect(16 * u, y + h + 8 * u, bw, h * .8f), "Colecție")) OpenCollection?.Invoke();
-            if (GUI.Button(new Rect(48 * u + 2 * bw, y + h + 8 * u, bw, h * .8f), "Capsule")) OpenCapsules?.Invoke();
-            if (GUI.Button(new Rect(32 * u + bw, y + h + 8 * u, bw, h * .8f), "Setări")) OpenSettings?.Invoke();
+            // Boosters are two lines tall (name, then price), so the price fits on narrow phones.
+            float bw = (w - 64 * u) / 3, y = 76 * u, h = 44 * u, bh = 56 * u;
+            Offer(new Rect(16 * u, y, bw, bh), "+4 locuri", Booster.AddSlots, session, wallet, ads, session.AddSlots);
+            Offer(new Rect(32 * u + bw, y, bw, bh), "Magnet", Booster.Magnet, session, wallet, ads, () => session.Magnet() > 0);
+            Offer(new Rect(48 * u + 2 * bw, y, bw, bh), "Amestecă", Booster.Shuffle, session, wallet, ads, session.Shuffle);
+            if (GUI.Button(new Rect(16 * u, y + bh + 8 * u, bw, h * .8f), "Colecție")) OpenCollection?.Invoke();
+            if (GUI.Button(new Rect(48 * u + 2 * bw, y + bh + 8 * u, bw, h * .8f), "Capsule")) OpenCapsules?.Invoke();
+            if (GUI.Button(new Rect(32 * u + bw, y + bh + 8 * u, bw, h * .8f), "Setări")) OpenSettings?.Invoke();
 
             if (session.Status == GameStatus.Playing) return;
             var panel = new Rect(w / 2f - 160 * u, Screen.height / 2f - 70 * u, 320 * u, 140 * u);
@@ -59,7 +60,7 @@ namespace CatConveyor.Game
             var cost = Economy.Cost(booster);
             var withCoins = wallet.CanAfford(cost);
             GUI.enabled = session.Status == GameStatus.Playing && (withCoins || ads.RewardedReady);
-            var clicked = GUI.Button(rect, $"{label} · {(withCoins ? cost.ToString() : "reclamă")}");
+            var clicked = GUI.Button(rect, $"{label}\n{(withCoins ? $"{cost} monede" : "reclamă")}");
             GUI.enabled = true;
             if (!clicked) return;
             if (withCoins)
