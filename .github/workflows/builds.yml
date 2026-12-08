@@ -58,8 +58,10 @@ jobs:
       - name: Make a Unity project from the scripts
         run: |
           rm -rf Assets/Tests
-          mkdir -p Packages
+          mkdir -p Packages ProjectSettings
           cp ci/unity-manifest.json Packages/manifest.json
+          # Without a version file Unity treats the project as a legacy one and adds its default packages.
+          echo "m_EditorVersion: $UNITY_VERSION" > ProjectSettings/ProjectVersion.txt
       - uses: actions/cache@v4
         with:
           path: Library

@@ -91,5 +91,6 @@ request and on every push to `main`.
 
 - The HUD uses IMGUI, which works with either input backend. On a phone with only the
   new Input System enabled, check that taps still reach it.
-- Materials use URP Lit and fall back to Standard. A player build may strip a shader that
-  is only found by name. For a build, add it to *Always Included Shaders*.
+- Materials use URP Lit (the background URP Unlit) and fall back to Standard (Unlit/Texture).
+  A player build may strip a shader that is only found by name: the CI build keeps them through
+  materials in `Resources` (`CiGraphics`); a build made in the Editor needs the same.

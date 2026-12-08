@@ -1,7 +1,10 @@
 {
     "name": "CatConveyor.EditorTools",
     "rootNamespace": "CatConveyor.EditorTools",
-    "references": [],
+    "references": [
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
     "includePlatforms": [
         "Editor"
     ],

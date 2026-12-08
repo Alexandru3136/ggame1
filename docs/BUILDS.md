@@ -10,8 +10,8 @@
 The repository holds only scripts, so each job first makes a Unity project from them: the
 packages in `ci/unity-manifest.json`, no tests (they run with `dotnet` in CI), and an empty
 scene where `Bootstrap` starts the game. `Assets/Editor/CiBuild.cs` sets the player settings in
-code (name, package name, portrait, IL2CPP). The build uses Unity's built-in render pipeline,
-not URP, so it can look slightly different from a URP project in the Editor.
+code (name, package name, portrait, IL2CPP), and `CiGraphics.cs` makes a URP asset and keeps the
+URP Lit and Unlit shaders, which the game only finds by name, in the build.
 
 ## Set it up once
 
