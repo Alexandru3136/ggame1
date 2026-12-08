@@ -37,6 +37,7 @@ namespace CatConveyor.Game
         private MachineDriver driver;
         private CatalogLevel level;
         private Camera view;
+        private Transform backdrop;
 
         private void Awake()
         {
@@ -45,8 +46,8 @@ namespace CatConveyor.Game
             baskets = Child<BasketView>("Baskets");
             balls = Child<BallView>("Balls");
             view = CameraRig.SetUp();
-            if (FindFirstObjectByType<Light>() == null)
-                new GameObject("Light", typeof(Light)).GetComponent<Light>().type = LightType.Directional;
+            backdrop = Backdrop.SetUp(view);
+            StageLight.SetUp();
             hud.Next += () =>
             {
                 var next = level.Number + 1;
@@ -96,6 +97,7 @@ namespace CatConveyor.Game
         {
             if (driver == null) return;
             CameraRig.Fit(view);
+            Backdrop.Fit(backdrop, view);
             ads.Tick(Time.unscaledDeltaTime);
             if (ads.Showing || screen != null) return; // The game pauses under an ad or a meta screen.
             driver.Advance(Mathf.Min(Time.deltaTime, MaxFrame));
