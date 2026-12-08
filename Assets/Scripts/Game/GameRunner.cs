@@ -6,8 +6,8 @@ using UnityEngine;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// The whole prototype: add this one component to an empty GameObject in an empty scene and
-    /// press Play. It builds the machine from primitives, sets up the camera and light, plays the
+    /// The whole prototype: <see cref="Bootstrap"/> adds this one component to the first scene (or
+    /// the scene already has it). It builds the machine from primitives, sets up the camera and light, plays the
     /// catalog's levels through <see cref="MachineDriver"/>, pays coins for won levels, shows
     /// simulated ads (<see cref="FakeAdService"/>), shows the tutorials, opens the collection, capsule
     /// and settings screens, plays sounds and vibrations, and keeps progress in <see cref="Profile"/>.
