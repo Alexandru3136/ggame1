@@ -5,8 +5,11 @@ namespace CatConveyor.Core
     /// <summary>A sound the game plays; the combo cue climbs a scale with <see cref="SoundCue.Step"/>.</summary>
     public enum Cue { Click, CrateOpen, Drop, Lid, Combo, Win, Lose }
 
-    /// <summary>A vibration, from a light tick to the win pattern.</summary>
-    public enum Haptic { None, Light, Medium, Heavy, Success }
+    /// <summary>
+    /// A vibration, from a light tick to the win pattern. The values are fixed: the iOS plugin
+    /// (Assets/Plugins/iOS/CatHaptics.mm) receives them as numbers.
+    /// </summary>
+    public enum Haptic { None = 0, Light = 1, Medium = 2, Heavy = 3, Success = 4 }
 
     public readonly struct SoundCue
     {

@@ -258,8 +258,10 @@ Designed on purpose, each must work as a 10-second clip:
   click on the belt, drop, basket lid, a combo note climbing a pentatonic scale from combo 2,
   win, loss) and vibrations (crate open, basket, win, loss; none on the frequent landings and
   drops). Until the final audio exists, `SoundSynth` synthesizes placeholder sounds from code.
-  In `Game`, `HapticPlayer` plays Android waveforms (Android 8+, Unity's default buzz before),
-  and both follow the Sound and Vibrations settings.
+  In `Game`, `HapticPlayer` plays Android waveforms (Android 8+, Unity's default buzz before)
+  and, on iOS, the system's light, medium and heavy taps and its success feedback through a
+  small native plugin (`Assets/Plugins/iOS/CatHaptics.mm`); both follow the Sound and
+  Vibrations settings.
 
 ## v0.1 scope (vertical slice)
 

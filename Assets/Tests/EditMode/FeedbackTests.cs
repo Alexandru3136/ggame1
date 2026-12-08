@@ -51,6 +51,14 @@ namespace CatConveyor.Core.Tests
             Assert.Throws<System.ArgumentOutOfRangeException>(() => HapticPattern.Timings(Haptic.None));
         }
 
+        [Test]
+        public void HapticNumbersMatchTheIosPlugin()
+        {
+            // CatHaptics.mm switches on these numbers.
+            Assert.That(new[] { Haptic.None, Haptic.Light, Haptic.Medium, Haptic.Heavy, Haptic.Success }.Select(h => (int)h),
+                Is.EqualTo(new[] { 0, 1, 2, 3, 4 }));
+        }
+
         // Level 12 with a greedy player, keeping every event the session produced.
         private static List<GameEvent> PlayLevel12()
         {
