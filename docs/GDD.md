@@ -13,7 +13,7 @@ from capsules; the equipped breeds appear as the faces printed on the balls.
 Differentiation vs. existing marble sorters:
 - Cat faces with moods (happy, sleepy, grumpy): short-video friendly.
 - Collection of breeds with rarities as the long-term goal and main IAP sink.
-- Special balls instead of generic obstacles.
+- Variety from level design (crate kinds, capacity, buried colors), not from new ball shapes.
 - Cascading combos when a new basket rises.
 
 Why balls: a sphere with a printed face looks polished without character modeling,
@@ -84,17 +84,17 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 - Production: real-time 3D in Unity, one sphere mesh, materials swapped per breed and
   mood, fixed camera tilted about 72 degrees.
 
-## Special balls and obstacles
+## Crate kinds
 
 | Name | Rule | Introduced at level |
 |---|---|---|
 | Hidden crate | Color is revealed when the crate reaches the front. | 6 |
 | Sleepy crate | Not tappable until an adjacent front crate is opened. | 12 |
-| Kitten ball | Drops only after its mother (same color, marked) is in a basket. | 40 |
-| Rainbow ball | Matches any basket. Reward, not an obstacle. | 50 |
-| Locked crate + key | A key ball must be dropped to unlock the crate. | 70 |
 
-Each new element gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
+Every ball follows the same rules: there are no special ball shapes. Difficulty and variety
+come from how the generator builds levels (see Level design).
+
+Each crate kind gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
 on the first crate to tap on level 1, then a short panel with an arrow the first time a level
 has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. In code:
 `Tutorials` in `Core`; `TutorialFlow` and `TutorialView` in `Game`.
@@ -217,10 +217,9 @@ listed top (active) first, one token per basket.
 Designed on purpose, each must work as a 10-second clip:
 1. Cascading combo across all 4 baskets.
 2. Belt one slot from full, saved at the last moment.
-3. A new special ball introduced (one clip per element).
-4. Grumpy faces on a jammed belt.
-5. A legendary capsule pull.
-6. Several crates poured into the funnel at once.
+3. Grumpy faces on a jammed belt.
+4. A legendary capsule pull.
+5. Several crates poured into the funnel at once.
 
 ## Tech
 
