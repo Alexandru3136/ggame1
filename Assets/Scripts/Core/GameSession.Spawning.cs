@@ -19,28 +19,49 @@ namespace CatConveyor.Core
         public bool AutoSpawn { get; set; } = true;
 
         /// <summary>
-        /// Puts one waiting cat into a free slot under the neck. Returns false, changing nothing, if
-        /// the level is over, the cat is not waiting, the slot is not under the neck or is taken, or
-        /// the belt is at capacity.
+        /// Puts one waiting cat into the belt with its head on a slot under the neck; a big cat also
+        /// needs the slot behind, under the neck and free. Returns false, changing nothing, if the
+        /// level is over, the cat is not waiting, it does not fit there, or it would pass capacity.
         /// </summary>
         public bool SpawnWaiting(int catId, int entrySlot)
         {
-            if (Status != GameStatus.Playing || !Layout.EntrySlots.Contains(entrySlot)) return false;
-            if (Belt[entrySlot] != null || Belt.Count >= Capacity) return false;
+            if (Status != GameStatus.Playing) return false;
             var index = pending.FindIndex(cat => cat.Id == catId);
-            if (index < 0) return false;
+            if (index < 0 || !Fits(pending[index], entrySlot)) return false;
             Spawn(index, entrySlot);
             return true;
         }
 
-        // Fills every free slot under the neck, in the layout's order, while the belt is below capacity.
+        /// <summary>True if <paramref name="cat"/> can enter with its head on <paramref name="entrySlot"/> now.</summary>
+        public bool Fits(Cat cat, int entrySlot)
+        {
+            if (!Layout.EntrySlots.Contains(entrySlot) || Belt[entrySlot] != null || Belt.Count + cat.Slots > Capacity) return false;
+            if (!cat.Big) return true;
+            var tail = Belt.Behind(entrySlot);
+            return Layout.EntrySlots.Contains(tail) && Belt[tail] == null;
+        }
+
+        // No waiting cat can enter, however the belt turns: the belt is at capacity, or the cats
+        // that could come next (the oldest one with auto spawn, any one with the funnel) are big
+        // and only one place is left.
+        private bool BeltFull
+        {
+            get
+            {
+                var next = pending.Count == 0 ? 1 : AutoSpawn ? pending[0].Slots : pending.Min(cat => cat.Slots);
+                return Belt.Count + next > Capacity;
+            }
+        }
+
+        // Fills the free slots under the neck, in the layout's order, oldest cat first; a big cat
+        // that does not fit yet keeps the others waiting behind it, as in the funnel.
         private void TrySpawn()
         {
             if (!AutoSpawn) return;
             foreach (var entry in Layout.EntrySlots)
             {
-                if (pending.Count == 0 || Belt.Count >= Capacity) return;
-                if (Belt[entry] == null) Spawn(0, entry);
+                if (pending.Count == 0) return;
+                if (Fits(pending[0], entry)) Spawn(0, entry);
             }
         }
 

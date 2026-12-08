@@ -66,7 +66,7 @@ namespace CatConveyor.Core
             if (front.Sleepy) return TapResult.Sleeping;
 
             crates[column].RemoveAt(crates[column].Count - 1);
-            for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.Coat));
+            for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.Coat, front.IsBigCat(i)));
             events.Add(new GameEvent(GameEventType.CrateOpened, column));
 
             foreach (var neighbor in new[] { column - 1, column + 1 })
@@ -100,7 +100,7 @@ namespace CatConveyor.Core
             ClearFullBaskets();
             TrySpawn();
             // Counts only full-belt ticks: the level is lost after a whole rotation at capacity with no drop.
-            TicksWithoutDrop = dropped || Belt.Count < Capacity ? 0 : TicksWithoutDrop + 1;
+            TicksWithoutDrop = dropped || !BeltFull ? 0 : TicksWithoutDrop + 1;
             CheckEnd();
         }
 
@@ -149,7 +149,7 @@ namespace CatConveyor.Core
             }
         }
 
-        // Lost when the belt is at capacity and a full rotation passed without any cat dropping.
+        // Lost when the belt is full and a full rotation passed without any cat dropping.
         private void CheckEnd()
         {
             if (baskets.All(column => column.Count == 0))
@@ -157,7 +157,7 @@ namespace CatConveyor.Core
                 Status = GameStatus.Won;
                 events.Add(new GameEvent(GameEventType.Won));
             }
-            else if (Belt.Count >= Capacity && TicksWithoutDrop >= Belt.SlotCount)
+            else if (BeltFull && TicksWithoutDrop >= Belt.SlotCount)
             {
                 Status = GameStatus.Lost;
                 events.Add(new GameEvent(GameEventType.Lost));
