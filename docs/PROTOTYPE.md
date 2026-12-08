@@ -12,6 +12,8 @@ catalog through the same rules and funnel physics the tests use.
 3. Open an empty scene, add an empty GameObject and give it the `GameRunner` component.
 4. Press Play. Set the Game view to a portrait size, such as 1080x1920.
 
+To play it on an Android phone or the emulator, see `ANDROID.md`.
+
 Tap a front crate to open it. Baskets and wins pay coins, all on the win (the HUD shows the
 coins held as "+N la final"; a retry drops them); the HUD buttons are the three
 boosters, bought with coins, or with a rewarded ad when the coins are short. After a loss you
