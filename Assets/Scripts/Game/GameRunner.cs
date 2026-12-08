@@ -24,7 +24,7 @@ namespace CatConveyor.Game
         private readonly SettingsScreen settingsScreen = new SettingsScreen();
         private FeedbackPlayer feedback;
         private TutorialFlow tutorials;
-        private IAnalytics analytics;
+        private AnalyticsConsent analytics;
         private int continues;
         private LevelPurse purse; // Basket coins held until the level is won.
         private float idle; // Seconds since the player's last tap, for sleepy faces.
@@ -55,7 +55,8 @@ namespace CatConveyor.Game
             };
             hud.Retry += () => Load(level.Number);
             hud.BasketsMoved += () => baskets.Rebuild(driver.Session); // Shuffle sends no event.
-            analytics = new LocalAnalytics();
+            profile = Profile.Load();
+            analytics = new AnalyticsConsent(profile);
             ads.Shown += placement => analytics.Log(Analytics.AdShown(Ads.Name(placement)));
             hud.BoosterUsed += booster =>
             {
@@ -67,19 +68,22 @@ namespace CatConveyor.Game
             hud.OpenCapsules += () => screen = () => capsuleScreen.Draw(profile, ads, faces);
             hud.OpenSettings += () => screen = () => settingsScreen.Draw(profile);
             collectionScreen.Equipped += Persist;
-            settingsScreen.Changed += Persist;
+            settingsScreen.Changed += () => { Persist(); analytics.Refresh(); };
             feedback = new FeedbackPlayer(gameObject);
             capsuleScreen.Opened += result =>
             {
                 analytics.Log(Analytics.CapsuleOpened(result));
                 Persist();
             };
-            profile = Profile.Load();
             tutorials = new TutorialFlow(profile, view);
             balls.FaceOf = (coat, mood) => faces.Of(profile.Collection.EquippedOn(coat), mood);
         }
 
-        private void Start() => Load(profile.Reached);
+        private void Start()
+        {
+            Load(profile.Reached);
+            screen = analytics.Before(screen); // Consent is asked once, before the level's tutorial.
+        }
 
         private void OnApplicationPause(bool paused)
         {

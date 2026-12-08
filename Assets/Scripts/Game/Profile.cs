@@ -15,6 +15,8 @@ namespace CatConveyor.Game
         public bool Haptics { get; set; }
         public string FreeCapsuleDay { get; set; }
         public HashSet<Tutorial> SeenTutorials { get; private set; }
+        /// <summary>Whether the player agreed to send analytics; null until asked.</summary>
+        public bool? AnalyticsConsent { get; set; }
 
         public bool FreeCapsuleToday => AdRules.FreeCapsuleAvailable(FreeCapsuleDay, DateTime.Now);
 
@@ -30,9 +32,10 @@ namespace CatConveyor.Game
                 Haptics = save.Haptics,
                 FreeCapsuleDay = save.FreeCapsuleDay,
                 SeenTutorials = Tutorials.Parse(save.Tutorials),
+                AnalyticsConsent = save.AnalyticsConsent,
             };
         }
 
-        public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials));
+        public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials, AnalyticsConsent));
     }
 }
