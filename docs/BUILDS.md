@@ -27,14 +27,15 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
 
    Secrets are never shown in logs and are not given to pull requests from forks. Without them
    the workflow skips its builds with a notice instead of failing.
-3. `UNITY_VERSION` in the workflow is `6000.0.86f1`, the newest Unity 6 LTS with GameCI
-   images for both Android and iOS. A newer one must have both images on Docker Hub
-   (`unityci/editor`, tags `ubuntu-<version>-android-3` and `-ios-3`).
+3. `UNITY_VERSION` in the workflow is `6000.3.28f1` (Unity 6.3 LTS). Another one must have
+   both GameCI images on Docker Hub (`unityci/editor`, tags `ubuntu-<version>-android-3` and
+   `-ios-3`), and must not be an Extended LTS build (such as late `6000.0` ones): those need
+   an Industry or Enterprise license, so a Personal license fails to activate.
 
 ## Run it and get the builds
 
 - It runs on every push to `main`. To run it on any branch: *Actions > Builds > Run workflow*.
 - A run takes about 20–40 minutes; the Unity `Library` folder is cached between runs.
-- When it finishes, the run page lists the artifacts: **Android** (`Android.tgz`, with the APK
-  inside) and **iOS** (the Xcode project). Unpack the APK and install it as in `ANDROID.md`.
+- When it finishes, the run page lists the artifacts: **CatConveyor.apk**, downloaded as the APK
+  itself, to install as in `ANDROID.md`, and **iOS** (the Xcode project, zipped).
   Artifacts are kept 14 days.

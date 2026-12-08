@@ -18,8 +18,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The newest Unity 6 LTS with GameCI Android and iOS images (unityci/editor on Docker Hub).
-  UNITY_VERSION: 6000.0.86f1
+  # Unity 6.3 LTS, with GameCI Android and iOS images (unityci/editor on Docker Hub). Not 6000.0:
+  # its newer builds are Extended LTS, which a Personal license cannot activate.
+  UNITY_VERSION: 6000.3.28f1
 
 jobs:
   license:
@@ -75,13 +76,24 @@ jobs:
           buildMethod: ${{ matrix.method }}
           buildName: CatConveyor
           androidExportType: androidPackage
+          # Making the project removes the tests and adds Packages/; the version check sees that as dirty.
+          allowDirtyBuild: true
       # The Xcode project keeps executable scripts, which an artifact alone would lose.
-      - name: Pack the build
-        run: sudo tar -czf ${{ matrix.platform }}.tgz -C build/${{ matrix.platform }} .
-      - uses: actions/upload-artifact@v4
+      - name: Pack the Xcode project
+        if: matrix.platform == 'iOS'
+        run: sudo tar -czf iOS.tgz -C build/iOS .
+      - if: matrix.platform == 'iOS'
+        uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.platform }}
-          path: ${{ matrix.platform }}.tgz
+          name: iOS
+          path: iOS.tgz
+          retention-days: 14
+      # Not zipped, so the download is the APK itself, named CatConveyor.apk.
+      - if: matrix.platform == 'Android'
+        uses: actions/upload-artifact@v7
+        with:
+          path: build/Android/CatConveyor.apk
+          archive: false
           retention-days: 14
 
   xcode:
