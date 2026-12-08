@@ -6,7 +6,7 @@ catalog through the same rules and funnel physics the tests use.
 ## Run it
 
 1. In Unity Hub, create a Unity 6 LTS project from the **3D (URP)** template.
-2. Copy this repository's `Assets/Scripts` and `Assets/Tests` into its `Assets` folder, or
+2. Copy this repository's `Assets/Scripts`, `Assets/Tests` and `Assets/Plugins` into its `Assets` folder, or
    create the project in the repository folder itself (the `.gitignore` already skips
    `Library/`, `Temp/` and the rest of Unity's generated files).
 3. Open an empty scene, add an empty GameObject and give it the `GameRunner` component.
@@ -36,7 +36,7 @@ are placeholders drawn from code (`FaceArt`), shown as a sticker turned toward t
 Faces change mood (`Moods`): happy in baskets and on a win, grumpy after a whole lap or on a
 nearly full belt, sleepy after 6 seconds without a tap.
 
-Events make sounds and, on Android, vibrations. The sounds are placeholders synthesized from
+Events make sounds and, on Android and iOS, vibrations. The sounds are placeholders synthesized from
 code (`SoundSynth`), with no audio files. **Setări** (between Colecție and Capsule) turns
 sound and vibrations on or off; both are saved. Vibrations do nothing in the Editor.
 
