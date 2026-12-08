@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Colors of the prototype (the mockup's vivid shells) and a cached material per color.</summary>
+    /// <summary>Colors of the prototype (shells from <see cref="CoatColors"/>) and a cached material per color.</summary>
     public static class Palette
     {
         public static readonly Color Machine = Hex(0x3a3f52), Floor = Hex(0x454b63), Belt = Hex(0x24283a);
@@ -13,17 +13,7 @@ namespace CatConveyor.Game
         private static readonly Dictionary<Color, Material> Cache = new Dictionary<Color, Material>();
         private static Shader shader;
 
-        public static Color Of(Coat coat)
-        {
-            switch (coat)
-            {
-                case Coat.Red: return Hex(0xff3b4e);
-                case Coat.Blue: return Hex(0x2f7bff);
-                case Coat.Green: return Hex(0x22c55e);
-                case Coat.Yellow: return Hex(0xffc81f);
-                default: return Hex(0xa052ff);
-            }
-        }
+        public static Color Of(Coat coat) => Hex(CoatColors.Rgb(coat));
 
         /// <summary>One shared material per color: URP Lit when the project uses URP, else Standard.</summary>
         public static Material Material(Color color)
