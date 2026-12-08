@@ -32,3 +32,7 @@ crashlytics-build.properties
 tools/**/bin/
 tools/**/obj/
 TestResults/
+
+# GameAnalytics settings hold the game's secret key; the repository is public
+/[Aa]ssets/[Rr]esources/GameAnalytics/
+/[Aa]ssets/[Rr]esources/GameAnalytics.meta

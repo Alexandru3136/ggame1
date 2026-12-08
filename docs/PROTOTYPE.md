@@ -45,9 +45,27 @@ sound and vibrations on or off; both are saved. Vibrations do nothing in the Edi
 | `CatConveyor.Core` | no | Rules, level generator, difficulty bot, catalog |
 | `CatConveyor.Machine` | no | Machine geometry, funnel physics, `MachineDriver` (rules + funnel on one clock) |
 | `CatConveyor.Game` | yes | Views built from primitives, IMGUI HUD, `GameRunner` |
+| `CatConveyor.Integrations` | yes | Third-party SDKs; compiled only when the SDK is installed (`GameAnalyticsService`) |
 
 `MachineTests` checks that Core's belt layout matches the machine geometry, and plays levels
 1–200 through the funnel without Unity (`FunnelPlayer`, up to 3 tries per level).
+
+## GameAnalytics (optional)
+
+Without the SDK the game runs as before and keeps analytics only in the local log. To send
+them to GameAnalytics:
+
+1. Create a free account at gameanalytics.com and add a game for Android.
+2. Install the SDK as a package, package name `com.gameanalytics.sdk`, from OpenUPM
+   (`openupm add com.gameanalytics.sdk`, or add the OpenUPM scoped registry in
+   *Project Settings > Package Manager*). The package sets the `GAMEANALYTICS` define that
+   compiles `CatConveyor.Integrations`. If you import the `.unitypackage` instead, add
+   `GAMEANALYTICS` to *Player > Scripting Define Symbols* yourself.
+3. In *Window > GameAnalytics > Select Settings*, sign in and pick the game for Android.
+   The keys are saved in `Assets/Resources/GameAnalytics/`, which `.gitignore` skips: this
+   repository is public, so the keys must never be committed.
+4. The GameAnalytics object does not need to be in the scene: `GameAnalyticsService` creates
+   it and starts the SDK only after the player agrees on the first-launch screen.
 
 ## Checks outside Unity
 
@@ -63,6 +81,9 @@ CI (`.github/workflows/ci.yml`) runs all three, the audit in `quick` mode, on ev
 request and on every push to `main`.
 
 ## Known limits
+
+- `GameAnalyticsService` is compiled here only against a copy of the SDK's signatures; the
+  real SDK is checked in the Editor.
 
 - The HUD uses IMGUI, which works with either input backend. On a phone with only the
   new Input System enabled, check that taps still reach it.
