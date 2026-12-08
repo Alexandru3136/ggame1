@@ -4,7 +4,6 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace CatConveyor.EditorTools
 {
@@ -44,8 +43,7 @@ namespace CatConveyor.EditorTools
             PlayerSettings.productName = ProductName;
             PlayerSettings.SetApplicationIdentifier(target, ApplicationId);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
-            // Palette falls back to Standard without URP; materials made in code only find it when included.
-            AlwaysInclude(Shader.Find("Standard"));
+            CiGraphics.UseUrp();
         }
 
         private static void Build(BuildTarget target)
@@ -63,20 +61,6 @@ namespace CatConveyor.EditorTools
             var summary = report.summary;
             Debug.Log($"CiBuild {target}: {summary.result}, {summary.totalErrors} errors, {summary.totalSize} bytes at {summary.outputPath}");
             if (summary.result != BuildResult.Succeeded) throw new Exception($"CiBuild {target} failed: {summary.result}");
-        }
-
-        private static void AlwaysInclude(Shader shader)
-        {
-            if (shader == null) return;
-            var settings = AssetDatabase.LoadAssetAtPath<GraphicsSettings>("ProjectSettings/GraphicsSettings.asset");
-            var serialized = new SerializedObject(settings);
-            var list = serialized.FindProperty("m_AlwaysIncludedShaders");
-            for (var i = 0; i < list.arraySize; i++)
-                if (list.GetArrayElementAtIndex(i).objectReferenceValue == shader) return;
-            list.InsertArrayElementAtIndex(list.arraySize);
-            list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = shader;
-            serialized.ApplyModifiedProperties();
-            AssetDatabase.SaveAssets();
         }
 
         private static string Argument(string name)
