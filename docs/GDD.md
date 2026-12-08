@@ -69,7 +69,7 @@ waiting. Headless play (tests, the difficulty bot) keeps `AutoSpawn`: oldest bal
 
 Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 - Clearcoat spheres in five vivid, color-blind-safe gameplay colors (red, blue, green,
-  yellow, purple) with two small ears in the shell color. The cat face is a round sticker
+  yellow, purple; in code: `CoatColors` in `Core`) with two small ears in the shell color. The cat face is a round sticker
   printed on the shell with a white rim; one texture per breed, color and mood.
 - A thin dark outline around every ball keeps it readable on the belt and in baskets.
 - Face art is icon-like (big eyes, few details) so it stays readable at phone size.
@@ -274,7 +274,7 @@ Out of scope for v0.1: real ads, IAP, cloud save, events, lives.
 | Check | How | Pass |
 |---|---|---|
 | Readability | Screenshot at real phone size, viewed at 40 cm | Every color recognized within 1 s |
-| Color blindness | Deuteranopia and protanopia simulation | No pair of colors confused |
+| Color blindness | Deuteranopia and protanopia simulation; automated in `ColorBlindnessTests` (Machado 2009 simulation, CIEDE2000) | No pair of colors confused: every pair at least 20 apart |
 | 3-second test | Someone new looks at the screen | Knows what to tap |
 | Performance | Low-end Android, 3 GB RAM | Stable 60 fps |
 | First minute | 5 people play, nobody helps | Nobody asks what to do |
