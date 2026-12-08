@@ -1,0 +1,102 @@
+# Builds the game with Unity (GameCI): an Android APK, and an iOS simulator build compiled by
+# Xcode on a macOS runner. The repository holds only scripts, so each job first makes a Unity
+# project from them (ci/unity-manifest.json); CiBuild sets the player settings in code. Slow
+# (20-40 min), so it runs on demand and on main, not on every pull request. Needs the
+# UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD secrets (docs/BUILDS.md); without them it skips.
+name: Builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: builds-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The newest Unity 6 LTS with GameCI Android and iOS images (unityci/editor on Docker Hub).
+  UNITY_VERSION: 6000.0.86f1
+
+jobs:
+  license:
+    name: Unity license
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
+          else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice::No UNITY_LICENSE secret: builds skipped (see docs/BUILDS.md)."; fi
+
+  build:
+    name: Unity build (${{ matrix.platform }})
+    needs: license
+    if: needs.license.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Android
+            method: CatConveyor.EditorTools.CiBuild.Android
+          - platform: iOS
+            method: CatConveyor.EditorTools.CiBuild.IosSimulator
+    steps:
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          large-packages: false
+      - uses: actions/checkout@v4
+      - name: Make a Unity project from the scripts
+        run: |
+          rm -rf Assets/Tests
+          mkdir -p Packages
+          cp ci/unity-manifest.json Packages/manifest.json
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ matrix.platform }}-${{ hashFiles('Assets/**', 'ci/unity-manifest.json') }}
+          restore-keys: Library-${{ matrix.platform }}-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: ${{ env.UNITY_VERSION }}
+          targetPlatform: ${{ matrix.platform }}
+          buildMethod: ${{ matrix.method }}
+          buildName: CatConveyor
+          androidExportType: androidPackage
+      # The Xcode project keeps executable scripts, which an artifact alone would lose.
+      - name: Pack the build
+        run: sudo tar -czf ${{ matrix.platform }}.tgz -C build/${{ matrix.platform }} .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: ${{ matrix.platform }}.tgz
+          retention-days: 14
+
+  xcode:
+    name: Xcode build for the iOS simulator
+    needs: build
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: iOS
+      - name: Unpack the Xcode project
+        run: mkdir xcode && tar -xzf iOS.tgz -C xcode
+      - name: Build without signing
+        run: |
+          xcodebuild -project xcode/CatConveyor/Unity-iPhone.xcodeproj -scheme Unity-iPhone \
+            -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
