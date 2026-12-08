@@ -35,7 +35,8 @@ Top to bottom, as in the mockup:
    roll down and settle in the neck (light physics, no fixed queue order).
 4. **Belt:** a stadium-shaped loop with 26 round pockets. The neck ends on three entry
    slots; a ball at the bottom of the neck drops into the free pocket below it. On the belt
-   and in baskets the balls are larger and show the cat face.
+   and in baskets the balls are larger; they show the cat face there and in open crates
+   (asleep in a sleepy crate), not in the funnel.
 5. **Baskets:** four columns of stacked baskets under the belt, each basket a bar with
    3 holes; three baskets per column are visible. A matching ball drops from the belt into
    the active (top) basket; when it fills, it leaves and the stack rises.
