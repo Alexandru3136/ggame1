@@ -5,7 +5,7 @@ namespace CatConveyor.Core
 {
     /// <summary>
     /// Compact one-line level format: columns split by '|', tokens by spaces.
-    /// Crates "B P R|R? Y? B" (each column back to front), baskets "R P B|B Y" (each column active first).
+    /// Crates "B P R|R? Y+ B" (each column back to front; "?" hidden, "*" sleepy, "+" big cats), baskets "R P B|B Y" (each column active first).
     /// </summary>
     public static class LevelText
     {
@@ -19,7 +19,7 @@ namespace CatConveyor.Core
             string.Join("|", level.Baskets.Select(col => string.Join(" ", col.Select(c => CoatCodes.ToCode(c).ToString()))));
 
         private static string FormatCrate(CrateSpec spec) =>
-            CoatCodes.ToCode(spec.Coat) + (spec.Hidden ? "?" : spec.Sleepy ? "*" : "");
+            CoatCodes.ToCode(spec.Coat) + (spec.Big ? "+" : "") + (spec.Hidden ? "?" : spec.Sleepy ? "*" : "");
 
         private static string[][] Split(string text) =>
             text.Split('|').Select(col => col.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)).ToArray();
