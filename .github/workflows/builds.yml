@@ -18,8 +18,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The newest Unity 6 LTS with GameCI Android and iOS images (unityci/editor on Docker Hub).
-  UNITY_VERSION: 6000.0.86f1
+  # Unity 6.3 LTS, with GameCI Android and iOS images (unityci/editor on Docker Hub). Not 6000.0:
+  # its newer builds are Extended LTS, which a Personal license cannot activate.
+  UNITY_VERSION: 6000.3.28f1
 
 jobs:
   license:
