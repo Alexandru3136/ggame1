@@ -101,7 +101,8 @@ jobs:
   xcode:
     name: Xcode build for the iOS simulator
     needs: build
-    runs-on: macos-latest
+    # Intel: free arm64 macOS runners are often short, and a job unassigned for 15 minutes is cancelled.
+    runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
       - uses: actions/download-artifact@v4
