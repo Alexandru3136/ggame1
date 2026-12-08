@@ -50,7 +50,7 @@ namespace CatConveyor.Core
             if (Status != GameStatus.Playing) return false;
             var counts = new Dictionary<Coat, int>();
             for (var slot = 0; slot < Belt.SlotCount; slot++)
-                if (Belt[slot] != null && !Belt.IsTail(slot)) Increment(counts, Belt[slot].Coat);
+                if (Belt[slot] != null) Increment(counts, Belt[slot].Coat);
             foreach (var cat in pending) Increment(counts, cat.Coat);
 
             var changed = false;

@@ -90,7 +90,7 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 |---|---|---|
 | Hidden crate | Color is revealed when the crate reaches the front. | 6 |
 | Sleepy crate | Not tappable until an adjacent front crate is opened. | 12 |
-| Big ball | Occupies 2 belt slots, fills 1 basket place. A big crate (token "R+") holds 3 big cats among its 9 (every third). Enters only with both slots free under the neck. | 25 |
+| Big ball | Occupies 2 belt slots. | 25 |
 | Kitten ball | Drops only after its mother (same color, marked) is in a basket. | 40 |
 | Rainbow ball | Matches any basket. Reward, not an obstacle. | 50 |
 | Locked crate + key | A key ball must be dropped to unlock the crate. | 70 |
