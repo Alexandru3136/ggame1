@@ -75,6 +75,8 @@ jobs:
           buildMethod: ${{ matrix.method }}
           buildName: CatConveyor
           androidExportType: androidPackage
+          # Making the project removes the tests and adds Packages/; the version check sees that as dirty.
+          allowDirtyBuild: true
       # The Xcode project keeps executable scripts, which an artifact alone would lose.
       - name: Pack the build
         run: sudo tar -czf ${{ matrix.platform }}.tgz -C build/${{ matrix.platform }} .
