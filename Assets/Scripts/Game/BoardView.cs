@@ -1,3 +1,4 @@
+using System;
 using CatConveyor.Core;
 using UnityEngine;
 using static CatConveyor.Game.Shapes;
@@ -11,10 +12,16 @@ namespace CatConveyor.Game
         public int Column;
     }
 
-    /// <summary>The crate grid, rebuilt from the session whenever a crate changes.</summary>
+    /// <summary>
+    /// The crate grid, rebuilt from the session whenever a crate changes. Open crates show their nine
+    /// cats as <see cref="CatBall"/>s, asleep in a sleepy crate.
+    /// </summary>
     public sealed class BoardView : MonoBehaviour
     {
         private const float Width = 1.1f, Height = .3f, Depth = .92f, Grid = .3f, CatScale = .27f;
+
+        /// <summary>The face sprite printed on balls of a color, in a mood; no faces while unset.</summary>
+        public Func<Coat, Mood, Sprite> FaceOf { get; set; }
 
         /// <summary>The top middle of crate <paramref name="index"/> in a column, in world space.</summary>
         public static Vector3 CrateTop(GameSession session, int column, int index) =>
@@ -40,11 +47,18 @@ namespace CatConveyor.Game
             if (front) box.AddComponent<CrateColumn>().Column = column;
             if (hidden) return;
             var cat = crate.Sleepy ? Palette.Dim(Palette.Of(crate.Coat), .4f) : Palette.Of(crate.Coat);
+            var face = FaceOf?.Invoke(crate.Coat, crate.Sleepy ? Mood.Sleepy : Mood.Normal);
+            var view = Camera.main;
+            // Balls sit on the board itself, not inside the stretched crate cube, so they stay round.
+            var top = box.transform.localPosition + Vector3.up * (Height / 2 + CatScale / 2);
             for (var i = 0; i < Crate.CatCount; i++)
             {
-                var offset = new Vector3((i % 3 - 1) * Grid / Width, .5f + CatScale / 2 / Height, (i / 3 - 1) * Grid / Depth);
-                var ball = Make(PrimitiveType.Sphere, box.transform, offset, new Vector3(CatScale / Width, CatScale / Height, CatScale / Depth), cat);
+                var ball = CatBall.Make(transform, top + new Vector3((i % 3 - 1) * Grid, 0, (i / 3 - 1) * Grid), CatScale, cat);
                 ball.name = "Cat";
+                if (face == null || view == null) continue;
+                CatBall.Face(ball).sprite = face;
+                CatBall.TurnTo(ball, view);
+                CatBall.Show(ball, true);
             }
         }
     }
