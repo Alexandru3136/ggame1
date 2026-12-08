@@ -14,7 +14,7 @@ namespace CatConveyor.Game
     /// </summary>
     public sealed class GameRunner : MonoBehaviour
     {
-        private const float MaxFrame = .05f, FovPortrait = 26f, DesignAspect = 360f / 740f;
+        private const float MaxFrame = .05f;
 
         private readonly Hud hud = new Hud();
         private readonly FakeAdService ads = new FakeAdService();
@@ -24,7 +24,7 @@ namespace CatConveyor.Game
         private readonly SettingsScreen settingsScreen = new SettingsScreen();
         private FeedbackPlayer feedback;
         private TutorialFlow tutorials;
-        private IAnalytics analytics;
+        private AnalyticsConsent analytics;
         private int continues;
         private LevelPurse purse; // Basket coins held until the level is won.
         private float idle; // Seconds since the player's last tap, for sleepy faces.
@@ -44,7 +44,7 @@ namespace CatConveyor.Game
             board = Child<BoardView>("Crates");
             baskets = Child<BasketView>("Baskets");
             balls = Child<BallView>("Balls");
-            SetUpCamera();
+            view = CameraRig.SetUp();
             if (FindFirstObjectByType<Light>() == null)
                 new GameObject("Light", typeof(Light)).GetComponent<Light>().type = LightType.Directional;
             hud.Next += () =>
@@ -55,7 +55,8 @@ namespace CatConveyor.Game
             };
             hud.Retry += () => Load(level.Number);
             hud.BasketsMoved += () => baskets.Rebuild(driver.Session); // Shuffle sends no event.
-            analytics = new LocalAnalytics();
+            profile = Profile.Load();
+            analytics = new AnalyticsConsent(profile);
             ads.Shown += placement => analytics.Log(Analytics.AdShown(Ads.Name(placement)));
             hud.BoosterUsed += booster =>
             {
@@ -67,19 +68,22 @@ namespace CatConveyor.Game
             hud.OpenCapsules += () => screen = () => capsuleScreen.Draw(profile, ads, faces);
             hud.OpenSettings += () => screen = () => settingsScreen.Draw(profile);
             collectionScreen.Equipped += Persist;
-            settingsScreen.Changed += Persist;
+            settingsScreen.Changed += () => { Persist(); analytics.Refresh(); };
             feedback = new FeedbackPlayer(gameObject);
             capsuleScreen.Opened += result =>
             {
                 analytics.Log(Analytics.CapsuleOpened(result));
                 Persist();
             };
-            profile = Profile.Load();
             tutorials = new TutorialFlow(profile, view);
             balls.FaceOf = (coat, mood) => faces.Of(profile.Collection.EquippedOn(coat), mood);
         }
 
-        private void Start() => Load(profile.Reached);
+        private void Start()
+        {
+            Load(profile.Reached);
+            screen = analytics.Before(screen); // Consent is asked once, before the level's tutorial.
+        }
 
         private void OnApplicationPause(bool paused)
         {
@@ -91,7 +95,7 @@ namespace CatConveyor.Game
         private void Update()
         {
             if (driver == null) return;
-            FitCamera();
+            CameraRig.Fit(view);
             ads.Tick(Time.unscaledDeltaTime);
             if (ads.Showing || screen != null) return; // The game pauses under an ad or a meta screen.
             driver.Advance(Mathf.Min(Time.deltaTime, MaxFrame));
@@ -172,22 +176,6 @@ namespace CatConveyor.Game
         }
 
         private void Persist() => profile?.Save();
-
-        private void SetUpCamera()
-        {
-            view = Camera.main != null ? Camera.main : new GameObject("Camera", typeof(Camera)) { tag = "MainCamera" }.GetComponent<Camera>();
-            view.transform.position = new Vector3(0, 37.57f, -7.46f);
-            view.transform.LookAt(new Vector3(0, 0, 4.75f));
-            view.clearFlags = CameraClearFlags.SolidColor;
-            view.backgroundColor = Palette.Sky;
-        }
-
-        // Keeps the mockup's framing: the whole machine width stays visible on any aspect ratio.
-        private void FitCamera()
-        {
-            var halfWidth = Mathf.Atan(Mathf.Tan(FovPortrait * Mathf.Deg2Rad / 2) * DesignAspect);
-            view.fieldOfView = Mathf.Max(FovPortrait, 2 * Mathf.Atan(Mathf.Tan(halfWidth) / view.aspect) * Mathf.Rad2Deg);
-        }
 
         private T Child<T>(string name) where T : Component
         {

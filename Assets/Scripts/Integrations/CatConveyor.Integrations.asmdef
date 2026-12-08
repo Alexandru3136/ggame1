@@ -1,0 +1,26 @@
+{
+    "name": "CatConveyor.Integrations",
+    "rootNamespace": "CatConveyor.Integrations",
+    "references": [
+        "CatConveyor.Core",
+        "CatConveyor.Game",
+        "GameAnalyticsSDK"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "GAMEANALYTICS"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.gameanalytics.sdk",
+            "expression": "8.0.0",
+            "define": "GAMEANALYTICS"
+        }
+    ],
+    "noEngineReferences": false
+}

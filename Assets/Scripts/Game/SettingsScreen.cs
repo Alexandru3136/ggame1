@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Settings: sound and vibrations on or off, saved with the profile.</summary>
+    /// <summary>Settings: sound, vibrations and analytics on or off, saved with the profile.</summary>
     public sealed class SettingsScreen
     {
         /// <summary>Raised after a setting changed.</summary>
@@ -24,6 +24,13 @@ namespace CatConveyor.Game
             if (GUI.Button(row, profile.Haptics ? "Vibrații: pornite" : "Vibrații: oprite"))
             {
                 profile.Haptics = !profile.Haptics;
+                Changed?.Invoke();
+            }
+            row.y += row.height + 10 * u;
+            var shared = profile.AnalyticsConsent == true;
+            if (GUI.Button(row, shared ? "Statistici de joc: trimise" : "Statistici de joc: netrimise"))
+            {
+                profile.AnalyticsConsent = !shared;
                 Changed?.Invoke();
             }
             return true;

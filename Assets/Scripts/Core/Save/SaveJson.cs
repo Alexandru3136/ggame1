@@ -28,6 +28,7 @@ namespace CatConveyor.Core
                 Pair("haptics", save.Haptics),
                 Pair("free_capsule_day", save.FreeCapsuleDay),
                 Pair("tutorials", save.Tutorials.Cast<object>().ToList()),
+                Pair("analytics_consent", save.AnalyticsConsent),
             });
         }
 
@@ -49,6 +50,7 @@ namespace CatConveyor.Core
             if (root.TryGetValue("free_capsule_day", out var day) && day is string d) save.FreeCapsuleDay = d;
             if (root.TryGetValue("tutorials", out var tutorials) && tutorials is List<object> shown)
                 save.Tutorials = shown.OfType<string>().Distinct().ToList();
+            if (root.TryGetValue("analytics_consent", out var consent) && consent is bool c) save.AnalyticsConsent = c;
             return save;
         }
 

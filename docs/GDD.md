@@ -238,7 +238,13 @@ Designed on purpose, each must work as a 10-second clip:
   in `Core`; until the SDK is chosen, the prototype uses `FakeAdService`, a simulated ad
   with a countdown that can be watched to the end or closed early.
 - Analytics: level start, win, lose, booster used, ad shown, capsule opened, behind
-  `IAnalytics`. In v0.1, `LocalAnalytics` writes them to the console and `analytics.jsonl`.
+  `IAnalytics`. `LocalAnalytics` always writes them to the console and `analytics.jsonl`;
+  GameAnalytics gets them only with the player's consent (asked once on first launch,
+  changed in Settings). Level events become progression events (`level_0012`, for level
+  funnels and D1/D7 retention); the others become design events (`booster:magnet`,
+  `ad:continue`, `capsule:rare`). In code: `GaMapping` and `ConsentGate` in `Core`,
+  `AnalyticsConsent` in `Game`, and `GameAnalyticsService` in `Integrations`, compiled only
+  when the SDK is installed.
 - Save: local JSON (level, coins, owned and equipped breeds, settings, tutorials shown). In code:
   `SaveData` and `SaveJson` (a small JSON reader and writer, no dependency) in `Core`, and
   `SaveStore` in `Game`, which writes `save.json` through a temporary file.
