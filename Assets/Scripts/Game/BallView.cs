@@ -42,7 +42,7 @@ namespace CatConveyor.Game
             var waiting = driver.Session.Waiting.ToDictionary(c => c.Id);
             foreach (var b in driver.Funnel.Balls)
             {
-                var y = BallRadius + .04f + Arc * 4 * b.Flight * (1 - b.Flight) * (b.Flight < 1 ? 1 : 0);
+                var y = BallRadius + MachineView.FloorTop + Arc * 4 * b.Flight * (1 - b.Flight) * (b.Flight < 1 ? 1 : 0);
                 var ball = Get(waiting[b.Id]);
                 ball.transform.localPosition = World(new P2(b.X, b.Z), y);
                 CatBall.Show(ball, false); // Faces show on the belt and in baskets only (GDD).

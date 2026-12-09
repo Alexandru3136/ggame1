@@ -23,6 +23,17 @@ namespace CatConveyor.Game
             return go;
         }
 
+        /// <summary>A shared mesh placed under <paramref name="parent"/>, casting and receiving shadows.</summary>
+        public static GameObject Place(Mesh mesh, Transform parent, Vector3 position, Material material, string name = "Part")
+        {
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            go.GetComponent<MeshRenderer>().sharedMaterial = material;
+            return go;
+        }
+
         private static Mesh cone;
 
         /// <summary>A cone: base circle of radius 1 at y = 0, tip at y = 1, sides only (for the ears).</summary>
