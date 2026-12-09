@@ -75,7 +75,8 @@ namespace CatConveyor.Game
             Set(pendingText, ref lastPending, pending > 0 ? $"+{pending} la final" : "");
             if (lastTier == tier) return;
             lastTier = tier;
-            tierTag.style.display = tier == LevelTier.Normal ? DisplayStyle.None : DisplayStyle.Flex;
+            var tagged = tier == LevelTier.Hard || tier == LevelTier.SuperHard; // Normal and Relief levels have no tag.
+            tierTag.style.display = tagged ? DisplayStyle.Flex : DisplayStyle.None;
             tierText.text = tier == LevelTier.SuperHard ? "Super greu" : "Greu";
             Pill(tierTag, tier == LevelTier.SuperHard ? Violet : Red, 9, 3);
         }
