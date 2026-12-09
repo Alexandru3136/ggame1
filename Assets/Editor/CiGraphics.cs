@@ -32,8 +32,8 @@ namespace CatConveyor.EditorTools
             var renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
             AssetDatabase.CreateAsset(renderer, $"{Folder}/Renderer.asset");
             var pipeline = UniversalRenderPipelineAsset.Create(renderer);
-            pipeline.shadowDistance = 60; // The camera is about 45 units from the far crates.
             pipeline.msaaSampleCount = 4;
+            Shadows(pipeline);
             AssetDatabase.CreateAsset(pipeline, $"{Folder}/Pipeline.asset");
             // The quality levels of a new project name no pipeline of their own, so all use this one.
             GraphicsSettings.defaultRenderPipeline = pipeline;
@@ -45,6 +45,29 @@ namespace CatConveyor.EditorTools
                 AssetDatabase.CreateAsset(new Material(shader), $"{ResourcesFolder}/Ci {Path.GetFileName(name)}.mat");
             }
             AssetDatabase.SaveAssets();
+        }
+
+        // One sharp cascade fitted to the machine, and soft edges: the hard, coarse default gave the
+        // walls and crates jagged shadow edges.
+        private static void Shadows(UniversalRenderPipelineAsset pipeline)
+        {
+            pipeline.shadowDistance = 44; // The camera is about 42 units from the funnel's far corners.
+            pipeline.shadowCascadeCount = 1;
+            pipeline.shadowDepthBias = .5f;
+            pipeline.shadowNormalBias = .4f;
+            // These have no public setter; set the serialized fields.
+            var serialized = new SerializedObject(pipeline);
+            Set(serialized, "m_MainLightShadowmapResolution", p => p.intValue = 2048);
+            Set(serialized, "m_SoftShadowsSupported", p => p.boolValue = true);
+            Set(serialized, "m_SoftShadowQuality", p => p.intValue = 3); // High
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void Set(SerializedObject asset, string name, System.Action<SerializedProperty> set)
+        {
+            var property = asset.FindProperty(name);
+            if (property == null) throw new System.Exception($"CiGraphics: the URP asset has no {name}; update the shadow settings.");
+            set(property);
         }
     }
 }
