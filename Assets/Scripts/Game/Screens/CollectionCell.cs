@@ -1,0 +1,67 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+using static CatConveyor.Game.HudStyle;
+
+namespace CatConveyor.Game
+{
+    /// <summary>
+    /// One cat in the collection grid: its portrait (a dark silhouette while not owned), its name,
+    /// dots for the ball colors it is on, and a ring for the cat being placed or worn.
+    /// </summary>
+    internal sealed class CollectionCell
+    {
+        public readonly Button Root;
+        private readonly VisualElement portrait, dots;
+        private readonly Label name;
+
+        public CollectionCell(float width, Action tapped)
+        {
+            Root = Button(tapped);
+            Root.style.width = width;
+            Root.style.paddingTop = 4;
+            Root.style.paddingBottom = 6;
+            Root.style.justifyContent = Justify.FlexStart;
+            Root.style.backgroundColor = new Color(1, 1, 1, .16f);
+            Radius(Root, 14);
+            portrait = new VisualElement { pickingMode = PickingMode.Ignore };
+            portrait.style.width = portrait.style.height = 62;
+            Root.Add(portrait);
+            name = Text("", BodyFont, 11);
+            name.style.whiteSpace = WhiteSpace.Normal;
+            name.style.height = 26;
+            name.style.paddingLeft = name.style.paddingRight = 2;
+            Root.Add(name);
+            dots = new VisualElement { pickingMode = PickingMode.Ignore };
+            Place(dots, null, 4, 4);
+            dots.style.flexDirection = FlexDirection.Row;
+            Root.Add(dots);
+        }
+
+        /// <summary>Shows the cat: <paramref name="on"/> are the colors it is on; a clear <paramref name="ring"/> draws none.</summary>
+        public void Show(Texture2D picture, string text, bool owned, IEnumerable<Color> on, Color ring)
+        {
+            portrait.style.backgroundImage = picture != null ? new StyleBackground(picture) : new StyleBackground();
+            portrait.style.unityBackgroundImageTintColor = owned ? Color.white : new Color(0, 0, 0, .35f);
+            name.text = text;
+            dots.Clear();
+            foreach (var color in on)
+            {
+                var dot = new VisualElement { pickingMode = PickingMode.Ignore };
+                dot.style.width = dot.style.height = 10;
+                dot.style.marginLeft = 2;
+                dot.style.backgroundColor = color;
+                dot.style.borderTopWidth = dot.style.borderBottomWidth = dot.style.borderLeftWidth = dot.style.borderRightWidth = 1.5f;
+                dot.style.borderTopColor = dot.style.borderBottomColor = dot.style.borderLeftColor = dot.style.borderRightColor = Color.white;
+                Radius(dot, 5);
+                dots.Add(dot);
+            }
+            var s = Root.style;
+            s.borderTopWidth = s.borderLeftWidth = s.borderRightWidth = ring.a > 0 ? 3 : 0;
+            s.borderBottomWidth = 3;
+            s.borderTopColor = s.borderLeftColor = s.borderRightColor = ring;
+            s.borderBottomColor = ring.a > 0 ? ring : new Color(0, 0, 0, .15f);
+        }
+    }
+}

@@ -33,5 +33,8 @@ namespace CatConveyor.Game
         public static string Rarity(Rarity rarity) => new[] { "Comună", "Rară", "Epică", "Legendară" }[(int)rarity];
 
         public static string Color(Coat coat) => new[] { "Roșu", "Albastru", "Verde", "Galben", "Mov" }[(int)coat];
+
+        /// <summary>The color as it reads after "bilele": "bilele roșii".</summary>
+        public static string Balls(Coat coat) => new[] { "roșii", "albastre", "verzi", "galbene", "mov" }[(int)coat];
     }
 }
