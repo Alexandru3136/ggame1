@@ -10,6 +10,7 @@ namespace CatConveyor.Game
     {
         public static readonly Color Machine = Hex(0x3a3f52), Floor = Hex(0x454b63), Belt = Hex(0x24283a);
         public static readonly Color Pocket = Hex(0x161925), Hidden = Hex(0x9aa3c0), Sky = Hex(0x3c62ea);
+        public static readonly Color Rim = Hex(0x2c3042), Tile = Hex(0x5a6180), PocketRim = Hex(0x4a5070);
 
         private static readonly Dictionary<Color, Material> Cache = new Dictionary<Color, Material>();
         private static Shader shader;
@@ -26,6 +27,22 @@ namespace CatConveyor.Game
             Cache[color] = material;
             return material;
         }
+
+        private static readonly Dictionary<(Color, float), Material> ToyCache = new Dictionary<(Color, float), Material>();
+
+        /// <summary>A copy of <see cref="Material"/> with the given smoothness, for the machine's plastic parts.</summary>
+        public static Material Toy(Color color, float smoothness)
+        {
+            if (ToyCache.TryGetValue((color, smoothness), out var cached)) return cached;
+            var material = new Material(Material(color));
+            material.SetFloat("_Smoothness", smoothness); // URP Lit
+            material.SetFloat("_Glossiness", smoothness); // Standard
+            ToyCache[(color, smoothness)] = material;
+            return material;
+        }
+
+        /// <summary>A softer, lighter version of a color, for the baskets.</summary>
+        public static Color Pastel(Color color, float amount = .3f) => Color.Lerp(color, Color.white, amount);
 
         private static readonly Dictionary<Color, Material> GlossyCache = new Dictionary<Color, Material>();
         private static Material outline;

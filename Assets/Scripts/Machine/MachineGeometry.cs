@@ -34,6 +34,24 @@ namespace CatConveyor.Machine
             new[] { -Neck, -2.2f, -Neck, -3.1f }, new[] { -Neck, -3.1f, -3.4f, -4.8f }, new[] { -3.4f, -4.8f, -3.4f, -9f }
         };
 
+        /// <summary>The funnel's floor inside the walls, counter-clockwise.</summary>
+        public static readonly P2[] FunnelFloor = Outline.CounterClockwise(new[]
+        {
+            new P2(-3.4f, -9f), new P2(3.4f, -9f), new P2(3.4f, -4.8f), new P2(Neck, -3.1f),
+            new P2(Neck, -2.2f), new P2(-Neck, -2.2f), new P2(-Neck, -3.1f), new P2(-3.4f, -4.8f)
+        });
+
+        /// <summary>The funnel's thick rim: a U around the floor, open where the neck meets the belt.</summary>
+        public static readonly P2[] FunnelRim = Outline.CounterClockwise(new[]
+        {
+            new P2(-Neck - RimWidth, -2.2f), new P2(-Neck - RimWidth, -2.98f), new P2(-3.4f - RimWidth, -4.66f),
+            new P2(-3.4f - RimWidth, -9f - RimWidth), new P2(3.4f + RimWidth, -9f - RimWidth), new P2(3.4f + RimWidth, -4.66f),
+            new P2(Neck + RimWidth, -2.98f), new P2(Neck + RimWidth, -2.2f), new P2(Neck, -2.2f), new P2(Neck, -3.1f),
+            new P2(3.4f, -4.8f), new P2(3.4f, -9f), new P2(-3.4f, -9f), new P2(-3.4f, -4.8f), new P2(-Neck, -3.1f), new P2(-Neck, -2.2f)
+        });
+
+        public const float RimWidth = .26f;
+
         public static float BeltLength => 2 * BeltStraight + 2 * (float)Math.PI * BeltRadius;
 
         /// <summary>Point at belt position t (slot units, wraps): along the top straight, then clockwise.</summary>
