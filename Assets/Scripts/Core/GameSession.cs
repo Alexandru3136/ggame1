@@ -37,6 +37,8 @@ namespace CatConveyor.Core
 
         public BeltLayout Layout { get; }
         public Belt Belt { get; }
+
+        /// <summary>How many pockets are open: pockets 0 to Capacity - 1 take cats, the rest are locked.</summary>
         public int Capacity { get; private set; }
         public GameStatus Status { get; private set; }
         public int TickCount { get; private set; }
@@ -45,6 +47,9 @@ namespace CatConveyor.Core
         public int PendingCount => pending.Count;
         public int CrateColumnCount => crates.Count;
         public int BasketColumnCount => baskets.Count;
+
+        /// <summary>Whether the pocket now at <paramref name="slot"/> is open; a locked one takes no cat.</summary>
+        public bool IsOpen(int slot) => Belt.PocketAt(slot) < Capacity;
 
         public IReadOnlyList<Crate> CrateColumn(int column) => crates[column];
         public IReadOnlyList<Basket> BasketColumn(int column) => baskets[column];

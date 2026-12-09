@@ -2,10 +2,14 @@ using System;
 
 namespace CatConveyor.Core
 {
-    /// <summary>Closed loop of slots. Rotating moves every cat one slot forward.</summary>
+    /// <summary>
+    /// Closed loop of slots. Rotating moves every cat one slot forward. A slot is a place along the
+    /// loop; the pocket in it is numbered from 0 and travels with the belt.
+    /// </summary>
     public sealed class Belt
     {
         private readonly Cat[] slots;
+        private int turned;
 
         public Belt(int slotCount)
         {
@@ -16,11 +20,15 @@ namespace CatConveyor.Core
         public int Count { get; private set; }
         public Cat this[int slot] => slots[slot];
 
+        /// <summary>The number of the pocket now at <paramref name="slot"/>; pocket p starts at slot p.</summary>
+        public int PocketAt(int slot) => (slot - turned + slots.Length) % slots.Length;
+
         public void Rotate()
         {
             var last = slots[slots.Length - 1];
             Array.Copy(slots, 0, slots, 1, slots.Length - 1);
             slots[0] = last;
+            turned = (turned + 1) % slots.Length;
         }
 
         internal void Place(int slot, Cat cat)

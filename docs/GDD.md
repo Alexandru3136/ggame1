@@ -47,8 +47,8 @@ Top to bottom, as in the mockup:
 |---|---|
 | Board | Grid of crates, columns of stacked crates. Only the front crate of each column is tappable. When it is opened, the crate behind slides forward. |
 | Crate | Holds 9 balls of one color. One crate fills exactly three baskets. In code and level data a ball is a `Cat` and its color a `Coat`. |
-| Belt | Closed loop with a fixed number of slots (26). Moves one slot per tick. A level sets the usable capacity (20 on normal levels, 16 on spikes). |
-| Entry | Balls fall at once from the bottom of the funnel neck into any free entry slot (3 slots under the neck): on the tap and again on every tick. A ball waits only while all three slots are taken or the belt is at capacity. |
+| Belt | Closed loop with a fixed number of pockets (26). Moves one slot per tick. A level sets the capacity (20 on normal levels, 16 on spikes): that many pockets are open, the rest carry a padlocked lid and travel with the belt empty. |
+| Entry | Balls fall at once from the bottom of the funnel neck into any free entry slot (3 slots under the neck): on the tap and again on every tick. A ball waits only while no open, empty pocket is under the neck. |
 | Baskets | 4 columns, each a queue. Only the top basket is active. It accepts 3 balls of its color. |
 | Drop | Each column has a fixed drop slot on the belt, the one nearest its basket's centre. The baskets sit edge to edge, so the drop slots are 3, 3 and 2 slots apart. A ball on that slot drops if its color matches the active basket and the basket is not full. |
 | Clear | A full basket leaves and the next one in the column becomes active. |
@@ -133,10 +133,10 @@ has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. I
 
 | Booster | Effect | Obtained by |
 |---|---|---|
-| +4 slots | Belt capacity +4, up to the physical slot count | Coins or rewarded ad |
+| +4 slots | Unlocks 4 more pockets, up to all 26 | Coins or rewarded ad |
 | Magnet | Pulls matching balls from the belt into the active baskets, moving on to the next basket as each fills | Coins or rewarded ad |
 | Shuffle | Brings forward, in each empty-active column, the basket whose color is most common on the belt | Coins or rewarded ad |
-| Continue | After a loss: +4 slots and resume | Rewarded ad |
+| Continue | After a loss: unlocks 4 pockets and resumes | Rewarded ad |
 
 ## Monetization
 

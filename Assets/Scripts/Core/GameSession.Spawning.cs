@@ -20,27 +20,30 @@ namespace CatConveyor.Core
 
         /// <summary>
         /// Puts one waiting cat into a free slot under the neck. Returns false, changing nothing, if
-        /// the level is over, the cat is not waiting, the slot is not under the neck or is taken, or
-        /// the belt is at capacity.
+        /// the level is over, the cat is not waiting, or the slot is not under the neck, is taken or
+        /// holds a locked pocket.
         /// </summary>
         public bool SpawnWaiting(int catId, int entrySlot)
         {
             if (Status != GameStatus.Playing || !Layout.EntrySlots.Contains(entrySlot)) return false;
-            if (Belt[entrySlot] != null || Belt.Count >= Capacity) return false;
+            if (!Free(entrySlot)) return false;
             var index = pending.FindIndex(cat => cat.Id == catId);
             if (index < 0) return false;
             Spawn(index, entrySlot);
             return true;
         }
 
-        // Fills every free slot under the neck, in the layout's order, while the belt is below capacity.
+        /// <summary>Whether a cat can go into <paramref name="slot"/> now: an empty, open pocket.</summary>
+        public bool Free(int slot) => Belt[slot] == null && IsOpen(slot);
+
+        // Fills every free slot under the neck, in the layout's order.
         private void TrySpawn()
         {
             if (!AutoSpawn) return;
             foreach (var entry in Layout.EntrySlots)
             {
-                if (pending.Count == 0 || Belt.Count >= Capacity) return;
-                if (Belt[entry] == null) Spawn(0, entry);
+                if (pending.Count == 0) return;
+                if (Free(entry)) Spawn(0, entry);
             }
         }
 

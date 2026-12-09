@@ -48,8 +48,7 @@ namespace CatConveyor.Core.Tests
         private static void AssertNoBallWaitsBesideAFreeSlot(MachineDriver driver)
         {
             var s = driver.Session;
-            if (s.Status != GameStatus.Playing || s.Belt.Count >= s.Capacity) return;
-            if (!s.Layout.EntrySlots.Any(slot => s.Belt[slot] == null)) return;
+            if (s.Status != GameStatus.Playing || !s.Layout.EntrySlots.Any(s.Free)) return;
             Assert.That(driver.Funnel.Balls.Any(FunnelSim.AtGate), Is.False, "a ball waits at the gate beside a free slot");
         }
     }
