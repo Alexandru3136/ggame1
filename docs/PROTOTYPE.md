@@ -49,7 +49,7 @@ sound and vibrations on or off; both are saved. Vibrations do nothing in the Edi
 |---|---|---|
 | `CatConveyor.Core` | no | Rules, level generator, difficulty bot, catalog |
 | `CatConveyor.Machine` | no | Machine geometry, funnel physics, `MachineDriver` (rules + funnel on one clock) |
-| `CatConveyor.Game` | yes | Views built from primitives, IMGUI HUD, `GameRunner` |
+| `CatConveyor.Game` | yes | Views built from meshes, UI Toolkit HUD, IMGUI meta screens, `GameRunner` |
 | `CatConveyor.Integrations` | yes | Third-party SDKs; compiled only when the SDK is installed (`GameAnalyticsService`) |
 
 `MachineTests` checks that Core's belt layout matches the machine geometry, and plays levels
@@ -90,8 +90,8 @@ request and on every push to `main`.
 - `GameAnalyticsService` is compiled here only against a copy of the SDK's signatures; the
   real SDK is checked in the Editor.
 
-- The HUD uses IMGUI, which works with either input backend. On a phone with only the
-  new Input System enabled, check that taps still reach it.
+- The HUD uses UI Toolkit; the meta screens, tutorials and the simulated ads still use IMGUI.
+  On a phone with only the new Input System enabled, check that taps still reach both.
 - Materials use URP Lit (the background URP Unlit) and fall back to Standard (Unlit/Texture).
   A player build may strip a shader that is only found by name: the CI build keeps them through
   materials in `Resources` (`CiGraphics`); a build made in the Editor needs the same.

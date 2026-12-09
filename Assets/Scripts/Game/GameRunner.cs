@@ -16,7 +16,7 @@ namespace CatConveyor.Game
     {
         private const float MaxFrame = .05f;
 
-        private readonly Hud hud = new Hud();
+        private HudView hud;
         private readonly FakeAdService ads = new FakeAdService();
         private readonly FaceSprites faces = new FaceSprites();
         private readonly CollectionScreen collectionScreen = new CollectionScreen();
@@ -48,6 +48,7 @@ namespace CatConveyor.Game
             view = CameraRig.SetUp();
             backdrop = Backdrop.SetUp(view);
             StageLight.SetUp();
+            hud = HudView.Create(gameObject);
             hud.Next += () =>
             {
                 var next = level.Number + 1;
@@ -100,12 +101,15 @@ namespace CatConveyor.Game
             CameraRig.Fit(view);
             Backdrop.Fit(backdrop, view);
             ads.Tick(Time.unscaledDeltaTime);
-            if (ads.Showing || screen != null) return; // The game pauses under an ad or a meta screen.
+            var free = !ads.Showing && screen == null;
+            hud.Show(free);
+            if (!free) return; // The game pauses under an ad or a meta screen.
             driver.Advance(Mathf.Min(Time.deltaTime, MaxFrame));
             idle += Time.deltaTime;
             foreach (var e in driver.Session.DrainEvents()) Apply(e);
             machine.Follow(driver);
             balls.Follow(driver, idle);
+            hud.Refresh(driver.Session, level.Number, level.Tier, profile.Wallet, purse.Pending, ads, view);
         }
 
         private void OnGUI()
@@ -122,10 +126,9 @@ namespace CatConveyor.Game
                 return;
             }
             var e = Event.current;
-            if (e.type == EventType.MouseDown) idle = 0; // Before the HUD buttons use the click.
-            hud.Draw(driver.Session, level.Number, level.Tier, profile.Wallet, purse.Pending, ads);
+            if (e.type == EventType.MouseDown) idle = 0;
             tutorials.DrawHint(driver.Session);
-            if (e.type != EventType.MouseDown) return; // Buttons above have already used their clicks.
+            if (e.type != EventType.MouseDown || hud.Blocks(e.mousePosition)) return; // HUD taps are not crate taps.
             var ray = view.ScreenPointToRay(new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y));
             if (Physics.Raycast(ray, out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate))
                 driver.Tap(crate.Column);

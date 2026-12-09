@@ -1,0 +1,102 @@
+using System;
+using CatConveyor.Core;
+using UnityEngine;
+using UnityEngine.UIElements;
+using static CatConveyor.Game.HudStyle;
+
+namespace CatConveyor.Game
+{
+    /// <summary>
+    /// The win and loss card over a dimmed board, as in the mockup: a title bar, one line of text,
+    /// a green button (next level, or Continue for a rewarded ad) and a plain retry link.
+    /// </summary>
+    internal sealed class HudPanel
+    {
+        public readonly VisualElement Root;
+        private readonly Label title, text, mainText, mainSmall, link;
+        private readonly Button main;
+        private readonly Action next, keepGoing;
+        private GameStatus shown = GameStatus.Playing;
+        private bool? canContinue;
+        private Action onMain;
+
+        public HudPanel(Action next, Action keepGoing, Action retry)
+        {
+            Root = new VisualElement();
+            Place(Root, 0, 0, 0, 0);
+            Root.style.backgroundColor = Hex(0x100c3c, .7f);
+            Root.style.justifyContent = Justify.Center;
+            Root.style.paddingLeft = Root.style.paddingRight = 22;
+            var card = new VisualElement();
+            Pill(card, Sky, 24, 0);
+            card.style.overflow = Overflow.Hidden;
+            card.style.borderTopWidth = card.style.borderBottomWidth = card.style.borderLeftWidth = card.style.borderRightWidth = 4;
+            card.style.borderTopColor = card.style.borderBottomColor = card.style.borderLeftColor = card.style.borderRightColor = Sky[2];
+            title = Text("", DisplayFont, 26);
+            title.style.backgroundColor = Hex(0x3458e0);
+            title.style.paddingTop = title.style.paddingBottom = 10;
+            title.style.whiteSpace = WhiteSpace.Normal;
+            card.Add(title);
+            var body = new VisualElement();
+            body.style.paddingLeft = body.style.paddingRight = 18;
+            body.style.paddingTop = 16;
+            body.style.paddingBottom = 20;
+            text = Text("", BodyBoldFont, 15);
+            text.style.whiteSpace = WhiteSpace.Normal;
+            text.style.marginBottom = 14;
+            body.Add(text);
+            main = Pill(Button(() => onMain?.Invoke()), Green, 16, 6);
+            main.style.height = 58;
+            mainText = Text("", DisplayFont, 21);
+            mainSmall = Text("", BodyFont, 12);
+            main.Add(mainText);
+            main.Add(mainSmall);
+            body.Add(main);
+            var linkButton = Button(retry);
+            linkButton.style.backgroundColor = Color.clear;
+            linkButton.style.borderTopWidth = linkButton.style.borderBottomWidth = linkButton.style.borderLeftWidth = linkButton.style.borderRightWidth = 0;
+            linkButton.style.marginTop = 12;
+            linkButton.style.height = 30;
+            link = Text("Reîncearcă nivelul", BodyFont, 15);
+            linkButton.Add(link);
+            body.Add(linkButton);
+            card.Add(body);
+            Root.Add(card);
+            Root.style.display = DisplayStyle.None;
+            this.next = next;
+            this.keepGoing = keepGoing;
+        }
+
+        /// <summary>Shows the card for a won or lost level, hides it while playing.</summary>
+        public void Show(GameStatus status, int level, bool continueReady)
+        {
+            if (status == shown && (status != GameStatus.Lost || canContinue == continueReady)) return;
+            shown = status;
+            canContinue = continueReady;
+            Root.style.display = status == GameStatus.Playing ? DisplayStyle.None : DisplayStyle.Flex;
+            if (status == GameStatus.Won)
+            {
+                title.text = $"Nivel {level} complet!";
+                text.text = "Bravo! Toate coșurile sunt pline.";
+                mainText.text = $"Nivelul {level + 1}";
+                mainSmall.style.display = DisplayStyle.None;
+                link.parent.style.display = DisplayStyle.None;
+                onMain = next;
+                main.SetEnabled(true);
+                main.style.opacity = 1;
+            }
+            else if (status == GameStatus.Lost)
+            {
+                title.text = "Banda s-a blocat";
+                text.text = "Bilele s-au blocat și niciuna nu mai are coș liber.";
+                mainText.text = "Continuă";
+                mainSmall.text = "+4 locuri · reclamă";
+                mainSmall.style.display = DisplayStyle.Flex;
+                link.parent.style.display = DisplayStyle.Flex;
+                onMain = keepGoing;
+                main.SetEnabled(continueReady);
+                main.style.opacity = continueReady ? 1 : .5f;
+            }
+        }
+    }
+}

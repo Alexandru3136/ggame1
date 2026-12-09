@@ -57,6 +57,7 @@ namespace CatConveyor.Game
         {
             if (!Showing) return;
             var u = Mathf.Max(1f, Screen.height / 800f);
+            GUI.skin.label.fontSize = GUI.skin.button.fontSize = Mathf.RoundToInt(18 * u); // The HUD no longer sets it.
             var screen = new Rect(0, 0, Screen.width, Screen.height);
             GUI.Box(screen, "");
             GUI.Box(screen, "");
