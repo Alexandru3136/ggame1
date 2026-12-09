@@ -15,7 +15,7 @@ namespace CatConveyor.Game
     /// </summary>
     public sealed class HudView : MonoBehaviour
     {
-        public const float Width = 360;
+        public const float Width = UiPanel.Width;
 
         private readonly HudActions actions = new HudActions();
         private VisualElement root, beltPill;
@@ -44,16 +44,10 @@ namespace CatConveyor.Game
         /// <summary>Adds the HUD's document to <paramref name="host"/> with the panel settings the build made.</summary>
         public static HudView Create(GameObject host)
         {
-            var settings = Resources.Load<PanelSettings>("Hud Panel");
-            if (settings == null) settings = ScriptableObject.CreateInstance<PanelSettings>(); // Outside a CI build.
-            settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-            settings.referenceResolution = new Vector2Int((int)Width, 740);
-            settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-            settings.match = 0; // Width: the layout is the mockup's 360 units across.
             var go = new GameObject("Hud");
             go.SetActive(false);
             go.transform.SetParent(host.transform, false);
-            go.AddComponent<UIDocument>().panelSettings = settings;
+            go.AddComponent<UIDocument>().panelSettings = UiPanel.Settings();
             var hud = go.AddComponent<HudView>();
             go.SetActive(true);
             return hud;
@@ -65,9 +59,9 @@ namespace CatConveyor.Game
             root.Clear();
             root.pickingMode = PickingMode.Ignore;
             if (DisplayFont != null) root.style.unityFontDefinition = new StyleFontDefinition(DisplayFont);
-            top = new HudTopBar(14 + SafeTop(), () => OpenSettings?.Invoke());
+            top = new HudTopBar(14 + UiPanel.SafeTop(), () => OpenSettings?.Invoke());
             root.Add(top.Root);
-            root.Add(BoosterRow(112 + SafeTop()));
+            root.Add(BoosterRow(112 + UiPanel.SafeTop()));
             beltPill = new VisualElement { pickingMode = PickingMode.Ignore };
             Place(beltPill, 0, 0, 0);
             beltPill.style.alignItems = Align.Center;
@@ -185,15 +179,6 @@ namespace CatConveyor.Game
                 beltPill.style.top = at.y - 13;
         }
 
-        // A world point in layout units, or null before the panel or camera exist.
-        private Vector2? ToPanel(Camera view, Vector3 world)
-        {
-            if (view == null || root.panel == null) return null;
-            var screen = view.WorldToScreenPoint(world);
-            return RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screen.x, Screen.height - screen.y));
-        }
-
-        // The notch or status bar inset at the top, in layout units.
-        private static float SafeTop() => (Screen.height - Screen.safeArea.yMax) * Width / Mathf.Max(1, Screen.width);
+        private Vector2? ToPanel(Camera view, Vector3 world) => UiPanel.ToPanel(root, view, world);
     }
 }
