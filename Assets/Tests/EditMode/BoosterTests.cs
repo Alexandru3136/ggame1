@@ -54,7 +54,7 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void Magnet_PullsMatchingCatsFromAnySlot()
         {
-            var level = LevelData.Parse(8, new[] { new[] { "R" } }, new[] { TestLevels.Fill("R") });
+            var level = LevelData.Parse(12, new[] { new[] { "R" } }, new[] { TestLevels.Fill("R") }); // Every pocket open.
             var session = new GameSession(level, TestLevels.SmallLayout());
             session.TapCrate(0);
             for (var i = 0; i < 4; i++) session.Tick(); // One cat falls on the tap, one per tick after.

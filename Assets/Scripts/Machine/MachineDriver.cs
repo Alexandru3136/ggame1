@@ -65,11 +65,11 @@ namespace CatConveyor.Machine
             if (Session.Status != GameStatus.Playing) return;
             foreach (var ball in Funnel.Balls.Where(FunnelSim.AtGate).OrderByDescending(b => b.Z).ToList())
             {
-                var slot = Session.Layout.EntrySlots.Where(s => Session.Belt[s] == null)
+                var slot = Session.Layout.EntrySlots.Where(Session.Free)
                     .OrderBy(s => Math.Abs(SlotPoint(s).X - ball.X)).Cast<int?>().FirstOrDefault();
                 if (slot == null) return;
                 if (Session.SpawnWaiting(ball.Id, slot.Value)) Funnel.Remove(ball.Id);
-                else return; // At capacity: every waiting ball keeps waiting.
+                else return; // Refused: every waiting ball keeps waiting.
             }
         }
     }

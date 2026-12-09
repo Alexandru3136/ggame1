@@ -11,6 +11,7 @@ namespace CatConveyor.Game
         public static readonly Color Machine = Hex(0x3a3f52), Floor = Hex(0x454b63), Belt = Hex(0x24283a);
         public static readonly Color Pocket = Hex(0x161925), Hidden = Hex(0x9aa3c0), Sky = Hex(0x3c62ea);
         public static readonly Color Rim = Hex(0x2c3042), Tile = Hex(0x5a6180), PocketRim = Hex(0x4a5070);
+        public static readonly Color Lid = Hex(0x7d84a3), Lock = Hex(0xffc23d);
 
         private static readonly Dictionary<Color, Material> Cache = new Dictionary<Color, Material>();
         private static Shader shader;

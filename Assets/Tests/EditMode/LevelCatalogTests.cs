@@ -65,14 +65,14 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void ASpikeWithNoWinnableSeedStepsDownOneTier()
         {
-            // Level 530 is the one spike in levels 1-1000 whose own tier never produced a seed both bots win.
-            Assert.That(LevelCatalog.TryGenerate(530, DifficultyCurve.For(530), 0), Is.Null);
-            var level = LevelCatalog.Get(530);
+            // Level 1360 is the one spike in levels 1-5000 whose own tier never produced a seed both bots win.
+            Assert.That(LevelCatalog.TryGenerate(1360, DifficultyCurve.For(1360), 0), Is.Null);
+            var level = LevelCatalog.Get(1360);
             Assert.That(level.Tier, Is.EqualTo(LevelTier.Hard));
             Assert.That(level.Attempt, Is.InRange(LevelCatalog.Attempts, 2 * LevelCatalog.Attempts - 1), "fresh seeds for the second tier");
-            var expected = LevelGenerator.Generate(DifficultyCurve.For(530, LevelTier.Hard), Rng.Seed(530, level.Attempt));
+            var expected = LevelGenerator.Generate(DifficultyCurve.For(1360, LevelTier.Hard), Rng.Seed(1360, level.Attempt));
             Assert.That(LevelText.FormatCrates(level.Data), Is.EqualTo(LevelText.FormatCrates(expected)));
-            Assert.That(level.Data.Capacity, Is.EqualTo(DifficultyCurve.For(530, LevelTier.Hard).Capacity));
+            Assert.That(level.Data.Capacity, Is.EqualTo(DifficultyCurve.For(1360, LevelTier.Hard).Capacity));
         }
 
         private static bool Near((double, double) a, (double, double) b) =>
