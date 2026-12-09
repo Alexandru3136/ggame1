@@ -3,6 +3,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UIElements;
 
 namespace CatConveyor.EditorTools
 {
@@ -44,6 +45,9 @@ namespace CatConveyor.EditorTools
                 if (shader == null) throw new System.Exception($"CiGraphics: shader {name} not found; is URP installed?");
                 AssetDatabase.CreateAsset(new Material(shader), $"{ResourcesFolder}/Ci {Path.GetFileName(name)}.mat");
             }
+            // The HUD's UI Toolkit panel, made here so it references UI Toolkit's runtime shaders and
+            // the build keeps them; HudView loads it from Resources.
+            AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<PanelSettings>(), $"{ResourcesFolder}/Hud Panel.asset");
             AssetDatabase.SaveAssets();
         }
 
