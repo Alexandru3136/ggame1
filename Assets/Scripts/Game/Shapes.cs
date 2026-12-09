@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Builds the prototype's primitives and maps the machine's floor plane into the scene.</summary>
+    /// <summary>Builds the prototype's primitives and meshes, and maps the machine's floor plane into the scene.</summary>
     public static class Shapes
     {
         /// <summary>
@@ -21,6 +21,29 @@ namespace CatConveyor.Game
             go.GetComponent<Renderer>().sharedMaterial = Palette.Material(color);
             if (!collider) Object.Destroy(go.GetComponent<Collider>());
             return go;
+        }
+
+        private static Mesh cone;
+
+        /// <summary>A cone: base circle of radius 1 at y = 0, tip at y = 1, sides only (for the ears).</summary>
+        public static Mesh Cone => cone != null ? cone : cone = BuildCone(20);
+
+        private static Mesh BuildCone(int sides)
+        {
+            var vertices = new Vector3[sides * 3];
+            var triangles = new int[sides * 3];
+            for (var i = 0; i < sides; i++)
+            {
+                float a0 = 2 * Mathf.PI * i / sides, a1 = 2 * Mathf.PI * (i + 1) / sides;
+                vertices[3 * i] = new Vector3(Mathf.Cos(a0), 0, Mathf.Sin(a0));
+                vertices[3 * i + 1] = Vector3.up;
+                vertices[3 * i + 2] = new Vector3(Mathf.Cos(a1), 0, Mathf.Sin(a1));
+                for (var k = 0; k < 3; k++) triangles[3 * i + k] = 3 * i + k; // Clockwise seen from outside.
+            }
+            var mesh = new Mesh { name = "Cone", vertices = vertices, triangles = triangles };
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         public static void Clear(Transform parent)

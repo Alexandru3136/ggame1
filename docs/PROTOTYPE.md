@@ -33,8 +33,9 @@ crate, that pauses the game until "Am înțeles".
 breed to print on it; breeds not owned yet show only their rarity. **Capsule** (right) shows
 the odds and opens a capsule for 300 coins, or the daily free one after a rewarded ad; a
 duplicate turns into coins. The game pauses while either screen is open. Balls show the face
-of the breed equipped on their color on the belt and in baskets, not in the funnel. The faces
-are placeholders drawn from code (`FaceArt`), shown as a sticker turned toward the camera.
+of the breed equipped on their color in open crates, on the belt and in baskets, not in the
+funnel. The faces are placeholders drawn from code (`FaceArt`), shown as a sticker turned
+toward the camera with two ears (`CatBall`); balls are glossy, with a dark outline.
 Faces change mood (`Moods`): happy in baskets and on a win, grumpy after a whole lap or on a
 nearly full belt, sleepy after 6 seconds without a tap.
 
