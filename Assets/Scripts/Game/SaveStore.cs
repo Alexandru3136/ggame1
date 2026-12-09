@@ -24,15 +24,29 @@ namespace CatConveyor.Game
             {
                 return SaveJson.Read(File.ReadAllText(FilePath));
             }
-            catch (Exception e) when (e is FormatException || e is IOException)
+            catch (Exception e) when (e is FormatException || e is IOException || e is UnauthorizedAccessException)
             {
                 Debug.LogWarning($"Save unreadable, starting fresh and keeping it aside: {e.Message}");
-                File.Copy(FilePath, Path.Combine(Folder, $"save.unreadable-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json"), true);
+                try { File.Copy(FilePath, Path.Combine(Folder, $"save.unreadable-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json"), true); }
+                catch (Exception copy) when (copy is IOException || copy is UnauthorizedAccessException)
+                {
+                    Debug.LogWarning($"Unreadable save not kept aside: {copy.Message}"); // A full disk must not stop the game.
+                }
                 return new SaveData();
             }
         }
 
+        /// <summary>Writes the save; a failure (full disk, no access) is logged and play goes on.</summary>
         public static void Save(SaveData save)
+        {
+            try { Write(save); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                Debug.LogWarning($"Save not written: {e.Message}");
+            }
+        }
+
+        private static void Write(SaveData save)
         {
             var temp = FilePath + ".tmp";
             File.WriteAllText(temp, SaveJson.Write(save));
