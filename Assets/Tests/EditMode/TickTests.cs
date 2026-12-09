@@ -21,7 +21,7 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void Spawn_FallsAtOnceThenOneCatPerTickIntoFreeEntry()
         {
-            var session = new GameSession(TestLevels.JamLevel(8), TestLevels.SmallLayout());
+            var session = new GameSession(TestLevels.JamLevel(12), TestLevels.SmallLayout()); // Every pocket open.
             session.TapCrate(0);
             Assert.That(session.Belt.Count, Is.EqualTo(1));
 
@@ -48,7 +48,7 @@ namespace CatConveyor.Core.Tests
             var session = new GameSession(TestLevels.JamLevel(2), TestLevels.SmallLayout());
             session.TapCrate(0);
 
-            for (var i = 0; i < 5; i++) session.Tick();
+            for (var i = 0; i < 12; i++) session.Tick(); // A full turn: both open pockets pass the neck.
 
             Assert.That(session.Belt.Count, Is.EqualTo(2));
             Assert.That(session.PendingCount, Is.EqualTo(Crate.CatCount - 2));

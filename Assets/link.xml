@@ -1,0 +1,14 @@
+<!--
+  Keeps the collider classes that GameObject.CreatePrimitive adds at runtime. No scene or asset
+  references them, so engine code stripping removed them from the player: CreatePrimitive logged
+  "Can't add component because class 'BoxCollider' doesn't exist!" and crate taps (Physics.Raycast)
+  hit nothing.
+-->
+<linker>
+  <assembly fullname="UnityEngine.PhysicsModule">
+    <type fullname="UnityEngine.BoxCollider" preserve="all"/>
+    <type fullname="UnityEngine.SphereCollider" preserve="all"/>
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all"/>
+    <type fullname="UnityEngine.MeshCollider" preserve="all"/>
+  </assembly>
+</linker>

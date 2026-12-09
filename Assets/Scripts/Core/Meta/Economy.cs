@@ -1,0 +1,58 @@
+using System;
+
+namespace CatConveyor.Core
+{
+    public enum Booster { AddSlots, Magnet, Shuffle }
+
+    /// <summary>
+    /// Coin prices and rewards. A cleared basket pays 3 coins, plus 1 per combo step up to 6 (combos
+    /// chain long, 7-9 on average, so an uncapped multiplier would pay thousands per level), and a
+    /// win pays 100, doubled on hard and tripled on super hard levels. A normal level pays about
+    /// 250-300 coins, all paid on the win (<see cref="LevelPurse"/>). Tune here once closed-test
+    /// data is in.
+    /// </summary>
+    public static class Economy
+    {
+        public const int StartCoins = 300, BasketCoins = 3, MaxBasketCoins = 6, WinCoins = 100;
+        public const int AddSlotsCost = 150, MagnetCost = 200, ShuffleCost = 100;
+
+        public static int Cost(Booster booster)
+        {
+            switch (booster)
+            {
+                case Booster.AddSlots: return AddSlotsCost;
+                case Booster.Magnet: return MagnetCost;
+                case Booster.Shuffle: return ShuffleCost;
+                default: throw new ArgumentOutOfRangeException(nameof(booster));
+            }
+        }
+
+        /// <summary>The analytics name of a booster.</summary>
+        public static string Name(Booster booster)
+        {
+            switch (booster)
+            {
+                case Booster.AddSlots: return "add_slots";
+                case Booster.Magnet: return "magnet";
+                case Booster.Shuffle: return "shuffle";
+                default: throw new ArgumentOutOfRangeException(nameof(booster));
+            }
+        }
+
+        public static int WinReward(LevelTier tier) =>
+            WinCoins * (tier == LevelTier.SuperHard ? 3 : tier == LevelTier.Hard ? 2 : 1);
+
+        public static int BasketReward(int combo) => Math.Min(MaxBasketCoins, BasketCoins + Math.Max(0, combo - 1));
+
+        /// <summary>Coins a game event pays: a cleared basket (by its combo) or the win; 0 for any other event.</summary>
+        public static int Reward(GameEvent e, LevelTier tier)
+        {
+            switch (e.Type)
+            {
+                case GameEventType.BasketCleared: return BasketReward(e.Combo);
+                case GameEventType.Won: return WinReward(tier);
+                default: return 0;
+            }
+        }
+    }
+}

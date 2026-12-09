@@ -1,0 +1,64 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CatConveyor.Core
+{
+    /// <summary>
+    /// Converts <see cref="SaveData"/> to and from JSON. Reading is forgiving so an older or
+    /// hand-edited save still loads: unknown keys are ignored, and a missing or mistyped field
+    /// keeps its default. Only text that is not JSON at all throws <see cref="FormatException"/>.
+    /// </summary>
+    public static class SaveJson
+    {
+        public static string Write(SaveData save)
+        {
+            var equipped = Collection.AllCoats
+                .Where(save.Equipped.ContainsKey)
+                .Select(c => new KeyValuePair<string, object>(Key(c), save.Equipped[c]))
+                .ToList();
+            return MiniJson.Write(new List<KeyValuePair<string, object>>
+            {
+                Pair("version", save.Version),
+                Pair("level", save.Level),
+                Pair("coins", save.Coins),
+                Pair("owned", save.Owned.Cast<object>().ToList()),
+                Pair("equipped", equipped),
+                Pair("sound", save.Sound),
+                Pair("haptics", save.Haptics),
+                Pair("free_capsule_day", save.FreeCapsuleDay),
+                Pair("tutorials", save.Tutorials.Cast<object>().ToList()),
+                Pair("analytics_consent", save.AnalyticsConsent),
+            });
+        }
+
+        public static SaveData Read(string json)
+        {
+            if (!(MiniJson.Parse(json) is Dictionary<string, object> root))
+                throw new FormatException("A save file holds a JSON object.");
+            var save = new SaveData();
+            if (Int(root, "version") is int version) save.Version = version;
+            if (Int(root, "level") is int level) save.Level = Math.Max(1, level);
+            if (Int(root, "coins") is int coins) save.Coins = Math.Max(0, coins);
+            if (root.TryGetValue("owned", out var owned) && owned is List<object> list)
+                save.Owned = list.OfType<string>().Distinct().ToList();
+            if (root.TryGetValue("equipped", out var equipped) && equipped is Dictionary<string, object> map)
+                foreach (var coat in Collection.AllCoats)
+                    if (map.TryGetValue(Key(coat), out var id) && id is string breed) save.Equipped[coat] = breed;
+            if (root.TryGetValue("sound", out var sound) && sound is bool s) save.Sound = s;
+            if (root.TryGetValue("haptics", out var haptics) && haptics is bool h) save.Haptics = h;
+            if (root.TryGetValue("free_capsule_day", out var day) && day is string d) save.FreeCapsuleDay = d;
+            if (root.TryGetValue("tutorials", out var tutorials) && tutorials is List<object> shown)
+                save.Tutorials = shown.OfType<string>().Distinct().ToList();
+            if (root.TryGetValue("analytics_consent", out var consent) && consent is bool c) save.AnalyticsConsent = c;
+            return save;
+        }
+
+        private static string Key(Coat coat) => coat.ToString().ToLowerInvariant();
+
+        private static KeyValuePair<string, object> Pair(string key, object value) => new KeyValuePair<string, object>(key, value);
+
+        private static int? Int(Dictionary<string, object> root, string key) =>
+            root.TryGetValue(key, out var value) && value is long l && l >= int.MinValue && l <= int.MaxValue ? (int)l : (int?)null;
+    }
+}

@@ -1,0 +1,28 @@
+using UnityEngine;
+
+namespace CatConveyor.Game
+{
+    /// <summary>The fixed game camera: the mockup's tilted view of the machine, fitted to any aspect ratio.</summary>
+    public static class CameraRig
+    {
+        private const float FovPortrait = 26f, DesignAspect = 360f / 740f;
+
+        /// <summary>The scene's main camera, or a new one, placed over the machine.</summary>
+        public static Camera SetUp()
+        {
+            var view = Camera.main != null ? Camera.main : new GameObject("Camera", typeof(Camera)) { tag = "MainCamera" }.GetComponent<Camera>();
+            view.transform.position = new Vector3(0, 37.57f, -7.46f);
+            view.transform.LookAt(new Vector3(0, 0, 4.75f));
+            view.clearFlags = CameraClearFlags.SolidColor;
+            view.backgroundColor = Palette.Sky;
+            return view;
+        }
+
+        /// <summary>Keeps the mockup's framing: the whole machine width stays visible on any aspect ratio.</summary>
+        public static void Fit(Camera view)
+        {
+            var halfWidth = Mathf.Atan(Mathf.Tan(FovPortrait * Mathf.Deg2Rad / 2) * DesignAspect);
+            view.fieldOfView = Mathf.Max(FovPortrait, 2 * Mathf.Atan(Mathf.Tan(halfWidth) / view.aspect) * Mathf.Rad2Deg);
+        }
+    }
+}

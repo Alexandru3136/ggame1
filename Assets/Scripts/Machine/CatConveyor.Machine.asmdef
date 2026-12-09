@@ -1,0 +1,16 @@
+{
+    "name": "CatConveyor.Machine",
+    "rootNamespace": "CatConveyor.Machine",
+    "references": [
+        "CatConveyor.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

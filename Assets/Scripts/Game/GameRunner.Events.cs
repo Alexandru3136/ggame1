@@ -1,0 +1,62 @@
+using CatConveyor.Core;
+using CatConveyor.Machine;
+using UnityEngine;
+using static CatConveyor.Game.Shapes;
+using static CatConveyor.Machine.MachineGeometry;
+
+namespace CatConveyor.Game
+{
+    public sealed partial class GameRunner
+    {
+        private const float TextHeight = 1.2f;
+
+        // What each game event does to coins, sounds, tutorials, views and effects.
+        private void Apply(GameEvent e)
+        {
+            var paid = purse.Take(e);
+            profile.Wallet.Add(paid);
+            feedback.Play(e, profile);
+            tutorials.Apply(e);
+            var session = driver.Session;
+            switch (e.Type)
+            {
+                case GameEventType.CrateOpened:
+                case GameEventType.CrateRevealed:
+                    board.Rebuild(session);
+                    break;
+                case GameEventType.CrateWoke:
+                    board.Rebuild(session);
+                    var woke = BoardView.CrateTop(session, e.Column, session.CrateColumn(e.Column).Count - 1);
+                    hud.FloatAt("Miau?", woke + Vector3.up * .5f, view);
+                    break;
+                case GameEventType.CatDropped:
+                    balls.Drop(e.Cat, e.Column);
+                    break;
+                case GameEventType.BasketCleared:
+                    balls.Clear(e.Column);
+                    baskets.Rebuild(session, e.Column);
+                    Cheer(e);
+                    break;
+                case GameEventType.Won:
+                    hud.Paid(paid);
+                    analytics.Log(Analytics.LevelWin(level.Number, level.Tier, session, continues));
+                    profile.Reached = level.Number + 1;
+                    Persist();
+                    break;
+                case GameEventType.Lost:
+                    analytics.Log(Analytics.LevelLose(level.Number, level.Tier, session, continues));
+                    Persist();
+                    break;
+            }
+        }
+
+        // Over a cleared basket, as it pops: the coins it earned, and the combo above them.
+        private void Cheer(GameEvent e)
+        {
+            var basket = BasketPoint(e.Column, 0);
+            hud.CoinsAt(Economy.Reward(e, level.Tier), World(basket, TextHeight), view, BasketView.ClearPop);
+            if (e.Combo > 1)
+                hud.FloatAt($"Combo x{e.Combo}!", World(new P2(basket.X, basket.Z - .8f), TextHeight), view, true, BasketView.ClearPop);
+        }
+    }
+}

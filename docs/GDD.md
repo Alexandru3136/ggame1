@@ -13,7 +13,7 @@ from capsules; the equipped breeds appear as the faces printed on the balls.
 Differentiation vs. existing marble sorters:
 - Cat faces with moods (happy, sleepy, grumpy): short-video friendly.
 - Collection of breeds with rarities as the long-term goal and main IAP sink.
-- Special balls instead of generic obstacles.
+- Variety from level design (crate kinds, capacity, buried colors), not from new ball shapes.
 - Cascading combos when a new basket rises.
 
 Why balls: a sphere with a printed face looks polished without character modeling,
@@ -35,7 +35,8 @@ Top to bottom, as in the mockup:
    roll down and settle in the neck (light physics, no fixed queue order).
 4. **Belt:** a stadium-shaped loop with 26 round pockets. The neck ends on three entry
    slots; a ball at the bottom of the neck drops into the free pocket below it. On the belt
-   and in baskets the balls are larger and show the cat face.
+   and in baskets the balls are larger; they show the cat face there and in open crates
+   (asleep in a sleepy crate), not in the funnel.
 5. **Baskets:** four columns of stacked baskets under the belt, each basket a bar with
    3 holes; three baskets per column are visible. A matching ball drops from the belt into
    the active (top) basket; when it fills, it leaves and the stack rises.
@@ -46,10 +47,10 @@ Top to bottom, as in the mockup:
 |---|---|
 | Board | Grid of crates, columns of stacked crates. Only the front crate of each column is tappable. When it is opened, the crate behind slides forward. |
 | Crate | Holds 9 balls of one color. One crate fills exactly three baskets. In code and level data a ball is a `Cat` and its color a `Coat`. |
-| Belt | Closed loop with a fixed number of slots (26). Moves one slot per tick. A level sets the usable capacity (20 on normal levels, 16 on spikes). |
-| Entry | Balls fall at once from the bottom of the funnel neck into any free entry slot (3 slots under the neck): on the tap and again on every tick. A ball waits only while all three slots are taken or the belt is at capacity. |
+| Belt | Closed loop with a fixed number of pockets (26). Moves one slot per tick. A level sets the capacity (20 on normal levels, 16 on spikes): that many pockets are open, the rest carry a padlocked lid and travel with the belt empty. |
+| Entry | Balls fall at once from the bottom of the funnel neck into any free entry slot (3 slots under the neck): on the tap and again on every tick. A ball waits only while no open, empty pocket is under the neck. |
 | Baskets | 4 columns, each a queue. Only the top basket is active. It accepts 3 balls of its color. |
-| Drop | Each column has a fixed drop slot on the belt, above it. A ball on that slot drops if its color matches the active basket and the basket is not full. |
+| Drop | Each column has a fixed drop slot on the belt, the one nearest its basket's centre. The baskets sit edge to edge, so the drop slots are 3, 3 and 2 slots apart. A ball on that slot drops if its color matches the active basket and the basket is not full. |
 | Clear | A full basket leaves and the next one in the column becomes active. |
 | Combo | Baskets cleared within 12 ticks (about 3 s) of each other increase the combo multiplier. |
 | Win | All baskets cleared. |
@@ -59,44 +60,59 @@ Level invariant: for every color, baskets = 3 x crates. Nine balls released agai
 three-hole baskets is what keeps the belt busy: the surplus has to circle until the next
 basket of its color rises.
 
-Code follow-up: `GameSession` has the three entry slots, but its pending queue is still
-first in, first out. With the funnel, the presentation's physics decides which waiting
-ball reaches the neck first, so `Core` still needs a call that spawns a specific waiting
-ball (it only matters when two opened crates are waiting at once).
+In code: with the funnel, the presentation's physics decides which waiting ball reaches
+the neck first. A tap gives every ball its id up front (`GameSession.Waiting`); the game
+sets `AutoSpawn = false` and calls `SpawnWaiting(catId, entrySlot)` when a ball reaches a
+free slot under the neck, and Core checks the slot, the capacity and that the ball is
+waiting. Headless play (tests, the difficulty bot) keeps `AutoSpawn`: oldest ball first.
 
 ## Art direction
 
 Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 - Clearcoat spheres in five vivid, color-blind-safe gameplay colors (red, blue, green,
-  yellow, purple) with two small ears in the shell color. The cat face is a round sticker
+  yellow, purple; in code: `CoatColors` in `Core`) with two small ears in the shell color. The cat face is a round sticker
   printed on the shell with a white rim; one texture per breed, color and mood.
 - A thin dark outline around every ball keeps it readable on the belt and in baskets.
 - Face art is icon-like (big eyes, few details) so it stays readable at phone size.
 - Moods on the face texture: closed eyes when sleepy, half lids and frown when grumpy.
+  Happy (closed smiling eyes, blush) in a basket and on a win; grumpy after a whole lap
+  without a basket, and every cat on the belt when it is nearly full (2 free places or
+  fewer) or the level is lost; sleepy after 6 s without a tap, a gentle hint to tap. In
+  code: `Moods` (when) and `FaceArt` (how) in `Core`.
 - Rounded glossy crates (3x3 pockets, tinted darker than their balls) and baskets tinted by color, dark machine frame and
   funnel, dark rubber belt with round pockets, blue-to-purple background gradient.
 - UI: chunky glossy buttons (purple header, green boosters, yellow currency, pink capsules).
 - Production: real-time 3D in Unity, one sphere mesh, materials swapped per breed and
   mood, fixed camera tilted about 72 degrees.
 
-## Special balls and obstacles
+## Crate kinds
 
 | Name | Rule | Introduced at level |
 |---|---|---|
 | Hidden crate | Color is revealed when the crate reaches the front. | 6 |
 | Sleepy crate | Not tappable until an adjacent front crate is opened. | 12 |
-| Big ball | Occupies 2 belt slots. | 25 |
-| Kitten ball | Drops only after its mother (same color, marked) is in a basket. | 40 |
-| Rainbow ball | Matches any basket. Reward, not an obstacle. | 50 |
-| Locked crate + key | A key ball must be dropped to unlock the crate. | 70 |
 
-Each new element gets a 1-level tutorial and a showcase level.
+Every ball follows the same rules: there are no special ball shapes. Difficulty and variety
+come from how the generator builds levels (see Level design).
+
+Each crate kind gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
+on the first crate to tap on level 1, then a short panel with an arrow the first time a level
+has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. In code:
+`Tutorials` in `Core`; `TutorialFlow` and `TutorialView` in `Game`.
 
 ## Meta
 
-- **Coins:** earned per basket (x combo) and per won level. Spent on capsules and boosters.
+- **Coins:** earned per basket (more with the combo) and per won level, all paid only when
+  the level is won: a loss keeps them for a Continue, a retry drops them. Spent on capsules and
+  boosters. A basket pays 3, plus 1 per combo step up to 6 (combos chain long, 7-9 on
+  average, so an uncapped multiplier would pay thousands per level). A win pays 100, x2 on
+  hard and x3 on super hard. A normal level pays about 250-300. Prices: capsule 300, +4 slots
+  150, Magnet 200, Shuffle 100; a new player starts with 300. In code: `Economy`,
+  `LevelPurse` and `Wallet` in `Core`.
 - **Collection:** 17 breeds at launch. The player equips one breed per gameplay color, and
-  any breed can go on any color. Cosmetic only; it never changes difficulty.
+  any breed can go on any color, even on several at once. Cosmetic only; it never changes
+  difficulty. In code: `Breeds`, `Collection` and `Capsule` in `Core`; until the real art
+  exists, `FaceArt` draws a placeholder face per breed from code (fur, markings, eyes).
 
   | Rarity | Breeds |
   |---|---|
@@ -117,10 +133,10 @@ Each new element gets a 1-level tutorial and a showcase level.
 
 | Booster | Effect | Obtained by |
 |---|---|---|
-| +4 slots | Belt capacity +4, up to the physical slot count | Coins or rewarded ad |
+| +4 slots | Unlocks 4 more pockets, up to all 26 | Coins or rewarded ad |
 | Magnet | Pulls matching balls from the belt into the active baskets, moving on to the next basket as each fills | Coins or rewarded ad |
 | Shuffle | Brings forward, in each empty-active column, the basket whose color is most common on the belt | Coins or rewarded ad |
-| Continue | After a loss: +4 slots and resume | Rewarded ad |
+| Continue | After a loss: unlocks 4 pockets and resumes | Rewarded ad |
 
 ## Monetization
 
@@ -130,7 +146,8 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 - IAP: a cheap starter pack (boosters, coins and one rare breed) shown after level 5;
   coin packs for capsules; No Ads at $4.99 (removes interstitials only, rewarded stays).
 - Rewarded: boosters, Continue and the daily free capsule.
-- Interstitial: after every 3rd won level, never during the first 5 levels.
+- Interstitial: after every 3rd won level, never during the first 5 levels (counted by
+  level number: after levels 6, 9, 12 and so on, so a retried level never adds one).
 - Banner: none in v0.1.
 
 ## Level design
@@ -161,6 +178,14 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   (depth up to 3), hidden crates only behind the front one, sleepy crates only in front
   and never on two neighbors. Baskets follow the order crates are met, displaced by a
   "spread" knob, and are dealt round-robin, so one crate's three baskets sit side by side.
+- Patterns (`LevelPatterns`): from level 21, the normal levels at x2, x3, x8 and x9 of each
+  block take a pattern, in an order that rotates every block; the others stay plain. Fog:
+  every crate behind the front is hidden. Sleepers: as many sleepy front crates as the rules
+  allow. Tight belt: one belt place less, but nothing hidden or sleepy and the baskets in the
+  order crates are met. Spikes and relief stay plain, so their calibration holds, and a
+  patterned level is picked into its tier's band like any other. A buried color (one crate
+  at the back of a column, its baskets early) was tried and dropped: the casual bot does not
+  dig for it, so its win rate stayed at 0.4–0.75 even with a bigger belt.
 - Bot (`LevelBot`): plays like a casual player (sees front crates and active baskets,
   35% random taps, no boosters). For each generated level the catalog tries up to 24
   seeds and keeps the first whose win rate over 50 games lands in the middle half of the
@@ -168,14 +193,17 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   level in band when it is measured again. A kept level always has a nonzero win rate, so
   a bot game proved it solvable. It must also be won at least once by the bot with no
   random taps, so careful play can beat it, not only luck. If no seed passes, the level
-  falls back to relief params, then to a handcrafted level, so generation never fails.
+  steps down one tier at a time with fresh seeds (super hard, hard, normal, relief), then
+  takes a handcrafted level, so generation never fails and a spike stays as hard as it can.
 - Audit on levels 1–1000, re-measured with 200 fresh games each: average win rate is
-  0.85 for normal, 0.48 for hard, 0.96 for relief and 0.23 for super hard (levels
-  201–1000; 0.86 / 0.47 / 0.96 / 0.22 on the ramp). Every generated level found an
-  in-band seed, every one was won by the noise-free bot, and no two levels are the same.
-  Super hard < hard < normal holds in every block of ten but one (block 65: hard 0.28,
-  super hard 0.31, within measuring noise). Generation takes about 25 ms on average and
-  up to about 120 ms on a desktop, so the game builds the next level in the background.
+  0.86 for normal, 0.49 for hard, 0.96 for relief and 0.24 for super hard (levels
+  201–1000; 0.87 / 0.51 / 0.96 / 0.25 on the ramp). Every level was won by the
+  noise-free bot and no two levels are the same. Super hard < hard < normal holds in
+  every block of ten but one: level 530 found no super hard seed both bots win and is a
+  hard level instead (win rate about 0.5, badge "Greu"). Generation takes about 25 ms on average and up to about 130 ms on a
+  desktop, so the game builds the next level in the background. In code:
+  `tools/LevelAudit` (`quick` for levels 1–200, `full` for 1–1000) re-runs this audit
+  and exits with 1 when a hard check fails; drift from the bands is only reported.
 - Tuning comes from real players: the band per tier is the knob to move once closed-test
   win rates per level are known.
 - A new mechanic every ~10 levels keeps the content fresh (the reference game added a
@@ -198,20 +226,43 @@ listed top (active) first, one token per basket.
 Designed on purpose, each must work as a 10-second clip:
 1. Cascading combo across all 4 baskets.
 2. Belt one slot from full, saved at the last moment.
-3. A new special ball introduced (one clip per element).
-4. Grumpy faces on a jammed belt.
-5. A legendary capsule pull.
-6. Several crates poured into the funnel at once.
+3. Grumpy faces on a jammed belt.
+4. A legendary capsule pull.
+5. Several crates poured into the funnel at once.
 
 ## Tech
 
 - Unity 6 LTS, C#, 3D (URP), portrait 1080x1920 reference.
 - `Core` assembly: pure C# game state, rules, collection and capsule odds, generator,
   solver. No `UnityEngine` dependency. Covered by EditMode tests.
-- `Game` assembly: presentation, funnel physics, input, animation, audio. Reads `Core` state.
+- `Machine` assembly: machine geometry, funnel physics and `MachineDriver`, which runs the
+  rules and the funnel on one clock. Engine-free and tested; Core's belt layout is checked
+  against this geometry.
+- `Game` assembly: presentation, input, animation, audio. Reads `Core` and `Machine` state.
+  A prototype built from code is described in [PROTOTYPE.md](PROTOTYPE.md).
 - Ads: one mediation SDK (AppLovin MAX or LevelPlay), behind an `IAdService` interface.
-- Analytics: level start, win, lose, booster used, ad shown, behind `IAnalytics`.
-- Save: local JSON (level, coins, owned and equipped breeds, settings).
+  In code: `IAdService` and `AdRules` (when interstitials and the free capsule are allowed)
+  in `Core`; until the SDK is chosen, the prototype uses `FakeAdService`, a simulated ad
+  with a countdown that can be watched to the end or closed early.
+- Analytics: level start, win, lose, booster used, ad shown, capsule opened, behind
+  `IAnalytics`. `LocalAnalytics` always writes them to the console and `analytics.jsonl`;
+  GameAnalytics gets them only with the player's consent (asked once on first launch,
+  changed in Settings). Level events become progression events (`level_0012`, for level
+  funnels and D1/D7 retention); the others become design events (`booster:magnet`,
+  `ad:continue`, `capsule:rare`). In code: `GaMapping` and `ConsentGate` in `Core`,
+  `AnalyticsConsent` in `Game`, and `GameAnalyticsService` in `Integrations`, compiled only
+  when the SDK is installed.
+- Save: local JSON (level, coins, owned and equipped breeds, settings, tutorials shown). In code:
+  `SaveData` and `SaveJson` (a small JSON reader and writer, no dependency) in `Core`, and
+  `SaveStore` in `Game`, which writes `save.json` through a temporary file.
+- Sound and haptics: `FeedbackRules` in `Core` maps game events to sounds (crate open, ball
+  click on the belt, drop, basket lid, a combo note climbing a pentatonic scale from combo 2,
+  win, loss) and vibrations (crate open, basket, win, loss; none on the frequent landings and
+  drops). Until the final audio exists, `SoundSynth` synthesizes placeholder sounds from code.
+  In `Game`, `HapticPlayer` plays Android waveforms (Android 8+, Unity's default buzz before)
+  and, on iOS, the system's light, medium and heavy taps and its success feedback through a
+  small native plugin (`Assets/Plugins/iOS/CatHaptics.mm`); both follow the Sound and
+  Vibrations settings.
 
 ## v0.1 scope (vertical slice)
 
@@ -238,7 +289,7 @@ Out of scope for v0.1: real ads, IAP, cloud save, events, lives.
 | Check | How | Pass |
 |---|---|---|
 | Readability | Screenshot at real phone size, viewed at 40 cm | Every color recognized within 1 s |
-| Color blindness | Deuteranopia and protanopia simulation | No pair of colors confused |
+| Color blindness | Deuteranopia and protanopia simulation; automated in `ColorBlindnessTests` (Machado 2009 simulation, CIEDE2000) | No pair of colors confused: every pair at least 20 apart |
 | 3-second test | Someone new looks at the screen | Knows what to tap |
 | Performance | Low-end Android, 3 GB RAM | Stable 60 fps |
 | First minute | 5 people play, nobody helps | Nobody asks what to do |

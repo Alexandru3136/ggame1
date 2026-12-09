@@ -3,6 +3,7 @@
     "rootNamespace": "CatConveyor.Core.Tests",
     "references": [
         "CatConveyor.Core",
+        "CatConveyor.Machine",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

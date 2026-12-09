@@ -19,7 +19,7 @@ namespace CatConveyor.Core
 
         private readonly List<List<Crate>> crates;
         private readonly List<List<Basket>> baskets;
-        private readonly Queue<Coat> pending = new Queue<Coat>();
+        private readonly List<Cat> pending = new List<Cat>();
         private readonly List<GameEvent> events = new List<GameEvent>();
         private int nextCatId;
         private int lastClearTick = int.MinValue / 2;
@@ -37,6 +37,8 @@ namespace CatConveyor.Core
 
         public BeltLayout Layout { get; }
         public Belt Belt { get; }
+
+        /// <summary>How many pockets are open: pockets 0 to Capacity - 1 take cats, the rest are locked.</summary>
         public int Capacity { get; private set; }
         public GameStatus Status { get; private set; }
         public int TickCount { get; private set; }
@@ -45,6 +47,9 @@ namespace CatConveyor.Core
         public int PendingCount => pending.Count;
         public int CrateColumnCount => crates.Count;
         public int BasketColumnCount => baskets.Count;
+
+        /// <summary>Whether the pocket now at <paramref name="slot"/> is open; a locked one takes no cat.</summary>
+        public bool IsOpen(int slot) => Belt.PocketAt(slot) < Capacity;
 
         public IReadOnlyList<Crate> CrateColumn(int column) => crates[column];
         public IReadOnlyList<Basket> BasketColumn(int column) => baskets[column];
@@ -66,7 +71,7 @@ namespace CatConveyor.Core
             if (front.Sleepy) return TapResult.Sleeping;
 
             crates[column].RemoveAt(crates[column].Count - 1);
-            for (var i = 0; i < Crate.CatCount; i++) pending.Enqueue(front.Coat);
+            for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.Coat));
             events.Add(new GameEvent(GameEventType.CrateOpened, column));
 
             foreach (var neighbor in new[] { column - 1, column + 1 })
@@ -84,7 +89,7 @@ namespace CatConveyor.Core
                 next.Hidden = false;
                 events.Add(new GameEvent(GameEventType.CrateRevealed, column));
             }
-            TrySpawn(); // Cats fall at once into the free slots under the neck; the rest wait for the next ones.
+            TrySpawn(); // With auto spawn, cats fall at once into the free slots under the neck; the rest wait.
             return TapResult.Opened;
         }
 
@@ -146,19 +151,6 @@ namespace CatConveyor.Core
                 Combo = TickCount - lastClearTick <= ComboWindowTicks ? Combo + 1 : 1;
                 lastClearTick = TickCount;
                 events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo));
-            }
-        }
-
-        // Fills every free slot under the neck, in the layout's order, while the belt is below capacity.
-        private void TrySpawn()
-        {
-            foreach (var entry in Layout.EntrySlots)
-            {
-                if (pending.Count == 0 || Belt.Count >= Capacity) return;
-                if (Belt[entry] != null) continue;
-                var cat = new Cat(nextCatId++, pending.Dequeue());
-                Belt.Place(entry, cat);
-                events.Add(new GameEvent(GameEventType.CatSpawned, slot: entry, cat: cat));
             }
         }
 

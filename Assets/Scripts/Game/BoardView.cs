@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CatConveyor.Core;
+using CatConveyor.Machine;
+using UnityEngine;
+using static CatConveyor.Game.Shapes;
+using static CatConveyor.Machine.MachineGeometry;
+
+namespace CatConveyor.Game
+{
+    /// <summary>Marks a crate's collider with its column, so a tap can find it.</summary>
+    public sealed class CrateColumn : MonoBehaviour
+    {
+        public int Column;
+    }
+
+    /// <summary>
+    /// The crate grid: rounded glossy crates on the tray, nine pockets each. Open crates show their
+    /// cats as <see cref="CatBall"/>s, asleep in a sleepy crate; a hidden crate shows a "?" instead.
+    /// Each crate keeps its object while it stays: an opened crate pops away, the ones behind slide
+    /// forward, a crate whose look changed is rebuilt in place and a revealed one grows in.
+    /// </summary>
+    public sealed class BoardView : MonoBehaviour
+    {
+        private const float Width = 1.1f, Height = .3f, Depth = .92f, Grid = .3f, CatScale = .27f;
+        private static Mesh crate, pocket;
+
+        private sealed class Shown
+        {
+            public GameObject Root;
+            public (bool Front, bool Hidden, bool Sleepy) Look;
+        }
+
+        private readonly Dictionary<Crate, Shown> shown = new Dictionary<Crate, Shown>();
+
+        /// <summary>The face sprite printed on balls of a color, in a mood; no faces while unset.</summary>
+        public Func<Coat, Mood, Sprite> FaceOf { get; set; }
+
+        /// <summary>The top middle of crate <paramref name="index"/> in a column, in world space.</summary>
+        public static Vector3 CrateTop(GameSession session, int column, int index) =>
+            World(CratePoint(column, index, session.CrateColumn(column).Count), MachineView.FloorTop + Height);
+
+        /// <summary>Drops every crate object, for a new level or new faces.</summary>
+        public void Reset()
+        {
+            Clear(transform);
+            shown.Clear();
+        }
+
+        /// <summary>Brings the board in line with the session's crates.</summary>
+        public void Rebuild(GameSession session)
+        {
+            if (crate == null) crate = ToyMesh.Slab(Outline.RoundedRect(Width, Depth, .22f), Height, .08f);
+            if (pocket == null) pocket = ToyMesh.Slab(Outline.RoundedRect(.26f, .26f, .13f), .01f, .004f);
+            var present = new HashSet<Crate>();
+            for (var c = 0; c < session.CrateColumnCount; c++)
+            {
+                var column = session.CrateColumn(c);
+                for (var k = 0; k < column.Count; k++)
+                {
+                    present.Add(column[k]);
+                    Show(column[k], c, k == column.Count - 1, World(CratePoint(c, k, column.Count), MachineView.FloorTop));
+                }
+            }
+            foreach (var gone in shown.Keys.Where(k => !present.Contains(k)).ToList())
+            {
+                Motion.PopOut(shown[gone].Root);
+                shown.Remove(gone);
+            }
+        }
+
+        /// <summary>Rocks the front crate of a column: it is asleep and did not open.</summary>
+        public void Wobble(GameSession session, int column)
+        {
+            var front = session.FrontCrate(column);
+            if (front != null && shown.TryGetValue(front, out var s)) Motion.Wobble(s.Root.transform);
+        }
+
+        private void Show(Crate data, int column, bool front, Vector3 at)
+        {
+            var hidden = data.Hidden && !front;
+            var look = (front, hidden, data.Sleepy);
+            if (!shown.TryGetValue(data, out var s))
+            {
+                shown[data] = new Shown { Root = Build(data, column, front, hidden, at), Look = look };
+                return;
+            }
+            if (s.Look != look)
+            {
+                var was = s.Root.transform.localPosition;
+                var revealed = s.Look.Hidden && !hidden; // Was a "?", shows its cats now.
+                Destroy(s.Root);
+                s.Root = Build(data, column, front, hidden, was);
+                s.Look = look;
+                if (revealed) Motion.PopIn(s.Root.transform, .6f);
+            }
+            Motion.Slide(s.Root.transform, at);
+        }
+
+        private GameObject Build(Crate data, int column, bool front, bool hidden, Vector3 at)
+        {
+            var root = new GameObject("Crate").transform;
+            root.SetParent(transform, false);
+            root.localPosition = at;
+            var color = hidden ? Palette.Hidden : Palette.Dim(Palette.Of(data.Coat), front ? .28f : .5f);
+            if (data.Sleepy) color = Palette.Dim(color, .35f);
+            var box = Place(crate, root, Vector3.zero, Palette.Toy(color, .75f), "Box");
+            if (front)
+            {
+                var hit = box.AddComponent<BoxCollider>();
+                hit.center = Vector3.up * Height / 2;
+                hit.size = new Vector3(Width, Height, Depth);
+                box.AddComponent<CrateColumn>().Column = column;
+            }
+            if (hidden)
+            {
+                CrateMark.Question(box.transform, Height);
+                return root.gameObject;
+            }
+            var cat = data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);
+            var face = FaceOf?.Invoke(data.Coat, data.Sleepy ? Mood.Sleepy : Mood.Normal);
+            var view = Camera.main;
+            var hole = Palette.Toy(Palette.Dim(color, .4f), .2f);
+            for (var i = 0; i < Crate.CatCount; i++)
+            {
+                var offset = new Vector3((i % 3 - 1) * Grid, 0, (i / 3 - 1) * Grid);
+                Place(pocket, box.transform, offset + Vector3.up * Height, hole, "Pocket");
+                var ball = CatBall.Make(root, offset + Vector3.up * (Height + CatScale / 2), CatScale, cat);
+                ball.name = "Cat";
+                if (face == null || view == null) continue;
+                CatBall.Face(ball).sprite = face;
+                CatBall.TurnTo(ball, view);
+                CatBall.Show(ball, true);
+            }
+            return root.gameObject;
+        }
+    }
+}
