@@ -8,13 +8,14 @@ namespace CatConveyor.Game
     /// <summary>
     /// The static machine as a rounded plastic toy (a base under the belt and baskets, the funnel's
     /// floor with a 5 x 3 tray of crate tiles and a thick bevelled rim, the belt band around its hub)
-    /// and the outlined belt pockets that move with the belt.
+    /// and the outlined belt pockets that move with the belt, a padlocked lid on every locked one.
     /// </summary>
     public sealed class MachineView : MonoBehaviour
     {
         public const float BeltTop = .28f, FloorTop = .06f;
         private const float BeltHalfWidth = .38f;
         private readonly Transform[] pockets = new Transform[Slots];
+        private readonly GameObject[] lids = new GameObject[Slots];
 
         private void Awake()
         {
@@ -28,7 +29,12 @@ namespace CatConveyor.Game
 
         public void Follow(MachineDriver driver)
         {
-            for (var i = 0; i < Slots; i++) pockets[i].localPosition = World(driver.SlotPoint(i), BeltTop);
+            for (var i = 0; i < Slots; i++)
+            {
+                pockets[i].localPosition = World(driver.SlotPoint(i), BeltTop);
+                var locked = !driver.Session.IsOpen(i);
+                if (lids[i].activeSelf != locked) lids[i].SetActive(locked);
+            }
         }
 
         // One rounded tile under every crate place, 5 columns by 3 rows.
@@ -57,7 +63,29 @@ namespace CatConveyor.Game
                 pockets[i].SetParent(parent, false);
                 Place(rim, pockets[i], Vector3.zero, rimMaterial, "Rim");
                 Place(hole, pockets[i], Vector3.down * .01f, holeMaterial, "Hole");
+                lids[i] = Lid(pockets[i]);
             }
+        }
+
+        // A lavender lid over the hole with a gold padlock on it, its shackle away from the player.
+        private static Mesh lid, lockBody, shackle;
+
+        private static GameObject Lid(Transform pocket)
+        {
+            if (lid == null)
+            {
+                lid = ToyMesh.Slab(Outline.RoundedRect(.44f, .44f, .22f), .07f, .03f);
+                lockBody = ToyMesh.Slab(Outline.RoundedRect(.2f, .15f, .04f), .05f, .015f);
+                shackle = ToyMesh.Torus(.06f, .022f, 180, 180, 16, 8);
+            }
+            var root = new GameObject("Lid");
+            root.transform.SetParent(pocket, false);
+            Place(lid, root.transform, Vector3.down * .02f, Palette.Toy(Palette.Lid, .6f), "Cap");
+            var gold = Palette.Toy(Palette.Lock, .7f);
+            Place(lockBody, root.transform, World(new P2(0, .04f), .05f), gold, "Lock");
+            Place(shackle, root.transform, World(new P2(0, -.035f), .08f), gold, "Shackle");
+            root.SetActive(false);
+            return root;
         }
     }
 }
