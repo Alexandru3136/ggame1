@@ -17,7 +17,8 @@ namespace CatConveyor.Game
     /// </summary>
     public sealed class BallView : MonoBehaviour
     {
-        private const float Size = 2 * BallRadius, FlyTime = .32f, Arc = 1.6f;
+        public const float FlyTime = .32f;
+        private const float Size = 2 * BallRadius, Arc = 1.6f;
 
         private sealed class Flight
         {
@@ -25,6 +26,7 @@ namespace CatConveyor.Game
             public Vector3 From, To;
             public float Time;
             public bool Vanish;
+            public float PopDelay; // After landing, until the last cat of its basket lands.
         }
 
         private readonly Dictionary<int, GameObject> live = new Dictionary<int, GameObject>();
@@ -71,10 +73,16 @@ namespace CatConveyor.Game
             flights[column].Add(new Flight { Ball = ball, From = ball.transform.localPosition, To = to });
         }
 
-        /// <summary>The active basket of a column cleared: its three balls vanish once they land.</summary>
+        /// <summary>The active basket of a column cleared: its three balls pop together once the last one lands.</summary>
         public void Clear(int column)
         {
-            foreach (var f in flights[column].Where(f => !f.Vanish).Take(Basket.PerCrate)) f.Vanish = true;
+            var balls = flights[column].Where(f => !f.Vanish).Take(Basket.PerCrate).ToList();
+            var last = balls.Count == 0 ? 0 : balls.Max(f => FlyTime - f.Time);
+            foreach (var f in balls)
+            {
+                f.Vanish = true;
+                f.PopDelay = last - (FlyTime - f.Time);
+            }
         }
 
         public void ResetAll()
@@ -95,7 +103,7 @@ namespace CatConveyor.Game
             if (t < 1 || !f.Vanish) return;
             faces.Remove(Face(f.Ball));
             inBasket.Remove(Face(f.Ball));
-            Destroy(f.Ball);
+            Motion.PopOut(f.Ball, f.PopDelay);
             column.Remove(f);
         }
 

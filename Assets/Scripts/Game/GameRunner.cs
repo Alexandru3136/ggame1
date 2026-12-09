@@ -12,7 +12,7 @@ namespace CatConveyor.Game
     /// simulated ads (<see cref="FakeAdService"/>), shows the tutorials, opens the collection, capsule
     /// and settings screens, plays sounds and vibrations, and keeps progress in <see cref="Profile"/>.
     /// </summary>
-    public sealed class GameRunner : MonoBehaviour
+    public sealed partial class GameRunner : MonoBehaviour
     {
         private const float MaxFrame = .05f;
 
@@ -79,7 +79,7 @@ namespace CatConveyor.Game
             };
             tutorials = new TutorialFlow(profile, view);
             balls.FaceOf = board.FaceOf = (coat, mood) => faces.Of(profile.Collection.EquippedOn(coat), mood);
-            collectionScreen.Equipped += () => board.Rebuild(driver.Session); // Crate faces show the new breed.
+            collectionScreen.Equipped += () => { board.Reset(); board.Rebuild(driver.Session); }; // Crate faces show the new breed.
         }
 
         private void Start()
@@ -131,7 +131,7 @@ namespace CatConveyor.Game
             if (e.type != EventType.MouseDown || hud.Blocks(e.mousePosition)) return; // HUD taps are not crate taps.
             var ray = view.ScreenPointToRay(new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y));
             if (Physics.Raycast(ray, out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate))
-                driver.Tap(crate.Column);
+                if (driver.Tap(crate.Column) == TapResult.Sleeping) board.Wobble(driver.Session, crate.Column);
         }
 
         private void Load(int number)
@@ -146,40 +146,11 @@ namespace CatConveyor.Game
             analytics.Log(Analytics.LevelStart(number, level.Tier));
             balls.ResetAll();
             machine.Follow(driver); // Update skips it while a panel pauses the level's first frames.
+            board.Reset();
             board.Rebuild(driver.Session);
+            baskets.Reset();
             baskets.Rebuild(driver.Session);
             screen = tutorials.Start(driver.Session, number);
-        }
-
-        private void Apply(GameEvent e)
-        {
-            profile.Wallet.Add(purse.Take(e));
-            feedback.Play(e, profile);
-            tutorials.Apply(e);
-            switch (e.Type)
-            {
-                case GameEventType.CrateOpened:
-                case GameEventType.CrateRevealed:
-                case GameEventType.CrateWoke:
-                    board.Rebuild(driver.Session);
-                    break;
-                case GameEventType.CatDropped:
-                    balls.Drop(e.Cat, e.Column);
-                    break;
-                case GameEventType.BasketCleared:
-                    balls.Clear(e.Column);
-                    baskets.Rebuild(driver.Session);
-                    break;
-                case GameEventType.Won:
-                    analytics.Log(Analytics.LevelWin(level.Number, level.Tier, driver.Session, continues));
-                    profile.Reached = level.Number + 1;
-                    Persist();
-                    break;
-                case GameEventType.Lost:
-                    analytics.Log(Analytics.LevelLose(level.Number, level.Tier, driver.Session, continues));
-                    Persist();
-                    break;
-            }
         }
 
         private void Persist() => profile?.Save();
