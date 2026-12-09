@@ -5,10 +5,43 @@ namespace CatConveyor.Core
 {
     public sealed partial class GameSession
     {
+        /// <summary>Whether <see cref="AddSlots"/> would add capacity now; the HUD offers it only then.</summary>
+        public bool CanAddSlots => Status == GameStatus.Playing && Capacity < Belt.SlotCount;
+
+        /// <summary>Whether <see cref="Magnet"/> would pull at least one cat now.</summary>
+        public bool CanMagnet
+        {
+            get
+            {
+                if (Status != GameStatus.Playing) return false;
+                for (var slot = 0; slot < Belt.SlotCount; slot++)
+                {
+                    var cat = Belt[slot];
+                    if (cat == null) continue;
+                    for (var column = 0; column < baskets.Count; column++)
+                        if (ActiveBasket(column)?.Coat == cat.Coat) return true;
+                }
+                return false;
+            }
+        }
+
+        /// <summary>Whether <see cref="Shuffle"/> would move a basket now.</summary>
+        public bool CanShuffle
+        {
+            get
+            {
+                if (Status != GameStatus.Playing) return false;
+                var counts = CoatCounts();
+                foreach (var column in baskets)
+                    if (Shufflable(column) && BestBasket(column, counts) > 0) return true;
+                return false;
+            }
+        }
+
         /// <summary>Adds belt capacity, up to the physical slot count.</summary>
         public bool AddSlots()
         {
-            if (Status != GameStatus.Playing || Capacity >= Belt.SlotCount) return false;
+            if (!CanAddSlots) return false;
             Capacity = Math.Min(Belt.SlotCount, Capacity + ExtraSlots);
             return true;
         }
@@ -48,23 +81,39 @@ namespace CatConveyor.Core
         public bool Shuffle()
         {
             if (Status != GameStatus.Playing) return false;
-            var counts = new Dictionary<Coat, int>();
-            for (var slot = 0; slot < Belt.SlotCount; slot++)
-                if (Belt[slot] != null) Increment(counts, Belt[slot].Coat);
-            foreach (var cat in pending) Increment(counts, cat.Coat);
-
+            var counts = CoatCounts();
             var changed = false;
             foreach (var column in baskets)
             {
-                if (column.Count < 2 || column[0].Count > 0) continue;
-                var best = 0;
-                for (var i = 1; i < column.Count; i++)
-                    if (CountOf(counts, column[i].Coat) > CountOf(counts, column[best].Coat)) best = i;
+                if (!Shufflable(column)) continue;
+                var best = BestBasket(column, counts);
                 if (best == 0) continue;
                 (column[0], column[best]) = (column[best], column[0]);
                 changed = true;
             }
             return changed;
+        }
+
+        // Cats on the belt and cats waiting to enter, by coat.
+        private Dictionary<Coat, int> CoatCounts()
+        {
+            var counts = new Dictionary<Coat, int>();
+            for (var slot = 0; slot < Belt.SlotCount; slot++)
+                if (Belt[slot] != null) Increment(counts, Belt[slot].Coat);
+            foreach (var cat in pending) Increment(counts, cat.Coat);
+            return counts;
+        }
+
+        // Only a column whose active basket is still empty and has another basket behind it.
+        private static bool Shufflable(List<Basket> column) => column.Count >= 2 && column[0].Count == 0;
+
+        // The first basket whose coat is most common in counts; 0 keeps the active one.
+        private static int BestBasket(List<Basket> column, Dictionary<Coat, int> counts)
+        {
+            var best = 0;
+            for (var i = 1; i < column.Count; i++)
+                if (CountOf(counts, column[i].Coat) > CountOf(counts, column[best].Coat)) best = i;
+            return best;
         }
 
         private static void Increment(Dictionary<Coat, int> counts, Coat coat) => counts[coat] = CountOf(counts, coat) + 1;

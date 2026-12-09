@@ -27,9 +27,9 @@ namespace CatConveyor.Game
 
             // Boosters are two lines tall (name, then price), so the price fits on narrow phones.
             float bw = (w - 64 * u) / 3, y = 76 * u, h = 44 * u, bh = 56 * u;
-            Offer(new Rect(16 * u, y, bw, bh), "+4 locuri", Booster.AddSlots, session, wallet, ads, session.AddSlots);
-            Offer(new Rect(32 * u + bw, y, bw, bh), "Magnet", Booster.Magnet, session, wallet, ads, () => session.Magnet() > 0);
-            Offer(new Rect(48 * u + 2 * bw, y, bw, bh), "Amestecă", Booster.Shuffle, session, wallet, ads, session.Shuffle);
+            Offer(new Rect(16 * u, y, bw, bh), "+4 locuri", Booster.AddSlots, session.CanAddSlots, wallet, ads, session, session.AddSlots);
+            Offer(new Rect(32 * u + bw, y, bw, bh), "Magnet", Booster.Magnet, session.CanMagnet, wallet, ads, session, () => session.Magnet() > 0);
+            Offer(new Rect(48 * u + 2 * bw, y, bw, bh), "Amestecă", Booster.Shuffle, session.CanShuffle, wallet, ads, session, session.Shuffle);
             if (GUI.Button(new Rect(16 * u, y + bh + 8 * u, bw, h * .8f), "Colecție")) OpenCollection?.Invoke();
             if (GUI.Button(new Rect(48 * u + 2 * bw, y + bh + 8 * u, bw, h * .8f), "Capsule")) OpenCapsules?.Invoke();
             if (GUI.Button(new Rect(32 * u + bw, y + bh + 8 * u, bw, h * .8f), "Setări")) OpenSettings?.Invoke();
@@ -53,13 +53,14 @@ namespace CatConveyor.Game
             if (GUI.Button(new Rect(button.x, button.y + h + 4 * u, button.width, h * .7f), "Reîncearcă")) Retry?.Invoke();
         }
 
-        // A booster button: paid with coins when they are there, otherwise with a rewarded ad. Coins
-        // are charged only if the booster did something (Magnet with nothing to pull is free).
-        private void Offer(Rect rect, string label, Booster booster, GameSession session, Wallet wallet, IAdService ads, Func<bool> use)
+        // A booster button: paid with coins when they are there, otherwise with a rewarded ad. Greyed
+        // out while it would do nothing (a full-size belt, nothing for Magnet to pull, no basket to
+        // swap), so no one watches an ad for nothing; coins are still charged only if it acted.
+        private void Offer(Rect rect, string label, Booster booster, bool useful, Wallet wallet, IAdService ads, GameSession session, Func<bool> use)
         {
             var cost = Economy.Cost(booster);
             var withCoins = wallet.CanAfford(cost);
-            GUI.enabled = session.Status == GameStatus.Playing && (withCoins || ads.RewardedReady);
+            GUI.enabled = useful && (withCoins || ads.RewardedReady);
             var clicked = GUI.Button(rect, $"{label}\n{(withCoins ? $"{cost} monede" : "reclamă")}");
             GUI.enabled = true;
             if (!clicked) return;
