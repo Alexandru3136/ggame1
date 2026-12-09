@@ -51,13 +51,16 @@ namespace CatConveyor.EditorTools
         // walls and crates jagged shadow edges.
         private static void Shadows(UniversalRenderPipelineAsset pipeline)
         {
-            pipeline.shadowDistance = 44; // The camera is about 42 units from the funnel's far corners.
+            // The machine is 38 to 42 units from the camera; shadows fade out over the last tenth of
+            // the distance, so it ends well past the machine.
+            pipeline.shadowDistance = 52;
             pipeline.shadowCascadeCount = 1;
             pipeline.shadowDepthBias = .5f;
             pipeline.shadowNormalBias = .4f;
             // These have no public setter; set the serialized fields.
             var serialized = new SerializedObject(pipeline);
             Set(serialized, "m_MainLightShadowmapResolution", p => p.intValue = 2048);
+            Set(serialized, "m_CascadeBorder", p => p.floatValue = .1f);
             Set(serialized, "m_SoftShadowsSupported", p => p.boolValue = true);
             Set(serialized, "m_SoftShadowQuality", p => p.intValue = 3); // High
             serialized.ApplyModifiedPropertiesWithoutUndo();
