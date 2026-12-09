@@ -27,7 +27,7 @@ namespace CatConveyor.Game
                 for (var k = 0; k < column.Count && k < BasketRowZ.Length; k++)
                 {
                     var color = Palette.Pastel(Palette.Of(column[k].Coat));
-                    if (k > 0) color = Palette.Dim(color, .25f);
+                    if (k > 0) color = Palette.Dim(color, .12f); // More turns pastel yellow khaki.
                     var basket = Place(pill, transform, World(BasketPoint(c, k), 0), Palette.Toy(color, .8f), "Basket");
                     var hole = Palette.Toy(Palette.Dim(color, .35f), .3f);
                     for (var i = 0; i < Basket.PerCrate; i++)
