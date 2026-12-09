@@ -152,7 +152,10 @@ namespace CatConveyor.Game
                 var dx = (x + .5f) / size * 2 - 1;
                 var dy = (y + .5f) / size * 2 - 1;
                 var d = Mathf.Sqrt(dx * dx + dy * dy);
-                colors[y * size + x] = d > 1 ? Color.clear : shade(d);
+                if (d > 1) continue;
+                var c = shade(d);
+                c.a *= Mathf.Clamp01((1 - d) * size / 2); // A one-pixel soft rim.
+                colors[y * size + x] = c;
             }
             var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = name };
             texture.SetPixels(colors);

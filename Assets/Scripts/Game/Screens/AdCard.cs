@@ -20,7 +20,7 @@ namespace CatConveyor.Game
         {
             Root = new VisualElement();
             Place(Root, 0, 0, 0, 0);
-            Root.style.backgroundColor = Hex(0x0b0930, .96f);
+            Root.style.backgroundColor = Hex(0x0b0930); // Opaque, like a real full-screen ad.
             Root.style.justifyContent = Justify.Center;
             Root.style.paddingLeft = Root.style.paddingRight = 30;
             var title = Text("Reclamă simulată", DisplayFont, 28);

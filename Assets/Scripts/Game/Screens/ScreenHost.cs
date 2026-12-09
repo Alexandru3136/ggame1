@@ -88,7 +88,8 @@ namespace CatConveyor.Game
             var at = text == null ? null : UiPanel.ToPanel(root, view, world);
             hint.style.display = at == null ? DisplayStyle.None : DisplayStyle.Flex;
             if (at == null) return;
-            hintText.text = text;
+            hintText.text = text.Length > 0 ? text : "-"; // Hidden but kept, so the arrow stays at the same spot.
+            hintText.style.visibility = text.Length > 0 ? Visibility.Visible : Visibility.Hidden;
             hint.style.left = at.Value.x - 120;
             hint.style.top = at.Value.y - 95; // The arrow's point stops just above the crate.
         }

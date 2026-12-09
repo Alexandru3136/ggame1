@@ -30,6 +30,8 @@ namespace CatConveyor.Game
             Root.Add(portrait);
             name = Text("", BodyFont, 11);
             name.style.whiteSpace = WhiteSpace.Normal;
+            name.style.alignSelf = Align.Stretch; // The full cell's width, so names break between words.
+            name.style.unityTextAlign = TextAnchor.MiddleCenter;
             name.style.height = 26;
             name.style.paddingLeft = name.style.paddingRight = 2;
             Root.Add(name);

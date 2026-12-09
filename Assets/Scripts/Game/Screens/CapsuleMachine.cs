@@ -25,8 +25,8 @@ namespace CatConveyor.Game
 
         public CapsuleMachine()
         {
-            if (glass == null) glass = ScreenKit.Disc(128, d => new Color(1, 1, 1, d > .94f ? .45f : Mathf.Lerp(.1f, .3f, d * d)), "Globe");
-            if (glow == null) glow = ScreenKit.Disc(128, d => new Color(1, 1, 1, Mathf.Clamp01(1 - d / .7f)), "Glow");
+            if (glass == null) glass = ScreenKit.Disc(256, d => new Color(1, 1, 1, Mathf.Lerp(Mathf.Lerp(.1f, .3f, d * d), .5f, Mathf.InverseLerp(.9f, .97f, d))), "Globe");
+            if (glow == null) glow = ScreenKit.Disc(128, d => new Color(1, 1, 1, Mathf.Pow(1 - d, 1.4f)), "Glow");
             Root.style.alignItems = Align.Center;
             machine = new VisualElement();
             machine.style.alignItems = Align.Center;
@@ -70,7 +70,8 @@ namespace CatConveyor.Game
             reveal = new VisualElement();
             reveal.style.alignItems = Align.Center;
             halo = new VisualElement();
-            halo.style.width = halo.style.height = 200;
+            halo.style.width = halo.style.height = 260;
+            halo.style.marginTop = halo.style.marginBottom = -30; // The glow spills past the picture, not the layout.
             halo.style.backgroundImage = new StyleBackground(glow);
             halo.style.alignItems = Align.Center;
             halo.style.justifyContent = Justify.Center;
@@ -108,7 +109,9 @@ namespace CatConveyor.Game
             globe.schedule.Execute(() =>
             {
                 var t = (Time.realtimeSinceStartup - start) / .7f;
-                globe.style.rotate = new Rotate(t >= 1 ? 0 : Mathf.Sin(t * Mathf.PI * 4) * 8);
+                var wobble = t >= 1 ? 0 : Mathf.Sin(t * Mathf.PI * 6) * (1 - t); // A round globe only looks shaken when it moves too.
+                globe.style.rotate = new Rotate(wobble * 10);
+                globe.style.translate = new Translate(wobble * 9, 0, 0);
             }).Every(16).ForDuration(720);
             globe.schedule.Execute(done).ExecuteLater(720);
         }
