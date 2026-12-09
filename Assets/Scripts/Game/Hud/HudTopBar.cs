@@ -1,5 +1,6 @@
 using System;
 using CatConveyor.Core;
+using UnityEngine;
 using UnityEngine.UIElements;
 using static CatConveyor.Game.HudStyle;
 
@@ -12,13 +13,16 @@ namespace CatConveyor.Game
     /// </summary>
     internal sealed class HudTopBar
     {
-        private static readonly UnityEngine.Color[] Lavender = { Lavender1, Lavender2, Lavender3 };
+        private static readonly Color[] Lavender = { Lavender1, Lavender2, Lavender3 };
 
         public readonly VisualElement Root;
+        /// <summary>The coin on the coins pill, where won coins fly to.</summary>
+        public readonly VisualElement CoinIcon;
         private readonly VisualElement tierTag;
         private readonly Label levelText, coinsText, pendingText, tierText;
         private string lastLevel, lastCoins, lastPending;
         private LevelTier? lastTier;
+        private int held, heldTotal; // Won coins still flying to the pill, not counted on it yet.
 
         public HudTopBar(float top, Action openSettings)
         {
@@ -52,7 +56,8 @@ namespace CatConveyor.Game
             pill.style.marginTop = 4;
             pill.style.paddingLeft = 7;
             pill.style.paddingRight = pill.style.paddingTop = pill.style.paddingBottom = 3;
-            pill.Add(Icon(HudIcon.Coin, 22));
+            CoinIcon = Icon(HudIcon.Coin, 22);
+            pill.Add(CoinIcon);
             coinsText = Text("", DisplayFont, 20, Ink);
             coinsText.style.marginLeft = coinsText.style.marginRight = 6;
             pill.Add(coinsText);
@@ -71,7 +76,7 @@ namespace CatConveyor.Game
         public void Refresh(int level, LevelTier tier, int coins, int pending)
         {
             Set(levelText, ref lastLevel, $"Nivel {level}");
-            Set(coinsText, ref lastCoins, coins.ToString());
+            Set(coinsText, ref lastCoins, (coins - held).ToString());
             Set(pendingText, ref lastPending, pending > 0 ? $"+{pending} la final" : "");
             if (lastTier == tier) return;
             lastTier = tier;
@@ -79,6 +84,17 @@ namespace CatConveyor.Game
             tierTag.style.display = tagged ? DisplayStyle.Flex : DisplayStyle.None;
             tierText.text = tier == LevelTier.SuperHard ? "Super greu" : "Greu";
             Pill(tierTag, tier == LevelTier.SuperHard ? Violet : Red, 9, 3);
+        }
+
+        /// <summary>Holds <paramref name="coins"/> back from the pill until <see cref="Landed"/> counts them in.</summary>
+        public void Hold(int coins) => held = heldTotal = coins;
+
+        /// <summary>Counts <paramref name="paid"/> of the held coins in, and bumps the coin.</summary>
+        public void Landed(int paid)
+        {
+            held = heldTotal - paid;
+            CoinIcon.style.scale = new Scale(Vector3.one * 1.3f);
+            CoinIcon.schedule.Execute(() => CoinIcon.style.scale = new Scale(Vector3.one)).ExecuteLater(90);
         }
 
         /// <summary>Sets a label's text only when it changed, so an unchanged frame relayouts nothing.</summary>

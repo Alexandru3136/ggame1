@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using CatConveyor.Core;
+using CatConveyor.Machine;
+using UnityEngine;
+using UnityEngine.UIElements;
+using static CatConveyor.Game.HudStyle;
+
+namespace CatConveyor.Game
+{
+    /// <summary>
+    /// The HUD's top layer of short-lived things, as in the mockup: texts that rise and fade over
+    /// the board ("+3" with a coin for a basket, a gold "Combo x2!", "Miau?" for a crate that wakes),
+    /// and coins that fly in an arc to the coins pill when a level is won. Positions are layout units.
+    /// </summary>
+    internal sealed class HudFloats
+    {
+        private const float FloatTime = .9f, RiseBy = 36, BoxWidth = 220, BoxHeight = 44;
+        private const float CoinTime = .55f, CoinGap = .06f, CoinSize = 26, ArcHeight = 70;
+        private static readonly Color Outline = new Color(.16f, .08f, .35f, .7f), ComboGold = new Color(1, .82f, .25f);
+
+        private sealed class Item
+        {
+            public VisualElement Element;
+            public float Clock, Duration;
+            public Vector2 From, To;
+            public bool Flies;
+            public Action Landed;
+        }
+
+        public readonly VisualElement Layer = new VisualElement { pickingMode = PickingMode.Ignore };
+        private readonly List<Item> items = new List<Item>();
+
+        public HudFloats() => Place(Layer, 0, 0, 0, 0);
+
+        /// <summary>A text that rises from <paramref name="at"/> and fades, after <paramref name="delay"/> seconds.</summary>
+        public void Text(string text, Vector2 at, bool combo, float delay = 0)
+        {
+            var label = HudStyle.Text(text, DisplayFont, combo ? 30 : 22, combo ? ComboGold : Color.white);
+            Outlined(label);
+            Add(Box(label), at, at + Vector2.down * RiseBy, FloatTime, delay, false, null);
+        }
+
+        /// <summary>"+<paramref name="coins"/>" with a coin, rising from <paramref name="at"/>.</summary>
+        public void Coins(int coins, Vector2 at, float delay = 0)
+        {
+            var row = Box(Icon(HudIcon.Coin, 22));
+            var label = HudStyle.Text($"+{coins}", DisplayFont, 22);
+            label.style.marginLeft = 4;
+            Outlined(label);
+            row.Add(label);
+            Add(row, at, at + Vector2.down * RiseBy, FloatTime, delay, false, null);
+        }
+
+        /// <summary>
+        /// <paramref name="count"/> coins fly one after another from <paramref name="from"/> to
+        /// <paramref name="to"/>; <paramref name="landed"/> gets how many have arrived.
+        /// </summary>
+        public void Fly(Vector2 from, Vector2 to, int count, Action<int> landed)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var arrived = i + 1;
+                var coin = Icon(HudIcon.Coin, CoinSize);
+                coin.style.position = Position.Absolute;
+                Add(coin, from, to, CoinTime, i * CoinGap, true, () => landed(arrived));
+            }
+        }
+
+        public void Step(float dt)
+        {
+            for (var i = items.Count - 1; i >= 0; i--)
+            {
+                var item = items[i];
+                item.Clock += dt;
+                var t = Mathf.Clamp01(item.Clock / item.Duration);
+                var s = item.Element.style;
+                s.display = item.Clock < 0 ? DisplayStyle.None : DisplayStyle.Flex;
+                if (item.Clock < 0) continue;
+                Vector2 at;
+                if (item.Flies) at = Vector2.Lerp(item.From, item.To, Tween.EaseOut(t)) + Vector2.down * ArcHeight * Tween.Arc(t);
+                else
+                {
+                    at = Vector2.Lerp(item.From, item.To, Tween.Rise(t));
+                    s.opacity = Tween.Fade(t);
+                }
+                var size = item.Flies ? new Vector2(CoinSize, CoinSize) : new Vector2(BoxWidth, BoxHeight);
+                s.left = at.x - size.x / 2;
+                s.top = at.y - size.y / 2;
+                if (t < 1) continue;
+                item.Element.RemoveFromHierarchy();
+                items.RemoveAt(i);
+                item.Landed?.Invoke();
+            }
+        }
+
+        private void Add(VisualElement element, Vector2 from, Vector2 to, float duration, float delay, bool flies, Action landed)
+        {
+            element.style.display = DisplayStyle.None;
+            Layer.Add(element);
+            items.Add(new Item { Element = element, Clock = -delay, Duration = duration, From = from, To = to, Flies = flies, Landed = landed });
+        }
+
+        // A fixed-size, centred row, so the text's middle sits on its point whatever its width.
+        private static VisualElement Box(VisualElement first)
+        {
+            var box = new VisualElement { pickingMode = PickingMode.Ignore };
+            box.style.position = Position.Absolute;
+            box.style.width = BoxWidth;
+            box.style.height = BoxHeight;
+            box.style.flexDirection = FlexDirection.Row;
+            box.style.justifyContent = Justify.Center;
+            box.style.alignItems = Align.Center;
+            box.Add(first);
+            return box;
+        }
+
+        private static void Outlined(Label label)
+        {
+            label.style.unityTextOutlineWidth = 1.2f;
+            label.style.unityTextOutlineColor = Outline;
+        }
+    }
+}

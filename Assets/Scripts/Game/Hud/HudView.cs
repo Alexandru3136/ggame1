@@ -24,6 +24,8 @@ namespace CatConveyor.Game
         private HudTopBar top;
         private HudBooster[] boosters;
         private HudPanel panel;
+        private HudFloats floats;
+        private GameStatus lastStatus;
 
         public event Action Next, Retry, OpenCollection, OpenCapsules, OpenSettings;
 
@@ -78,6 +80,8 @@ namespace CatConveyor.Game
             root.Add(beltPill);
             panel = new HudPanel(() => Next?.Invoke(), actions.KeepGoing, () => Retry?.Invoke());
             root.Add(panel.Root);
+            floats = new HudFloats();
+            root.Add(floats.Layer);
         }
 
         /// <summary>Hides the HUD (and its taps) under an ad, a meta screen or a tutorial panel.</summary>
@@ -107,6 +111,10 @@ namespace CatConveyor.Game
                 b.Show(playing && actions.CanUse(b.Booster) && (withCoins || ads.RewardedReady), withCoins, cost);
             }
             panel.Show(session.Status, level, actions.CanContinue);
+            if (session.Status == lastStatus) return;
+            lastStatus = session.Status;
+            if (session.Status == GameStatus.Playing) top.Root.SendToBack();
+            else top.Root.PlaceInFront(panel.Root); // The coins pill stays bright over the card, for the flying coins.
         }
 
         // Collection, the three boosters, Capsules: one centred row.
@@ -144,13 +152,44 @@ namespace CatConveyor.Game
             return button;
         }
 
+        /// <summary>A text that rises and fades over <paramref name="world"/>, gold and bigger for a combo.</summary>
+        public void FloatAt(string text, Vector3 world, Camera view, bool combo = false, float delay = 0)
+        {
+            if (ToPanel(view, world) is Vector2 at) floats.Text(text, at, combo, delay);
+        }
+
+        /// <summary>"+coins" with a coin, rising over <paramref name="world"/>.</summary>
+        public void CoinsAt(int coins, Vector3 world, Camera view, float delay = 0)
+        {
+            if (ToPanel(view, world) is Vector2 at) floats.Coins(coins, at, delay);
+        }
+
+        /// <summary>The level paid <paramref name="coins"/>: shown on the won card, they fly to the coins pill, which counts them in as they land.</summary>
+        public void Paid(int coins)
+        {
+            const int Flying = 8;
+            panel.Reward(coins);
+            top.Hold(coins);
+            // The card lays out on the next frames; the coins leave once it stands.
+            root.schedule.Execute(() => floats.Fly(panel.RewardCoin.worldBound.center, top.CoinIcon.worldBound.center, Flying,
+                landed => top.Landed(Tween.Paid(coins, Flying, landed)))).ExecuteLater(400);
+        }
+
+        private void Update() => floats?.Step(Time.deltaTime);
+
         // The belt pill sits over the middle of the belt, wherever the camera puts it.
         private void PlaceBeltPill(Camera view)
         {
-            if (view == null || root.panel == null) return;
-            var screen = view.WorldToScreenPoint(Shapes.World(new P2(0, MachineGeometry.BeltZ), MachineView.BeltTop + .1f));
-            var at = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screen.x, Screen.height - screen.y));
-            beltPill.style.top = at.y - 13;
+            if (ToPanel(view, Shapes.World(new P2(0, MachineGeometry.BeltZ), MachineView.BeltTop + .1f)) is Vector2 at)
+                beltPill.style.top = at.y - 13;
+        }
+
+        // A world point in layout units, or null before the panel or camera exist.
+        private Vector2? ToPanel(Camera view, Vector3 world)
+        {
+            if (view == null || root.panel == null) return null;
+            var screen = view.WorldToScreenPoint(world);
+            return RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screen.x, Screen.height - screen.y));
         }
 
         // The notch or status bar inset at the top, in layout units.

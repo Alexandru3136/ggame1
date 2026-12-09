@@ -8,11 +8,16 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// The win and loss card over a dimmed board, as in the mockup: a title bar, one line of text,
-    /// a green button (next level, or Continue for a rewarded ad) and a plain retry link.
+    /// a green button (next level, or Continue for a rewarded ad) and a plain retry link. A won card
+    /// also shows the coins the level paid, which fly from there to the coins pill.
     /// </summary>
     internal sealed class HudPanel
     {
         public readonly VisualElement Root;
+        /// <summary>The coin icon on the won card's reward line, where the paid coins start their flight.</summary>
+        public readonly VisualElement RewardCoin;
+        private readonly VisualElement reward;
+        private readonly Label rewardText;
         private readonly Label title, text, mainText, mainSmall, link;
         private readonly Button main;
         private readonly Action next, keepGoing;
@@ -45,6 +50,17 @@ namespace CatConveyor.Game
             text.style.whiteSpace = WhiteSpace.Normal;
             text.style.marginBottom = 14;
             body.Add(text);
+            reward = new VisualElement { pickingMode = PickingMode.Ignore };
+            reward.style.flexDirection = FlexDirection.Row;
+            reward.style.justifyContent = Justify.Center;
+            reward.style.alignItems = Align.Center;
+            reward.style.marginBottom = 14;
+            RewardCoin = Icon(HudIcon.Coin, 30);
+            reward.Add(RewardCoin);
+            rewardText = Text("", DisplayFont, 28);
+            rewardText.style.marginLeft = 8;
+            reward.Add(rewardText);
+            body.Add(reward);
             main = Pill(Button(() => onMain?.Invoke()), Green, 16, 6);
             main.style.height = 58;
             mainText = Text("", DisplayFont, 21);
@@ -67,6 +83,9 @@ namespace CatConveyor.Game
             this.keepGoing = keepGoing;
         }
 
+        /// <summary>Sets the coins shown on the won card.</summary>
+        public void Reward(int coins) => rewardText.text = $"+{coins}";
+
         /// <summary>Shows the card for a won or lost level, hides it while playing.</summary>
         public void Show(GameStatus status, int level, bool continueReady)
         {
@@ -80,6 +99,7 @@ namespace CatConveyor.Game
                 text.text = "Bravo! Toate coșurile sunt pline.";
                 mainText.text = $"Nivelul {level + 1}";
                 mainSmall.style.display = DisplayStyle.None;
+                reward.style.display = DisplayStyle.Flex;
                 link.parent.style.display = DisplayStyle.None;
                 onMain = next;
                 main.SetEnabled(true);
@@ -92,6 +112,7 @@ namespace CatConveyor.Game
                 mainText.text = "Continuă";
                 mainSmall.text = "+4 locuri · reclamă";
                 mainSmall.style.display = DisplayStyle.Flex;
+                reward.style.display = DisplayStyle.None;
                 link.parent.style.display = DisplayStyle.Flex;
                 onMain = keepGoing;
                 main.SetEnabled(continueReady);
