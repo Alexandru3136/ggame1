@@ -168,6 +168,7 @@ namespace CatConveyor.Game
         public void Paid(int coins)
         {
             const int Flying = 8;
+            floats.ClearTexts(); // The card speaks now.
             panel.Reward(coins);
             top.Hold(coins);
             // The card lays out on the next frames; the coins leave once it stands.
