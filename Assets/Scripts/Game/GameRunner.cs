@@ -10,8 +10,8 @@ namespace CatConveyor.Game
     /// The whole prototype: <see cref="Bootstrap"/> adds this one component to the first scene (or
     /// the scene already has it). It builds the machine from primitives, sets up the camera and light, plays the
     /// catalog's levels through <see cref="MachineDriver"/>, pays coins for won levels, shows
-    /// simulated ads (<see cref="FakeAdService"/>), shows the tutorials, opens the collection, capsule
-    /// and settings screens, plays sounds and vibrations, and keeps progress in <see cref="Profile"/>.
+    /// simulated ads (<see cref="FakeAdService"/>), shows the tutorials, opens the collection, capsule,
+    /// store and settings screens, plays sounds and vibrations, and keeps progress in <see cref="Profile"/>.
     /// </summary>
     public sealed partial class GameRunner : MonoBehaviour
     {
@@ -19,6 +19,7 @@ namespace CatConveyor.Game
 
         private HudView hud;
         private readonly FakeAdService ads = new FakeAdService();
+        private readonly FakePurchaseService purchases = new FakePurchaseService();
         private readonly FaceSprites faces = new FaceSprites();
         private readonly Queue<MetaScreen> waiting = new Queue<MetaScreen>(); // Screens due after the open one.
         private ScreenHost screens;
@@ -56,7 +57,7 @@ namespace CatConveyor.Game
             hud.Next += () =>
             {
                 var next = level.Number + 1;
-                if (AdRules.InterstitialAfterWin(level.Number, noAds: false)) ads.ShowInterstitial(() => Load(next));
+                if (AdRules.InterstitialAfterWin(level.Number, profile.NoAds)) ads.ShowInterstitial(() => Load(next));
                 else Load(next);
             };
             hud.Retry += () => Load(level.Number);
@@ -74,6 +75,10 @@ namespace CatConveyor.Game
             collectionScreen = new CollectionScreen(profile.Collection, portraits, screens.Toast);
             capsuleScreen = new CapsuleScreen(profile, ads, portraits);
             settingsScreen = new SettingsScreen(profile);
+            var storeScreen = new StoreScreen(profile, ads, purchases, screens.Toast);
+            storeScreen.Bought += result => { analytics.Log(Analytics.Purchased(result)); Persist(); };
+            storeScreen.FreeCoins += Persist;
+            hud.OpenStore += () => Open(storeScreen);
             hud.OpenCollection += () => Open(collectionScreen);
             hud.OpenCapsules += () => Open(capsuleScreen);
             hud.OpenSettings += () => Open(settingsScreen);
@@ -109,7 +114,7 @@ namespace CatConveyor.Game
             CameraRig.Fit(view);
             Backdrop.Fit(backdrop, view);
             ads.Tick(Time.unscaledDeltaTime);
-            screens.Step(ads, Time.unscaledDeltaTime);
+            screens.Step(ads, purchases, Time.unscaledDeltaTime);
             if (screen != null && !screen()) screen = waiting.Count > 0 ? screens.Show(waiting.Dequeue()) : null;
             var free = !ads.Showing && screen == null;
             hud.Show(free);

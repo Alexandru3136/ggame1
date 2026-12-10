@@ -4,9 +4,26 @@ using System.Linq;
 
 namespace CatConveyor.Core
 {
+    /// <summary>What the store keeps: the one-time purchases and today's free-coin ads.</summary>
+    public readonly struct StoreState
+    {
+        public StoreState(bool noAds, bool starterBought, string freeCoinsDay, int freeCoinsTaken)
+        {
+            NoAds = noAds;
+            StarterBought = starterBought;
+            FreeCoinsDay = freeCoinsDay;
+            FreeCoinsTaken = freeCoinsTaken;
+        }
+
+        public bool NoAds { get; }
+        public bool StarterBought { get; }
+        public string FreeCoinsDay { get; }
+        public int FreeCoinsTaken { get; }
+    }
+
     /// <summary>
     /// Everything the game keeps between sessions: reached level, coins, owned and equipped breeds,
-    /// settings, analytics consent and the tutorials already shown. Written as JSON by <see cref="SaveJson"/>; the game turns it into a
+    /// settings, analytics consent, the tutorials already shown and the store's purchases. Written as JSON by <see cref="SaveJson"/>; the game turns it into a
     /// <see cref="Wallet"/> and a <see cref="Collection"/> on load.
     /// </summary>
     public sealed class SaveData
@@ -27,10 +44,16 @@ namespace CatConveyor.Core
         public List<string> Tutorials { get; set; } = new List<string>();
         /// <summary>Whether the player agreed to send anonymous analytics; null until asked.</summary>
         public bool? AnalyticsConsent { get; set; }
+        /// <summary>Bought in the store: No Ads, and the one-time starter pack.</summary>
+        public bool NoAds { get; set; }
+        public bool StarterBought { get; set; }
+        /// <summary>The day of the last free-coin ad (<see cref="AdRules.Day"/>) and how many were taken that day.</summary>
+        public string FreeCoinsDay { get; set; }
+        public int FreeCoinsTaken { get; set; }
 
         /// <summary>A snapshot of the live game state.</summary>
         public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics, string freeCapsuleDay = null,
-            IEnumerable<Tutorial> tutorials = null, bool? analyticsConsent = null) => new SaveData
+            IEnumerable<Tutorial> tutorials = null, bool? analyticsConsent = null, StoreState store = default) => new SaveData
         {
             Level = level,
             Coins = wallet.Coins,
@@ -41,7 +64,14 @@ namespace CatConveyor.Core
             FreeCapsuleDay = freeCapsuleDay,
             Tutorials = (tutorials ?? Enumerable.Empty<Tutorial>()).OrderBy(t => t).Select(Core.Tutorials.Key).ToList(),
             AnalyticsConsent = analyticsConsent,
+            NoAds = store.NoAds,
+            StarterBought = store.StarterBought,
+            FreeCoinsDay = store.FreeCoinsDay,
+            FreeCoinsTaken = store.FreeCoinsTaken,
         };
+
+        /// <summary>The saved store state.</summary>
+        public StoreState ToStore() => new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken);
 
         public Wallet ToWallet() => new Wallet(Coins);
 

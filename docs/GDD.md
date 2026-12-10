@@ -144,9 +144,14 @@ has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. I
 Reference: in Marble Sort! (Voodoo), about 85% of in-app revenue comes from a single
 pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 
-- IAP: a cheap starter pack (boosters, coins and one rare breed) shown after level 5;
+- IAP: a cheap starter pack (coins and one rare breed; boosters too, once boosters can be held) shown after level 5;
   coin packs for capsules; No Ads at $4.99 (removes interstitials only, rewarded stays).
-- Rewarded: boosters, Continue and the daily free capsule.
+- Store (the coins "+"): coin packs of 1,000 / 3,000 / 8,000; No Ads; a one-time starter pack
+  from level 6 (1,500 coins and a rare breed the player lacks; its duplicate coins if they own
+  every rare one); 100 free coins for a rewarded ad, 3 times a day. In v0.1 purchases go through
+  a simulated store sheet, with prices in lei. In code: `Store` and `IPurchaseService` in `Core`,
+  `StoreScreen` and `FakePurchaseService` in `Game`.
+- Rewarded: boosters, Continue, the daily free capsule and the store's free coins.
 - Interstitial: after every 3rd won level, never during the first 5 levels (counted by
   level number: after levels 6, 9, 12 and so on, so a retried level never adds one).
 - Banner: none in v0.1.

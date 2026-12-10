@@ -29,6 +29,10 @@ namespace CatConveyor.Core
                 Pair("free_capsule_day", save.FreeCapsuleDay),
                 Pair("tutorials", save.Tutorials.Cast<object>().ToList()),
                 Pair("analytics_consent", save.AnalyticsConsent),
+                Pair("no_ads", save.NoAds),
+                Pair("starter_bought", save.StarterBought),
+                Pair("free_coins_day", save.FreeCoinsDay),
+                Pair("free_coins_taken", save.FreeCoinsTaken),
             });
         }
 
@@ -51,6 +55,10 @@ namespace CatConveyor.Core
             if (root.TryGetValue("tutorials", out var tutorials) && tutorials is List<object> shown)
                 save.Tutorials = shown.OfType<string>().Distinct().ToList();
             if (root.TryGetValue("analytics_consent", out var consent) && consent is bool c) save.AnalyticsConsent = c;
+            if (root.TryGetValue("no_ads", out var noAds) && noAds is bool n) save.NoAds = n;
+            if (root.TryGetValue("starter_bought", out var starter) && starter is bool b) save.StarterBought = b;
+            if (root.TryGetValue("free_coins_day", out var coinsDay) && coinsDay is string cd) save.FreeCoinsDay = cd;
+            if (Int(root, "free_coins_taken") is int taken) save.FreeCoinsTaken = Math.Max(0, taken);
             return save;
         }
 

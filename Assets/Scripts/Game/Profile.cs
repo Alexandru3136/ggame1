@@ -17,12 +17,21 @@ namespace CatConveyor.Game
         public HashSet<Tutorial> SeenTutorials { get; private set; }
         /// <summary>Whether the player agreed to send analytics; null until asked.</summary>
         public bool? AnalyticsConsent { get; set; }
+        /// <summary>Bought in the store: No Ads removes interstitials.</summary>
+        public bool NoAds { get; set; }
+        public bool StarterBought { get; set; }
+        /// <summary>The day of the last free-coin ad, and how many were taken that day.</summary>
+        public string FreeCoinsDay { get; set; }
+        public int FreeCoinsTaken { get; set; }
+
+        public int FreeCoinsLeft => Store.FreeCoinsLeft(FreeCoinsDay, FreeCoinsTaken, DateTime.Now);
 
         public bool FreeCapsuleToday => AdRules.FreeCapsuleAvailable(FreeCapsuleDay, DateTime.Now);
 
         public static Profile Load()
         {
             var save = SaveStore.Load();
+            var store = save.ToStore();
             return new Profile
             {
                 Wallet = save.ToWallet(),
@@ -33,9 +42,14 @@ namespace CatConveyor.Game
                 FreeCapsuleDay = save.FreeCapsuleDay,
                 SeenTutorials = Tutorials.Parse(save.Tutorials),
                 AnalyticsConsent = save.AnalyticsConsent,
+                NoAds = store.NoAds,
+                StarterBought = store.StarterBought,
+                FreeCoinsDay = store.FreeCoinsDay,
+                FreeCoinsTaken = store.FreeCoinsTaken,
             };
         }
 
-        public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials, AnalyticsConsent));
+        public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials,
+            AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken)));
     }
 }
