@@ -103,8 +103,14 @@ namespace CatConveyor.Game
             var root = new GameObject("Crate").transform;
             root.SetParent(transform, false);
             root.localPosition = at;
-            var color = hidden ? Palette.Hidden : Palette.Dim(Palette.Of(data.Coat), front ? .28f : .5f);
-            if (data.Sleepy) color = Palette.Dim(color, .35f);
+            var look = Palette.Crate(data.Coat);
+            var color = hidden ? Palette.Hidden : front ? look.Front : look.Back;
+            var pocketColor = look.Pocket;
+            if (data.Sleepy)
+            {
+                color = Palette.Dim(color, .35f);
+                pocketColor = Palette.Dim(pocketColor, .35f);
+            }
             var box = Place(crate, root, Vector3.zero, Palette.Toy(color, .75f), "Box");
             if (front)
             {
@@ -119,9 +125,10 @@ namespace CatConveyor.Game
                 return root.gameObject;
             }
             var cat = data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);
-            var face = FaceOf?.Invoke(data.Coat, data.Sleepy ? Mood.Sleepy : Mood.Normal);
+            // As in the mockup, cats in a crate show their ball's color; a sleepy crate shows its sleeping faces.
+            var face = data.Sleepy ? FaceOf?.Invoke(data.Coat, Mood.Sleepy) : null;
             var view = Camera.main;
-            var hole = Palette.Toy(Palette.Dim(color, .4f), .2f);
+            var hole = Palette.Toy(pocketColor, .2f);
             for (var i = 0; i < Crate.CatCount; i++)
             {
                 var offset = new Vector3((i % 3 - 1) * Grid, 0, (i / 3 - 1) * Grid);

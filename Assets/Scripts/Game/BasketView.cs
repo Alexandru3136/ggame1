@@ -9,9 +9,8 @@ using static CatConveyor.Machine.MachineGeometry;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// The basket columns in front of the belt: glossy pastel pills with three dimples, the ones
-    /// waiting behind the active basket a little darker. Each basket keeps its object while it
-    /// stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
+    /// The basket columns in front of the belt: glossy pills in the mockup's basket colors with three
+    /// dimples. Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
     /// shuffled one slides to its new place and one that comes into view grows in.
     /// </summary>
     public sealed class BasketView : MonoBehaviour
@@ -22,13 +21,7 @@ namespace CatConveyor.Game
         private const float Width = 1.5f, Depth = .62f, Dimple = .36f, MoveUp = ClearPop + .15f;
         private static Mesh pill, dimple;
 
-        private sealed class Shown
-        {
-            public GameObject Body;
-            public bool Waiting;
-        }
-
-        private readonly Dictionary<Basket, Shown> shown = new Dictionary<Basket, Shown>();
+        private readonly Dictionary<Basket, GameObject> shown = new Dictionary<Basket, GameObject>();
 
         /// <summary>Drops every basket object, for a new level.</summary>
         public void Reset()
@@ -53,36 +46,28 @@ namespace CatConveyor.Game
                     var basket = column[k];
                     present.Add(basket);
                     var at = World(BasketPoint(c, k), 0);
-                    if (!shown.TryGetValue(basket, out var s))
+                    if (!shown.TryGetValue(basket, out var body))
                     {
-                        s = shown[basket] = new Shown { Body = Build(basket, k > 0, at), Waiting = k > 0 };
-                        if (animate) Motion.PopIn(s.Body.transform, 0);
+                        body = shown[basket] = Build(basket, at);
+                        if (animate) Motion.PopIn(body.transform, 0);
                         continue;
                     }
-                    if (s.Waiting != k > 0)
-                    {
-                        var was = s.Body.transform.localPosition;
-                        Destroy(s.Body);
-                        s.Body = Build(basket, k > 0, was);
-                        s.Waiting = k > 0;
-                    }
-                    Motion.Slide(s.Body.transform, at, delay);
+                    Motion.Slide(body.transform, at, delay);
                 }
             }
             foreach (var gone in shown.Keys.Where(b => !present.Contains(b)).ToList())
             {
-                if (animate) Motion.PopOut(shown[gone].Body, ClearPop);
-                else Destroy(shown[gone].Body);
+                if (animate) Motion.PopOut(shown[gone], ClearPop);
+                else Destroy(shown[gone]);
                 shown.Remove(gone);
             }
         }
 
-        private GameObject Build(Basket basket, bool waiting, Vector3 at)
+        private GameObject Build(Basket basket, Vector3 at)
         {
-            var color = Palette.Pastel(Palette.Of(basket.Coat));
-            if (waiting) color = Palette.Dim(color, .12f); // More turns pastel yellow khaki.
-            var body = Place(pill, transform, at, Palette.Toy(color, .8f), "Basket");
-            var hole = Palette.Toy(Palette.Dim(color, .35f), .3f);
+            var look = Palette.Basket(basket.Coat);
+            var body = Place(pill, transform, at, Palette.Toy(look.Body, .8f), "Basket");
+            var hole = Palette.Toy(look.Dimple, .3f);
             for (var i = 0; i < Basket.PerCrate; i++)
                 Place(dimple, body.transform, World(new P2((i - 1) * BasketHole, 0), Height - .004f), hole, "Dimple");
             return body;

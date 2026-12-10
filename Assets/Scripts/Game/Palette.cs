@@ -5,18 +5,48 @@ using UnityEngine.Rendering;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Colors of the prototype (shells from <see cref="CoatColors"/>) and a cached material per color.</summary>
+    /// <summary>
+    /// Colors of the prototype (shells from <see cref="CoatColors"/>) and a cached material per color.
+    /// The machine, crates and baskets use the colors the mockup shows on screen, read from its render
+    /// (its linear light, studio reflections and ACES tone mapping); <see cref="Shown"/> turns each into
+    /// the material color whose top face looks the same in the game. The crates and baskets were read
+    /// with the mockup's balls in the game's coat colors, so they keep the balls' color-blind-safe hues.
+    /// </summary>
     public static class Palette
     {
-        public static readonly Color Machine = Hex(0x3a3f52), Floor = Hex(0x454b63), Belt = Hex(0x24283a);
-        public static readonly Color Pocket = Hex(0x161925), Hidden = Hex(0x9aa3c0), Sky = Hex(0x3c62ea);
-        public static readonly Color Rim = Hex(0x2c3042), Tile = Hex(0x5a6180), PocketRim = Hex(0x4a5070);
+        public static readonly Color Machine = Shown(0x6e7593), Floor = Shown(0x6e779d), Belt = Shown(0x3f4461);
+        public static readonly Color Pocket = Shown(0x2a2d3e), Hidden = Shown(0xa7accf), Sky = Hex(0x3c62ea);
+        public static readonly Color Rim = Shown(0x40476c), Hub = Shown(0x4f5575), Tile = Shown(0x8e97be), PocketRim = Shown(0x6e77a8);
         public static readonly Color Lid = Hex(0x7d84a3), Lock = Hex(0xffc23d);
+
+        // Per coat, in Coat order (red, blue, green, yellow, purple).
+        private static readonly (Color Front, Color Back, Color Pocket)[] Crates =
+        {
+            (Shown(0xd71f38), Shown(0x9b173f), Shown(0x83232c)),
+            (Shown(0x7db3e2), Shown(0x5184ca), Shown(0x4171a9)),
+            (Shown(0x66bfad), Shown(0x3a8f95), Shown(0x337b6a)),
+            (Shown(0xddd66a), Shown(0xb4ad53), Shown(0x9f983a)),
+            (Shown(0x7c36ce), Shown(0x552bb2), Shown(0x492c89))
+        };
+        private static readonly (Color Body, Color Dimple)[] Baskets =
+        {
+            (Shown(0xff5f5b), Shown(0xc7343f)),
+            (Shown(0xa3c9eb), Shown(0x74a8d9)), // Deeper than the mockup's 0xb8daf3, to stay apart from green for color-blind players.
+            (Shown(0xaae1d5), Shown(0x60b3a0)),
+            (Shown(0xf2eda3), Shown(0xd4cd63)),
+            (Shown(0xb964eb), Shown(0x7641c2))
+        };
 
         private static readonly Dictionary<Color, Material> Cache = new Dictionary<Color, Material>();
         private static Shader shader;
 
         public static Color Of(Coat coat) => Hex(CoatColors.Rgb(coat));
+
+        /// <summary>A crate of a coat: the front one, one waiting behind it, and the pockets its cats sit in.</summary>
+        public static (Color Front, Color Back, Color Pocket) Crate(Coat coat) => Crates[(int)coat];
+
+        /// <summary>A basket of a coat and its dimples; waiting baskets look the same, as in the mockup.</summary>
+        public static (Color Body, Color Dimple) Basket(Coat coat) => Baskets[(int)coat];
 
         /// <summary>One shared material per color: URP Lit when the project uses URP, else Standard.</summary>
         public static Material Material(Color color)
@@ -41,9 +71,6 @@ namespace CatConveyor.Game
             ToyCache[(color, smoothness)] = material;
             return material;
         }
-
-        /// <summary>A softer, lighter version of a color, for the baskets.</summary>
-        public static Color Pastel(Color color, float amount = .3f) => Color.Lerp(color, Color.white, amount);
 
         private static readonly Dictionary<Color, Material> GlossyCache = new Dictionary<Color, Material>();
         private static Material outline;
@@ -79,6 +106,21 @@ namespace CatConveyor.Game
         }
 
         public static Color Dim(Color color, float amount) => Color.Lerp(color, Color.black, amount);
+
+        // How a face pointing up shows a material color on screen: color x gain + lift, per channel.
+        // Fitted to the machine, crates and baskets measured on the Pixel 7 emulator (within 4/255). The
+        // game lights in gamma space; the sun and sky give about 1.24, and reflected light adds a
+        // little, more in blue.
+        private const float GainRedGreen = 1.243f, GainBlue = 1.299f, Lift = 6.8f / 255;
+
+        /// <summary>The material color whose top face shows <paramref name="rgb"/> on screen.</summary>
+        private static Color Shown(int rgb)
+        {
+            var c = Hex(rgb);
+            return new Color(Unlit(c.r, GainRedGreen), Unlit(c.g, GainRedGreen), Unlit(c.b, GainBlue));
+        }
+
+        private static float Unlit(float shown, float gain) => Mathf.Clamp01((shown - Lift) / gain);
 
         private static Color Hex(int rgb) => new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
     }
