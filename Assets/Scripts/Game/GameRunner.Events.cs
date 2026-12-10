@@ -57,7 +57,7 @@ namespace CatConveyor.Game
             profile.WinStreak++;
             if (!(WinStreak.Reward(profile.WinStreak, streakRng) is Booster gift)) return null;
             profile.Boosters.Add(gift);
-            return $"{profile.WinStreak} victorii la rând: +1 {BreedText.Booster(gift)}";
+            return $"{profile.WinStreak} victorii la rând · booster cadou: {BreedText.Booster(gift)}";
         }
 
         // Over a cleared basket, as it pops: the coins it earned, and the combo above them.
