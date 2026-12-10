@@ -46,6 +46,7 @@ Top to bottom, as in the mockup:
 | Element | Rule |
 |---|---|
 | Board | Grid of crates, columns of stacked crates. Only the front crate of each column is tappable. When it is opened, the crate behind slides forward. |
+| Funnel | Holds at most 18 balls (two crates). A crate opens only if all 9 of its balls fit; otherwise it twists, as a sleepy crate does. This keeps balls from piling over the crates and leaves room for a Continue to help. |
 | Crate | Holds 9 balls of one color. One crate fills exactly three baskets. In code and level data a ball is a `Cat` and its color a `Coat`. |
 | Belt | Closed loop with a fixed number of pockets (26). Moves one slot per tick. A level sets the capacity (20 on normal levels, 16 on spikes): that many pockets are open, the rest carry a padlocked lid and travel with the belt empty. |
 | Entry | Balls fall at once from the bottom of the funnel neck into any free entry slot (3 slots under the neck): on the tap and again on every tick. A ball waits only while no open, empty pocket is under the neck. |

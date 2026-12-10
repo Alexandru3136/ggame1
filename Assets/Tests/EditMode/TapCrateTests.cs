@@ -48,9 +48,41 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void Tap_FunnelFullRefusesUntilItsCatsFit()
+        {
+            session.AutoSpawn = false; // As with the funnel physics: cats wait until the presentation spawns them.
+            Assert.That(session.TapCrate(0), Is.EqualTo(TapResult.Opened));
+            Assert.That(session.TapCrate(1), Is.EqualTo(TapResult.Opened));
+            Assert.That(session.PendingCount, Is.EqualTo(GameSession.FunnelCapacity));
+
+            var front = session.FrontCrate(3);
+            Assert.That(session.TapCrate(3), Is.EqualTo(TapResult.FunnelFull));
+            Assert.That(session.FrontCrate(3), Is.SameAs(front));
+            Assert.That(session.PendingCount, Is.EqualTo(GameSession.FunnelCapacity));
+
+            Assert.That(SpawnOne(), Is.True);
+            Assert.That(session.TapCrate(3), Is.EqualTo(TapResult.FunnelFull), "one free place is not a whole crate");
+            for (var spawned = 1; spawned < Crate.CatCount; session.Tick())
+                if (SpawnOne()) spawned++;
+            Assert.That(session.TapCrate(3), Is.EqualTo(TapResult.Opened));
+        }
+
+        // Moves the oldest waiting cat onto a free pocket under the neck, if there is one.
+        private bool SpawnOne()
+        {
+            var cat = session.Waiting[0];
+            return BeltLayout.Default.EntrySlots.Any(slot => session.SpawnWaiting(cat.Id, slot));
+        }
+
+        [Test]
         public void Tap_EmptyColumn()
         {
-            for (var i = 0; i < 3; i++) session.TapCrate(4);
+            for (var i = 0; i < 3; i++)
+            {
+                // Lets the funnel empty enough for the next crate.
+                for (var t = 0; t < 50 && session.PendingCount + Crate.CatCount > GameSession.FunnelCapacity; t++) session.Tick();
+                Assert.That(session.TapCrate(4), Is.EqualTo(TapResult.Opened));
+            }
 
             Assert.That(session.TapCrate(4), Is.EqualTo(TapResult.Empty));
         }

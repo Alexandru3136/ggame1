@@ -135,7 +135,11 @@ namespace CatConveyor.Game
             if (e.type != EventType.MouseDown || hud.Blocks(e.mousePosition)) return; // HUD taps are not crate taps.
             var ray = view.ScreenPointToRay(new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y));
             if (Physics.Raycast(ray, out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate))
-                if (driver.Tap(crate.Column) == TapResult.Sleeping) board.Wobble(driver.Session, crate.Column);
+            {
+                var result = driver.Tap(crate.Column);
+                // A crate that does not open twists: asleep, or the funnel has no room for its cats.
+                if (result == TapResult.Sleeping || result == TapResult.FunnelFull) board.Wobble(driver.Session, crate.Column);
+            }
         }
 
         private void Load(int number)
