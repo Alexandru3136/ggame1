@@ -3,20 +3,38 @@ using System;
 namespace CatConveyor.Core
 {
     /// <summary>
-    /// The one seam between the game and a store's billing (Google Play Billing, StoreKit). Calls
-    /// are asynchronous: <paramref name="done"/> runs when the store's sheet closes. The prototype
-    /// uses a simulated store; the real one gets its own implementation later, along with receipt
-    /// checks and restoring No Ads on a new device.
+    /// The one seam between the game and a store's billing (Google Play Billing, StoreKit). What a
+    /// purchase gives is handed out only on <see cref="Paid"/>, which can come at any time: right
+    /// after <see cref="Buy"/>, at the next launch for a payment that finished late, or for a
+    /// one-time product the store says the player already owns (a new install, a restore).
     /// </summary>
     public interface IPurchaseService
     {
-        /// <summary>The price as the store shows it, in the player's currency.</summary>
+        /// <summary>True once the store answered with its products and prices.</summary>
+        bool Ready { get; }
+
+        /// <summary>The price as the store shows it, in the player's currency; null until <see cref="Ready"/>.</summary>
         string Price(Product product);
 
         /// <summary>True while the store's sheet covers the screen.</summary>
         bool Showing { get; }
 
-        /// <summary>Asks the store to buy <paramref name="product"/>; <paramref name="done"/> gets true only if it was paid.</summary>
+        /// <summary>
+        /// Asks the store to buy <paramref name="product"/>; <paramref name="done"/> gets true if it
+        /// was paid, false if cancelled, failed or left waiting (a payment that clears later).
+        /// </summary>
         void Buy(Product product, Action<bool> done);
+
+        /// <summary>
+        /// A product was paid for. Handlers give it and save before they return: the store is told
+        /// the purchase was delivered only after, and repeats it at the next launch otherwise.
+        /// </summary>
+        event Action<Product> Paid;
+
+        /// <summary>True where the player restores purchases by hand (the App Store asks for a button).</summary>
+        bool CanRestore { get; }
+
+        /// <summary>Asks the store for the one-time products already bought; they come as <see cref="Paid"/>.</summary>
+        void Restore(Action<bool> done);
     }
 }
