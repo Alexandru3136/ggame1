@@ -9,7 +9,8 @@ namespace CatConveyor.Game
     /// Colors of the prototype (shells from <see cref="CoatColors"/>) and a cached material per color.
     /// The machine, crates and baskets use the colors the mockup shows on screen, read from its render
     /// (its linear light, studio reflections and ACES tone mapping); <see cref="Shown"/> turns each into
-    /// the material color whose top face looks the same in the game.
+    /// the material color whose top face looks the same in the game. The crates and baskets were read
+    /// with the mockup's balls in the game's coat colors, so they keep the balls' color-blind-safe hues.
     /// </summary>
     public static class Palette
     {
@@ -21,19 +22,19 @@ namespace CatConveyor.Game
         // Per coat, in Coat order (red, blue, green, yellow, purple).
         private static readonly (Color Front, Color Back, Color Pocket)[] Crates =
         {
-            (Shown(0xf15165), Shown(0xbc3260), Shown(0xa33140)),
-            (Shown(0x4e89e3), Shown(0x2e60ca), Shown(0x2852a8)),
-            (Shown(0x5dc77e), Shown(0x24986f), Shown(0x25824b)),
-            (Shown(0xe2ca5f), Shown(0xba9d4e), Shown(0xa58837)),
-            (Shown(0xb15fe3), Shown(0x7d43ca), Shown(0x693ca8))
+            (Shown(0xd71f38), Shown(0x9b173f), Shown(0x83232c)),
+            (Shown(0x7db3e2), Shown(0x5184ca), Shown(0x4171a9)),
+            (Shown(0x66bfad), Shown(0x3a8f95), Shown(0x337b6a)),
+            (Shown(0xddd66a), Shown(0xb4ad53), Shown(0x9f983a)),
+            (Shown(0x7c36ce), Shown(0x552bb2), Shown(0x492c89))
         };
         private static readonly (Color Body, Color Dimple)[] Baskets =
         {
-            (Shown(0xff9197), Shown(0xe45462)),
-            (Shown(0x94bef4), Shown(0x5081d9)),
-            (Shown(0xabe6b4), Shown(0x59bd76)),
-            (Shown(0xf5e79b), Shown(0xd9c05a)),
-            (Shown(0xe097f5), Shown(0xa45fda))
+            (Shown(0xff5f5b), Shown(0xc7343f)),
+            (Shown(0xa3c9eb), Shown(0x74a8d9)), // Deeper than the mockup's 0xb8daf3, to stay apart from green for color-blind players.
+            (Shown(0xaae1d5), Shown(0x60b3a0)),
+            (Shown(0xf2eda3), Shown(0xd4cd63)),
+            (Shown(0xb964eb), Shown(0x7641c2))
         };
 
         private static readonly Dictionary<Color, Material> Cache = new Dictionary<Color, Material>();
