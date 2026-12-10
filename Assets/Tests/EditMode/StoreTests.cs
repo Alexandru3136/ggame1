@@ -14,7 +14,7 @@ namespace CatConveyor.Core.Tests
             Assert.That(coins.Distinct().Count(), Is.EqualTo(3));
 
             var wallet = new Wallet(10);
-            var result = Store.Grant(Product.CoinsMedium, wallet, new Collection(), new Rng(1));
+            var result = Store.Grant(Product.CoinsMedium, wallet, new Collection(), new BoosterInventory(), new Rng(1));
             Assert.That(result.Coins, Is.EqualTo(Store.Coins(Product.CoinsMedium)));
             Assert.That(result.Breed, Is.Null);
             Assert.That(wallet.Coins, Is.EqualTo(10 + result.Coins));
@@ -24,7 +24,7 @@ namespace CatConveyor.Core.Tests
         public void NoAdsGivesNoCoins()
         {
             var wallet = new Wallet(10);
-            Assert.That(Store.Grant(Product.NoAds, wallet, new Collection(), new Rng(1)).Coins, Is.Zero);
+            Assert.That(Store.Grant(Product.NoAds, wallet, new Collection(), new BoosterInventory(), new Rng(1)).Coins, Is.Zero);
             Assert.That(wallet.Coins, Is.EqualTo(10));
             Assert.That(Store.OneTime(Product.NoAds) && Store.OneTime(Product.Starter), Is.True);
             Assert.That(Store.CoinPacks.Any(Store.OneTime), Is.False);
@@ -37,10 +37,14 @@ namespace CatConveyor.Core.Tests
             var rares = Breeds.OfRarity(Rarity.Rare).Select(b => b.Id).ToList();
             foreach (var id in rares.Skip(1)) collection.Add(id);
             var wallet = new Wallet(0);
+            var boosters = new BoosterInventory();
+            boosters.Add(Booster.Magnet);
 
-            var result = Store.Grant(Product.Starter, wallet, collection, new Rng(3));
+            var result = Store.Grant(Product.Starter, wallet, collection, boosters, new Rng(3));
 
             Assert.That(result.Breed.Id, Is.EqualTo(rares[0]), "the only rare one missing");
+            Assert.That(result.Boosters, Is.EqualTo(Store.StarterBoosters));
+            Assert.That(BoosterInventory.All.Select(boosters.Count), Is.EqualTo(new[] { 2, 3, 2 }));
             Assert.That(collection.Owns(rares[0]), Is.True);
             Assert.That(wallet.Coins, Is.EqualTo(Store.StarterCoins));
         }
@@ -52,7 +56,7 @@ namespace CatConveyor.Core.Tests
             foreach (var breed in Breeds.OfRarity(Rarity.Rare)) collection.Add(breed.Id);
             var wallet = new Wallet(0);
 
-            var result = Store.Grant(Product.Starter, wallet, collection, new Rng(3));
+            var result = Store.Grant(Product.Starter, wallet, collection, new BoosterInventory(), new Rng(3));
 
             Assert.That(result.Breed, Is.Null);
             Assert.That(wallet.Coins, Is.EqualTo(Store.StarterCoins + Breeds.DuplicateCoins(Rarity.Rare)));

@@ -33,6 +33,9 @@ namespace CatConveyor.Core
                 Pair("starter_bought", save.StarterBought),
                 Pair("free_coins_day", save.FreeCoinsDay),
                 Pair("free_coins_taken", save.FreeCoinsTaken),
+                Pair("boosters", BoosterInventory.All
+                    .Select(b => Pair(Economy.Name(b), save.Boosters.TryGetValue(b, out var n) ? n : 0)).ToList()),
+                Pair("win_streak", save.WinStreak),
             });
         }
 
@@ -59,6 +62,10 @@ namespace CatConveyor.Core
             if (root.TryGetValue("starter_bought", out var starter) && starter is bool b) save.StarterBought = b;
             if (root.TryGetValue("free_coins_day", out var coinsDay) && coinsDay is string cd) save.FreeCoinsDay = cd;
             if (Int(root, "free_coins_taken") is int taken) save.FreeCoinsTaken = Math.Max(0, taken);
+            if (root.TryGetValue("boosters", out var held) && held is Dictionary<string, object> boosters)
+                foreach (var booster in BoosterInventory.All)
+                    if (Int(boosters, Economy.Name(booster)) is int count) save.Boosters[booster] = Math.Max(0, count);
+            if (Int(root, "win_streak") is int streak) save.WinStreak = Math.Max(0, streak);
             return save;
         }
 

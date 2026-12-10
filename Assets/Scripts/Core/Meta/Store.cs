@@ -7,20 +7,23 @@ namespace CatConveyor.Core
     /// <summary>What the store sells for real money (in-app purchases).</summary>
     public enum Product { CoinsSmall, CoinsMedium, CoinsLarge, NoAds, Starter }
 
-    /// <summary>What a purchase gave: coins (from the pack, or for a breed already owned) and a new breed, if any.</summary>
+    /// <summary>What a purchase gave: coins (from the pack, or for a breed already owned), a new breed and boosters, if any.</summary>
     public readonly struct PurchaseResult
     {
-        public PurchaseResult(Product product, int coins, Breed breed)
+        public PurchaseResult(Product product, int coins, Breed breed, int boosters = 0)
         {
             Product = product;
             Coins = coins;
             Breed = breed;
+            Boosters = boosters;
         }
 
         public Product Product { get; }
         public int Coins { get; }
         /// <summary>The rare breed of the starter pack; null for any other product.</summary>
         public Breed Breed { get; }
+        /// <summary>How many of each booster it gave (the starter pack); 0 for any other product.</summary>
+        public int Boosters { get; }
     }
 
     /// <summary>
@@ -33,7 +36,7 @@ namespace CatConveyor.Core
         public const int FreeCoins = 100, FreeCoinsPerDay = 3;
         /// <summary>The starter pack is offered once the player has passed this level.</summary>
         public const int StarterAfterLevel = 5;
-        public const int StarterCoins = 1500;
+        public const int StarterCoins = 1500, StarterBoosters = 2;
 
         /// <summary>The coin packs, smallest first.</summary>
         public static IReadOnlyList<Product> CoinPacks { get; } = new[] { Product.CoinsSmall, Product.CoinsMedium, Product.CoinsLarge };
@@ -73,16 +76,19 @@ namespace CatConveyor.Core
         public static bool StarterOffered(int reachedLevel, bool bought) => !bought && reachedLevel > StarterAfterLevel;
 
         /// <summary>
-        /// Gives what a paid product holds: its coins and, for the starter pack, a rare breed the
-        /// player does not own (its duplicate coins if they own every rare one). No Ads is a flag the
-        /// caller keeps.
+        /// Gives what a paid product holds: its coins and, for the starter pack, <see cref="StarterBoosters"/>
+        /// of each booster and a rare breed the player does not own (its duplicate coins if they own
+        /// every rare one). No Ads is a flag the caller keeps.
         /// </summary>
-        public static PurchaseResult Grant(Product product, Wallet wallet, Collection collection, Rng rng)
+        public static PurchaseResult Grant(Product product, Wallet wallet, Collection collection, BoosterInventory boosters, Rng rng)
         {
             var coins = Coins(product);
             Breed breed = null;
+            var given = 0;
             if (product == Product.Starter)
             {
+                given = StarterBoosters;
+                foreach (var booster in BoosterInventory.All) boosters.Add(booster, given);
                 var missing = Breeds.OfRarity(Rarity.Rare).Where(b => !collection.Owns(b.Id)).ToList();
                 if (missing.Count > 0)
                 {
@@ -92,7 +98,7 @@ namespace CatConveyor.Core
                 else coins += Breeds.DuplicateCoins(Rarity.Rare);
             }
             wallet.Add(coins);
-            return new PurchaseResult(product, coins, breed);
+            return new PurchaseResult(product, coins, breed, given);
         }
 
         /// <summary>How many free-coin ads are left today, given the day of the last one and how many were taken that day.</summary>
