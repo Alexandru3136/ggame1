@@ -29,7 +29,7 @@ store accounts and products below, which only the owner of the game can create.
   set up yet):
   - A release build shows the prices as "Indisponibil".
   - Test builds use the simulated "Cumpărare simulată" sheet instead. Test builds are the
-    Editor and builds with the `SIMULATED_STORE` define, which `CiBuild` adds to every CI
+    Editor and builds with the `TEST_BUILD` define, which `CiBuild` adds to every CI
     build.
   - A store release build must be made without that define.
 
@@ -43,7 +43,7 @@ store accounts and products below, which only the owner of the game can create.
    published app itself (Play App Signing). The upload key only proves the uploads come from
    you.
 4. **First upload.** Build an Android App Bundle (`.aab`) signed with that key, without
-   `SIMULATED_STORE`, and upload it to **Internal testing**. Play only lets you create
+   `TEST_BUILD`, and upload it to **Internal testing**. Play only lets you create
    in-app products once a build that uses billing is uploaded.
 5. **Products.** Under *Monetize > In-app products*, create the five products with the ids
    above and set their prices.
@@ -52,7 +52,7 @@ store accounts and products below, which only the owner of the game can create.
 7. **Test.** Install the internal test from the Play Store link on a real phone and buy each
    product.
 
-The release build steps (an `.aab`, the upload key in CI secrets, no `SIMULATED_STORE`) are
+The release build steps (an `.aab`, the upload key in CI secrets, no `TEST_BUILD`) are
 still to be added to `CiBuild` and the workflow.
 
 ## App Store (iOS)

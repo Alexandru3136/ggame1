@@ -6,13 +6,22 @@ using static CatConveyor.Game.HudStyle;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Settings: sound, vibrations and analytics on or off, saved with the profile.</summary>
+    /// <summary>
+    /// Settings: sound, vibrations and analytics on or off, saved with the profile, and a link to the
+    /// ad privacy choices where the ad SDK has them (the GDPR form in the EU).
+    /// </summary>
     public sealed class SettingsScreen : MetaScreen
     {
         private readonly Profile profile;
+        private readonly IAdService ads;
         private Action refresh;
+        private Button privacy;
 
-        public SettingsScreen(Profile profile) => this.profile = profile;
+        public SettingsScreen(Profile profile, IAdService ads)
+        {
+            this.profile = profile;
+            this.ads = ads;
+        }
 
         /// <summary>Raised after a setting changed.</summary>
         public event Action Changed;
@@ -26,10 +35,20 @@ namespace CatConveyor.Game
             body.Add(Row("Vibrații", "La deschideri, combo și câștig", () => profile.Haptics, on => profile.Haptics = on));
             body.Add(Row("Statistici de joc", "Date despre niveluri, fără nume sau contact",
                 () => profile.AnalyticsConsent == true, on => profile.AnalyticsConsent = on));
+            privacy = Button(() => ads.ShowPrivacyChoices(() => { }));
+            privacy.style.backgroundColor = Color.clear;
+            privacy.style.borderTopWidth = privacy.style.borderBottomWidth = privacy.style.borderLeftWidth = privacy.style.borderRightWidth = 0;
+            privacy.style.height = 34;
+            privacy.Add(Text("Confidențialitate reclame", BodyFont, 15));
+            body.Add(privacy);
             return root;
         }
 
-        protected override void Refresh() => refresh?.Invoke();
+        protected override void Refresh()
+        {
+            refresh?.Invoke();
+            privacy.style.display = ads.HasPrivacyChoices ? DisplayStyle.Flex : DisplayStyle.None;
+        }
 
         // A lavender row: a name and a line under it on the left, a switch on the right.
         private VisualElement Row(string name, string detail, Func<bool> get, Action<bool> set)

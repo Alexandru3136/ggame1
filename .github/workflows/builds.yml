@@ -87,6 +87,13 @@ jobs:
           androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           androidKeyaliasName: ci-debug
           androidKeyaliasPass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          # AppLovin MAX (docs/ADS.md): ads stay off until the key, the privacy link and the ids are set.
+          customParameters: >-
+            -maxSdkKey=${{ secrets.MAX_SDK_KEY }}
+            -privacyPolicyUrl=${{ vars.PRIVACY_POLICY_URL }}
+            -maxRewarded=${{ matrix.platform == 'Android' && vars.MAX_ANDROID_REWARDED || vars.MAX_IOS_REWARDED }}
+            -maxInterstitial=${{ matrix.platform == 'Android' && vars.MAX_ANDROID_INTERSTITIAL || vars.MAX_IOS_INTERSTITIAL }}
+            -maxBanner=${{ matrix.platform == 'Android' && vars.MAX_ANDROID_BANNER || vars.MAX_IOS_BANNER }}
           # Making the project removes the tests and adds Packages/; the version check sees that as dirty.
           allowDirtyBuild: true
       - if: github.ref_name == github.event.repository.default_branch
@@ -124,8 +131,17 @@ jobs:
           name: iOS
       - name: Unpack the Xcode project
         run: mkdir xcode && tar -xzf iOS.tgz -C xcode
+      # The ad SDK comes as a CocoaPod: with a Podfile, Xcode builds the workspace pod install makes.
+      - name: Install CocoaPods
+        if: hashFiles('xcode/CatConveyor/Podfile') != ''
+        run: cd xcode/CatConveyor && pod install --repo-update
       - name: Build without signing
         run: |
-          xcodebuild -project xcode/CatConveyor/Unity-iPhone.xcodeproj -scheme Unity-iPhone \
+          if [ -d xcode/CatConveyor/Unity-iPhone.xcworkspace ]; then
+            project="-workspace xcode/CatConveyor/Unity-iPhone.xcworkspace"
+          else
+            project="-project xcode/CatConveyor/Unity-iPhone.xcodeproj"
+          fi
+          xcodebuild $project -scheme Unity-iPhone \
             -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build

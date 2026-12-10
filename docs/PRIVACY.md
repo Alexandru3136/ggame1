@@ -1,0 +1,33 @@
+# Politica de confidențialitate – Cat Conveyor
+
+*Schiță de publicat (de exemplu cu GitHub Pages). Înainte de publicare, completează adresa de
+contact și data, și verifică textul cu cineva care se ocupă de GDPR.*
+
+Ultima actualizare: [data]
+
+Cat Conveyor („jocul”) este un joc pentru telefon. Această pagină spune ce date folosește jocul
+și de ce.
+
+## Ce date se folosesc
+
+- **Progresul în joc** (nivelul, monedele, pisicile, setările) rămâne pe telefonul tău. Nu îl
+  trimitem nicăieri.
+- **Statistici de joc** (de exemplu nivelurile începute, câștigate sau pierdute): se trimit la
+  GameAnalytics doar dacă ești de acord, și poți opri asta oricând din Setări. Nu conțin nume
+  sau date de contact.
+- **Reclame:** jocul arată reclame prin AppLovin MAX. AppLovin și partenerii lui pot folosi
+  identificatorul de publicitate al telefonului, adresa IP aproximativă și date despre telefon,
+  ca să aleagă și să măsoare reclamele. În Uniunea Europeană îți cerem acordul la prima pornire,
+  printr-un formular Google, și îl poți schimba din Setări > „Confidențialitate reclame”. Pe
+  iPhone, iOS te întreabă dacă aplicația are voie să te urmărească.
+  Politica AppLovin: https://www.applovin.com/privacy/
+- **Cumpărături:** plățile trec prin Google Play sau App Store. Noi nu vedem datele cardului.
+
+## Copii
+
+Jocul nu se adresează copiilor sub 13 ani și nu le colectează intenționat datele.
+
+## Drepturile tale
+
+Poți cere oricând să afli ce date avem, să le corectăm sau să le ștergem. Scrie-ne la
+[adresa de contact].

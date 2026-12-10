@@ -5,13 +5,14 @@ using UnityEngine;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// A simulated ad network for the prototype, shown by <see cref="AdCard"/> with a countdown. A rewarded ad
+    /// A simulated ad network for test builds, shown by <see cref="AdCard"/> with a countdown. A rewarded ad
     /// can be watched to the end (reward) or closed early (no reward), so both paths can be tried
-    /// in the Editor. Set <see cref="Fill"/> to false to try the no-fill case.
+    /// in the Editor. Set <see cref="Fill"/> to false to try the no-fill case. Its banner is a grey
+    /// strip as tall as a phone banner (50 dp), drawn by <see cref="ScreenHost"/>.
     /// </summary>
     public sealed class FakeAdService : IAdService
     {
-        public const float Seconds = 3f;
+        public const float Seconds = 3f, BannerDp = 50f;
 
         private Action<bool> rewardedDone;
         private Action interstitialDone;
@@ -24,6 +25,17 @@ namespace CatConveyor.Game
         public bool Fill { get; set; } = true;
 
         public bool RewardedReady => Fill && !Showing;
+        public bool InterstitialReady => Fill && !Showing;
+        public bool HasPrivacyChoices => false;
+
+        /// <summary>Whether the simulated banner is asked for.</summary>
+        public bool Banner { get; private set; }
+
+        public float BannerHeight => Banner ? BannerDp * (Screen.dpi > 0 ? Screen.dpi : 420) / 160 : 0;
+
+        public void SetBanner(bool wanted) => Banner = wanted;
+
+        public void ShowPrivacyChoices(Action done) => done();
         public bool Showing => rewardedDone != null || interstitialDone != null;
 
         public void ShowRewarded(AdPlacement where, Action<bool> done)
