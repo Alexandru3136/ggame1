@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using CatConveyor.Core;
 using UnityEngine;
@@ -10,30 +11,33 @@ namespace CatConveyor.Game
     /// <summary>
     /// The store behind the coins "+" (<see cref="Store"/>): the starter pack once past level 5, free
     /// coins for a rewarded ad a few times a day, three coin packs and No Ads. Purchases go through
-    /// <see cref="IPurchaseService"/>; what they give is saved at once.
+    /// <see cref="IPurchaseService"/> and are given by <see cref="Purchases"/>; while the store does
+    /// not answer, the prices read "Indisponibil". Where the store asks for it (the App Store), a
+    /// link restores the one-time products.
     /// </summary>
     public sealed class StoreScreen : MetaScreen
     {
         private static readonly NumberFormatInfo Thousands = new NumberFormatInfo { NumberGroupSeparator = "." };
-        private readonly Rng rng = new Rng((ulong)DateTime.Now.Ticks);
         private readonly Profile profile;
         private readonly IAdService ads;
         private readonly IPurchaseService store;
+        private readonly Purchases purchases;
         private readonly Action<string> toast;
-        private Label subtitle, freeText, noAdsText;
-        private Button free, noAds;
+        private readonly Dictionary<Product, (Button Button, Label Text)> prices = new Dictionary<Product, (Button, Label)>();
+        private Label subtitle, freeText, unavailable;
+        private Button free, restore;
         private VisualElement starter;
+        private bool shownReady;
 
-        public StoreScreen(Profile profile, IAdService ads, IPurchaseService store, Action<string> toast)
+        public StoreScreen(Profile profile, IAdService ads, IPurchaseService store, Purchases purchases, Action<string> toast)
         {
             this.profile = profile;
             this.ads = ads;
             this.store = store;
+            this.purchases = purchases;
             this.toast = toast;
+            purchases.Delivered += _ => { if (IsOpen) Refresh(); };
         }
-
-        /// <summary>Raised when a purchase went through, after its coins and breed were given.</summary>
-        public event Action<PurchaseResult> Bought;
 
         /// <summary>Raised when a rewarded ad paid free coins.</summary>
         public event Action FreeCoins;
@@ -44,7 +48,13 @@ namespace CatConveyor.Game
             : product == Product.Starter ? $"Pachet de start: {Coins(Store.StarterCoins)} monede, o pisică rară și {Store.StarterBoosters} din fiecare booster"
             : $"{Coins(Store.Coins(product))} monede";
 
-        private static string Coins(int coins) => coins.ToString("#,0", Thousands);
+        public static string Coins(int coins) => coins.ToString("#,0", Thousands);
+
+        /// <summary>Call every frame: prices show once the store answers, even with the screen open.</summary>
+        public void Tick()
+        {
+            if (IsOpen && store.Ready != shownReady) Refresh();
+        }
 
         protected override VisualElement Build()
         {
@@ -61,15 +71,23 @@ namespace CatConveyor.Game
             freeText = Text("", BodyFont, 13);
             free.Add(freeText);
             body.Add(free);
+            unavailable = Text("Magazinul nu răspunde acum. Încearcă mai târziu, cu internet.", BodyFont, 13);
+            unavailable.style.whiteSpace = WhiteSpace.Normal;
+            unavailable.style.marginTop = 12;
+            body.Add(unavailable);
             body.Add(Heading("Monede"));
             var tags = new[] { "", "Popular", "Cel mai avantajos" };
             for (var i = 0; i < Store.CoinPacks.Count; i++)
                 body.Add(Offer(Sky, Store.CoinPacks[i], $"{Coins(Store.Coins(Store.CoinPacks[i]))} monede", tags[i]));
             body.Add(Heading("Fără reclame"));
-            var row = Offer(Purple, Product.NoAds, "Fără reclame", "Scoate reclamele dintre niveluri. Cele cu recompensă rămân.");
-            noAds = row.Q<Button>();
-            noAdsText = noAds.Q<Label>();
-            body.Add(row);
+            body.Add(Offer(Purple, Product.NoAds, "Fără reclame", "Scoate reclamele dintre niveluri. Cele cu recompensă rămân."));
+            restore = Button(Restore);
+            restore.style.backgroundColor = Color.clear;
+            restore.style.borderTopWidth = restore.style.borderBottomWidth = restore.style.borderLeftWidth = restore.style.borderRightWidth = 0;
+            restore.style.marginTop = 14;
+            restore.style.height = 34;
+            restore.Add(Text("Restaurează cumpărăturile", BodyFont, 15));
+            body.Add(restore);
             return root;
         }
 
@@ -80,28 +98,25 @@ namespace CatConveyor.Game
             var left = profile.FreeCoinsLeft;
             ScreenKit.Usable(free, left > 0 && ads.RewardedReady);
             freeText.text = left > 0 ? $"cu reclamă · încă {left} azi" : "revine mâine";
-            ScreenKit.Usable(noAds, !profile.NoAds);
-            noAdsText.text = profile.NoAds ? "Activ" : store.Price(Product.NoAds);
+            shownReady = store.Ready;
+            unavailable.style.display = shownReady ? DisplayStyle.None : DisplayStyle.Flex;
+            foreach (var pair in prices)
+            {
+                var owned = purchases.Owned(pair.Key);
+                ScreenKit.Usable(pair.Value.Button, shownReady && !owned);
+                pair.Value.Text.text = owned ? "Activ" : store.Price(pair.Key) ?? "Indisponibil";
+            }
+            restore.style.display = store.CanRestore ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
+        // What the purchase gives comes from Purchases, when the store says it was paid.
         private void Buy(Product product)
         {
-            if (Owned(product)) return;
-            store.Buy(product, paid =>
-            {
-                if (!paid || Owned(product)) return;
-                if (product == Product.NoAds) profile.NoAds = true;
-                if (product == Product.Starter) profile.StarterBought = true;
-                var result = Store.Grant(product, profile.Wallet, profile.Collection, profile.Boosters, rng);
-                Bought?.Invoke(result);
-                toast(Received(result));
-                Refresh();
-            });
+            if (!purchases.Owned(product)) store.Buy(product, _ => { });
         }
 
-        // A one-time product already bought.
-        private bool Owned(Product product) =>
-            product == Product.NoAds ? profile.NoAds : product == Product.Starter && profile.StarterBought;
+        private void Restore() =>
+            store.Restore(done => toast(done ? "Gata: cumpărăturile tale sunt înapoi." : "Nu s-au putut restaura cumpărăturile. Încearcă mai târziu."));
 
         private void Free()
         {
@@ -115,14 +130,6 @@ namespace CatConveyor.Game
                 toast($"Ai primit {Store.FreeCoins} monede.");
                 Refresh();
             });
-        }
-
-        private static string Received(PurchaseResult result)
-        {
-            if (result.Product == Product.NoAds) return "Gata: nu mai vezi reclame între niveluri.";
-            var coins = $"{Coins(result.Coins)} monede";
-            var boosters = result.Boosters > 0 ? $", {result.Boosters} din fiecare booster" : "";
-            return result.Breed == null ? $"Ai primit {coins}{boosters}." : $"Ai primit {coins}{boosters} și pe {BreedText.Name(result.Breed.Id)}!";
         }
 
         // A row: a coloured box with a title and a line under it, and the price button on the right.
@@ -153,7 +160,9 @@ namespace CatConveyor.Game
             price.style.flexShrink = 0;
             price.style.marginLeft = 8;
             price.style.paddingLeft = price.style.paddingRight = 12;
-            price.Add(Text(store.Price(product), DisplayFont, 17));
+            var label = Text("", DisplayFont, 17);
+            price.Add(label);
+            prices[product] = (price, label);
             row.Add(price);
             return row;
         }

@@ -3,7 +3,10 @@
     "rootNamespace": "CatConveyor.EditorTools",
     "references": [
         "Unity.RenderPipelines.Core.Runtime",
-        "Unity.RenderPipelines.Universal.Runtime"
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.Purchasing",
+        "Unity.Purchasing.Stores",
+        "UnityEditor.Purchasing"
     ],
     "includePlatforms": [
         "Editor"
@@ -14,6 +17,12 @@
     "precompiledReferences": [],
     "autoReferenced": false,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.purchasing",
+            "expression": "5.6.0",
+            "define": "UNITY_IAP"
+        }
+    ],
     "noEngineReferences": false
 }

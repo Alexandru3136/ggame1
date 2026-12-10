@@ -154,9 +154,15 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   coin packs for capsules; No Ads at $4.99 (removes interstitials only, rewarded stays).
 - Store (the coins "+"): coin packs of 1,000 / 3,000 / 8,000; No Ads; a one-time starter pack
   from level 6 (1,500 coins, 2 of each booster and a rare breed the player lacks; its duplicate
-  coins if they own every rare one); 100 free coins for a rewarded ad, 3 times a day. In v0.1 purchases go through
-  a simulated store sheet, with prices in lei. In code: `Store` and `IPurchaseService` in `Core`,
-  `StoreScreen` and `FakePurchaseService` in `Game`.
+  coins if they own every rare one); 100 free coins for a rewarded ad, 3 times a day. Purchases
+  go through Unity IAP (Google Play Billing, StoreKit), with prices from the store in the
+  player's currency; a purchase is given and saved before the store is told it was delivered,
+  and one-time products the store says are owned come back on a new install. Test builds fall
+  back to a simulated store sheet (prices in lei) while the real store is not ready; a release
+  build shows the prices as unavailable instead. iOS has a "Restaurează cumpărăturile" link.
+  In code: `Store`, `IPurchaseService` and `PurchaseSwitch` in `Core`; `StoreScreen`,
+  `Purchases`, `Billing` and `FakePurchaseService` in `Game`; `UnityPurchaseService` in
+  `Billing`, compiled only with the package. Setup: [BILLING.md](BILLING.md).
 - Rewarded: boosters, Continue, the daily free capsule and the store's free coins.
 - Interstitial: after every 3rd won level, never during the first 5 levels (counted by
   level number: after levels 6, 9, 12 and so on, so a retried level never adds one).
@@ -285,7 +291,8 @@ Designed on purpose, each must work as a 10-second clip:
 - Sound and haptics: ball click, drop into basket, basket lid, combo, loss.
 - Analytics events logged locally.
 
-Out of scope for v0.1: real ads, IAP, cloud save, events, lives.
+Out of scope for v0.1: real ads, cloud save, events, lives. IAP is in code; selling for real
+needs the store setup in [BILLING.md](BILLING.md).
 
 ## Success metrics (closed test, then soft launch)
 

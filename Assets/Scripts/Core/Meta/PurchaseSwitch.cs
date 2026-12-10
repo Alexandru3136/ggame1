@@ -1,0 +1,48 @@
+using System;
+
+namespace CatConveyor.Core
+{
+    /// <summary>
+    /// The store the game talks to: the real one while it is ready, else the simulated one in test
+    /// builds, else none, which makes the store screen say it is unavailable. Purchases paid on
+    /// either come out of <see cref="Paid"/>.
+    /// </summary>
+    public sealed class PurchaseSwitch : IPurchaseService
+    {
+        private readonly IPurchaseService real, simulated;
+
+        /// <param name="real">The store's billing, or null if no billing package is in the build.</param>
+        /// <param name="simulated">The simulated store, or null outside test builds.</param>
+        public PurchaseSwitch(IPurchaseService real, IPurchaseService simulated)
+        {
+            this.real = real;
+            this.simulated = simulated;
+            if (real != null) real.Paid += product => Paid?.Invoke(product);
+            if (simulated != null) simulated.Paid += product => Paid?.Invoke(product);
+        }
+
+        public event Action<Product> Paid;
+
+        private IPurchaseService Active => real != null && real.Ready ? real : simulated;
+
+        public bool Ready => Active?.Ready == true;
+
+        public string Price(Product product) => Ready ? Active.Price(product) : null;
+
+        public bool Showing => real?.Showing == true || simulated?.Showing == true;
+
+        public void Buy(Product product, Action<bool> done)
+        {
+            if (Ready && !Showing) Active.Buy(product, done);
+            else done(false);
+        }
+
+        public bool CanRestore => real != null && real.Ready && real.CanRestore;
+
+        public void Restore(Action<bool> done)
+        {
+            if (CanRestore) real.Restore(done);
+            else done(false);
+        }
+    }
+}

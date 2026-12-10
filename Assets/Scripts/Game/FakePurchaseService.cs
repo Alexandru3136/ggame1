@@ -4,9 +4,9 @@ using CatConveyor.Core;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// A simulated store for the prototype, shown by <see cref="PurchaseCard"/>: the player confirms
+    /// A simulated store for test builds, shown by <see cref="PurchaseCard"/>: the player confirms
     /// or cancels, and nothing is charged. Prices are fixed here, in lei; a real store gives each
-    /// player theirs.
+    /// player theirs. See <see cref="Billing"/> for when it is used.
     /// </summary>
     public sealed class FakePurchaseService : IPurchaseService
     {
@@ -15,7 +15,15 @@ namespace CatConveyor.Game
         /// <summary>The product being bought, while the card shows.</summary>
         public Product Pending { get; private set; }
 
+        public bool Ready => true;
+
         public bool Showing => done != null;
+
+        public bool CanRestore => false;
+
+        public event Action<Product> Paid;
+
+        public void Restore(Action<bool> finished) => finished(false);
 
         public string Price(Product product)
         {
@@ -46,7 +54,9 @@ namespace CatConveyor.Game
         {
             var callback = done;
             done = null;
-            callback?.Invoke(paid);
+            if (callback == null) return;
+            if (paid) Paid?.Invoke(Pending);
+            callback(paid);
         }
     }
 }

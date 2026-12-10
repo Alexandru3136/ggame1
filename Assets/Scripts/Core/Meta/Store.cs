@@ -55,7 +55,7 @@ namespace CatConveyor.Core
             }
         }
 
-        /// <summary>The analytics and store id of a product.</summary>
+        /// <summary>The analytics id of a product, and its product id in Google Play and App Store Connect.</summary>
         public static string Name(Product product)
         {
             switch (product)
@@ -67,6 +67,14 @@ namespace CatConveyor.Core
                 case Product.Starter: return "starter";
                 default: throw new ArgumentOutOfRangeException(nameof(product));
             }
+        }
+
+        /// <summary>The product with store id <paramref name="name"/>, or null for one the game does not sell.</summary>
+        public static Product? FromName(string name)
+        {
+            foreach (Product product in Enum.GetValues(typeof(Product)))
+                if (Name(product) == name) return product;
+            return null;
         }
 
         /// <summary>Whether a product can be bought only once (No Ads and the starter pack).</summary>

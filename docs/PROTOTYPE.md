@@ -51,6 +51,7 @@ sound and vibrations on or off; both are saved. Vibrations do nothing in the Edi
 | `CatConveyor.Machine` | no | Machine geometry, funnel physics, `MachineDriver` (rules + funnel on one clock) |
 | `CatConveyor.Game` | yes | Views built from meshes, UI Toolkit HUD and screens, `GameRunner` |
 | `CatConveyor.Integrations` | yes | Third-party SDKs; compiled only when the SDK is installed (`GameAnalyticsService`) |
+| `CatConveyor.Billing` | yes | Unity IAP (`UnityPurchaseService`); compiled only when `com.unity.purchasing` 5.6+ is installed |
 
 `MachineTests` checks that Core's belt layout matches the machine geometry, and plays levels
 1–200 through the funnel without Unity (`FunnelPlayer`, up to 3 tries per level).
