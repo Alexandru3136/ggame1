@@ -9,7 +9,7 @@ namespace CatConveyor.Game
     /// Colors of the prototype (shells from <see cref="CoatColors"/>) and a cached material per color.
     /// The machine, crates and baskets use the colors the mockup shows on screen, read from its render
     /// (its linear light, studio reflections and ACES tone mapping); <see cref="Shown"/> turns each into
-    /// the material color whose top face looks the same under <see cref="StageLight"/>.
+    /// the material color whose top face looks the same in the game.
     /// </summary>
     public static class Palette
     {
@@ -106,13 +106,20 @@ namespace CatConveyor.Game
 
         public static Color Dim(Color color, float amount) => Color.Lerp(color, Color.black, amount);
 
+        // How a face pointing up shows a material color on screen: color x gain + lift, per channel.
+        // Fitted to the machine, crates and baskets measured on the Pixel 7 emulator (within 4/255). The
+        // game lights in gamma space; the sun and sky give about 1.24, and reflected light adds a
+        // little, more in blue.
+        private const float GainRedGreen = 1.243f, GainBlue = 1.299f, Lift = 6.8f / 255;
+
         /// <summary>The material color whose top face shows <paramref name="rgb"/> on screen.</summary>
         private static Color Shown(int rgb)
         {
-            var c = Hex(rgb) / StageLight.TopLight;
-            c.a = 1;
-            return c;
+            var c = Hex(rgb);
+            return new Color(Unlit(c.r, GainRedGreen), Unlit(c.g, GainRedGreen), Unlit(c.b, GainBlue));
         }
+
+        private static float Unlit(float shown, float gain) => Mathf.Clamp01((shown - Lift) / gain);
 
         private static Color Hex(int rgb) => new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
     }

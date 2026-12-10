@@ -10,12 +10,6 @@ namespace CatConveyor.Game
         private static readonly Vector3 SunFrom = new Vector3(4, 12, -7);
         private const float Ambient = .55f;
 
-        /// <summary>
-        /// The light a face pointing up receives: the sun (intensity 1) at its angle plus the sky ambient.
-        /// The project renders in gamma space, so a top face shows its color times this.
-        /// </summary>
-        public static float TopLight => SunFrom.normalized.y + Ambient;
-
         /// <summary>Adds the sun unless the scene has a light already, and sets the ambient light.</summary>
         public static void SetUp()
         {
