@@ -6,6 +6,7 @@ using CatConveyor.Core;
 using CatConveyor.Game;
 using UnityEngine;
 using UnityEngine.Purchasing;
+using IPurchaseService = CatConveyor.Core.IPurchaseService;
 using Product = CatConveyor.Core.Product;
 using Store = CatConveyor.Core.Store;
 using StoreProduct = UnityEngine.Purchasing.Product;
