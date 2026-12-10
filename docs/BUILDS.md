@@ -34,8 +34,11 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
 
 ## Run it and get the builds
 
-- It runs on every push to `main`. To run it on any branch: *Actions > Builds > Run workflow*.
-- A run takes about 20–40 minutes; the Unity `Library` folder is cached between runs.
+- It runs on every push to the default branch (`claude/cat-conveyor-core`) and to `main`. To
+  run it on any branch: *Actions > Builds > Run workflow*.
+- A run takes about 20–40 minutes. The Unity `Library` folder is cached: only the default
+  branch saves it (about 3.3 GB for both platforms, against GitHub's 10 GB per repository), and
+  every run starts from the newest one.
 - When it finishes, the run page lists the artifacts: **CatConveyor.apk**, downloaded as the APK
   itself, to install as in `ANDROID.md`, and **iOS** (the Xcode project, zipped).
   Artifacts are kept 14 days.
