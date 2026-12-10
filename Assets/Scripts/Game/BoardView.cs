@@ -125,7 +125,8 @@ namespace CatConveyor.Game
                 return root.gameObject;
             }
             var cat = data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);
-            var face = FaceOf?.Invoke(data.Coat, data.Sleepy ? Mood.Sleepy : Mood.Normal);
+            // As in the mockup, cats in a crate show their ball's color; a sleepy crate shows its sleeping faces.
+            var face = data.Sleepy ? FaceOf?.Invoke(data.Coat, Mood.Sleepy) : null;
             var view = Camera.main;
             var hole = Palette.Toy(pocketColor, .2f);
             for (var i = 0; i < Crate.CatCount; i++)
