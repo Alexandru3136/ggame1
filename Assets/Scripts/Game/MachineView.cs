@@ -53,7 +53,7 @@ namespace CatConveyor.Game
             var centre = World(new P2(0, BeltZ), 0);
             var band = ToyMesh.Ring(Outline.Stadium(BeltStraight, BeltRadius + BeltHalfWidth), Outline.Stadium(BeltStraight, BeltRadius - BeltHalfWidth), BeltTop - .01f, .05f);
             Place(band, parent, centre, Palette.Toy(Palette.Belt, .4f), "Belt");
-            Place(ToyMesh.Slab(Outline.Stadium(BeltStraight, BeltRadius - BeltHalfWidth - .04f), BeltTop + .03f, .05f), parent, centre, Palette.Toy(Palette.Rim, .6f), "Hub");
+            Place(ToyMesh.Slab(Outline.Stadium(BeltStraight, BeltRadius - BeltHalfWidth - .04f), BeltTop + .03f, .05f), parent, centre, Palette.Toy(Palette.Hub, .6f), "Hub");
             var rim = ToyMesh.Torus(.24f, .035f);
             var hole = ToyMesh.Slab(Outline.RoundedRect(.48f, .48f, .24f), .012f, .004f);
             Material rimMaterial = Palette.Toy(Palette.PocketRim, .7f), holeMaterial = Palette.Toy(Palette.Pocket, .1f);

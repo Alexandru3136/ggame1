@@ -5,18 +5,47 @@ using UnityEngine.Rendering;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Colors of the prototype (shells from <see cref="CoatColors"/>) and a cached material per color.</summary>
+    /// <summary>
+    /// Colors of the prototype (shells from <see cref="CoatColors"/>) and a cached material per color.
+    /// The machine, crates and baskets use the colors the mockup shows on screen, read from its render
+    /// (its linear light, studio reflections and ACES tone mapping); <see cref="Shown"/> turns each into
+    /// the material color whose top face looks the same under <see cref="StageLight"/>.
+    /// </summary>
     public static class Palette
     {
-        public static readonly Color Machine = Hex(0x3a3f52), Floor = Hex(0x454b63), Belt = Hex(0x24283a);
-        public static readonly Color Pocket = Hex(0x161925), Hidden = Hex(0x9aa3c0), Sky = Hex(0x3c62ea);
-        public static readonly Color Rim = Hex(0x2c3042), Tile = Hex(0x5a6180), PocketRim = Hex(0x4a5070);
+        public static readonly Color Machine = Shown(0x6e7593), Floor = Shown(0x6e779d), Belt = Shown(0x3f4461);
+        public static readonly Color Pocket = Shown(0x2a2d3e), Hidden = Shown(0xa7accf), Sky = Hex(0x3c62ea);
+        public static readonly Color Rim = Shown(0x40476c), Hub = Shown(0x4f5575), Tile = Shown(0x8e97be), PocketRim = Shown(0x6e77a8);
         public static readonly Color Lid = Hex(0x7d84a3), Lock = Hex(0xffc23d);
+
+        // Per coat, in Coat order (red, blue, green, yellow, purple).
+        private static readonly (Color Front, Color Back, Color Pocket)[] Crates =
+        {
+            (Shown(0xf15165), Shown(0xbc3260), Shown(0xa33140)),
+            (Shown(0x4e89e3), Shown(0x2e60ca), Shown(0x2852a8)),
+            (Shown(0x5dc77e), Shown(0x24986f), Shown(0x25824b)),
+            (Shown(0xe2ca5f), Shown(0xba9d4e), Shown(0xa58837)),
+            (Shown(0xb15fe3), Shown(0x7d43ca), Shown(0x693ca8))
+        };
+        private static readonly (Color Body, Color Dimple)[] Baskets =
+        {
+            (Shown(0xff9197), Shown(0xe45462)),
+            (Shown(0x94bef4), Shown(0x5081d9)),
+            (Shown(0xabe6b4), Shown(0x59bd76)),
+            (Shown(0xf5e79b), Shown(0xd9c05a)),
+            (Shown(0xe097f5), Shown(0xa45fda))
+        };
 
         private static readonly Dictionary<Color, Material> Cache = new Dictionary<Color, Material>();
         private static Shader shader;
 
         public static Color Of(Coat coat) => Hex(CoatColors.Rgb(coat));
+
+        /// <summary>A crate of a coat: the front one, one waiting behind it, and the pockets its cats sit in.</summary>
+        public static (Color Front, Color Back, Color Pocket) Crate(Coat coat) => Crates[(int)coat];
+
+        /// <summary>A basket of a coat and its dimples; waiting baskets look the same, as in the mockup.</summary>
+        public static (Color Body, Color Dimple) Basket(Coat coat) => Baskets[(int)coat];
 
         /// <summary>One shared material per color: URP Lit when the project uses URP, else Standard.</summary>
         public static Material Material(Color color)
@@ -41,9 +70,6 @@ namespace CatConveyor.Game
             ToyCache[(color, smoothness)] = material;
             return material;
         }
-
-        /// <summary>A softer, lighter version of a color, for the baskets.</summary>
-        public static Color Pastel(Color color, float amount = .3f) => Color.Lerp(color, Color.white, amount);
 
         private static readonly Dictionary<Color, Material> GlossyCache = new Dictionary<Color, Material>();
         private static Material outline;
@@ -79,6 +105,14 @@ namespace CatConveyor.Game
         }
 
         public static Color Dim(Color color, float amount) => Color.Lerp(color, Color.black, amount);
+
+        /// <summary>The material color whose top face shows <paramref name="rgb"/> on screen.</summary>
+        private static Color Shown(int rgb)
+        {
+            var c = Hex(rgb) / StageLight.TopLight;
+            c.a = 1;
+            return c;
+        }
 
         private static Color Hex(int rgb) => new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
     }
