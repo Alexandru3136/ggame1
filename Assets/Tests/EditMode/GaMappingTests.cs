@@ -88,7 +88,7 @@ namespace CatConveyor.Core.Tests
             var collection = new Collection();
             for (var i = 0; i < 300; i++) yield return Analytics.CapsuleOpened(Capsule.Open(collection, rng));
             foreach (var product in (Product[])Enum.GetValues(typeof(Product)))
-                yield return Analytics.Purchased(Store.Grant(product, new Wallet(), new Collection(), rng));
+                yield return Analytics.Purchased(Store.Grant(product, new Wallet(), new Collection(), new BoosterInventory(), rng));
         }
 
         private static GameSession PlayedSession()

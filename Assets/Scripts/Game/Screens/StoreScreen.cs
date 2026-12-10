@@ -41,7 +41,7 @@ namespace CatConveyor.Game
         /// <summary>A product's name in the store and on the purchase sheet.</summary>
         public static string Title(Product product) =>
             product == Product.NoAds ? "Fără reclame"
-            : product == Product.Starter ? $"Pachet de start: {Coins(Store.StarterCoins)} monede și o pisică rară"
+            : product == Product.Starter ? $"Pachet de start: {Coins(Store.StarterCoins)} monede, o pisică rară și {Store.StarterBoosters} din fiecare booster"
             : $"{Coins(Store.Coins(product))} monede";
 
         private static string Coins(int coins) => coins.ToString("#,0", Thousands);
@@ -49,7 +49,7 @@ namespace CatConveyor.Game
         protected override VisualElement Build()
         {
             var root = ScreenKit.Panel("Magazin", Close, out subtitle, out var body);
-            starter = Offer(Pink, Product.Starter, "Pachet de start", $"{Coins(Store.StarterCoins)} monede + o pisică rară · o singură dată");
+            starter = Offer(Pink, Product.Starter, "Pachet de start", $"{Coins(Store.StarterCoins)} monede, o pisică rară și {Store.StarterBoosters} din fiecare booster · o singură dată");
             body.Add(starter);
             free = ScreenKit.BigButton(Green, Free);
             free.style.marginTop = 12;
@@ -92,7 +92,7 @@ namespace CatConveyor.Game
                 if (!paid || Owned(product)) return;
                 if (product == Product.NoAds) profile.NoAds = true;
                 if (product == Product.Starter) profile.StarterBought = true;
-                var result = Store.Grant(product, profile.Wallet, profile.Collection, rng);
+                var result = Store.Grant(product, profile.Wallet, profile.Collection, profile.Boosters, rng);
                 Bought?.Invoke(result);
                 toast(Received(result));
                 Refresh();
@@ -121,7 +121,8 @@ namespace CatConveyor.Game
         {
             if (result.Product == Product.NoAds) return "Gata: nu mai vezi reclame între niveluri.";
             var coins = $"{Coins(result.Coins)} monede";
-            return result.Breed == null ? $"Ai primit {coins}." : $"Ai primit {coins} și pe {BreedText.Name(result.Breed.Id)}!";
+            var boosters = result.Boosters > 0 ? $", {result.Boosters} din fiecare booster" : "";
+            return result.Breed == null ? $"Ai primit {coins}{boosters}." : $"Ai primit {coins}{boosters} și pe {BreedText.Name(result.Breed.Id)}!";
         }
 
         // A row: a coloured box with a title and a line under it, and the price button on the right.

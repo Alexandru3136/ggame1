@@ -50,10 +50,14 @@ namespace CatConveyor.Core
         /// <summary>The day of the last free-coin ad (<see cref="AdRules.Day"/>) and how many were taken that day.</summary>
         public string FreeCoinsDay { get; set; }
         public int FreeCoinsTaken { get; set; }
+        /// <summary>Boosters held, and levels won in a row (<see cref="WinStreak"/>).</summary>
+        public Dictionary<Booster, int> Boosters { get; set; } = new BoosterInventory().Snapshot();
+        public int WinStreak { get; set; }
 
         /// <summary>A snapshot of the live game state.</summary>
         public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics, string freeCapsuleDay = null,
-            IEnumerable<Tutorial> tutorials = null, bool? analyticsConsent = null, StoreState store = default) => new SaveData
+            IEnumerable<Tutorial> tutorials = null, bool? analyticsConsent = null, StoreState store = default,
+            BoosterInventory boosters = null, int winStreak = 0) => new SaveData
         {
             Level = level,
             Coins = wallet.Coins,
@@ -68,7 +72,11 @@ namespace CatConveyor.Core
             StarterBought = store.StarterBought,
             FreeCoinsDay = store.FreeCoinsDay,
             FreeCoinsTaken = store.FreeCoinsTaken,
+            Boosters = (boosters ?? new BoosterInventory()).Snapshot(),
+            WinStreak = winStreak,
         };
+
+        public BoosterInventory ToBoosters() => new BoosterInventory(Boosters);
 
         /// <summary>The saved store state.</summary>
         public StoreState ToStore() => new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken);

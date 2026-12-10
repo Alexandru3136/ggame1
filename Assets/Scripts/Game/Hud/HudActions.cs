@@ -4,23 +4,26 @@ using CatConveyor.Core;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// What the HUD's buttons do to the level: boosters paid with coins when they are there
-    /// (charged only if the booster acted), otherwise with a rewarded ad, and Continue after a loss
-    /// for a rewarded ad. An ad that ends after the level changed does nothing.
+    /// What the HUD's buttons do to the level: boosters taken from the inventory when one is held,
+    /// else paid with coins when they are there (taken or charged only if the booster acted),
+    /// otherwise with a rewarded ad, and Continue after a loss for a rewarded ad. An ad that ends
+    /// after the level changed does nothing.
     /// </summary>
     internal sealed class HudActions
     {
         private GameSession session;
         private Wallet wallet;
+        private BoosterInventory held;
         private IAdService ads;
 
         public event Action BasketsMoved;
         public event Action<string> BoosterUsed;
 
-        public void Bind(GameSession game, Wallet coins, IAdService adService)
+        public void Bind(GameSession game, Wallet coins, BoosterInventory boosters, IAdService adService)
         {
             session = game;
             wallet = coins;
+            held = boosters;
             ads = adService;
         }
 
@@ -31,6 +34,11 @@ namespace CatConveyor.Game
 
         public void Buy(Booster booster)
         {
+            if (held.Count(booster) > 0)
+            {
+                if (Use(booster)) held.TryTake(booster);
+                return;
+            }
             var cost = Economy.Cost(booster);
             if (wallet.CanAfford(cost))
             {

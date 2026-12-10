@@ -89,9 +89,9 @@ namespace CatConveyor.Game
             return picked != null && picked != root && root.Contains(picked);
         }
 
-        public void Refresh(GameSession session, int level, LevelTier tier, Wallet wallet, int pending, IAdService ads, Camera view)
+        public void Refresh(GameSession session, int level, LevelTier tier, Wallet wallet, BoosterInventory held, int pending, IAdService ads, Camera view)
         {
-            actions.Bind(session, wallet, ads);
+            actions.Bind(session, wallet, held, ads);
             top.Refresh(level, tier, wallet.Coins, pending);
             var load = session.Belt.Count;
             HudTopBar.Set(beltText, ref lastBelt, $"PE BANDĂ  {load} / {session.Capacity}");
@@ -102,7 +102,8 @@ namespace CatConveyor.Game
             {
                 var cost = Economy.Cost(b.Booster);
                 var withCoins = wallet.CanAfford(cost);
-                b.Show(playing && actions.CanUse(b.Booster) && (withCoins || ads.RewardedReady), withCoins, cost);
+                var count = held.Count(b.Booster);
+                b.Show(playing && actions.CanUse(b.Booster) && (count > 0 || withCoins || ads.RewardedReady), count, withCoins, cost);
             }
             panel.Show(session.Status, level, actions.CanContinue);
             if (session.Status == lastStatus) return;
@@ -158,12 +159,15 @@ namespace CatConveyor.Game
             if (ToPanel(view, world) is Vector2 at) floats.Coins(coins, at, delay);
         }
 
-        /// <summary>The level paid <paramref name="coins"/>: shown on the won card, they fly to the coins pill, which counts them in as they land.</summary>
-        public void Paid(int coins)
+        /// <summary>
+        /// The level paid <paramref name="coins"/>: shown on the won card, they fly to the coins pill, which
+        /// counts them in as they land. <paramref name="bonus"/>, if any, is a line under them (a win streak's booster).
+        /// </summary>
+        public void Paid(int coins, string bonus = null)
         {
             const int Flying = 8;
             floats.ClearTexts(); // The card speaks now.
-            panel.Reward(coins);
+            panel.Reward(coins, bonus);
             top.Hold(coins);
             // The card lays out on the next frames; the coins leave once it stands.
             root.schedule.Execute(() => floats.Fly(panel.RewardCoin.worldBound.center, top.CoinIcon.worldBound.center, Flying,

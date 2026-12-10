@@ -2,7 +2,7 @@ using CatConveyor.Core;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Player-facing Romanian names of breeds, rarities and colors.</summary>
+    /// <summary>Player-facing Romanian names of breeds, rarities, colors and boosters.</summary>
     public static class BreedText
     {
         public static string Name(string breedId)
@@ -35,6 +35,9 @@ namespace CatConveyor.Game
         public static string Color(Coat coat) => new[] { "Roșu", "Albastru", "Verde", "Galben", "Mov" }[(int)coat];
 
         /// <summary>The color as it reads after "bilele": "bilele roșii".</summary>
+        /// <summary>A booster's name, as on its button's label.</summary>
+        public static string Booster(Booster booster) => new[] { "+4 locuri", "Magnet", "Amestecă" }[(int)booster];
+
         public static string Balls(Coat coat) => new[] { "roșii", "albastre", "verzi", "galbene", "mov" }[(int)coat];
     }
 }
