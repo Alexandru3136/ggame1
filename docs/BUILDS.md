@@ -23,7 +23,11 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
 2. In the repository on GitHub, *Settings > Secrets and variables > Actions > New repository
    secret*, add:
    - `UNITY_LICENSE`: the whole content of `C:\ProgramData\Unity\Unity_lic.ulf`;
-   - `UNITY_EMAIL` and `UNITY_PASSWORD`: your Unity account.
+   - `UNITY_EMAIL` and `UNITY_PASSWORD`: your Unity account;
+   - optional, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS`: a test signing key (alias
+     `ci-debug`) as base64, and its password. With them every APK has the same signature and
+     installs over the last one; without them each build signs with a new debug key, so the old
+     app must be uninstalled first. It is not the Play Store upload key.
 
    Secrets are never shown in logs and are not given to pull requests from forks. Without them
    the workflow skips its builds with a notice instead of failing.

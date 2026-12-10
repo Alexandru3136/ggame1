@@ -3,7 +3,7 @@
 # project from them (ci/unity-manifest.json); CiBuild sets the player settings in code. Slow
 # (20-40 min), so it runs on demand and on the default branch, not on every pull request. Needs
 # the UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD secrets (docs/BUILDS.md); without them it
-# skips.
+# skips. With the ANDROID_KEYSTORE_* secrets every APK has the same signature.
 name: Builds
 
 on:
@@ -81,6 +81,12 @@ jobs:
           buildMethod: ${{ matrix.method }}
           buildName: CatConveyor
           androidExportType: androidPackage
+          # GameCI writes the keystore into the project; CiBuild signs with it when it is there.
+          androidKeystoreName: ci-debug.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ci-debug
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           # Making the project removes the tests and adds Packages/; the version check sees that as dirty.
           allowDirtyBuild: true
       - if: github.ref_name == github.event.repository.default_branch
