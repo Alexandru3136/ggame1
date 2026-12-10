@@ -19,7 +19,8 @@ namespace CatConveyor.Game
 
         private HudView hud;
         private readonly FakeAdService ads = new FakeAdService();
-        private readonly FakePurchaseService purchases = new FakePurchaseService();
+        private readonly FakePurchaseService simulatedStore = new FakePurchaseService();
+        private StoreScreen storeScreen;
         private readonly FaceSprites faces = new FaceSprites();
         private readonly Queue<MetaScreen> waiting = new Queue<MetaScreen>(); // Screens due after the open one.
         private ScreenHost screens;
@@ -75,8 +76,10 @@ namespace CatConveyor.Game
             collectionScreen = new CollectionScreen(profile.Collection, portraits, screens.Toast);
             capsuleScreen = new CapsuleScreen(profile, ads, portraits);
             settingsScreen = new SettingsScreen(profile);
-            var storeScreen = new StoreScreen(profile, ads, purchases, screens.Toast);
-            storeScreen.Bought += result => { analytics.Log(Analytics.Purchased(result)); Persist(); };
+            var store = Billing.Create(simulatedStore);
+            var purchases = new Purchases(profile, store);
+            purchases.Delivered += result => { analytics.Log(Analytics.Purchased(result)); Persist(); screens.Toast(Purchases.Received(result)); };
+            storeScreen = new StoreScreen(profile, ads, store, purchases, screens.Toast);
             storeScreen.FreeCoins += Persist;
             hud.OpenStore += () => Open(storeScreen);
             hud.OpenCollection += () => Open(collectionScreen);
@@ -114,7 +117,8 @@ namespace CatConveyor.Game
             CameraRig.Fit(view);
             Backdrop.Fit(backdrop, view);
             ads.Tick(Time.unscaledDeltaTime);
-            screens.Step(ads, purchases, Time.unscaledDeltaTime);
+            screens.Step(ads, simulatedStore, Time.unscaledDeltaTime);
+            storeScreen.Tick();
             if (screen != null && !screen()) screen = waiting.Count > 0 ? screens.Show(waiting.Dequeue()) : null;
             var free = !ads.Showing && screen == null;
             hud.Show(free);

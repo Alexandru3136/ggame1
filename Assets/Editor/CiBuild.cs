@@ -61,6 +61,10 @@ namespace CatConveyor.EditorTools
             PlayerSettings.productName = ProductName;
             PlayerSettings.SetApplicationIdentifier(target, ApplicationId);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            // CI builds are test builds: the simulated store stands in while the real one is not
+            // set up (see docs/BILLING.md). A store release build must leave this define out.
+            var defines = PlayerSettings.GetScriptingDefineSymbols(target);
+            if (!defines.Contains("SIMULATED_STORE")) PlayerSettings.SetScriptingDefineSymbols(target, defines.Length == 0 ? "SIMULATED_STORE" : defines + ";SIMULATED_STORE");
             CiGraphics.UseUrp();
         }
 

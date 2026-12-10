@@ -1,0 +1,26 @@
+{
+    "name": "CatConveyor.Billing",
+    "rootNamespace": "CatConveyor.Billing",
+    "references": [
+        "CatConveyor.Core",
+        "CatConveyor.Game",
+        "Unity.Purchasing"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "UNITY_IAP"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.purchasing",
+            "expression": "5.6.0",
+            "define": "UNITY_IAP"
+        }
+    ],
+    "noEngineReferences": false
+}
