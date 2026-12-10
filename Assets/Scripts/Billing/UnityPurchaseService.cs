@@ -18,7 +18,8 @@ namespace CatConveyor.Billing
     /// installed (the UNITY_IAP define). The products are the ones in <see cref="Store"/>, with
     /// <see cref="Store.Name"/> as their id in both stores; coin packs are consumable, No Ads and
     /// the starter pack are not. A paid order is given (<see cref="Paid"/>) and only then confirmed,
-    /// so one cut short by a crash comes back at the next launch.
+    /// so one cut short by a crash comes back at the next launch. Unity IAP's own FakeStore never
+    /// counts as ready: it would sell for nothing.
     /// </summary>
     public sealed class UnityPurchaseService : IPurchaseService
     {
@@ -90,11 +91,17 @@ namespace CatConveyor.Billing
 
         private void Fetched(List<StoreProduct> products)
         {
+            var storeName = UnityIAPServices.GetDefaultStore();
+            if (storeName != null && storeName.IndexOf("fake", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                Debug.LogWarning($"Billing: Unity IAP's {storeName} is not a real store; nothing is for sale through it.");
+                return;
+            }
             foreach (var product in products)
                 if (product.availableToPurchase && Store.FromName(product.definition.id) is Product ours)
                     prices[ours] = product.metadata.localizedPriceString;
             Ready = prices.Count > 0;
-            Debug.Log($"Billing: {prices.Count} products for sale.");
+            Debug.Log($"Billing: {prices.Count} products for sale on {storeName}.");
             store.FetchPurchases();
         }
 

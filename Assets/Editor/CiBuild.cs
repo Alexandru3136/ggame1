@@ -27,6 +27,10 @@ namespace CatConveyor.EditorTools
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.X86_64;
             EditorUserBuildSettings.buildAppBundle = false;
+#if UNITY_IAP
+            // Without a target store Unity IAP runs its FakeStore on the phone.
+            UnityEditor.Purchasing.UnityPurchasingEditor.TargetAndroidStore(UnityEngine.Purchasing.AppStore.GooglePlay);
+#endif
             UseKeystore();
             Build(BuildTarget.Android);
         }
