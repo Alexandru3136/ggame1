@@ -54,7 +54,7 @@ namespace CatConveyor.Game
         public void Step(GameSession session, bool free)
         {
             var hint = explained ?? (free ? firstTap : null);
-            if (hint == null)
+            if (hint == null || hint.Value.Index >= session.CrateColumn(hint.Value.Column).Count) // Its crate is gone.
             {
                 host.Hint(null, default, camera);
                 return;

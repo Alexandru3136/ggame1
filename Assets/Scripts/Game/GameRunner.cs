@@ -113,11 +113,15 @@ namespace CatConveyor.Game
             if (screen != null && !screen()) screen = waiting.Count > 0 ? screens.Show(waiting.Dequeue()) : null;
             var free = !ads.Showing && screen == null;
             hud.Show(free);
-            tutorials.Step(driver.Session, free);
-            if (!free) return; // The game pauses under an ad or a meta screen.
+            if (!free)
+            {
+                tutorials.Step(driver.Session, false);
+                return; // The game pauses under an ad or a meta screen.
+            }
             driver.Advance(Mathf.Min(Time.deltaTime, MaxFrame));
             idle += Time.deltaTime;
             foreach (var e in driver.Session.DrainEvents()) Apply(e);
+            tutorials.Step(driver.Session, true); // After the events: the tapped crate has ended its hint.
             machine.Follow(driver);
             balls.Follow(driver, idle);
             hud.Refresh(driver.Session, level.Number, level.Tier, profile.Wallet, purse.Pending, ads, view);
