@@ -1,14 +1,15 @@
 # Builds the game with Unity (GameCI): an Android APK, and an iOS simulator build compiled by
 # Xcode on a macOS runner. The repository holds only scripts, so each job first makes a Unity
 # project from them (ci/unity-manifest.json); CiBuild sets the player settings in code. Slow
-# (20-40 min), so it runs on demand and on main, not on every pull request. Needs the
-# UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD secrets (docs/BUILDS.md); without them it skips.
+# (20-40 min), so it runs on demand and on the default branch, not on every pull request. Needs
+# the UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD secrets (docs/BUILDS.md); without them it
+# skips. With the ANDROID_KEYSTORE_* secrets every APK has the same signature.
 name: Builds
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [claude/cat-conveyor-core, main]
 
 permissions:
   contents: read
@@ -54,7 +55,7 @@ jobs:
       - uses: jlumbroso/free-disk-space@v1.3.1
         with:
           large-packages: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Make a Unity project from the scripts
         run: |
           rm -rf Assets/Tests
@@ -62,12 +63,14 @@ jobs:
           cp ci/unity-manifest.json Packages/manifest.json
           # Without a version file Unity treats the project as a legacy one and adds its default packages.
           echo "m_EditorVersion: $UNITY_VERSION" > ProjectSettings/ProjectVersion.txt
-      - uses: actions/cache@v4
+      # Each Library is about 2.5 GB (Android) and 0.8 GB (iOS), against the repository's 10 GB of
+      # cache. Only the default branch saves one; every branch starts from the newest of those.
+      - uses: actions/cache/restore@v5
         with:
           path: Library
-          key: Library-${{ matrix.platform }}-${{ hashFiles('Assets/**', 'ci/unity-manifest.json') }}
+          key: Library-${{ matrix.platform }}-${{ github.sha }}
           restore-keys: Library-${{ matrix.platform }}-
-      - uses: game-ci/unity-builder@v4
+      - uses: game-ci/unity-builder@v5
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -78,14 +81,25 @@ jobs:
           buildMethod: ${{ matrix.method }}
           buildName: CatConveyor
           androidExportType: androidPackage
+          # GameCI writes the keystore into the project; CiBuild signs with it when it is there.
+          androidKeystoreName: ci-debug.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ci-debug
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           # Making the project removes the tests and adds Packages/; the version check sees that as dirty.
           allowDirtyBuild: true
+      - if: github.ref_name == github.event.repository.default_branch
+        uses: actions/cache/save@v5
+        with:
+          path: Library
+          key: Library-${{ matrix.platform }}-${{ github.sha }}
       # The Xcode project keeps executable scripts, which an artifact alone would lose.
       - name: Pack the Xcode project
         if: matrix.platform == 'iOS'
         run: sudo tar -czf iOS.tgz -C build/iOS .
       - if: matrix.platform == 'iOS'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: iOS
           path: iOS.tgz
@@ -105,7 +119,7 @@ jobs:
     runs-on: macos-26-intel
     timeout-minutes: 60
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: iOS
       - name: Unpack the Xcode project

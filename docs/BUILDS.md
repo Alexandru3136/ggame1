@@ -23,7 +23,11 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
 2. In the repository on GitHub, *Settings > Secrets and variables > Actions > New repository
    secret*, add:
    - `UNITY_LICENSE`: the whole content of `C:\ProgramData\Unity\Unity_lic.ulf`;
-   - `UNITY_EMAIL` and `UNITY_PASSWORD`: your Unity account.
+   - `UNITY_EMAIL` and `UNITY_PASSWORD`: your Unity account;
+   - optional, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS`: a test signing key (alias
+     `ci-debug`) as base64, and its password. With them every APK has the same signature and
+     installs over the last one; without them each build signs with a new debug key, so the old
+     app must be uninstalled first. It is not the Play Store upload key.
 
    Secrets are never shown in logs and are not given to pull requests from forks. Without them
    the workflow skips its builds with a notice instead of failing.
@@ -34,8 +38,11 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
 
 ## Run it and get the builds
 
-- It runs on every push to `main`. To run it on any branch: *Actions > Builds > Run workflow*.
-- A run takes about 20–40 minutes; the Unity `Library` folder is cached between runs.
+- It runs on every push to the default branch (`claude/cat-conveyor-core`) and to `main`. To
+  run it on any branch: *Actions > Builds > Run workflow*.
+- A run takes about 20–40 minutes. The Unity `Library` folder is cached: only the default
+  branch saves it (about 3.3 GB for both platforms, against GitHub's 10 GB per repository), and
+  every run starts from the newest one.
 - When it finishes, the run page lists the artifacts: **CatConveyor.apk**, downloaded as the APK
   itself, to install as in `ANDROID.md`, and **iOS** (the Xcode project, zipped).
   Artifacts are kept 14 days.
