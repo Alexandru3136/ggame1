@@ -1,0 +1,109 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CatConveyor.Core
+{
+    /// <summary>What the store sells for real money (in-app purchases).</summary>
+    public enum Product { CoinsSmall, CoinsMedium, CoinsLarge, NoAds, Starter }
+
+    /// <summary>What a purchase gave: coins (from the pack, or for a breed already owned) and a new breed, if any.</summary>
+    public readonly struct PurchaseResult
+    {
+        public PurchaseResult(Product product, int coins, Breed breed)
+        {
+            Product = product;
+            Coins = coins;
+            Breed = breed;
+        }
+
+        public Product Product { get; }
+        public int Coins { get; }
+        /// <summary>The rare breed of the starter pack; null for any other product.</summary>
+        public Breed Breed { get; }
+    }
+
+    /// <summary>
+    /// The store behind the coins "+", per the GDD: three coin packs, No Ads (interstitials only;
+    /// rewarded ads stay), a one-time starter pack from level 6, and a few free coins a day for a
+    /// rewarded ad. Prices come from the store (Google Play, App Store), not from here.
+    /// </summary>
+    public static class Store
+    {
+        public const int FreeCoins = 100, FreeCoinsPerDay = 3;
+        /// <summary>The starter pack is offered once the player has passed this level.</summary>
+        public const int StarterAfterLevel = 5;
+        public const int StarterCoins = 1500;
+
+        /// <summary>The coin packs, smallest first.</summary>
+        public static IReadOnlyList<Product> CoinPacks { get; } = new[] { Product.CoinsSmall, Product.CoinsMedium, Product.CoinsLarge };
+
+        /// <summary>Coins a product pays.</summary>
+        public static int Coins(Product product)
+        {
+            switch (product)
+            {
+                case Product.CoinsSmall: return 1000;
+                case Product.CoinsMedium: return 3000;
+                case Product.CoinsLarge: return 8000;
+                case Product.Starter: return StarterCoins;
+                case Product.NoAds: return 0;
+                default: throw new ArgumentOutOfRangeException(nameof(product));
+            }
+        }
+
+        /// <summary>The analytics and store id of a product.</summary>
+        public static string Name(Product product)
+        {
+            switch (product)
+            {
+                case Product.CoinsSmall: return "coins_small";
+                case Product.CoinsMedium: return "coins_medium";
+                case Product.CoinsLarge: return "coins_large";
+                case Product.NoAds: return "no_ads";
+                case Product.Starter: return "starter";
+                default: throw new ArgumentOutOfRangeException(nameof(product));
+            }
+        }
+
+        /// <summary>Whether a product can be bought only once (No Ads and the starter pack).</summary>
+        public static bool OneTime(Product product) => product == Product.NoAds || product == Product.Starter;
+
+        /// <summary>Whether the starter pack shows: past <see cref="StarterAfterLevel"/> and not bought yet.</summary>
+        public static bool StarterOffered(int reachedLevel, bool bought) => !bought && reachedLevel > StarterAfterLevel;
+
+        /// <summary>
+        /// Gives what a paid product holds: its coins and, for the starter pack, a rare breed the
+        /// player does not own (its duplicate coins if they own every rare one). No Ads is a flag the
+        /// caller keeps.
+        /// </summary>
+        public static PurchaseResult Grant(Product product, Wallet wallet, Collection collection, Rng rng)
+        {
+            var coins = Coins(product);
+            Breed breed = null;
+            if (product == Product.Starter)
+            {
+                var missing = Breeds.OfRarity(Rarity.Rare).Where(b => !collection.Owns(b.Id)).ToList();
+                if (missing.Count > 0)
+                {
+                    breed = missing[rng.Next(missing.Count)];
+                    collection.Add(breed.Id);
+                }
+                else coins += Breeds.DuplicateCoins(Rarity.Rare);
+            }
+            wallet.Add(coins);
+            return new PurchaseResult(product, coins, breed);
+        }
+
+        /// <summary>How many free-coin ads are left today, given the day of the last one and how many were taken that day.</summary>
+        public static int FreeCoinsLeft(string day, int taken, DateTime localNow) =>
+            day == AdRules.Day(localNow) ? Math.Max(0, FreeCoinsPerDay - taken) : FreeCoinsPerDay;
+
+        /// <summary>Counts one free-coin ad today: returns the day and the count to save.</summary>
+        public static (string Day, int Taken) TakeFreeCoins(string day, int taken, DateTime localNow)
+        {
+            var today = AdRules.Day(localNow);
+            return (today, day == today ? taken + 1 : 1);
+        }
+    }
+}

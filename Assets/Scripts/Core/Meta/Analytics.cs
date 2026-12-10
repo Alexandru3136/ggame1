@@ -52,6 +52,9 @@ namespace CatConveyor.Core
         public static AnalyticsEvent CapsuleOpened(CapsuleResult result) =>
             Make("capsule_opened", ("breed", result.Breed.Id), ("rarity", result.Breed.Rarity), ("new", result.IsNew));
 
+        public static AnalyticsEvent Purchased(PurchaseResult result) =>
+            Make("purchase", ("product", Store.Name(result.Product)), ("coins", result.Coins), ("breed", result.Breed?.Id ?? ""));
+
         private static AnalyticsEvent Make(string name, params (string Key, object Value)[] parameters) =>
             new AnalyticsEvent(name, parameters.ToDictionary(p => p.Key,
                 p => p.Value is bool b ? (b ? "true" : "false") : p.Value is LevelTier || p.Value is Rarity ? p.Value.ToString().ToLowerInvariant() : p.Value.ToString()));

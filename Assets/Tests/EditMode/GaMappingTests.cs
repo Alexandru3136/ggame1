@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -81,11 +82,13 @@ namespace CatConveyor.Core.Tests
             }
             foreach (var booster in new[] { Booster.AddSlots, Booster.Magnet, Booster.Shuffle }.Select(Economy.Name).Append("continue"))
                 yield return Analytics.BoosterUsed(1, booster);
-            foreach (var placement in new[] { AdPlacement.Continue, AdPlacement.Booster, AdPlacement.FreeCapsule, AdPlacement.Interstitial })
+            foreach (var placement in (AdPlacement[])Enum.GetValues(typeof(AdPlacement)))
                 yield return Analytics.AdShown(Ads.Name(placement));
             var rng = new Rng(5);
             var collection = new Collection();
             for (var i = 0; i < 300; i++) yield return Analytics.CapsuleOpened(Capsule.Open(collection, rng));
+            foreach (var product in (Product[])Enum.GetValues(typeof(Product)))
+                yield return Analytics.Purchased(Store.Grant(product, new Wallet(), new Collection(), rng));
         }
 
         private static GameSession PlayedSession()

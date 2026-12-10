@@ -34,7 +34,7 @@ namespace CatConveyor.Core.Tests
         public void PlacementsHaveAnalyticsNames()
         {
             var names = Enum.GetValues(typeof(AdPlacement)).Cast<AdPlacement>().Select(Ads.Name).ToList();
-            Assert.That(names, Is.EqualTo(new[] { "continue", "booster", "free_capsule", "interstitial" }));
+            Assert.That(names, Is.EqualTo(new[] { "continue", "booster", "free_capsule", "interstitial", "free_coins" }));
             Assert.That(Analytics.AdShown(Ads.Name(AdPlacement.Continue)).ToString(), Does.Contain("continue"));
         }
     }

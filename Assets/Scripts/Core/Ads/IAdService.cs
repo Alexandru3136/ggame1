@@ -3,7 +3,7 @@ using System;
 namespace CatConveyor.Core
 {
     /// <summary>Where an ad is shown; also its analytics name (see <see cref="Ads.Name"/>).</summary>
-    public enum AdPlacement { Continue, Booster, FreeCapsule, Interstitial }
+    public enum AdPlacement { Continue, Booster, FreeCapsule, Interstitial, FreeCoins }
 
     /// <summary>
     /// The one seam between the game and an ad mediation SDK. Calls are asynchronous, as in every
@@ -35,6 +35,7 @@ namespace CatConveyor.Core
                 case AdPlacement.Booster: return "booster";
                 case AdPlacement.FreeCapsule: return "free_capsule";
                 case AdPlacement.Interstitial: return "interstitial";
+                case AdPlacement.FreeCoins: return "free_coins";
                 default: throw new ArgumentOutOfRangeException(nameof(placement));
             }
         }

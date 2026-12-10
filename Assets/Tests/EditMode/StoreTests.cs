@@ -1,0 +1,96 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+
+namespace CatConveyor.Core.Tests
+{
+    public class StoreTests
+    {
+        [Test]
+        public void CoinPacksGrowAndPayIntoTheWallet()
+        {
+            var coins = Store.CoinPacks.Select(Store.Coins).ToList();
+            Assert.That(coins, Is.Ordered.Ascending);
+            Assert.That(coins.Distinct().Count(), Is.EqualTo(3));
+
+            var wallet = new Wallet(10);
+            var result = Store.Grant(Product.CoinsMedium, wallet, new Collection(), new Rng(1));
+            Assert.That(result.Coins, Is.EqualTo(Store.Coins(Product.CoinsMedium)));
+            Assert.That(result.Breed, Is.Null);
+            Assert.That(wallet.Coins, Is.EqualTo(10 + result.Coins));
+        }
+
+        [Test]
+        public void NoAdsGivesNoCoins()
+        {
+            var wallet = new Wallet(10);
+            Assert.That(Store.Grant(Product.NoAds, wallet, new Collection(), new Rng(1)).Coins, Is.Zero);
+            Assert.That(wallet.Coins, Is.EqualTo(10));
+            Assert.That(Store.OneTime(Product.NoAds) && Store.OneTime(Product.Starter), Is.True);
+            Assert.That(Store.CoinPacks.Any(Store.OneTime), Is.False);
+        }
+
+        [Test]
+        public void StarterPackGivesCoinsAndARareBreedNotOwned()
+        {
+            var collection = new Collection();
+            var rares = Breeds.OfRarity(Rarity.Rare).Select(b => b.Id).ToList();
+            foreach (var id in rares.Skip(1)) collection.Add(id);
+            var wallet = new Wallet(0);
+
+            var result = Store.Grant(Product.Starter, wallet, collection, new Rng(3));
+
+            Assert.That(result.Breed.Id, Is.EqualTo(rares[0]), "the only rare one missing");
+            Assert.That(collection.Owns(rares[0]), Is.True);
+            Assert.That(wallet.Coins, Is.EqualTo(Store.StarterCoins));
+        }
+
+        [Test]
+        public void StarterPackPaysTheDuplicateWhenEveryRareIsOwned()
+        {
+            var collection = new Collection();
+            foreach (var breed in Breeds.OfRarity(Rarity.Rare)) collection.Add(breed.Id);
+            var wallet = new Wallet(0);
+
+            var result = Store.Grant(Product.Starter, wallet, collection, new Rng(3));
+
+            Assert.That(result.Breed, Is.Null);
+            Assert.That(wallet.Coins, Is.EqualTo(Store.StarterCoins + Breeds.DuplicateCoins(Rarity.Rare)));
+        }
+
+        [Test]
+        public void StarterPackShowsAfterLevelFiveUntilBought()
+        {
+            Assert.That(Store.StarterOffered(5, bought: false), Is.False);
+            Assert.That(Store.StarterOffered(6, bought: false), Is.True);
+            Assert.That(Store.StarterOffered(60, bought: true), Is.False);
+        }
+
+        [Test]
+        public void ThreeFreeCoinAdsPerCalendarDay()
+        {
+            var morning = new DateTime(2026, 12, 10, 9, 0, 0);
+            string day = null;
+            var taken = 0;
+            for (var i = 0; i < Store.FreeCoinsPerDay; i++)
+            {
+                Assert.That(Store.FreeCoinsLeft(day, taken, morning), Is.EqualTo(Store.FreeCoinsPerDay - i));
+                (day, taken) = Store.TakeFreeCoins(day, taken, morning);
+            }
+            Assert.That(Store.FreeCoinsLeft(day, taken, morning.AddHours(14)), Is.Zero, "still the same day");
+            var tomorrow = morning.AddDays(1);
+            Assert.That(Store.FreeCoinsLeft(day, taken, tomorrow), Is.EqualTo(Store.FreeCoinsPerDay));
+            Assert.That(Store.TakeFreeCoins(day, taken, tomorrow), Is.EqualTo((AdRules.Day(tomorrow), 1)));
+        }
+
+        [Test]
+        public void ProductsHaveStoreAndAnalyticsNames()
+        {
+            var names = Enum.GetValues(typeof(Product)).Cast<Product>().Select(Store.Name).ToList();
+            Assert.That(names, Is.EqualTo(new[] { "coins_small", "coins_medium", "coins_large", "no_ads", "starter" }));
+            var e = Analytics.Purchased(new PurchaseResult(Product.Starter, 1500, Breeds.Get("siamese")));
+            Assert.That(e.ToString(), Is.EqualTo("purchase product=starter coins=1500 breed=siamese"));
+            Assert.That(GaMapping.Map(e).Id, Is.EqualTo("purchase:starter"));
+        }
+    }
+}
