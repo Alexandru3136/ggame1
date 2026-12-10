@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CatConveyor.Core;
 using CatConveyor.Machine;
 using UnityEngine;
@@ -19,9 +20,11 @@ namespace CatConveyor.Game
         private HudView hud;
         private readonly FakeAdService ads = new FakeAdService();
         private readonly FaceSprites faces = new FaceSprites();
-        private readonly CollectionScreen collectionScreen = new CollectionScreen();
-        private readonly CapsuleScreen capsuleScreen = new CapsuleScreen();
-        private readonly SettingsScreen settingsScreen = new SettingsScreen();
+        private readonly Queue<MetaScreen> waiting = new Queue<MetaScreen>(); // Screens due after the open one.
+        private ScreenHost screens;
+        private CollectionScreen collectionScreen;
+        private CapsuleScreen capsuleScreen;
+        private SettingsScreen settingsScreen;
         private FeedbackPlayer feedback;
         private TutorialFlow tutorials;
         private AnalyticsConsent analytics;
@@ -49,6 +52,7 @@ namespace CatConveyor.Game
             backdrop = Backdrop.SetUp(view);
             StageLight.SetUp();
             hud = HudView.Create(gameObject);
+            screens = ScreenHost.Create(gameObject);
             hud.Next += () =>
             {
                 var next = level.Number + 1;
@@ -66,9 +70,13 @@ namespace CatConveyor.Game
                 analytics.Log(Analytics.BoosterUsed(level.Number, booster));
                 Persist();
             };
-            hud.OpenCollection += () => screen = () => collectionScreen.Draw(profile.Collection, faces);
-            hud.OpenCapsules += () => screen = () => capsuleScreen.Draw(profile, ads, faces);
-            hud.OpenSettings += () => screen = () => settingsScreen.Draw(profile);
+            var portraits = PortraitStudio.Create(transform, faces, view);
+            collectionScreen = new CollectionScreen(profile.Collection, portraits, screens.Toast);
+            capsuleScreen = new CapsuleScreen(profile, ads, portraits);
+            settingsScreen = new SettingsScreen(profile);
+            hud.OpenCollection += () => Open(collectionScreen);
+            hud.OpenCapsules += () => Open(capsuleScreen);
+            hud.OpenSettings += () => Open(settingsScreen);
             collectionScreen.Equipped += Persist;
             settingsScreen.Changed += () => { Persist(); analytics.Refresh(); };
             feedback = new FeedbackPlayer(gameObject);
@@ -77,15 +85,15 @@ namespace CatConveyor.Game
                 analytics.Log(Analytics.CapsuleOpened(result));
                 Persist();
             };
-            tutorials = new TutorialFlow(profile, view);
+            tutorials = new TutorialFlow(profile, view, screens);
             balls.FaceOf = board.FaceOf = (coat, mood) => faces.Of(profile.Collection.EquippedOn(coat), mood);
             collectionScreen.Equipped += () => { board.Reset(); board.Rebuild(driver.Session); }; // Crate faces show the new breed.
         }
 
         private void Start()
         {
+            Open(analytics.Ask()); // Consent is asked once, before the level's tutorial.
             Load(profile.Reached);
-            screen = analytics.Before(screen); // Consent is asked once, before the level's tutorial.
         }
 
         private void OnApplicationPause(bool paused)
@@ -101,12 +109,19 @@ namespace CatConveyor.Game
             CameraRig.Fit(view);
             Backdrop.Fit(backdrop, view);
             ads.Tick(Time.unscaledDeltaTime);
+            screens.Step(ads, Time.unscaledDeltaTime);
+            if (screen != null && !screen()) screen = waiting.Count > 0 ? screens.Show(waiting.Dequeue()) : null;
             var free = !ads.Showing && screen == null;
             hud.Show(free);
-            if (!free) return; // The game pauses under an ad or a meta screen.
+            if (!free)
+            {
+                tutorials.Step(driver.Session, false);
+                return; // The game pauses under an ad or a meta screen.
+            }
             driver.Advance(Mathf.Min(Time.deltaTime, MaxFrame));
             idle += Time.deltaTime;
             foreach (var e in driver.Session.DrainEvents()) Apply(e);
+            tutorials.Step(driver.Session, true); // After the events: the tapped crate has ended its hint.
             machine.Follow(driver);
             balls.Follow(driver, idle);
             hud.Refresh(driver.Session, level.Number, level.Tier, profile.Wallet, purse.Pending, ads, view);
@@ -114,20 +129,9 @@ namespace CatConveyor.Game
 
         private void OnGUI()
         {
-            if (driver == null) return;
-            if (ads.Showing)
-            {
-                ads.Draw();
-                return;
-            }
-            if (screen != null)
-            {
-                if (!screen()) screen = null;
-                return;
-            }
+            if (driver == null || ads.Showing || screen != null) return; // Screens in UI Toolkit take their own taps.
             var e = Event.current;
             if (e.type == EventType.MouseDown) idle = 0;
-            tutorials.DrawHint(driver.Session);
             if (e.type != EventType.MouseDown || hud.Blocks(e.mousePosition)) return; // HUD taps are not crate taps.
             var ray = view.ScreenPointToRay(new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y));
             if (Physics.Raycast(ray, out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate))
@@ -150,7 +154,15 @@ namespace CatConveyor.Game
             board.Rebuild(driver.Session);
             baskets.Reset();
             baskets.Rebuild(driver.Session);
-            screen = tutorials.Start(driver.Session, number);
+            Open(tutorials.Start(driver.Session, number));
+        }
+
+        // Shows a screen now, or after the one open closes.
+        private void Open(MetaScreen next)
+        {
+            if (next == null) return;
+            if (screen == null) screen = screens.Show(next);
+            else waiting.Enqueue(next);
         }
 
         private void Persist() => profile?.Save();
