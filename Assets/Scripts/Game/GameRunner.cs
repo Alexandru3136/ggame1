@@ -60,7 +60,7 @@ namespace CatConveyor.Game
                 if (AdRules.InterstitialAfterWin(level.Number, profile.NoAds)) ads.ShowInterstitial(() => Load(next));
                 else Load(next);
             };
-            hud.Retry += () => Load(level.Number);
+            hud.Retry += () => { profile.WinStreak = 0; Load(level.Number); }; // Giving up a level ends the win streak.
             hud.BasketsMoved += () => baskets.Rebuild(driver.Session); // Shuffle sends no event.
             profile = Profile.Load();
             analytics = new AnalyticsConsent(profile);
@@ -129,7 +129,7 @@ namespace CatConveyor.Game
             tutorials.Step(driver.Session, true); // After the events: the tapped crate has ended its hint.
             machine.Follow(driver);
             balls.Follow(driver, idle);
-            hud.Refresh(driver.Session, level.Number, level.Tier, profile.Wallet, purse.Pending, ads, view);
+            hud.Refresh(driver.Session, level.Number, level.Tier, profile.Wallet, profile.Boosters, purse.Pending, ads, view);
         }
 
         private void OnGUI()

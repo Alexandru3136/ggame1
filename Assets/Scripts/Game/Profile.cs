@@ -9,6 +9,9 @@ namespace CatConveyor.Game
     {
         public Wallet Wallet { get; private set; }
         public Collection Collection { get; private set; }
+        public BoosterInventory Boosters { get; private set; }
+        /// <summary>Levels won in a row; a retried level ends the streak.</summary>
+        public int WinStreak { get; set; }
         /// <summary>The level the player is on (the next one to play).</summary>
         public int Reached { get; set; }
         public bool Sound { get; set; }
@@ -36,6 +39,8 @@ namespace CatConveyor.Game
             {
                 Wallet = save.ToWallet(),
                 Collection = save.ToCollection(),
+                Boosters = save.ToBoosters(),
+                WinStreak = save.WinStreak,
                 Reached = save.Level,
                 Sound = save.Sound,
                 Haptics = save.Haptics,
@@ -50,6 +55,6 @@ namespace CatConveyor.Game
         }
 
         public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials,
-            AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken)));
+            AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak));
     }
 }

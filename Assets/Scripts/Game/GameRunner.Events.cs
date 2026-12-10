@@ -9,6 +9,7 @@ namespace CatConveyor.Game
     public sealed partial class GameRunner
     {
         private const float TextHeight = 1.2f;
+        private readonly Rng streakRng = new Rng((ulong)System.DateTime.Now.Ticks);
 
         // What each game event does to coins, sounds, tutorials, views and effects.
         private void Apply(GameEvent e)
@@ -38,7 +39,7 @@ namespace CatConveyor.Game
                     Cheer(e);
                     break;
                 case GameEventType.Won:
-                    hud.Paid(paid);
+                    hud.Paid(paid, StreakGift());
                     analytics.Log(Analytics.LevelWin(level.Number, level.Tier, session, continues));
                     profile.Reached = level.Number + 1;
                     Persist();
@@ -48,6 +49,15 @@ namespace CatConveyor.Game
                     Persist();
                     break;
             }
+        }
+
+        // Counts the win; every third in a row puts a booster in the inventory. Returns the won card's line for it.
+        private string StreakGift()
+        {
+            profile.WinStreak++;
+            if (!(WinStreak.Reward(profile.WinStreak, streakRng) is Booster gift)) return null;
+            profile.Boosters.Add(gift);
+            return $"{profile.WinStreak} victorii la rând: +1 {BreedText.Booster(gift)}";
         }
 
         // Over a cleared basket, as it pops: the coins it earned, and the combo above them.

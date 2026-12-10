@@ -127,7 +127,8 @@ has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. I
   Odds are shown in the capsule screen (Google Play requirement for randomized items
   tied to purchasable currency). In regions restricting paid loot boxes (e.g. Belgium,
   Netherlands), capsules open only with coins earned in play.
-- **Win streak:** consecutive wins grant a free booster at the start of the next level.
+- **Win streak:** every third level won in a row puts a booster, at random, in the inventory;
+  the won card says which. Retrying a level ends the streak; a Continue that wins keeps it.
 - No lives system in v0.1, to keep sessions long while retention is measured.
 
 ## Boosters
@@ -139,16 +140,21 @@ has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. I
 | Shuffle | Brings forward, in each empty-active column, the basket whose color is most common on the belt | Coins or rewarded ad |
 | Continue | After a loss: unlocks 4 pockets and resumes | Rewarded ad |
 
+Boosters can also be held: the inventory (saved with the profile) is filled by the starter pack
+and win streaks. A held booster is used first, then coins, then a rewarded ad, and it is taken
+only if it acted; the button's corner shows how many are held. In code: `BoosterInventory` and
+`WinStreak` in `Core`.
+
 ## Monetization
 
 Reference: in Marble Sort! (Voodoo), about 85% of in-app revenue comes from a single
 pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 
-- IAP: a cheap starter pack (coins and one rare breed; boosters too, once boosters can be held) shown after level 5;
+- IAP: a cheap starter pack (coins, one rare breed and 2 of each booster) shown after level 5;
   coin packs for capsules; No Ads at $4.99 (removes interstitials only, rewarded stays).
 - Store (the coins "+"): coin packs of 1,000 / 3,000 / 8,000; No Ads; a one-time starter pack
-  from level 6 (1,500 coins and a rare breed the player lacks; its duplicate coins if they own
-  every rare one); 100 free coins for a rewarded ad, 3 times a day. In v0.1 purchases go through
+  from level 6 (1,500 coins, 2 of each booster and a rare breed the player lacks; its duplicate
+  coins if they own every rare one); 100 free coins for a rewarded ad, 3 times a day. In v0.1 purchases go through
   a simulated store sheet, with prices in lei. In code: `Store` and `IPurchaseService` in `Core`,
   `StoreScreen` and `FakePurchaseService` in `Game`.
 - Rewarded: boosters, Continue, the daily free capsule and the store's free coins.
