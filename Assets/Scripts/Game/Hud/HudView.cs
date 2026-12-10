@@ -27,7 +27,7 @@ namespace CatConveyor.Game
         private HudFloats floats;
         private GameStatus lastStatus;
 
-        public event Action Next, Retry, OpenCollection, OpenCapsules, OpenSettings;
+        public event Action Next, Retry, OpenCollection, OpenCapsules, OpenSettings, OpenStore;
 
         public event Action BasketsMoved
         {
@@ -59,7 +59,7 @@ namespace CatConveyor.Game
             root.Clear();
             root.pickingMode = PickingMode.Ignore;
             if (DisplayFont != null) root.style.unityFontDefinition = new StyleFontDefinition(DisplayFont);
-            top = new HudTopBar(14 + UiPanel.SafeTop(), () => OpenSettings?.Invoke());
+            top = new HudTopBar(14 + UiPanel.SafeTop(), () => OpenSettings?.Invoke(), () => OpenStore?.Invoke());
             root.Add(top.Root);
             root.Add(BoosterRow(112 + UiPanel.SafeTop()));
             beltPill = new VisualElement { pickingMode = PickingMode.Ignore };

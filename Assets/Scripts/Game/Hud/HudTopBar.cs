@@ -8,8 +8,8 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// The HUD's top row, as in the mockup: the purple settings button, the level pill with the
-    /// difficulty tag under it, and the coins pill with its gold "+" (and the coins the level holds
-    /// until the win, under it).
+    /// difficulty tag under it, and the coins pill with its gold "+", which opens the store (and the
+    /// coins the level holds until the win, under it).
     /// </summary>
     internal sealed class HudTopBar
     {
@@ -24,7 +24,7 @@ namespace CatConveyor.Game
         private LevelTier? lastTier;
         private int held, heldTotal; // Won coins still flying to the pill, not counted on it yet.
 
-        public HudTopBar(float top, Action openSettings)
+        public HudTopBar(float top, Action openSettings, Action openStore)
         {
             Root = Row(FlexDirection.Row);
             Place(Root, 12, top, 12);
@@ -61,7 +61,7 @@ namespace CatConveyor.Game
             coinsText = Text("", DisplayFont, 20, Ink);
             coinsText.style.marginLeft = coinsText.style.marginRight = 6;
             pill.Add(coinsText);
-            var plus = Pill(Row(FlexDirection.Row), Gold, 9, 3);
+            var plus = Pill(Button(openStore), Gold, 9, 3);
             plus.style.width = plus.style.height = 30;
             plus.style.justifyContent = Justify.Center;
             plus.Add(Text("+", DisplayFont, 26));

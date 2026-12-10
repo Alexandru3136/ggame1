@@ -7,13 +7,15 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// The UI Toolkit document over the HUD: the open <see cref="MetaScreen"/>, a short message
-    /// ("toast"), the first-tap arrow of the tutorial and, on top of everything, the simulated ad.
+    /// ("toast"), the first-tap arrow of the tutorial and, on top of everything, the simulated store
+    /// sheet and ad.
     /// </summary>
     public sealed class ScreenHost : MonoBehaviour
     {
         private VisualElement root, screens, hint;
         private Label toast, hintText;
         private AdCard ad;
+        private PurchaseCard purchase;
         private float toastLeft;
 
         /// <summary>Adds the document to <paramref name="host"/>, drawn over the HUD's.</summary>
@@ -56,6 +58,8 @@ namespace CatConveyor.Game
             Radius(toast, 12);
             toast.style.display = DisplayStyle.None;
             root.Add(toast);
+            purchase = new PurchaseCard();
+            root.Add(purchase.Root);
             ad = new AdCard();
             root.Add(ad.Root);
         }
@@ -94,10 +98,11 @@ namespace CatConveyor.Game
             hint.style.top = at.Value.y - 95; // The arrow's point stops just above the crate.
         }
 
-        /// <summary>Keeps the simulated ad and the toast current; call every frame.</summary>
-        public void Step(FakeAdService ads, float dt)
+        /// <summary>Keeps the simulated ad, the store sheet and the toast current; call every frame.</summary>
+        public void Step(FakeAdService ads, FakePurchaseService store, float dt)
         {
             ad.Refresh(ads);
+            purchase.Refresh(store);
             if (toastLeft <= 0) return;
             toastLeft -= dt;
             if (toastLeft <= 0) toast.style.display = DisplayStyle.None;
