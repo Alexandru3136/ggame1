@@ -18,9 +18,14 @@ namespace CatConveyor.Game
             return view;
         }
 
-        /// <summary>Keeps the mockup's framing: the whole machine width stays visible on any aspect ratio.</summary>
-        public static void Fit(Camera view)
+        /// <summary>
+        /// Keeps the mockup's framing: the whole machine width stays visible on any aspect ratio, in the
+        /// part of the screen above a banner <paramref name="bannerPixels"/> tall.
+        /// </summary>
+        public static void Fit(Camera view, float bannerPixels = 0)
         {
+            var below = Mathf.Clamp01(bannerPixels / Mathf.Max(1, Screen.height));
+            if (!Mathf.Approximately(view.rect.y, below)) view.rect = new Rect(0, below, 1, 1 - below);
             var halfWidth = Mathf.Atan(Mathf.Tan(FovPortrait * Mathf.Deg2Rad / 2) * DesignAspect);
             view.fieldOfView = Mathf.Max(FovPortrait, 2 * Mathf.Atan(Mathf.Tan(halfWidth) / view.aspect) * Mathf.Rad2Deg);
         }

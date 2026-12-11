@@ -1,0 +1,773 @@
+# Release readiness audit: Cat Conveyor
+
+Audit date: 2026-12-11. Branch: `claude/real-ads` (HEAD `ca34003`, plus an uncommitted 4-line fix in
+`Assets/Editor/CiAds.cs`). Scope: everything the game still lacks before a public release on Google
+Play and the App Store. I checked the docs' claims against the code. Line numbers refer to the files as
+they are on this branch.
+
+## Verdict
+
+The core game is in good shape. The rules engine is pure and tested. The level catalog has no end and is
+calibrated by bots (I re-ran the quick audit: 0 failures, levels 1–200 all in band). Saves are written
+through a temp file and loaded leniently. Ads and IAP sit behind clean switches.
+
+It is not yet a releasable product. No build can go to either store today:
+
+- CI makes only test builds: a debug-signed Android APK with `TEST_BUILD` (which turns on a free
+  simulated store) and an unsigned iOS simulator build.
+- There is no version scheme, no app icon, no published privacy policy and no in-app link to one.
+- None of the store, ad-network or legal setup is done.
+
+Past the store gates, the product is still a prototype in its presentation (placeholder procedural faces,
+synthesized placeholder sounds, no music, Romanian only). It also has no way to learn from live players:
+no crash reporting, no remote analytics in the builds, and no remote config.
+
+Most blockers are small code changes (a release build path) plus owner tasks: accounts, keys, art and
+legal text.
+
+## How this was checked
+
+- I read every editor script, the workflows, the package manifest, all of `Assets/Scripts/Game`, the
+  Billing, AdsMax and Integrations code, and the Core save, meta, ads and generation code.
+- `dotnet run -c Release --project tools/LevelAudit -- quick`: 0 failures, 0 out-of-band selections.
+  Generation time per level: avg 25 ms and max 135 ms (normal), max 105 ms (super hard), on a desktop
+  x64 CPU.
+- `gh run list` / `gh run view --log` on the last successful Builds run (48652510723):
+  - GameCI computes `Using android versionCode 161`, but `CiBuild` never reads it.
+  - The Android SDK target API is "auto detected", with build-tools 36.0.0.
+  - The iOS build targets only the simulator.
+  - The last Builds run on `claude/real-ads` (48673791104) **failed**.
+- Not done: no device run, no profiling, no Unity Editor session. Items marked *verify* need a device or
+  Editor check.
+
+Severity:
+- **BLOCKER**: cannot ship (store rejection, legal exposure or serious user harm).
+- **MAJOR**: ships, but will likely hurt reviews, revenue or retention.
+- **MINOR**: polish.
+
+Who: **Dev** = can be done in code. **Owner** = needs accounts, money, art, legal text or decisions.
+
+Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
+
+---
+
+## Findings table
+
+| ID | Sev | Area | Finding | Who | Size |
+|---|---|---|---|---|---|
+| B1 | BLOCKER | Build | No release build: every CI build has `TEST_BUILD`, which turns on a **free** simulated store and simulated ads | Dev | M |
+| B2 | BLOCKER | Android | Builds an APK, not an AAB (Play requires AAB for new apps) | Dev | S |
+| B3 | BLOCKER | Android | Signed with the CI debug key `ci-debug` (or a new random key); no upload key or Play App Signing | Owner + Dev | S |
+| B4 | BLOCKER | Build | No version scheme: `bundleVersion`, `versionCode` and iOS `buildNumber` are never set; GameCI's computed values are ignored | Dev | S |
+| B5 | BLOCKER | iOS | Only an unsigned simulator build; no device build, signing, provisioning or TestFlight upload | Owner + Dev | M |
+| B6 | BLOCKER | Art | No app icon (launcher, adaptive, iOS 1024, Play 512) and no icons set in PlayerSettings | Owner + Dev | S (code) |
+| B7 | BLOCKER | Legal | Privacy policy unpublished (RO draft with placeholders, inaccurate) and no in-app link | Owner + Dev | S (code) |
+| B8 | BLOCKER | Store | No store listings, console declarations, content rating or data-safety/privacy labels; new Play personal accounts need a 14-day closed test with 12 testers | Owner | L |
+| B9 | BLOCKER | Monetization | Production ad and IAP back-ends not set up (MAX key/units, AdMob UMP message, app-ads.txt, products, payment/tax agreements) | Owner | M |
+| B10 | BLOCKER | Ads | The real-ads branch has never produced a green build (last Builds run failed; fix uncommitted); real ads untested on a device | Dev | S |
+| M1 | MAJOR | Ops | No crash or exception reporting | Dev + Owner | M |
+| M2 | MAJOR | Ops | No remote analytics in any build (GameAnalytics not in the manifest, keys cannot reach CI); D1/D7 and the level funnel cannot be measured | Dev + Owner | M |
+| M3 | MAJOR | Ops | No remote config or A/B: economy, ad cadence and difficulty bands are compile-time constants | Dev | M |
+| M4 | MAJOR | Perf | Level generation runs synchronously on the main thread at every level load (the GDD says background) | Dev | S |
+| M5 | MAJOR | Perf | No `targetFrameRate` (30 fps on mobile); MSAA 4x + high soft shadows; no quality tiers; never profiled on a low-end device | Dev | M |
+| M6 | MAJOR | Android | Back button not handled anywhere | Dev | S |
+| M7 | MAJOR | Content | Romanian only: about 150 hard-coded UI strings, no localization layer, fixed number format | Dev + Owner | M |
+| M8 | MAJOR | Art | Placeholder art: breed faces drawn by code "until the real art exists", machine from primitives, no splash or branding | Owner | L |
+| M9 | MAJOR | Audio | Placeholder synthesized SFX and no music, yet Settings says "Muzica și efectele" | Owner + Dev | M |
+| M10 | MAJOR | IAP | The store connects once with no retries; a disconnect or offline launch leaves the store "Indisponibil" until restart | Dev | S |
+| M11 | MAJOR | IAP | No receipt validation, local or server | Dev | M |
+| M12 | MAJOR | Data | An unreadable save silently resets all progress (bought coins included); no backup fallback or cloud save | Dev | S (backup) / L (cloud) |
+| M13 | MAJOR | Retention | Thin long-term loop: 2 crate mechanics (last one at level 13), 17 breeds, no daily reward, events or notifications | Owner + Dev | L |
+| M14 | MAJOR | Economy | Coin earn rate is generous against sinks and packs; Continue is ad-only (no coin sink) | Owner + Dev | S |
+| M15 | MAJOR | Ads | MAX with AppLovin demand only (no adapters); no ad-revenue (ILRD) tracking | Owner + Dev | M |
+| M16 | MAJOR | Legal | Loot-box regional rule (BE/NL) claimed in the GDD is not implemented | Owner + Dev | M |
+| M17 | MAJOR | iOS | Not set or verified: iPad full-screen (upload error ITMS-90474), ATT usage text, SKAdNetwork ids, export compliance | Dev | S |
+| M18 | MAJOR | Android | Target API is auto-detected, not pinned (Play needs 36); 16 KB page size and Play Billing Library version unverified | Dev | S |
+| M19 | MAJOR | Compliance | Audience and age rating undecided: the cartoon-cat look may "appeal to children"; no age gate; personalized ads | Owner | S |
+| M20 | MAJOR | Store | Final name and bundle id not decided (`com.catconveyor.game` is a placeholder; fixed for good after the first upload) | Owner | S |
+| M21 | MAJOR | QA | No automated tests for the Game, Billing and Ads layers; the compile check uses the Unity 2021.3 API and skips IAP/MAX code; no device QA plan | Dev | M |
+| m1 | MINOR | UI | Bottom safe area and edge-to-edge insets not handled (top only) | Dev | S |
+| m2 | MINOR | UI | Settings lack version, support contact, credits/licenses and language | Dev | S |
+| m3 | MINOR | IAP | No message when a purchase fails, is cancelled or is deferred | Dev | S |
+| m4 | MINOR | Text | No Ads copy says "between levels" only, but it also removes the banner; GDD and ADS.md disagree | Dev | S |
+| m5 | MINOR | Perf | `analytics.jsonl` grows without limit; a `Debug.Log` per event in release; full stack traces | Dev | S |
+| m6 | MINOR | Economy | Daily resets use the device clock (clock-change exploit); killing the app keeps the win streak | Dev | S |
+| m7 | MINOR | Onboarding | No tutorial for boosters, belt capacity or the lose rule, nor for the meta screens | Dev | M |
+| m8 | MINOR | A11y | No text scaling, reduced-motion option, screen-reader labels or color-blind symbol option | Dev | M |
+| m9 | MINOR | Tech | Crate taps go through IMGUI `OnGUI` (per-frame overhead, Input System risk); no ball pooling | Dev | S |
+| m10 | MINOR | Ops | No release docs, CHANGELOG, symbol upload, tagging or minify/stripping settings; company name and splash unset | Dev | S |
+| m11 | MINOR | Privacy | Ad privacy choices are only offered in GDPR regions (no US-state opt-out); a refunded No Ads is never revoked | Dev | S |
+| m12 | MINOR | Growth | No in-app review prompt, push notifications or attribution SDK | Dev + Owner | M |
+
+---
+
+## 1. Build, signing and release pipeline
+
+### B1: No release build; `TEST_BUILD` is in every build (BLOCKER, Dev, M)
+
+**Evidence**
+- `Assets/Editor/CiBuild.cs:70-72`: `AddDefine(target, "TEST_BUILD")` runs in `Common`, used by both
+  `Android()` and `IosSimulator()`.
+- `Assets/Scripts/Game/TestBuild.cs:10`: `TEST_BUILD` sets `TestBuild.On`.
+- `Assets/Scripts/Game/Billing.cs:18` and `Assets/Scripts/Core/Meta/PurchaseSwitch.cs:241`: while the
+  real store is not `Ready` (offline, store hiccup, products not live), purchases go to
+  `FakePurchaseService`, which grants coins, No Ads and the starter pack **for free**.
+- `Assets/Scripts/Game/AdNetwork.cs:17`: the same applies to the ads.
+- `docs/BILLING.md` admits the release steps "are still to be added".
+
+**Why it matters:** any artifact this pipeline makes is unfit for upload. If one were uploaded by
+mistake, players would get free IAP.
+
+**Fix:**
+- Add `CiBuild.AndroidRelease()` and `CiBuild.IosRelease()` without `TEST_BUILD`.
+- Add a `release.yml` workflow (manual dispatch or a `v*` tag) that calls them.
+- Add a build-time guard that fails a release build if `TEST_BUILD` is in the defines, and log the
+  build flavor at startup.
+- Keep the current workflow for test builds.
+
+### B2: APK instead of AAB (BLOCKER, Dev, S)
+
+**Evidence**
+- `CiBuild.cs:30`: `EditorUserBuildSettings.buildAppBundle = false`.
+- `.github/workflows/builds.yml:83`: `androidExportType: androidPackage`.
+
+**Fix:** in the release method set `buildAppBundle = true`, `androidExportType: androidAppBundle`, and
+create symbols (`EditorUserBuildSettings.androidCreateSymbols = AndroidCreateSymbols.Public`) for
+Play Console native crash symbolication. The x86-64 ABI can stay; the AAB splits per ABI.
+
+### B3: Debug signing only (BLOCKER, Owner + Dev, S)
+
+**Evidence**
+- `.github/workflows/builds.yml:85-88`: keystore `ci-debug.keystore`, alias `ci-debug`.
+- `CiBuild.cs:40-55`: without a keystore Unity signs with a new random debug key per build.
+- `docs/BUILDS.md` says it "is not the Play Store upload key".
+
+**Owner:** create an upload keystore and back it up offline (losing it means a support ticket to reset
+it), enroll in Play App Signing, and add `ANDROID_UPLOAD_KEYSTORE_BASE64` / `_PASS` / `_ALIAS` secrets.
+
+**Dev:** have the release job read those secrets; it must never fall back to a debug key.
+
+### B4: No version scheme (BLOCKER, Dev, S)
+
+**Evidence**
+- Nothing in `Assets/Editor` sets `PlayerSettings.bundleVersion`, `Android.bundleVersionCode` or
+  `iOS.buildNumber` (grep shows no matches).
+- The CI log shows GameCI computing `Using android versionCode 161` and passing `-buildVersion` /
+  `-androidVersionCode`. A custom `buildMethod` has to apply them itself, and `CiBuild` never reads
+  them.
+- So every build ships Unity's default version and code. Play rejects a second upload with the same
+  `versionCode`, and App Store Connect rejects a duplicate build number.
+
+**Fix:**
+- In `Common`, read `-buildVersion` (semantic, from git tags) and `-androidVersionCode` (or use
+  `GITHUB_RUN_NUMBER`), set all three fields, and log them.
+- Document the scheme: `MAJOR.MINOR.PATCH` from tags, a monotonically increasing code.
+- Show the version in Settings (m2).
+
+### B5: iOS: no device build, signing or TestFlight (BLOCKER, Owner + Dev, M)
+
+**Evidence**
+- `CiBuild.cs:58-63` sets `iOSSdkVersion.SimulatorSDK`.
+- `builds.yml:146-147` runs `-sdk iphonesimulator ... CODE_SIGNING_ALLOWED=NO`.
+- `docs/BUILDS.md` says signing will be "added later".
+
+**Owner:**
+- Apple Developer Program (USD 99/year; a D-U-N-S number if enrolling as a company).
+- A bundle id with the In-App Purchase capability.
+- A distribution certificate and an App Store provisioning profile, or automatic signing through an
+  App Store Connect API key.
+- The Paid Apps agreement.
+
+**Dev:**
+- `CiBuild.IosRelease` (device SDK, `appleDeveloperTeamID`, `iOS.buildNumber`).
+- An Xcode job that does `pod install`, then `xcodebuild archive` and `-exportArchive` with an
+  `ExportOptions.plist`, then uploads with `xcrun altool` / `notarytool`, or a fastlane `pilot` lane,
+  using the API key from secrets.
+
+### B10: The real-ads integration has no green build yet (BLOCKER, Dev, S)
+
+**Evidence**
+- Builds run 48673791104 on `claude/real-ads` failed after 8 minutes.
+- The working copy holds an uncommitted fix in `Assets/Editor/CiAds.cs:70-73`, which creates
+  `Assets/Plugins/Android` so the resolver uses Unity's Gradle templates.
+- Ads have therefore never been seen working in a build, let alone on a device.
+
+**Fix:**
+- Commit the fix (after the owner's go) and get both platforms green.
+- Install on a real phone with a MAX test device and check, on Android and iOS: the consent flow, a
+  rewarded ad, an interstitial, the banner, `BannerHeight` against the camera fit, and the ATT prompt.
+
+### m10: Release operations (MINOR, Dev, S)
+
+- No `docs/RELEASE.md` (a checklist from tag to staged rollout), no CHANGELOG or release notes, no
+  tagging convention.
+- Builds run only on pushes to the default branch and `main` (`builds.yml:10-12`); artifacts are kept
+  14 days.
+- Not set: `PlayerSettings.companyName`, splash background and logo (Unity 6 Personal can turn the Unity
+  splash off), managed stripping level, R8 minify. Without a company name the default "DefaultCompany"
+  shows in places.
+
+## 2. Store and compliance
+
+### B6: No app icon (BLOCKER, Owner + Dev, S for code)
+
+**Evidence**
+- The repo has no images (only fonts).
+- Nothing calls `PlayerSettings.SetIcons` or sets the Android adaptive icon.
+- Builds therefore get Unity's default icon. App Store uploads fail validation without the required
+  icon sizes, and both stores need listing icons (Play 512×512, App Store 1024×1024).
+
+**Owner:** commission an icon: foreground and background layers for the Android adaptive icon, and a
+1024 master.
+
+**Dev:**
+- Commit it under `Assets/Branding/`.
+- Set it in `CiBuild.Common`: legacy, adaptive and round icons for Android; all iOS sizes from the 1024.
+- Add the splash background color and logo at the same time.
+
+### B7: Privacy policy unpublished and not linked in the app (BLOCKER, Owner + Dev, S for code)
+
+**Evidence**
+- `docs/PRIVACY.md:6,33` has placeholders (`[data]`, `[adresa de contact]`). It is in Romanian only.
+- It names GameAnalytics (`PRIVACY.md:16`), which no build includes (see M2).
+- It lacks:
+  - the data controller's identity and address;
+  - the legal basis for each use;
+  - retention periods;
+  - the processors and partners list beyond AppLovin;
+  - the right to complain to ANSPDCP;
+  - international transfers.
+- The app has no privacy policy link: no `Application.OpenURL` anywhere in `Assets/Scripts`, and
+  Settings (`SettingsScreen.cs:30-45`) shows only the ad-choices button, and only in GDPR regions.
+- Apple guideline 5.1.1(i) and Google Play's User Data policy both require the policy in the listing
+  **and** reachable inside the app.
+
+**Owner:** have the policy finalized (RO + EN) by someone versed in GDPR and host it, for example on
+GitHub Pages under the developer website. Add a support email.
+
+**Dev:**
+- CI already passes `PRIVACY_POLICY_URL` (`builds.yml`, `CiAds.cs:34`). Also write it, and a support
+  email, to a Resources JSON.
+- Add "Politica de confidențialitate" and "Contact" rows to Settings that call `Application.OpenURL`.
+- Mention the policy on the first-launch consent card.
+
+### B8: Store listings, declarations and Play's testing gate (BLOCKER, Owner, L)
+
+None of these exist:
+
+- **Google Play:**
+  - short and full description;
+  - phone screenshots (2–8) and a 1024×500 feature graphic;
+  - category, contact email and website (also needed for app-ads.txt, B9);
+  - the IARC content-rating questionnaire;
+  - target audience and content;
+  - the "Contains ads" declaration;
+  - the Data safety form (inputs below);
+  - for personal developer accounts created after Nov 2023, a **closed test with at least 12 testers
+    for 14 consecutive days** before production access.
+- **App Store:**
+  - screenshots for 6.9"/6.5" iPhone, plus iPad 13" if the app stays Universal (see M17);
+  - description, keywords, support URL and privacy policy URL;
+  - App Privacy "nutrition labels";
+  - the age-rating questionnaire, which asks about loot boxes;
+  - review notes.
+
+**Data Safety / App Privacy inputs from the code:**
+
+| Data | Source | Collected / shared | Purpose |
+|---|---|---|---|
+| Advertising ID (AAID) / IDFA, device ids | AppLovin MAX (`AD_ID` permission added by the SDK) | Collected and shared with ad partners | Advertising, analytics, fraud prevention |
+| Approximate location (from IP) | AppLovin MAX | Collected and shared | Advertising |
+| App interactions (levels, boosters, ads, capsules) | GameAnalytics, *only once M2 ships*, with consent (`AnalyticsConsent.cs`) | Collected | Analytics |
+| Crash logs and diagnostics | Crash reporter, *once M1 ships* | Collected | App performance |
+| Purchase history | Google Play / App Store billing (the app keeps flags in `save.json` only) | Not sent to the developer | — |
+| Game progress | `save.json` on the device only (`SaveStore.cs`) | Not collected | — |
+
+Also declare: encryption in transit (SDKs use HTTPS); deletion: progress is local, and ad data goes
+through AppLovin's opt-out. The app has no accounts.
+
+### B9: Production monetization back-ends (BLOCKER for a monetized launch, Owner, M)
+
+Steps listed in `docs/ADS.md` and `docs/BILLING.md`, none done yet:
+
+- an AppLovin account, SDK key and 6 ad units;
+- a free AdMob account with a published GDPR (and US-states) message for UMP, otherwise the EU consent
+  form cannot show;
+- **app-ads.txt** hosted at the root of the developer website named in both store listings (missing
+  app-ads.txt sharply cuts demand);
+- Play: the 5 products created after a first AAB upload with billing, the merchant/payments profile and
+  tax forms;
+- App Store: the 5 IAPs, the Paid Apps agreement, banking and tax;
+- sandbox and licence testers.
+
+### M17: iOS settings to set and verify (MAJOR, Dev, S)
+
+- **iPad multitasking:** the app is portrait-only (`CiBuild.cs:69`) and does not set
+  `PlayerSettings.iOS.targetDevice` or `requiresFullScreen`. A Universal portrait-only build without
+  `UIRequiresFullScreen` is rejected at upload (ITMS-90474). Either set `requiresFullScreen = true`, or
+  ship iPhone-only (this also avoids the iPad screenshots). *Verify* the generated Info.plist.
+- **ATT:** `CiAds.SetUp` (`CiAds.cs:41-48`) turns MAX's consent flow on but sets no user-tracking
+  usage description. *Verify* that MAX's iOS post-processor writes `NSUserTrackingUsageDescription`
+  (asking for tracking without it crashes the app) and `SKAdNetworkItems`. Set the English and Romanian
+  texts explicitly through `AppLovinInternalSettings` (`UserTrackingUsageDescriptionEn`, localization
+  on).
+- **Export compliance:** add `ITSAppUsesNonExemptEncryption = false` in a post-process step, so each
+  TestFlight build does not stop on the question.
+- **Privacy manifest:** Unity 6.3, MAX 8.x and IAP 5 ship their own `PrivacyInfo.xcprivacy`. *Verify*
+  that the archive aggregates them and that App Store Connect reports no missing-reason API warnings.
+- The simulator compile targets iOS 11 (`-mios-version-min=11.0` in the log); set a deliberate minimum,
+  such as iOS 15.
+
+### M18: Android platform requirements to pin and verify (MAJOR, Dev, S)
+
+- **Target API:** no `targetSdkVersion` is set. The CI log says "Updating Android SDK with auto
+  detected target API version" with build-tools 36.0.0. New apps and updates must target API 36 since
+  31 Aug 2026. Pin `PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36` and an explicit
+  `minSdkVersion`, so an image change cannot silently lower them.
+- **16 KB page size:** required for apps targeting Android 15+. *Verify* with the Android Studio APK
+  Analyzer or `zipalign -c -P 16` that `libil2cpp.so`, `libunity.so` and any SDK `.so` are 16 KB
+  aligned.
+- **Play Billing Library:** *verify* that Unity IAP 5.6.2 bundles a PBL version Play still accepts.
+  Upgrade the package if not.
+- **Edge-to-edge:** this is enforced when targeting 35+. See m1.
+- Permissions: the build gets `VIBRATE` (`HapticPlayer.cs`), `INTERNET`, `ACCESS_NETWORK_STATE` and
+  `AD_ID` (MAX), and `BILLING` (IAP). Review the merged manifest once and declare `AD_ID` use in the
+  console.
+
+### M19: Audience, age rating, COPPA and Families (MAJOR, Owner, S)
+
+- `PRIVACY.md:28` says the game is not for under-13s. But a cute cartoon-cat puzzle is the kind of app
+  Google may judge as "appealing to children".
+- If the declared target audience includes children, the Families policy applies:
+  - only Families-certified ad SDKs in a child-directed mode;
+  - no AAID or IDFA;
+  - a neutral age screen.
+- The age-rating questionnaires also ask about in-app purchases with random items. Capsules are bought
+  with coins, which are sold, so they count.
+- **Owner decision:**
+  - Adults/teens only: declare 13+ target audience, avoid child-directed store art, keep ads
+    personalized.
+  - Mixed audience: add a neutral age gate and, for under-13s, call MAX's age-restricted user flags.
+    That flag is Dev S once decided.
+
+### M20: Final name and bundle id (MAJOR, Owner, S)
+
+`CiBuild.cs:20-21` says "pick the final one before the first store upload". `docs/GDD.md:324` lists
+"Final name" as open. The package name can never change after the first Play upload. Do a trademark and
+store search, and secure the domain behind the reverse-DNS id (`catconveyor.com`?) and the website for
+app-ads.txt.
+
+### M16: Loot boxes in Belgium and the Netherlands (MAJOR, Owner + Dev, M)
+
+`docs/GDD.md:128-129` claims "In regions restricting paid loot boxes (e.g. Belgium, Netherlands),
+capsules open only with coins earned in play". Nothing implements it: no region checks anywhere in
+`Assets/Scripts`, and `Capsule.Buy` (`Capsule.cs:24-28`) spends any coins.
+
+Bought coins and earned coins are not tracked separately (`Wallet` holds one number). Options:
+
+- leave Belgium out of the distribution countries (Owner, S);
+- or track purchased coins apart and block capsules bought with them by storefront country (Dev, M);
+- and fix the GDD either way.
+
+## 3. Game content and feel
+
+### M8: Placeholder art (MAJOR, Owner, L)
+
+**Evidence**
+- `Assets/Scripts/Core/Meta/FaceArt.cs:6`: "Placeholder breed faces drawn from code until the real art
+  exists". Also `docs/GDD.md:115-116`.
+- The machine, crates, balls and backdrop are Unity primitives (`CatBall.cs:23`,
+  `Backdrop.cs:16`, `MachineView.cs`).
+- There is no splash, logo, key art or store art.
+
+The cat faces are the pitch ("short-video friendly", GDD *Pitch*) and the reason the IAP collection
+exists, so placeholder faces undercut both the store page and the capsule economy.
+
+**Owner:** 17 breed faces × 4 moods, an icon, key art and screenshots. Machine and crate models are
+optional; the procedural toy look may be acceptable.
+
+**Dev:** load face textures from `Resources`, falling back to `FaceArt` (S).
+
+### M9: Audio: placeholder SFX, no music, misleading setting (MAJOR, Owner + Dev, M)
+
+**Evidence**
+- `Assets/Scripts/Core/Feedback/SoundSynth.cs:6`: "Placeholder sounds synthesized from code until the
+  final audio exists". Also `GDD.md:285`.
+- Nothing plays music: no music code anywhere.
+- `SettingsScreen.cs:34` labels the toggle "Muzica și efectele" (music and effects).
+- One `AudioSource` with `PlayOneShot` (`SoundPlayer.cs`). Fine for SFX, but there is no mixer, no
+  separate music and SFX toggles, and no ducking during ads.
+
+**Owner:** an SFX pack and 1–2 loopable music tracks (licensed).
+
+**Dev:** load clips from Resources, add a music source with separate Music and Sound toggles, pause
+music while an ad shows, and fix the setting text now (S).
+
+### M7: Localization: Romanian only (MAJOR, Dev + Owner, M)
+
+**Evidence**
+- About 150 hard-coded Romanian strings in `Assets/Scripts/Game`: screens, HUD, toasts and breed
+  names in `BreedText.cs`.
+- No string table and no `Application.systemLanguage` use.
+- Thousands separator fixed to "." (`StoreScreen.cs:20`).
+- Store prices come localized from the store, which is good.
+
+**Fix:** a small `Strings` table in Core (key → RO/EN), chosen from `systemLanguage` with RO and EN
+first; a language row in Settings; locale-aware number formatting. **Owner:** a native English review of
+the copy and store listing.
+
+### M13: Content depth and retention loop (MAJOR, Owner + Dev, L)
+
+**Evidence**
+- Only two crate mechanics, both introduced by level 13 (`Tutorials.cs:6`:
+  `FirstTap, HiddenCrate, SleepyCrate`).
+- From level 21 on, variety comes from seeds and three patterns (`LevelPatterns`).
+- The GDD's own plan of "a new mechanic every ~10 levels" (`GDD.md`, *Level design*) has no
+  implementation.
+- The meta has 17 breeds (`Breeds.cs`). Collecting them all takes roughly 100+ capsules (each
+  legendary is 1%), about 100 levels. After that, capsules give only duplicates and coins have few sinks.
+- No daily login reward, events, missions, lives, leaderboards or local notifications. The free capsule
+  and free coins exist only through rewarded ads.
+
+The levels themselves are fine. I verified: the generator never fails, the sawtooth curve holds, and
+the quick audit has 0 failures.
+
+**Fix (prioritize with data):**
+- a daily login reward (S–M);
+- 2–3 more crate/belt mechanics on a 10–20 level cadence (M each);
+- breed sets and seasonal breeds;
+- a coin sink at the end of the collection (cosmetic belts or backgrounds);
+- local notifications for the daily capsule (M).
+
+### M14: Economy balance (MAJOR, Owner + Dev, S once decided)
+
+**Evidence**
+- A normal level pays about 250–300 coins (`Economy.cs:8-17`, `GDD.md` *Meta*).
+- A capsule costs 300 (`Capsule.cs:21`). Boosters cost 100–200 (`Economy.cs:17`).
+- 3 × 100 free coins a day by ad (`Store.cs:36`).
+- The smallest pack, 1,000 coins (planned 9.99 lei), equals about 4 levels of play.
+- Continue is rewarded-ad only (`HudActions.cs:33,58`), so there is no coin sink at the moment of
+  highest intent, and no Continue at all without ad fill (offline, or No Ads buyers when no rewarded ad
+  loads).
+
+**Fix:**
+- Move the economy constants behind remote config (M3) and tune them with closed-test data.
+- Consider a coin-priced Continue, which escalates per use.
+- Consider pack sizes relative to the earn rate.
+
+### Onboarding, juice, haptics and accessibility
+
+- **m7 (MINOR):** tutorials cover the first tap and the two crate kinds only. Nothing explains:
+  - belt capacity or the lose rule ("the belt stayed full for one lap");
+  - the boosters (first-use hint, perhaps a free first use);
+  - the collection, capsules or store.
+  The GDD's quality check "First minute: nobody asks what to do" has not been run with real players.
+- **Haptics:** implemented well. Android waveforms with a fallback (`HapticPlayer.cs`) and an iOS
+  native plugin with prepared generators (`CatHaptics.mm`), both under a toggle. Nothing missing.
+- **Juice:** floating coins and combo text (`GameRunner.Events.cs:64-70`), the capsule globe
+  animation, sleepy/grumpy moods, wobbles. Reasonable for a prototype. There is no win celebration
+  beyond the card; add confetti and a bigger combo moment, since the GDD's "video moments" depend on
+  them.
+- **m8 (MINOR):** accessibility.
+  - Good: the palette is color-blind-tested (`ColorBlindnessTests`).
+  - Missing: crates and balls carry no shape symbol; there is no reduced-motion or vibration-only
+    option, no dynamic text size, and no screen-reader labels on UI Toolkit buttons.
+  - Add an optional symbol per color (S–M).
+- **Text quality:** the Romanian copy is consistent and friendly. It mixes in English ("Combo x2!",
+  "boostere", "Popular"). Have a native speaker do one pass.
+
+## 4. Stability, data and lifecycle
+
+### M12: Save robustness (MAJOR, Dev, S for the backup)
+
+Good:
+- The temp file plus `File.Replace` (`SaveStore.cs:49-63`).
+- Lenient parsing: unknown keys are ignored and bad fields keep their defaults (`SaveJson.cs:41-69`).
+- A bad save is copied aside.
+- Unknown breeds fall back safely (`Collection.cs`).
+
+Gaps:
+- On any unreadable save, `Load` returns `new SaveData()` (`SaveStore.cs:25-36`). The player silently
+  loses everything, including **bought coins**. No `.bak` is kept and the leftover `.tmp` is never
+  tried.
+- `File.WriteAllText` does not flush to disk. After a power loss, ext4/f2fs delayed allocation can
+  leave a zero-length file even after the rename.
+- The fallback `File.Copy` (`SaveStore.cs:60`) is not atomic.
+- `version` is read but no migration step exists (`SaveJson.cs:47`). That is fine for v1; add the hook
+  before the first schema change.
+- No cloud save (Google Play Games Saved Games / iCloud key-value). Android Auto Backup and iOS device
+  backup cover part of this; *verify* `allowBackup` in the merged manifest.
+
+**Fix (S):**
+- Write with a `FileStream` and `Flush(true)`.
+- Keep `save.bak`: rotate the previous good save before replacing it.
+- On load, try `save.json`, then `save.bak`, then `save.json.tmp`.
+- Tell the player if a backup was used.
+- Cap the number of `save.unreadable-*` files.
+
+### M1: Crash and exception reporting (MAJOR, Dev + Owner, M)
+
+**Evidence:** no SDK, no `Application.logMessageReceived` handler, no `AppDomain.UnhandledException`
+hook. An exception inside `GameRunner.Update` repeats every frame and soft-locks the game without anyone
+knowing. Play Console vitals see native crashes and ANRs only, not managed exceptions.
+
+**Fix:**
+- Add Firebase Crashlytics, Sentry for Unity or Unity Cloud Diagnostics. The owner creates the
+  project; keys go in CI secrets.
+- Report managed exceptions with level, build and device context.
+- Upload IL2CPP symbols from the release job.
+- Mention it in the privacy policy and Data safety form.
+
+### M2: Remote analytics never ship (MAJOR, Dev + Owner, M)
+
+**Evidence**
+- `CatConveyor.Integrations` compiles only with `com.gameanalytics.sdk`
+  (`CatConveyor.Integrations.asmdef`). That package is not in `ci/unity-manifest.json`.
+- Its keys live in `Assets/Resources/GameAnalytics/`, which `.gitignore:41-43` excludes, so CI could
+  not build it with keys anyway.
+- So every build only writes `analytics.jsonl` on the device (`LocalAnalytics.cs`). The GDD's success
+  metrics (D1 ≥ 40%, D7 ≥ 15%, level-10 funnel) cannot be measured.
+- The first-launch consent card asks about data that is never sent.
+
+**Fix:**
+- Add the package to the manifest.
+- Add a `CiAnalytics` editor step that builds the GameAnalytics settings asset from `GA_GAME_KEY_*` /
+  `GA_SECRET_*` secrets, like `CiAds`.
+- Add business events for IAP (with receipts) and ad impression events.
+- **Owner:** a GameAnalytics account and the game keys for both platforms.
+
+### M3: Remote config (MAJOR, Dev, M)
+
+**Evidence:** these are compile-time constants:
+- `Economy.cs:16-17` (coin rewards and booster prices);
+- `AdRules.cs:9` (interstitial every 3 levels, none up to level 5, banner from level 10);
+- `Store.cs:36,39` (free coins, starter pack);
+- `LevelCatalog` bands.
+
+The GDD says tuning "comes from real players". Without remote config every tweak needs a store update.
+
+**Fix:** use GameAnalytics Remote Configs and A/B testing (already the analytics choice) or Firebase
+Remote Config. Read with defaults equal to today's constants and cache them in the save. Keep level
+generation deterministic per version: only tune the bands with a version-pinned seed table.
+
+### Lifecycle and input
+
+- **M6 (MAJOR, S):** the back button is unhandled. There is no `KeyCode.Escape` or back handling in
+  `Assets/Scripts` (grep). On Android, back does nothing. Expected behavior:
+  - close the open meta screen or card;
+  - on the level, open a pause/quit confirm;
+  - never interrupt an ad.
+- **Pause and resume:** `OnApplicationPause` saves (`GameRunner.cs:109-114`). On resume, frame time is
+  clamped (`MaxFrame = .05f`, `GameRunner.cs:18,133`), so the belt does not jump. Mid-level progress is
+  not saved, so killing the app restarts the level. That is acceptable, but resume straight into play
+  with no pause overlay may cost a loss; consider auto-pausing on resume.
+- **Offline:**
+  - gameplay is fully offline;
+  - ads are unavailable, so ad-paid offers grey out (`AdSwitch.cs`);
+  - the store shows "Magazinul nu răspunde…" (`StoreScreen.cs:74`), but see M10: it never recovers in
+    that session.
+- **m9 (MINOR):** crate taps come through IMGUI `OnGUI` (`GameRunner.cs:142-155`). OnGUI runs several
+  times per frame and allocates. `docs/PROTOTYPE.md` notes the risk with the Input System.
+  Use `Input.GetMouseButtonDown` / `Touch`, or a UI Toolkit pointer event on a full-screen element.
+- **m1 (MINOR):** only the top inset is handled (`UiPanel.cs:37`). `CameraRig.Fit` (`CameraRig.cs:25-31`)
+  reserves the banner but not the bottom gesture or home-indicator inset. With edge-to-edge enforced on
+  Android 15+, the baskets can sit under the navigation bar. Include `Screen.safeArea.yMin` in the
+  camera rect.
+
+### Performance, battery and memory
+
+- **M4 (MAJOR, S):** `GameRunner.Load` calls `LevelCatalog.Get(number)` synchronously
+  (`GameRunner.cs:159`).
+  - From level 21 on, that runs up to 24 seeds × 60 bot games, plus tier step-downs.
+  - Measured on a desktop: avg 25 ms, p99 132 ms, max 135 ms. On a low-end ARM phone under IL2CPP,
+    expect several hundred ms of freeze when "Next" is tapped and at launch.
+  - `docs/GDD.md:223` says "the game builds the next level in the background"; nothing does (no
+    `Task`/`Thread` use in Game).
+  - Fix: start `Task.Run(() => LevelCatalog.Get(n + 1))` when a level starts and await it on "Next".
+    Core is engine-free, so this is safe. Or ship a baked table of chosen attempt indices per level, so
+    the runtime generates one seed only. The table also pins levels across bot changes.
+- **M5 (MAJOR, M):** rendering budget.
+  - No `Application.targetFrameRate`: Unity mobile defaults to 30 fps, while the GDD targets "stable
+    60 fps".
+  - URP with MSAA 4x (`CiGraphics.cs:36`), a 2048 shadow map, soft shadows "High" (`CiGraphics.cs:60-69`)
+    and URP Lit on about 135 balls per level, each a sphere with a face sprite, outline and ear cones
+    (`CatBall.cs`).
+  - No device-tier quality levels and no render scale. The GDD check "Low-end Android, 3 GB RAM: stable
+    60 fps" was never run.
+  - Fix: set 60 fps; add 2–3 quality tiers by `SystemInfo.systemMemorySize` / GPU, with MSAA 2x or
+    off, hard or no shadows and render scale 0.8 on the low tier; profile on a low-end device with the
+    Unity Profiler and Android GPU Inspector; consider a battery-saver 30 fps option.
+- **m9 (MINOR):** no ball pooling. A `GameObject` is created and destroyed per cat each level
+  (`BallView.cs:113`, `CatBall.cs:23`). This adds GC churn and a load spike.
+- **m5 (MINOR):**
+  - `LocalAnalytics` appends to `analytics.jsonl` forever (`LocalAnalytics.cs:19`) and `Debug.Log`s
+    every event (`:16`) in release builds.
+  - Cap or rotate the file, or turn it off in release.
+  - Set `Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None)`.
+- Memory is fine: procedural textures are 128 px per breed and mood (`FaceSprites.cs`), and level data
+  is tiny.
+
+## 5. Monetization and economy
+
+### Ads (MAX)
+
+Good:
+- Interstitials only at the Next break, never before level 6, and No Ads respected (`AdRules.cs:15-19`).
+- The banner shows only while playing, with the camera fitted above it.
+- Rewarded closes are handled on both the hidden and display-failed paths.
+- Load retries with backoff (`MaxAdService.cs`).
+- The consent flow comes from MAX, and Settings offers the ad-privacy link in GDPR regions.
+
+Gaps:
+- **M15:** only the AppLovin network. The manifest has no `com.applovin.mediation.adapters.*`, so
+  fill and eCPM will be low, especially in tier-2/3 countries.
+  - Owner: add AdMob, Unity Ads, Meta/Mintegral etc. in the MAX dashboard.
+  - Dev: add the adapter packages to the manifest (S each) and track ad revenue
+    (`OnAdRevenuePaidEvent` → analytics).
+- **m11:** `HasPrivacyChoices` covers only `ConsentFlowUserGeography.Gdpr` (`MaxAdService.cs:93-95`).
+  There is no US-state "Do Not Sell/Share" entry point. UMP supports US-state messages: show the link
+  where the CMP has one.
+- **m4:** the No Ads copy, "Scoate reclamele dintre niveluri" (`StoreScreen.cs:83`, and the thank-you
+  line in `Purchases.cs`), undersells what it does: it also removes the banner (`AdRules.cs:19`).
+  `GDD.md` (*Monetization*: "removes interstitials only") contradicts `ADS.md` (removes the banner).
+  Align the docs and the copy.
+
+### IAP (Unity IAP 5)
+
+Good:
+- A purchase is given and saved before it is confirmed.
+- Non-consumables come back on every launch (`UnityPurchaseService.cs:109-114`).
+- The FakeStore is refused (`:95-99`).
+- iOS has a restore link (`StoreScreen.cs:84-90,109`).
+- Owned one-time products show "Activ".
+
+Gaps:
+- **M10:**
+  - `Connect()` runs once (`UnityPurchaseService.cs:44,76-90`) and uses `FetchProductsWithNoRetries`
+    (`:84`).
+  - `OnStoreDisconnected` and fetch failures set `Ready = false` (`:36-38,139-143`) with no retry.
+  - A player who opens the game offline, or whose Play Billing connection drops, cannot buy until they
+    restart.
+  - Fix: reconnect with backoff, on disconnect and when the store screen opens while not ready.
+- **M11:**
+  - `Pending` grants whatever the store reports (`:116-122`). No local receipt validation (Unity IAP's
+    `CrossPlatformValidator` with the Play public key and Apple root) and no server validation.
+  - Patched billing apps will hand out free coins and No Ads.
+  - Fix: add local validation first (M), and server-side validation with a small cloud function later
+    (L), especially if revenue matters.
+- **m3:** `StoreScreen.Buy` passes `_ => { }` (`StoreScreen.cs:115`). Failed, cancelled and deferred
+  ("waits for approval", `UnityPurchaseService.cs:42`) purchases give no message. Show a toast for each.
+- **m11:** refunds and revocations are not handled. A refunded No Ads stays forever. That is common for
+  small games, but note it.
+- The prices planned in lei have to be set in both consoles for every country (B9).
+
+### Daily rewards and exploits
+
+- **m6:** the free capsule and free coins reset by the device's local calendar day (`AdRules.cs:22-26`,
+  `Profile.cs:30-32`). Changing the clock gives unlimited ad-gated rewards. They are ad-gated, so the
+  impact is low; mitigate by storing the last-seen time and refusing backwards jumps.
+- **m6:** killing the app after a loss keeps the win streak. `WinStreak = 0` happens only on Retry
+  (`GameRunner.cs:66`). Minor.
+
+## 6. Engineering and QA
+
+### M21: Test coverage and device QA (MAJOR, Dev, M)
+
+- `tools/CoreTests` covers Core and Machine well: 40 EditMode test files, all run by CI on every PR.
+- Nothing covers the Game layer, `UnityPurchaseService` or `MaxAdService`.
+- `tools/GameCompileCheck` compiles against **Unity 2021.3** reference assemblies
+  (`GameCompileCheck.csproj:18`) while the game builds on 6000.3. It also leaves out the
+  `#if UNITY_IAP` / `#if APPLOVIN_MAX` files, so the revenue code is compile-checked only by the slow
+  Builds workflow, and only on pushes to the default branch.
+- There is no automated smoke test of the built player, such as launching the APK on an emulator in CI
+  and failing on a logged exception.
+- Fix:
+  - a Unity Test Runner PlayMode smoke test through GameCI (`game-ci/unity-test-runner`);
+  - run the Builds workflow on PRs that touch `Assets/Scripts/{Billing,AdsMax}` or `Assets/Editor`;
+  - write `docs/QA.md`: a device matrix (low-end Android 3 GB, recent Pixel, small iPhone, iPad if
+    Universal) and a script (consent, buy each product with license testers or sandbox, restore,
+    reinstall restore, airplane mode, interrupt during a purchase and during an ad, back button,
+    rotation lock, low storage).
+
+### Notes on the existing setup (no action)
+
+- IL2CPP with ARM64 is set for Android (`CiBuild.cs:28-29`), which meets Play's 64-bit rule. iOS is
+  IL2CPP by default.
+- `Assets/link.xml` keeps the collider classes that stripping removed. Good.
+- Builds use `BuildOptions.None`, so they are not development builds. Good.
+- Secrets are handled sensibly: GameAnalytics keys are gitignored, and the MAX key comes from CI
+  secrets.
+
+---
+
+## Docs that disagree with the code
+
+| Doc claim | Reality |
+|---|---|
+| "the game builds the next level in the background" (`GDD.md:223`) | Synchronous on the main thread (`GameRunner.cs:159`) |
+| Capsules in BE/NL open only with earned coins (`GDD.md:128`) | Not implemented |
+| No Ads "removes interstitials only" (`GDD.md`, *Monetization*) | Also removes the banner (`AdRules.cs:19`), as `ADS.md` says |
+| Analytics go to GameAnalytics with consent (`GDD.md`, `PRIVACY.md:16`) | The SDK is in no build (M2) |
+| Sound setting covers "Muzica" (`SettingsScreen.cs:34`) | There is no music |
+| v0.1 scope "40 levels" (`GDD.md`) | Levels never end (20 handcrafted + generated); fine, but update the doc |
+
+## Owner checklist (cannot be done in code)
+
+1. Final name, trademark and store-name check; bundle id; domain and website (M20).
+2. Google Play developer account (USD 25, identity check); recruit 12+ closed-test testers for 14 days.
+3. Apple Developer Program (USD 99/year), App Store Connect app, certificates or API key, Paid Apps
+   agreement, banking and tax.
+4. Upload keystore (kept safely), Play App Signing enrollment.
+5. Privacy policy (RO + EN), checked against GDPR, hosted; support email (B7).
+6. Target audience and age-rating decisions; IARC and Apple questionnaires (M19).
+7. AppLovin account, ad units, mediation networks, AdMob account with UMP messages, app-ads.txt
+   (B9, M15).
+8. IAP products and prices in both consoles; license and sandbox testers (B9).
+9. Art: app icon, breed faces, key art, screenshots, feature graphic (B6, M8, B8).
+10. Audio: SFX pack and music (M9).
+11. Store copy in RO and EN; an English review of the in-game copy (M7, B8).
+12. GameAnalytics and crash-reporter accounts (M1, M2).
+13. Belgium/Netherlands distribution decision (M16).
+
+## Recommended order for the code work
+
+1. **Green ads build (B10):** commit the `CiAds` resolver fix after the owner's go and get both
+   platforms building. S.
+2. **Release pipeline (B1–B4, m10):**
+   - `CiBuild.AndroidRelease`: AAB, no `TEST_BUILD`, guard, upload key from secrets, version
+     name/code from `-buildVersion` / `-androidVersionCode`, symbols, pinned target API 36 and min
+     SDK (M18);
+   - versions applied to the test builds too;
+   - a `release.yml` on tag or dispatch;
+   - `docs/RELEASE.md`.
+   M.
+3. **Player settings pass:** icons and splash hooks (B6), company name, iOS `requiresFullScreen` or
+   iPhone-only, ATT text, `ITSAppUsesNonExemptEncryption`, minimum iOS (M17). S.
+4. **Settings and legal hooks:** privacy policy and support links from a build-time Resources JSON,
+   version label, credits/OFL notices, fix the "Muzica" text (B7, m2, M9-text). S.
+5. **iOS device build and TestFlight lane (B5),** once the owner's Apple account exists. M.
+6. **Observability:** crash reporting (M1), GameAnalytics in CI with secrets plus business and ad events
+   (M2), remote config with today's constants as defaults (M3). M.
+7. **Revenue robustness:** IAP reconnect with backoff (M10), purchase-result toasts (m3), local receipt
+   validation (M11), No Ads copy (m4), mediation adapters and ad revenue events (M15). S–M.
+8. **Data safety:** save `.bak` rotation, flush and recovery (M12). S.
+9. **Feel and performance:**
+   - Android back button (M6);
+   - 60 fps and quality tiers (M5);
+   - next-level generation in the background or a baked seed table (M4);
+   - bottom safe area (m1);
+   - replace OnGUI taps and pool balls (m9);
+   - quiet release logging (m5).
+   S–M.
+10. **Localization infrastructure and English (M7).** M.
+11. **QA automation:** PlayMode smoke test, Builds on revenue-code PRs, `docs/QA.md` device script
+    (M21). M.
+12. **Product depth, once data arrives:**
+    - daily reward and notifications (M13, m12);
+    - coin-priced Continue and economy tuning (M14);
+    - loot-box region handling if decided (M16);
+    - new mechanics and collection sinks (M13);
+    - tutorials for boosters and the lose rule (m7);
+    - accessibility options (m8);
+    - in-app review prompt (m12).
+    L.

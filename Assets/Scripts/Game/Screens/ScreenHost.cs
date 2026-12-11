@@ -7,13 +7,13 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// The UI Toolkit document over the HUD: the open <see cref="MetaScreen"/>, a short message
-    /// ("toast"), the first-tap arrow of the tutorial and, on top of everything, the simulated store
-    /// sheet and ad.
+    /// ("toast"), the first-tap arrow of the tutorial, the simulated banner and, on top of everything,
+    /// the simulated store sheet and ad.
     /// </summary>
     public sealed class ScreenHost : MonoBehaviour
     {
         private VisualElement root, screens, hint;
-        private Label toast, hintText;
+        private Label toast, hintText, banner;
         private AdCard ad;
         private PurchaseCard purchase;
         private float toastLeft;
@@ -58,6 +58,11 @@ namespace CatConveyor.Game
             Radius(toast, 12);
             toast.style.display = DisplayStyle.None;
             root.Add(toast);
+            banner = Text("Banner (simulat)", BodyFont, 13, Hex(0x5a6180));
+            Place(banner, 0, null, 0, 0);
+            banner.style.backgroundColor = Hex(0xe4e7f2);
+            banner.style.display = DisplayStyle.None;
+            root.Add(banner);
             purchase = new PurchaseCard();
             root.Add(purchase.Root);
             ad = new AdCard();
@@ -103,6 +108,9 @@ namespace CatConveyor.Game
         {
             ad.Refresh(ads);
             purchase.Refresh(store);
+            var height = ads.BannerHeight * UiPanel.Width / Mathf.Max(1, Screen.width);
+            banner.style.display = height > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            banner.style.height = height;
             if (toastLeft <= 0) return;
             toastLeft -= dt;
             if (toastLeft <= 0) toast.style.display = DisplayStyle.None;

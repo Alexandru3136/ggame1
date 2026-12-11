@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -31,6 +32,7 @@ namespace CatConveyor.EditorTools
             // Without a target store Unity IAP runs its FakeStore on the phone.
             UnityEditor.Purchasing.UnityPurchasingEditor.TargetAndroidStore(UnityEngine.Purchasing.AppStore.GooglePlay);
 #endif
+            CiAds.ResolveAndroid();
             UseKeystore();
             Build(BuildTarget.Android);
         }
@@ -65,11 +67,19 @@ namespace CatConveyor.EditorTools
             PlayerSettings.productName = ProductName;
             PlayerSettings.SetApplicationIdentifier(target, ApplicationId);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
-            // CI builds are test builds: the simulated store stands in while the real one is not
-            // set up (see docs/BILLING.md). A store release build must leave this define out.
-            var defines = PlayerSettings.GetScriptingDefineSymbols(target);
-            if (!defines.Contains("SIMULATED_STORE")) PlayerSettings.SetScriptingDefineSymbols(target, defines.Length == 0 ? "SIMULATED_STORE" : defines + ";SIMULATED_STORE");
+            // CI builds are test builds: the simulated store and ads stand in while the real ones are
+            // not set up (docs/BILLING.md, docs/ADS.md). A store release build must leave TEST_BUILD out.
+            AddDefine(target, "TEST_BUILD");
+            CiAds.SetUp(target);
             CiGraphics.UseUrp();
+        }
+
+        /// <summary>Adds a scripting define for <paramref name="target"/>, once.</summary>
+        public static void AddDefine(NamedBuildTarget target, string define)
+        {
+            var defines = PlayerSettings.GetScriptingDefineSymbols(target);
+            if (defines.Split(';').Contains(define)) return;
+            PlayerSettings.SetScriptingDefineSymbols(target, defines.Length == 0 ? define : defines + ";" + define);
         }
 
         private static void Build(BuildTarget target)

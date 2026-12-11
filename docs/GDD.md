@@ -166,7 +166,8 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 - Rewarded: boosters, Continue, the daily free capsule and the store's free coins.
 - Interstitial: after every 3rd won level, never during the first 5 levels (counted by
   level number: after levels 6, 9, 12 and so on, so a retried level never adds one).
-- Banner: none in v0.1.
+- Banner: an adaptive banner at the bottom from level 10, while playing (not over the store,
+  collection or other screens); the machine is drawn above it. No Ads removes it.
 
 ## Level design
 
@@ -258,10 +259,15 @@ Designed on purpose, each must work as a 10-second clip:
   against this geometry.
 - `Game` assembly: presentation, input, animation, audio. Reads `Core` and `Machine` state.
   A prototype built from code is described in [PROTOTYPE.md](PROTOTYPE.md).
-- Ads: one mediation SDK (AppLovin MAX or LevelPlay), behind an `IAdService` interface.
-  In code: `IAdService` and `AdRules` (when interstitials and the free capsule are allowed)
-  in `Core`; until the SDK is chosen, the prototype uses `FakeAdService`, a simulated ad
-  with a countdown that can be watched to the end or closed early.
+- Ads: AppLovin MAX (only AppLovin's own network for now; others are adapters added later),
+  behind an `IAdService` interface. MAX's consent flow asks for consent before the first ad:
+  Google's certified form in the EU and App Tracking Transparency on iOS; Settings has a link
+  to change the choice. Test builds fall back to simulated ads (`FakeAdService`, a countdown
+  that can be watched to the end or closed early, and a grey banner strip) while MAX has none
+  loaded; a release build without ads greys out the offers that pay with one. In code:
+  `IAdService`, `AdSwitch` and `AdRules` (when interstitials, the banner and the free capsule
+  are allowed) in `Core`; `AdNetwork` and `FakeAdService` in `Game`; `MaxAdService` in
+  `Scripts/AdsMax`, compiled only with the MAX package. Setup: [ADS.md](ADS.md).
 - Analytics: level start, win, lose, booster used, ad shown, capsule opened, behind
   `IAnalytics`. `LocalAnalytics` always writes them to the console and `analytics.jsonl`;
   GameAnalytics gets them only with the player's consent (asked once on first launch,
@@ -315,5 +321,5 @@ needs the store setup in [BILLING.md](BILLING.md).
 
 ## Open questions
 
-1. Ad mediation SDK: AppLovin MAX vs. LevelPlay.
-2. Final name (check Google Play for conflicts).
+1. Final name (check Google Play for conflicts).
+2. Which ad networks to add behind MAX (AdMob, Unity Ads, Meta…), once the first numbers are in.

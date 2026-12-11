@@ -10,7 +10,7 @@ namespace CatConveyor.Game
     /// The whole prototype: <see cref="Bootstrap"/> adds this one component to the first scene (or
     /// the scene already has it). It builds the machine from primitives, sets up the camera and light, plays the
     /// catalog's levels through <see cref="MachineDriver"/>, pays coins for won levels, shows
-    /// simulated ads (<see cref="FakeAdService"/>), shows the tutorials, opens the collection, capsule,
+    /// ads (<see cref="AdNetwork"/>: AppLovin MAX, or simulated in test builds), shows the tutorials, opens the collection, capsule,
     /// store and settings screens, plays sounds and vibrations, and keeps progress in <see cref="Profile"/>.
     /// </summary>
     public sealed partial class GameRunner : MonoBehaviour
@@ -18,7 +18,8 @@ namespace CatConveyor.Game
         private const float MaxFrame = .05f;
 
         private HudView hud;
-        private readonly FakeAdService ads = new FakeAdService();
+        private readonly FakeAdService simulatedAds = new FakeAdService();
+        private AdSwitch ads;
         private readonly FakePurchaseService simulatedStore = new FakePurchaseService();
         private StoreScreen storeScreen;
         private readonly FaceSprites faces = new FaceSprites();
@@ -55,6 +56,7 @@ namespace CatConveyor.Game
             StageLight.SetUp();
             hud = HudView.Create(gameObject);
             screens = ScreenHost.Create(gameObject);
+            ads = AdNetwork.Create(simulatedAds);
             hud.Next += () =>
             {
                 var next = level.Number + 1;
@@ -75,7 +77,7 @@ namespace CatConveyor.Game
             var portraits = PortraitStudio.Create(transform, faces, view);
             collectionScreen = new CollectionScreen(profile.Collection, portraits, screens.Toast);
             capsuleScreen = new CapsuleScreen(profile, ads, portraits);
-            settingsScreen = new SettingsScreen(profile);
+            settingsScreen = new SettingsScreen(profile, ads);
             var store = Billing.Create(simulatedStore);
             var purchases = new Purchases(profile, store);
             purchases.Delivered += result => { analytics.Log(Analytics.Purchased(result)); Persist(); screens.Toast(Purchases.Received(result)); };
@@ -114,10 +116,11 @@ namespace CatConveyor.Game
         private void Update()
         {
             if (driver == null) return;
-            CameraRig.Fit(view);
+            ads.SetBanner(screen == null && AdRules.Banner(level.Number, profile.NoAds));
+            CameraRig.Fit(view, ads.BannerHeight); // The machine stays above the banner.
             Backdrop.Fit(backdrop, view);
-            ads.Tick(Time.unscaledDeltaTime);
-            screens.Step(ads, simulatedStore, Time.unscaledDeltaTime);
+            simulatedAds.Tick(Time.unscaledDeltaTime);
+            screens.Step(simulatedAds, simulatedStore, Time.unscaledDeltaTime);
             storeScreen.Tick();
             if (screen != null && !screen()) screen = waiting.Count > 0 ? screens.Show(waiting.Dequeue()) : null;
             var free = !ads.Showing && screen == null;
