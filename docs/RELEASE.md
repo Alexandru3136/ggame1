@@ -1,0 +1,70 @@
+# Release builds
+
+`.github/workflows/builds.yml` makes two kinds of build:
+
+| | Test build | Release build |
+|---|---|---|
+| When | every push to the default branch, or *Run workflow* | a `v*` tag, or *Run workflow* with **release** ticked |
+| Android | `CatConveyor.apk`, for the emulator and phones | `CatConveyor-upload.aab`, for the Play Console, and `android-symbols` |
+| iOS | Xcode project for the simulator, compiled on a Mac runner | `iOS-release`: Xcode project for iPhones, to sign in Xcode |
+| `TEST_BUILD` | yes: simulated store and ads stand in when the real ones do not answer | **never**: the build fails if the define is there |
+| Android key | the CI test key (`ci-debug`) | the **upload key**; the build fails without it |
+
+The game writes `Cat Conveyor <version>, test build.` or `... release build.` to the log when it
+starts (`adb logcat -s Unity`).
+
+## Versions
+
+GameCI works the version out from the git tags, and `CiBuild` applies it:
+
+- **Version name** (`bundleVersion`): the last `vX.Y` tag plus the commits since it. With tag
+  `v1.0` and 3 commits after it, the version is `1.0.3`. Without any tag it is `0.0.<commits>`.
+- **Version code** (Android `versionCode`, iOS build number):
+  `major * 1000000 + minor * 1000 + patch`. It goes up with every commit and every new tag, so
+  each upload has a higher code than the last, as both stores require.
+
+To release: tag the commit and push the tag, e.g. `git tag v1.0` then `git push origin v1.0`.
+
+## Android: the upload key (once)
+
+Play signs the published app with its own key (Play App Signing). The upload key only proves
+that uploads come from you. If it is lost, Play support can reset it.
+
+1. Make the key on your PC. `keytool` comes with Java or Android Studio:
+
+   ```powershell
+   keytool -genkeypair -v -keystore upload.keystore -alias upload -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+   Use the same password for the keystore and the key. Keep `upload.keystore` and the password
+   in a safe place, outside the repository, with a backup.
+2. In GitHub, *Settings > Secrets and variables > Actions*, add:
+   - `ANDROID_UPLOAD_KEYSTORE_BASE64`: the file as base64; in PowerShell,
+     `[Convert]::ToBase64String([IO.File]::ReadAllBytes("upload.keystore"))`;
+   - `ANDROID_UPLOAD_KEYSTORE_PASS`: its password;
+   - `ANDROID_UPLOAD_KEY_ALIAS`: `upload` (the alias above).
+3. In the Play Console, when you create the app, accept **Play App Signing**. The first bundle
+   you upload registers the upload key.
+
+**Trying the pipeline without the key:** *Run workflow* with **release** and **test_key** ticked
+makes `CatConveyor-TEST-KEY-not-for-upload.aab`, signed with the CI test key. It is for checking
+that a release bundle builds; Play would reject it as a wrong upload key once the real one is
+registered.
+
+## Android: upload
+
+1. Download `CatConveyor-upload.aab` and `android-symbols` from the run.
+2. In the Play Console, *Testing > Internal testing > Create new release*, upload the bundle.
+3. Under the release, *App bundle explorer > Downloads > Native debug symbols*, upload the
+   symbols zip, so crash reports show function names.
+
+The build pins `targetSdkVersion` 36, which Play requires since 31 August 2026, and
+`minSdkVersion` 23 (Android 6).
+
+## iOS
+
+A release run makes `iOS-release`, an Xcode project for iPhones without `TEST_BUILD`. Signing
+and the TestFlight upload need an Apple Developer account. Until a CI lane exists for them
+(certificates and an App Store Connect key in secrets), open the project in Xcode on a Mac:
+run `pod install`, open `Unity-iPhone.xcworkspace`, pick your team, then *Product > Archive*
+and *Distribute App*.

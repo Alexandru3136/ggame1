@@ -1,6 +1,7 @@
 # Automatic builds
 
-`.github/workflows/builds.yml` builds the game with Unity on GitHub, without a local Unity or a Mac:
+`.github/workflows/builds.yml` builds the game with Unity on GitHub, without a local Unity or a Mac.
+These are test builds; store builds are described in [RELEASE.md](RELEASE.md).
 
 - **Android:** an APK for phones (ARM64) and the emulator (x86-64), to download and install.
 - **iOS:** an Xcode project for the iOS simulator, then compiled by Xcode on a macOS runner
@@ -29,7 +30,8 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
    - optional, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS`: a test signing key (alias
      `ci-debug`) as base64, and its password. With them every APK has the same signature and
      installs over the last one; without them each build signs with a new debug key, so the old
-     app must be uninstalled first. It is not the Play Store upload key.
+     app must be uninstalled first. It is not the Play Store upload key, which release builds
+     use ([RELEASE.md](RELEASE.md)).
 
    Secrets are never shown in logs and are not given to pull requests from forks. Without them
    the workflow skips its builds with a notice instead of failing.
