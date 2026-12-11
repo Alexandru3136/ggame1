@@ -24,7 +24,7 @@ namespace CatConveyor.EditorTools
         private const string ScenePath = "Assets/Scenes/CiMain.unity";
         private const string TestDefine = "TEST_BUILD";
         private const string TestKeyAlias = "ci-debug";
-        private const int MinSdk = 23, TargetSdk = 36;
+        private const int MinSdk = 25, TargetSdk = 36; // 25 is the lowest Unity 6.3 supports
 
         /// <summary>A test APK for phones (ARM64) and the emulator (x86-64).</summary>
         public static void Android() => Android(release: false);
@@ -44,7 +44,9 @@ namespace CatConveyor.EditorTools
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)MinSdk;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)TargetSdk;
             EditorUserBuildSettings.buildAppBundle = release;
+#pragma warning disable CS0618 // Deprecated in Unity 6 but still works; its replacement moves between versions.
             EditorUserBuildSettings.androidCreateSymbols = release ? AndroidCreateSymbols.Public : AndroidCreateSymbols.Disabled;
+#pragma warning restore CS0618
 #if UNITY_IAP
             // Without a target store Unity IAP runs its FakeStore on the phone.
             UnityEditor.Purchasing.UnityPurchasingEditor.TargetAndroidStore(UnityEngine.Purchasing.AppStore.GooglePlay);

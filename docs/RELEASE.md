@@ -59,7 +59,7 @@ registered.
    symbols zip, so crash reports show function names.
 
 The build pins `targetSdkVersion` 36, which Play requires since 31 August 2026, and
-`minSdkVersion` 23 (Android 6).
+`minSdkVersion` 25 (Android 7.1), the lowest Unity 6.3 supports.
 
 ## iOS
 
