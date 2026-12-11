@@ -105,7 +105,7 @@ namespace CatConveyor.Game
         {
             Open(analytics.Ask()); // Consent is asked once, before the level's tutorial.
             var restored = SaveText.Restored(profile.LoadedFrom);
-            if (restored != null) screens.Toast(restored);
+            if (restored != null) screens.Toast(restored, 5);
             Load(profile.Reached);
         }
 

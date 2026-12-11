@@ -84,11 +84,14 @@ namespace CatConveyor.Game
         }
 
         /// <summary>A short message for two seconds.</summary>
-        public void Toast(string text)
+        public void Toast(string text) => Toast(text, 2.2f);
+
+        /// <summary>A message for <paramref name="seconds"/>.</summary>
+        public void Toast(string text, float seconds)
         {
             toast.text = text;
             toast.style.display = DisplayStyle.Flex;
-            toastLeft = 2.2f;
+            toastLeft = seconds;
         }
 
         /// <summary>Shows the first-tap arrow over <paramref name="world"/> with <paramref name="text"/>, or hides it when null.</summary>
@@ -112,7 +115,7 @@ namespace CatConveyor.Game
             banner.style.display = height > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             banner.style.height = height;
             if (toastLeft <= 0) return;
-            toastLeft -= dt;
+            toastLeft -= Mathf.Min(dt, .1f); // A slow frame (a level being built) must not eat the message.
             if (toastLeft <= 0) toast.style.display = DisplayStyle.None;
         }
 
