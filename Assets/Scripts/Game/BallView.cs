@@ -11,8 +11,9 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// One <see cref="CatBall"/> per cat, keyed by id: it waits in its crate pocket at the crate's size,
-    /// jumps out growing to full size, lands with a bounce and follows the funnel physics, then its belt
-    /// slot, then flies into a basket hole and stays there until the basket clears. On the belt and in baskets it shows
+    /// jumps out growing to full size, lands with a bounce and follows the funnel physics, rolls from
+    /// the gate onto its belt slot, rides the belt, then flies into a basket hole and stays there until
+    /// the basket clears. On the belt and in baskets it shows
     /// the face of the breed equipped on its color, in its current <see cref="Mood"/>, with ears,
     /// turned toward the camera.
     /// </summary>
@@ -22,6 +23,10 @@ namespace CatConveyor.Game
         private const float Size = 2 * BallRadius, Arc = 1.6f, JumpArc = 1.1f, Floor = MachineView.FloorTop + BallRadius;
         // A landing: two small hops within BounceTime, and a squash at the touch.
         private const float BounceTime = .3f, BounceHeight = .16f, SquashTime = .09f, Squash = .22f;
+        // From the gate onto the belt: the ball rolls over the gap to its slot, which keeps moving.
+        private const float EnterTime = .22f, EnterArc = .14f, BeltY = MachineView.BeltTop + BallRadius * .8f;
+
+        private sealed class Entry { public Vector3 From; public float Time; }
 
         private sealed class Flight
         {
@@ -38,6 +43,8 @@ namespace CatConveyor.Game
         private readonly Dictionary<SpriteRenderer, Cat> faces = new Dictionary<SpriteRenderer, Cat>();
         private readonly HashSet<SpriteRenderer> inBasket = new HashSet<SpriteRenderer>();
         private readonly Dictionary<int, float> landed = new Dictionary<int, float>(); // Cat id: when it touched the funnel floor.
+        private readonly Dictionary<int, Vector3> inFunnel = new Dictionary<int, Vector3>(); // Cat id: where it was drawn last.
+        private readonly Dictionary<int, Entry> entering = new Dictionary<int, Entry>();
 
         /// <summary>The face sprite printed on balls of a color, in a mood; no faces while unset.</summary>
         public Func<Coat, Mood, Sprite> FaceOf { get; set; }
@@ -50,16 +57,33 @@ namespace CatConveyor.Game
             {
                 var ball = Get(waiting[b.Id]);
                 Pose(ball, b);
+                inFunnel[b.Id] = ball.transform.localPosition;
                 CatBall.Show(ball, false); // Faces show on the belt and in baskets only (GDD).
             }
             var belt = driver.Session.Belt;
             for (var slot = 0; slot < belt.SlotCount; slot++)
             {
                 if (belt[slot] == null) continue;
-                var ball = Get(belt[slot]);
-                ball.transform.localPosition = World(driver.SlotPoint(slot), MachineView.BeltTop + BallRadius * .8f);
+                var cat = belt[slot];
+                var ball = Get(cat);
+                var at = World(driver.SlotPoint(slot), BeltY);
+                if (inFunnel.TryGetValue(cat.Id, out var gate))
+                {
+                    inFunnel.Remove(cat.Id);
+                    entering[cat.Id] = new Entry { From = gate };
+                }
+                var face = true;
+                if (entering.TryGetValue(cat.Id, out var entry))
+                {
+                    entry.Time += Time.deltaTime;
+                    var t = Mathf.Min(1, entry.Time / EnterTime);
+                    at = Vector3.Lerp(entry.From, at, Mathf.SmoothStep(0, 1, t)) + Vector3.up * (EnterArc * 4 * t * (1 - t));
+                    face = t > .5f; // The face turns up as it settles in the slot.
+                    if (t >= 1) entering.Remove(cat.Id);
+                }
+                ball.transform.localPosition = at;
                 ball.transform.localScale = Vector3.one * Size;
-                CatBall.Show(ball, true);
+                CatBall.Show(ball, face);
             }
             foreach (var column in flights) foreach (var f in column.ToList()) Fly(f, column);
             TurnFaces(driver.Session, idleSeconds);
@@ -71,6 +95,8 @@ namespace CatConveyor.Game
             var ball = Get(cat);
             live.Remove(cat.Id);
             landed.Remove(cat.Id);
+            inFunnel.Remove(cat.Id);
+            entering.Remove(cat.Id);
             CatBall.Show(ball, true);
             inBasket.Add(Face(ball));
             var hole = filled[column]++ % Basket.PerCrate;
@@ -97,6 +123,8 @@ namespace CatConveyor.Game
             faces.Clear();
             inBasket.Clear();
             landed.Clear();
+            inFunnel.Clear();
+            entering.Clear();
             foreach (var column in flights) column.Clear();
             for (var i = 0; i < filled.Length; i++) filled[i] = 0;
         }
