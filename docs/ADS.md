@@ -14,8 +14,9 @@ owner of the game can create.
 | Banner | at the bottom from level 10, while playing; the machine is drawn above it | removed |
 
 - **Consent:** before the first ad, MAX's consent flow asks for consent. In the EU that is
-  Google's certified form; on iPhone it is the App Tracking Transparency prompt. In the EU,
-  Settings shows a "Confidențialitate reclame" link to change the choice.
+  Google's certified form; on iPhone it is the App Tracking Transparency prompt, with the text
+  in `CiAds.TrackingText` (English: MAX has no Romanian). In the EU, Settings shows a
+  "Confidențialitate reclame" link to change the choice.
 - **Without ads:**
   - In a release build without real ads, the offers paid with an ad are greyed out and no
     banner shows.

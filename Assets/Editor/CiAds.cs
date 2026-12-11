@@ -20,6 +20,7 @@ namespace CatConveyor.EditorTools
     public static class CiAds
     {
         private const string UnitsPath = "Assets/Resources/max_ad_units.json";
+        private const string TrackingText = "This lets us show you ads that fit you better, which keeps the game free.";
 
         public static void SetUp(NamedBuildTarget target)
         {
@@ -44,6 +45,8 @@ namespace CatConveyor.EditorTools
             {
                 Set(consentSettings, "ConsentFlowEnabled", on);
                 if (on) Set(consentSettings, "ConsentFlowPrivacyPolicyUrl", privacy);
+                // iOS asks for tracking with this text (App Tracking Transparency); MAX offers no Romanian.
+                if (on) TrySet(consentSettings, "UserTrackingUsageDescriptionEn", TrackingText);
                 consent.GetMethod("Save")?.Invoke(consentSettings, null);
             }
             if (on)
@@ -90,6 +93,13 @@ namespace CatConveyor.EditorTools
             var info = target.GetType().GetProperty(property);
             if (info == null) throw new Exception($"CiAds: {target.GetType().Name}.{property} not found.");
             info.SetValue(target, value);
+        }
+
+        private static void TrySet(object target, string property, object value)
+        {
+            var info = target.GetType().GetProperty(property);
+            if (info == null) Debug.LogWarning($"CiAds: {target.GetType().Name}.{property} not found; MAX keeps its own.");
+            else info.SetValue(target, value);
         }
 
         // A -name=value argument; empty when it is missing or empty.

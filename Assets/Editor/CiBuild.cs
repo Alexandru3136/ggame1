@@ -24,6 +24,7 @@ namespace CatConveyor.EditorTools
         private const string ScenePath = "Assets/Scenes/CiMain.unity";
         private const string TestDefine = "TEST_BUILD";
         private const string TestKeyAlias = "ci-debug";
+        private const string MinIos = "15.0";
         private const int MinSdk = 25, TargetSdk = 36; // 25 is the lowest Unity 6.3 supports
 
         /// <summary>A test APK for phones (ARM64) and the emulator (x86-64).</summary>
@@ -101,6 +102,11 @@ namespace CatConveyor.EditorTools
             PlayerSettings.productName = ProductName;
             PlayerSettings.SetApplicationIdentifier(target, ApplicationId);
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            // iPhone and iPad; a portrait-only iPad app must take the whole screen (no multitasking),
+            // or App Store Connect refuses the upload (ITMS-90474).
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
+            PlayerSettings.iOS.requiresFullScreen = true;
+            PlayerSettings.iOS.targetOSVersionString = MinIos;
             // GameCI works the version out from the git tags (docs/RELEASE.md) and passes it here.
             var version = Argument("-buildVersion", "");
             if (version.Length > 0) PlayerSettings.bundleVersion = version;
@@ -114,6 +120,7 @@ namespace CatConveyor.EditorTools
             if (release && PlayerSettings.GetScriptingDefineSymbols(target).Split(';').Contains(TestDefine))
                 throw new Exception("CiBuild: a release build must not have TEST_BUILD.");
             Debug.Log($"CiBuild {target.TargetName}: {(release ? "release" : "test")} build {PlayerSettings.bundleVersion} ({code}).");
+            CiBranding.Apply(target);
             CiAds.SetUp(target);
             CiGraphics.UseUrp();
         }

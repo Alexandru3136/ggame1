@@ -13,6 +13,23 @@
 The game writes `Cat Conveyor <version>, test build.` or `... release build.` to the log when it
 starts (`adb logcat -s Unity`).
 
+## Icon and app settings
+
+`Assets/Editor/CiBranding.cs` sets the icon and the company name ("Cat Conveyor"), and starts
+the game without the Unity splash.
+
+- **Your art:** put PNGs in `Assets/Branding/`, all 1024 × 1024:
+  - `icon.png`: the full icon, used for iOS and older Android launchers;
+  - `icon_background.png` and `icon_foreground.png`: Android's adaptive icon. The foreground is
+    transparent around the subject, which must stay inside the middle 66%, since launchers crop
+    the edges to their own shape.
+- **Until then** each build draws a placeholder: the game's ginger cat face on the sky blue.
+- **Store listings** need their own icon uploads: 512 × 512 for Play, 1024 × 1024 for the App Store.
+  The same `icon.png` works for both.
+
+iOS builds run on iPhone and iPad, full screen and portrait only, from iOS 15. Every build tells
+App Store Connect that the game uses no encryption beyond the system's, so TestFlight does not ask.
+
 ## Versions
 
 GameCI works the version out from the git tags, and `CiBuild` applies it:
