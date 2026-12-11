@@ -36,6 +36,7 @@ namespace CatConveyor.Game
         private float idle; // Seconds since the player's last tap, for sleepy faces.
         private Profile profile;
         private Func<bool> screen; // The open meta screen; it returns false once closed.
+        private MetaScreen shown; // That screen, for the back button.
         private MachineView machine;
         private BoardView board;
         private BasketView baskets;
@@ -103,6 +104,8 @@ namespace CatConveyor.Game
         private void Start()
         {
             Open(analytics.Ask()); // Consent is asked once, before the level's tutorial.
+            var restored = SaveText.Restored(profile.LoadedFrom);
+            if (restored != null) screens.Toast(restored);
             Load(profile.Reached);
         }
 
@@ -116,13 +119,14 @@ namespace CatConveyor.Game
         private void Update()
         {
             if (driver == null) return;
+            if (Input.GetKeyDown(KeyCode.Escape)) Back(); // Android's back button.
             ads.SetBanner(screen == null && AdRules.Banner(level.Number, profile.NoAds));
             CameraRig.Fit(view, ads.BannerHeight); // The machine stays above the banner.
             Backdrop.Fit(backdrop, view);
             simulatedAds.Tick(Time.unscaledDeltaTime);
             screens.Step(simulatedAds, simulatedStore, Time.unscaledDeltaTime);
             storeScreen.Tick();
-            if (screen != null && !screen()) screen = waiting.Count > 0 ? screens.Show(waiting.Dequeue()) : null;
+            if (screen != null && !screen()) Show(waiting.Count > 0 ? waiting.Dequeue() : null);
             var free = !ads.Showing && screen == null;
             hud.Show(free);
             if (!free)
@@ -177,7 +181,7 @@ namespace CatConveyor.Game
         private void Open(MetaScreen next)
         {
             if (next == null) return;
-            if (screen == null) screen = screens.Show(next);
+            if (screen == null) Show(next);
             else waiting.Enqueue(next);
         }
 

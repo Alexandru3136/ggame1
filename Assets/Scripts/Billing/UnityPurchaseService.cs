@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using CatConveyor.Core;
 using CatConveyor.Game;
 using UnityEngine;
@@ -19,14 +20,18 @@ namespace CatConveyor.Billing
     /// <see cref="Store.Name"/> as their id in both stores; coin packs are consumable, No Ads and
     /// the starter pack are not. A paid order is given (<see cref="Paid"/>) and only then confirmed,
     /// so one cut short by a crash comes back at the next launch. Unity IAP's own FakeStore never
-    /// counts as ready: it would sell for nothing.
+    /// counts as ready: it would sell for nothing. A store that does not answer, or drops the
+    /// connection, is asked again after 2, 4, 8 … seconds, up to a minute (<see cref="PurchaseText.RetrySeconds"/>),
+    /// and at once when the store screen opens.
     /// </summary>
     public sealed class UnityPurchaseService : IPurchaseService
     {
         private readonly StoreController store = UnityIAPServices.StoreController();
         private readonly Dictionary<Product, string> prices = new Dictionary<Product, string>();
         private Product? buying;
-        private Action<bool> done;
+        private Action<PurchaseOutcome> done;
+        private bool connecting, retryDue;
+        private int failedTries;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register() => Game.Billing.Real = () => new UnityPurchaseService();
@@ -38,8 +43,9 @@ namespace CatConveyor.Billing
             store.OnProductsFetchFailed += failure => Fail($"products not fetched: {failure.FailureReason}");
             store.OnPurchasesFetched += Owned;
             store.OnPurchasePending += Pending;
-            store.OnPurchaseFailed += order => Finish(false, $"purchase failed: {order.FailureReason} {order.Details}");
-            store.OnPurchaseDeferred += _ => Finish(false, "purchase waits for approval");
+            store.OnPurchaseFailed += order => Finish(order.FailureReason == PurchaseFailureReason.UserCancelled ? PurchaseOutcome.Cancelled : PurchaseOutcome.Failed,
+                $"purchase failed: {order.FailureReason} {order.Details}");
+            store.OnPurchaseDeferred += _ => Finish(PurchaseOutcome.Pending, "purchase waits for approval");
             store.ProcessPendingOrdersOnPurchasesFetched(true);
             Connect();
         }
@@ -54,11 +60,11 @@ namespace CatConveyor.Billing
 
         public string Price(Product product) => prices.TryGetValue(product, out var price) ? price : null;
 
-        public void Buy(Product product, Action<bool> finished)
+        public void Buy(Product product, Action<PurchaseOutcome> finished)
         {
             if (!Ready || Showing)
             {
-                finished(false);
+                finished(PurchaseOutcome.Failed);
                 return;
             }
             buying = product;
@@ -73,8 +79,16 @@ namespace CatConveyor.Billing
                 finished(success);
             });
 
+        public void Reconnect()
+        {
+            if (Ready || connecting) return;
+            failedTries = 0;
+            Connect();
+        }
+
         private async void Connect()
         {
+            connecting = true;
             try
             {
                 await store.Connect();
@@ -91,6 +105,7 @@ namespace CatConveyor.Billing
 
         private void Fetched(List<StoreProduct> products)
         {
+            connecting = false;
             var storeName = UnityIAPServices.GetDefaultStore();
             if (storeName != null && storeName.IndexOf("fake", StringComparison.OrdinalIgnoreCase) >= 0)
             {
@@ -101,6 +116,7 @@ namespace CatConveyor.Billing
                 if (product.availableToPurchase && Store.FromName(product.definition.id) is Product ours)
                     prices[ours] = product.metadata.localizedPriceString;
             Ready = prices.Count > 0;
+            if (Ready) failedTries = 0;
             Debug.Log($"Billing: {prices.Count} products for sale on {storeName}.");
             store.FetchPurchases();
         }
@@ -118,7 +134,7 @@ namespace CatConveyor.Billing
             var products = Products(order).ToList();
             foreach (var product in products) Paid?.Invoke(product);
             store.ConfirmPurchase(order);
-            if (buying is Product wanted && products.Contains(wanted)) Finish(true, null);
+            if (buying is Product wanted && products.Contains(wanted)) Finish(PurchaseOutcome.Paid, null);
         }
 
         private static IEnumerable<Product> Products(Order order) =>
@@ -127,19 +143,33 @@ namespace CatConveyor.Billing
                 .Where(p => p.HasValue)
                 .Select(p => p.Value);
 
-        private void Finish(bool paid, string problem)
+        private void Finish(PurchaseOutcome outcome, string problem)
         {
             if (problem != null) Debug.Log($"Billing: {problem}");
             var callback = done;
             done = null;
             buying = null;
-            callback?.Invoke(paid);
+            callback?.Invoke(outcome);
         }
 
         private void Fail(string problem)
         {
             Ready = false;
-            Finish(false, problem);
+            connecting = false;
+            Finish(PurchaseOutcome.Failed, problem);
+            RetryLater();
+        }
+
+        // Unity's synchronization context brings the await back to the main thread.
+        private async void RetryLater()
+        {
+            if (retryDue) return;
+            retryDue = true;
+            var seconds = PurchaseText.RetrySeconds(failedTries++);
+            Debug.Log($"Billing: asking the store again in {seconds} s.");
+            await Task.Delay(seconds * 1000);
+            retryDue = false;
+            if (!Ready && !connecting) Connect();
         }
     }
 }

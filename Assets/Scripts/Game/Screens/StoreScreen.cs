@@ -98,6 +98,7 @@ namespace CatConveyor.Game
             var left = profile.FreeCoinsLeft;
             ScreenKit.Usable(free, left > 0 && ads.RewardedReady);
             freeText.text = left > 0 ? $"cu reclamă · încă {left} azi" : "revine mâine";
+            if (!store.Ready) store.Reconnect(); // Back online since the launch, or the connection dropped.
             shownReady = store.Ready;
             unavailable.style.display = shownReady ? DisplayStyle.None : DisplayStyle.Flex;
             foreach (var pair in prices)
@@ -112,7 +113,12 @@ namespace CatConveyor.Game
         // What the purchase gives comes from Purchases, when the store says it was paid.
         private void Buy(Product product)
         {
-            if (!purchases.Owned(product)) store.Buy(product, _ => { });
+            if (purchases.Owned(product)) return;
+            store.Buy(product, outcome =>
+            {
+                var text = PurchaseText.Of(outcome);
+                if (text != null) toast(text);
+            });
         }
 
         private void Restore() =>

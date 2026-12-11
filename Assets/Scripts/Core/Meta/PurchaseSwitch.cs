@@ -31,11 +31,13 @@ namespace CatConveyor.Core
 
         public bool Showing => real?.Showing == true || simulated?.Showing == true;
 
-        public void Buy(Product product, Action<bool> done)
+        public void Buy(Product product, Action<PurchaseOutcome> done)
         {
             if (Ready && !Showing) Active.Buy(product, done);
-            else done(false);
+            else done(PurchaseOutcome.Failed);
         }
+
+        public void Reconnect() => real?.Reconnect();
 
         public bool CanRestore => real != null && real.Ready && real.CanRestore;
 

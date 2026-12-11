@@ -31,12 +31,16 @@ namespace CatConveyor.Game
 
         public bool FreeCapsuleToday => AdRules.FreeCapsuleAvailable(FreeCapsuleDay, DateTime.Now);
 
+        /// <summary>Where the save came from; a backup or a lost save is told to the player.</summary>
+        public SaveSource LoadedFrom { get; private set; }
+
         public static Profile Load()
         {
-            var save = SaveStore.Load();
+            var (save, from) = SaveStore.Load();
             var store = save.ToStore();
             return new Profile
             {
+                LoadedFrom = from,
                 Wallet = save.ToWallet(),
                 Collection = save.ToCollection(),
                 Boosters = save.ToBoosters(),

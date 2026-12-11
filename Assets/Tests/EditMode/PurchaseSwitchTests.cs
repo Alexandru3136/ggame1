@@ -16,7 +16,9 @@ namespace CatConveyor.Core.Tests
             public bool CanRestore { get; set; }
             public event Action<Product> Paid;
             public string Price(Product product) => Name;
-            public void Buy(Product product, Action<bool> done) { Bought.Add(product); done(true); Paid?.Invoke(product); }
+            public int Reconnects;
+            public void Buy(Product product, Action<PurchaseOutcome> done) { Bought.Add(product); Paid?.Invoke(product); done(PurchaseOutcome.Paid); }
+            public void Reconnect() => Reconnects++;
             public void Restore(Action<bool> done) => done(true);
         }
 
@@ -49,13 +51,14 @@ namespace CatConveyor.Core.Tests
         {
             foreach (var store in new[] { new PurchaseSwitch(null, null), new PurchaseSwitch(new StubStore("real", false), null) })
             {
-                var answer = (bool?)null;
-                store.Buy(Product.CoinsLarge, paid => answer = paid);
+                var outcome = (PurchaseOutcome?)null;
+                store.Buy(Product.CoinsLarge, ended => outcome = ended);
                 Assert.That(store.Ready, Is.False);
                 Assert.That(store.Price(Product.CoinsLarge), Is.Null);
-                Assert.That(answer, Is.False);
-                store.Restore(done => answer = done);
-                Assert.That(answer, Is.False);
+                Assert.That(outcome, Is.EqualTo(PurchaseOutcome.Failed));
+                var restored = (bool?)null;
+                store.Restore(done => restored = done);
+                Assert.That(restored, Is.False);
             }
         }
 
@@ -81,6 +84,31 @@ namespace CatConveyor.Core.Tests
             var real = new StubStore("real", true) { CanRestore = true };
             Assert.That(new PurchaseSwitch(real, null).CanRestore, Is.True);
             Assert.That(new PurchaseSwitch(null, new StubStore("simulated", true) { CanRestore = true }).CanRestore, Is.False);
+        }
+
+        [Test]
+        public void ReconnectingAsksTheRealStoreOnly()
+        {
+            var real = new StubStore("real", false);
+            new PurchaseSwitch(real, new StubStore("simulated", true)).Reconnect();
+            new PurchaseSwitch(null, new StubStore("simulated", true)).Reconnect(); // No real store: nothing to ask.
+            Assert.That(real.Reconnects, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void EveryOutcomeButPaidIsToldToThePlayer()
+        {
+            Assert.That(PurchaseText.Of(PurchaseOutcome.Paid), Is.Null);
+            foreach (var outcome in new[] { PurchaseOutcome.Cancelled, PurchaseOutcome.Failed, PurchaseOutcome.Pending })
+                Assert.That(PurchaseText.Of(outcome), Is.Not.Empty);
+        }
+
+        [Test]
+        public void AStoreThatDoesNotAnswerIsAskedLessAndLessOften()
+        {
+            var delays = new List<int>();
+            for (var tries = 0; tries < 8; tries++) delays.Add(PurchaseText.RetrySeconds(tries));
+            Assert.That(delays, Is.EqualTo(new[] { 2, 4, 8, 16, 32, 60, 60, 60 }));
         }
 
         [Test]

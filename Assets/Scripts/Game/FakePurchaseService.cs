@@ -10,7 +10,7 @@ namespace CatConveyor.Game
     /// </summary>
     public sealed class FakePurchaseService : IPurchaseService
     {
-        private Action<bool> done;
+        private Action<PurchaseOutcome> done;
 
         /// <summary>The product being bought, while the card shows.</summary>
         public Product Pending { get; private set; }
@@ -25,6 +25,10 @@ namespace CatConveyor.Game
 
         public void Restore(Action<bool> finished) => finished(false);
 
+        public void Reconnect()
+        {
+        }
+
         public string Price(Product product)
         {
             switch (product)
@@ -38,15 +42,15 @@ namespace CatConveyor.Game
             }
         }
 
-        public void Buy(Product product, Action<bool> paid)
+        public void Buy(Product product, Action<PurchaseOutcome> finished)
         {
             if (Showing)
             {
-                paid(false);
+                finished(PurchaseOutcome.Failed);
                 return;
             }
             Pending = product;
-            done = paid;
+            done = finished;
         }
 
         /// <summary>Closes the card: <paramref name="paid"/> true buys the product, false cancels.</summary>
@@ -56,7 +60,7 @@ namespace CatConveyor.Game
             done = null;
             if (callback == null) return;
             if (paid) Paid?.Invoke(Pending);
-            callback(paid);
+            callback(paid ? PurchaseOutcome.Paid : PurchaseOutcome.Cancelled);
         }
     }
 }

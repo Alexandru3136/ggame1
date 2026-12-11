@@ -24,14 +24,16 @@ namespace CatConveyor.Game
         {
             var root = ScreenKit.Card(Title(tutorial), out var body, low: true);
             body.Add(ScreenKit.Paragraph(Text(tutorial)));
-            var ok = ScreenKit.BigButton(Green, () =>
-            {
-                understood();
-                Close();
-            });
+            var ok = ScreenKit.BigButton(Green, Back);
             ok.Add(HudStyle.Text("Am înțeles", DisplayFont, 21));
             body.Add(ok);
             return root;
+        }
+
+        public override void Back()
+        {
+            understood();
+            Close();
         }
 
         private static string Title(Tutorial tutorial) => tutorial == Tutorial.HiddenCrate ? "Cutie ascunsă" : "Cutie adormită";

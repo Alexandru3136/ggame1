@@ -33,13 +33,15 @@ namespace CatConveyor.Game
         /// <summary>Raised for every capsule opened, paid or free.</summary>
         public event Action<CapsuleResult> Opened;
 
+        public override void Back()
+        {
+            shown = false; // The next visit starts at the globe.
+            Close();
+        }
+
         protected override VisualElement Build()
         {
-            var root = ScreenKit.Panel("Capsule", () =>
-            {
-                shown = false; // The next visit starts at the globe.
-                Close();
-            }, out subtitle, out var body);
+            var root = ScreenKit.Panel("Capsule", Back, out subtitle, out var body);
             machine = new CapsuleMachine();
             machine.Fill(portraits);
             machine.Root.style.marginTop = 6;
