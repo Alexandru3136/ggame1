@@ -36,3 +36,6 @@ TestResults/
 # GameAnalytics settings hold the game's secret key; the repository is public
 /[Aa]ssets/[Rr]esources/GameAnalytics/
 /[Aa]ssets/[Rr]esources/GameAnalytics.meta
+
+# Placeholder icons that CI builds draw (Assets/Editor/CiBranding.cs)
+/Assets/Branding/Generated/
