@@ -67,6 +67,10 @@ namespace CatConveyor.EditorTools
                 if (Type("AppLovinSettings") != null) throw new Exception("CiAds: MAX is installed but the Android Resolver was not found.");
                 return;
             }
+            // With this folder the resolver writes the libraries into Unity's Gradle templates;
+            // without it, it falls back to an old Gradle that fails on the runner's Java.
+            Directory.CreateDirectory("Assets/Plugins/Android");
+            AssetDatabase.Refresh();
             var resolved = (bool)resolve.Invoke(null, new object[] { true });
             Debug.Log($"CiAds: Android dependencies resolved: {resolved}.");
             if (!resolved) throw new Exception("CiAds: the Android Resolver failed; see the log above.");
