@@ -13,7 +13,7 @@ namespace CatConveyor.Machine
     public sealed class FunnelSim
     {
         public const float Step = 1f / 240, FlightTime = .4f, Tilt = 12f, AtGateMargin = .12f;
-        private const float Spread = 2f;
+        private const float Spread = 1.7f, Scatter = 1.2f;
 
         public sealed class Ball
         {
@@ -25,7 +25,7 @@ namespace CatConveyor.Machine
             public float Flight { get; internal set; }
             /// <summary>Still in its crate pocket, waiting for its turn to jump out.</summary>
             public bool InCrate => Wait > 0;
-            internal float Vx, Vz, Wait, FromX, FromZ, ToX, ToZ;
+            internal float Vx, Vz, Wait, FromX, FromZ, ToX, ToZ, KickX, KickZ;
         }
 
         private readonly List<Ball> balls = new List<Ball>();
@@ -43,8 +43,11 @@ namespace CatConveyor.Machine
         public void Pour(int id, P2 from, float delay, P2 spread = default)
         {
             var b = new Ball(id) { X = from.X, Z = from.Z, FromX = from.X, FromZ = from.Z, Wait = delay };
-            b.ToX = (from.X - spread.X) * .45f + spread.X * Spread + ((float)rng.NextDouble() - .5f) * .3f;
-            b.ToZ = -4.6f + spread.Z * Spread + ((float)rng.NextDouble() - .5f) * .2f;
+            b.ToX = (from.X - spread.X) * .45f + spread.X * Spread + ((float)rng.NextDouble() - .5f) * .4f;
+            b.ToZ = -4.6f + spread.Z * Spread + ((float)rng.NextDouble() - .5f) * .3f;
+            // Each lands with its own push, so a crate's balls do not roll down in formation.
+            b.KickX = ((float)rng.NextDouble() - .5f) * Scatter;
+            b.KickZ = (float)rng.NextDouble() * Scatter * .5f;
             balls.Add(b);
         }
 
@@ -77,7 +80,9 @@ namespace CatConveyor.Machine
             b.Flight = Math.Min(1, b.Flight + h / FlightTime);
             b.X = b.FromX + (b.ToX - b.FromX) * b.Flight;
             b.Z = b.FromZ + (b.ToZ - b.FromZ) * b.Flight;
-            if (b.Flight >= 1) b.Vz = (b.ToZ - b.FromZ) / FlightTime * .3f;
+            if (b.Flight < 1) return;
+            b.Vx = b.KickX;
+            b.Vz = (b.ToZ - b.FromZ) / FlightTime * .3f + b.KickZ;
         }
 
         private void Roll(Ball b, float h)

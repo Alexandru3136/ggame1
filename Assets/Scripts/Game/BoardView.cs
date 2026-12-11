@@ -27,8 +27,8 @@ namespace CatConveyor.Game
         private const float Width = 1.1f, Height = .3f, Depth = .92f, Grid = .3f;
         /// <summary>The size of a cat ball in a crate pocket, and the height of its middle.</summary>
         public const float CatScale = .27f, CatY = MachineView.FloorTop + Height + CatScale / 2;
-        // An opened crate pops away as its last cats jump out; the crates behind it move up meanwhile.
-        private const float EmptyDelay = MachineDriver.PourTime * .6f;
+        // An opened crate pops away once its last cat has jumped out; then the crates behind it move up.
+        private const float EmptyDelay = MachineDriver.PourTime + .1f;
         private static Mesh crate, pocket;
 
         private sealed class Shown
