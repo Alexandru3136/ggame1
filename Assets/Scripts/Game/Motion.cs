@@ -22,6 +22,7 @@ namespace CatConveyor.Game
         {
             if ((t.localPosition - to).sqrMagnitude < 1e-6f) return;
             var m = Of(t);
+            if (m.slideAt != Idle && m.slideTo == to) return; // Already on its way there.
             m.slideFrom = t.localPosition;
             m.slideTo = to;
             m.slideAt = -delay;

@@ -18,17 +18,23 @@ namespace CatConveyor.Game
     /// <summary>
     /// The crate grid: rounded glossy crates on the tray, nine pockets each. Open crates show their
     /// cats as <see cref="CatBall"/>s, asleep in a sleepy crate; a hidden crate shows a "?" instead.
-    /// Each crate keeps its object while it stays: an opened crate pops away, the ones behind slide
-    /// forward, a crate whose look changed is rebuilt in place and a revealed one grows in.
+    /// Each crate keeps its object while it stays: an opened crate empties (its cats jump out as
+    /// <see cref="BallView"/> balls), then pops away while the ones behind slide forward; a crate whose
+    /// look changed is rebuilt in place and a revealed one grows in.
     /// </summary>
     public sealed class BoardView : MonoBehaviour
     {
-        private const float Width = 1.1f, Height = .3f, Depth = .92f, Grid = .3f, CatScale = .27f;
+        private const float Width = 1.1f, Height = .3f, Depth = .92f, Grid = .3f;
+        /// <summary>The size of a cat ball in a crate pocket, and the height of its middle.</summary>
+        public const float CatScale = .27f, CatY = MachineView.FloorTop + Height + CatScale / 2;
+        // An opened crate pops away once its last cat has jumped out; then the crates behind it move up.
+        private const float EmptyDelay = MachineDriver.PourTime + .1f;
         private static Mesh crate, pocket;
 
         private sealed class Shown
         {
             public GameObject Root;
+            public int Column;
             public (bool Front, bool Hidden, bool Sleepy) Look;
         }
 
@@ -55,18 +61,24 @@ namespace CatConveyor.Game
             if (pocket == null) pocket = ToyMesh.Slab(Outline.RoundedRect(.26f, .26f, .13f), .01f, .004f);
             var present = new HashSet<Crate>();
             for (var c = 0; c < session.CrateColumnCount; c++)
-            {
-                var column = session.CrateColumn(c);
-                for (var k = 0; k < column.Count; k++)
-                {
-                    present.Add(column[k]);
-                    Show(column[k], c, k == column.Count - 1, World(CratePoint(c, k, column.Count), MachineView.FloorTop));
-                }
-            }
+                foreach (var crate in session.CrateColumn(c)) present.Add(crate);
+            var emptied = new HashSet<int>();
             foreach (var gone in shown.Keys.Where(k => !present.Contains(k)).ToList())
             {
-                Motion.PopOut(shown[gone].Root);
+                var root = shown[gone].Root;
+                // Its cats are balls now, waiting in the pockets for their turn to jump out.
+                foreach (Transform child in root.transform)
+                    if (child.name == "Cat") child.gameObject.SetActive(false);
+                Motion.PopOut(root, EmptyDelay);
+                emptied.Add(shown[gone].Column);
                 shown.Remove(gone);
+            }
+            for (var c = 0; c < session.CrateColumnCount; c++)
+            {
+                var column = session.CrateColumn(c);
+                var delay = emptied.Contains(c) ? EmptyDelay : 0;
+                for (var k = 0; k < column.Count; k++)
+                    Show(column[k], c, k == column.Count - 1, World(CratePoint(c, k, column.Count), MachineView.FloorTop), delay);
             }
         }
 
@@ -77,13 +89,13 @@ namespace CatConveyor.Game
             if (front != null && shown.TryGetValue(front, out var s)) Motion.Wobble(s.Root.transform);
         }
 
-        private void Show(Crate data, int column, bool front, Vector3 at)
+        private void Show(Crate data, int column, bool front, Vector3 at, float delay)
         {
             var hidden = data.Hidden && !front;
             var look = (front, hidden, data.Sleepy);
             if (!shown.TryGetValue(data, out var s))
             {
-                shown[data] = new Shown { Root = Build(data, column, front, hidden, at), Look = look };
+                shown[data] = new Shown { Root = Build(data, column, front, hidden, at), Column = column, Look = look };
                 return;
             }
             if (s.Look != look)
@@ -95,7 +107,7 @@ namespace CatConveyor.Game
                 s.Look = look;
                 if (revealed) Motion.PopIn(s.Root.transform, .6f);
             }
-            Motion.Slide(s.Root.transform, at);
+            Motion.Slide(s.Root.transform, at, delay);
         }
 
         private GameObject Build(Crate data, int column, bool front, bool hidden, Vector3 at)
