@@ -11,6 +11,7 @@ namespace CatConveyor.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void StartGame()
         {
+            Debug.Log($"Cat Conveyor {Application.version}, {(TestBuild.On ? "test" : "release")} build.");
             if (Object.FindFirstObjectByType<GameRunner>() == null) new GameObject("Game").AddComponent<GameRunner>();
         }
     }

@@ -93,7 +93,7 @@ namespace CatConveyor.EditorTools
         }
 
         // A -name=value argument; empty when it is missing or empty.
-        private static string Setting(string name)
+        internal static string Setting(string name)
         {
             var prefix = $"-{name}=";
             var arg = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith(prefix, StringComparison.Ordinal));
