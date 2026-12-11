@@ -10,15 +10,18 @@ using static CatConveyor.Machine.MachineGeometry;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// One <see cref="CatBall"/> per cat, keyed by id: it follows the funnel physics, then its belt slot, then flies
-    /// into a basket hole and stays there until the basket clears. On the belt and in baskets it shows
+    /// One <see cref="CatBall"/> per cat, keyed by id: it waits in its crate pocket at the crate's size,
+    /// jumps out growing to full size, lands with a bounce and follows the funnel physics, then its belt
+    /// slot, then flies into a basket hole and stays there until the basket clears. On the belt and in baskets it shows
     /// the face of the breed equipped on its color, in its current <see cref="Mood"/>, with ears,
     /// turned toward the camera.
     /// </summary>
     public sealed class BallView : MonoBehaviour
     {
         public const float FlyTime = .32f;
-        private const float Size = 2 * BallRadius, Arc = 1.6f;
+        private const float Size = 2 * BallRadius, Arc = 1.6f, JumpArc = 1.1f, Floor = MachineView.FloorTop + BallRadius;
+        // A landing: two small hops within BounceTime, and a squash at the touch.
+        private const float BounceTime = .3f, BounceHeight = .16f, SquashTime = .09f, Squash = .22f;
 
         private sealed class Flight
         {
@@ -34,6 +37,7 @@ namespace CatConveyor.Game
         private readonly int[] filled = new int[4];
         private readonly Dictionary<SpriteRenderer, Cat> faces = new Dictionary<SpriteRenderer, Cat>();
         private readonly HashSet<SpriteRenderer> inBasket = new HashSet<SpriteRenderer>();
+        private readonly Dictionary<int, float> landed = new Dictionary<int, float>(); // Cat id: when it touched the funnel floor.
 
         /// <summary>The face sprite printed on balls of a color, in a mood; no faces while unset.</summary>
         public Func<Coat, Mood, Sprite> FaceOf { get; set; }
@@ -44,9 +48,8 @@ namespace CatConveyor.Game
             var waiting = driver.Session.Waiting.ToDictionary(c => c.Id);
             foreach (var b in driver.Funnel.Balls)
             {
-                var y = BallRadius + MachineView.FloorTop + Arc * 4 * b.Flight * (1 - b.Flight) * (b.Flight < 1 ? 1 : 0);
                 var ball = Get(waiting[b.Id]);
-                ball.transform.localPosition = World(new P2(b.X, b.Z), y);
+                Pose(ball, b);
                 CatBall.Show(ball, false); // Faces show on the belt and in baskets only (GDD).
             }
             var belt = driver.Session.Belt;
@@ -55,6 +58,7 @@ namespace CatConveyor.Game
                 if (belt[slot] == null) continue;
                 var ball = Get(belt[slot]);
                 ball.transform.localPosition = World(driver.SlotPoint(slot), MachineView.BeltTop + BallRadius * .8f);
+                ball.transform.localScale = Vector3.one * Size;
                 CatBall.Show(ball, true);
             }
             foreach (var column in flights) foreach (var f in column.ToList()) Fly(f, column);
@@ -66,6 +70,7 @@ namespace CatConveyor.Game
         {
             var ball = Get(cat);
             live.Remove(cat.Id);
+            landed.Remove(cat.Id);
             CatBall.Show(ball, true);
             inBasket.Add(Face(ball));
             var hole = filled[column]++ % Basket.PerCrate;
@@ -91,6 +96,7 @@ namespace CatConveyor.Game
             live.Clear();
             faces.Clear();
             inBasket.Clear();
+            landed.Clear();
             foreach (var column in flights) column.Clear();
             for (var i = 0; i < filled.Length; i++) filled[i] = 0;
         }
@@ -105,6 +111,34 @@ namespace CatConveyor.Game
             inBasket.Remove(Face(f.Ball));
             Motion.PopOut(f.Ball, f.PopDelay);
             column.Remove(f);
+        }
+
+        // In its pocket at the crate's size; in the air on a parabola from the pocket to the floor, growing
+        // to full size on the way up; on the floor, hopping and squashing for a moment after the touch.
+        private void Pose(GameObject ball, FunnelSim.Ball b)
+        {
+            float y, size = Size, squash = 0;
+            if (b.InCrate)
+            {
+                y = BoardView.CatY;
+                size = BoardView.CatScale;
+            }
+            else if (b.Flight < 1)
+            {
+                var t = b.Flight;
+                y = Mathf.Lerp(BoardView.CatY, Floor, t) + JumpArc * 4 * t * (1 - t);
+                size = Mathf.Lerp(BoardView.CatScale, Size, Tween.EaseOut(Mathf.Min(1, t * 2.5f)));
+            }
+            else
+            {
+                if (!landed.TryGetValue(b.Id, out var touched)) landed[b.Id] = touched = Time.time;
+                var age = Time.time - touched;
+                y = Floor;
+                if (age < BounceTime) y += BounceHeight * Mathf.Abs(Mathf.Sin(age / BounceTime * 2 * Mathf.PI)) * (1 - age / BounceTime);
+                if (age < SquashTime) squash = Squash * (1 - age / SquashTime);
+            }
+            ball.transform.localPosition = World(new P2(b.X, b.Z), y);
+            ball.transform.localScale = new Vector3(1 + squash * .6f, 1 - squash, 1 + squash * .6f) * size;
         }
 
         private GameObject Get(Cat cat)

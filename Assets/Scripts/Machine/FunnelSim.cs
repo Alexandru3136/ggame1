@@ -13,6 +13,7 @@ namespace CatConveyor.Machine
     public sealed class FunnelSim
     {
         public const float Step = 1f / 240, FlightTime = .4f, Tilt = 12f, AtGateMargin = .12f;
+        private const float Spread = 2f;
 
         public sealed class Ball
         {
@@ -22,6 +23,8 @@ namespace CatConveyor.Machine
             public float Z { get; internal set; }
             /// <summary>0..1 while flying from the crate (for the view's arc), then 1.</summary>
             public float Flight { get; internal set; }
+            /// <summary>Still in its crate pocket, waiting for its turn to jump out.</summary>
+            public bool InCrate => Wait > 0;
             internal float Vx, Vz, Wait, FromX, FromZ, ToX, ToZ;
         }
 
@@ -32,12 +35,16 @@ namespace CatConveyor.Machine
 
         public IReadOnlyList<Ball> Balls => balls;
 
-        /// <summary>Pours a ball from (x, z) after <paramref name="delay"/> seconds.</summary>
-        public void Pour(int id, P2 from, float delay)
+        /// <summary>
+        /// Pours a ball from (x, z) after <paramref name="delay"/> seconds. <paramref name="spread"/> is
+        /// its place in the crate's grid, from the middle: the balls of a crate land in the same pattern,
+        /// wider, so they do not land on each other.
+        /// </summary>
+        public void Pour(int id, P2 from, float delay, P2 spread = default)
         {
             var b = new Ball(id) { X = from.X, Z = from.Z, FromX = from.X, FromZ = from.Z, Wait = delay };
-            b.ToX = from.X * .45f + ((float)rng.NextDouble() - .5f) * 2.4f;
-            b.ToZ = -5f + (float)rng.NextDouble() * .8f;
+            b.ToX = (from.X - spread.X) * .45f + spread.X * Spread + ((float)rng.NextDouble() - .5f) * .3f;
+            b.ToZ = -4.6f + spread.Z * Spread + ((float)rng.NextDouble() - .5f) * .2f;
             balls.Add(b);
         }
 

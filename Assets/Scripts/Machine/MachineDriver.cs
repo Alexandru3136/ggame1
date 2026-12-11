@@ -12,7 +12,10 @@ namespace CatConveyor.Machine
     /// </summary>
     public sealed class MachineDriver
     {
-        public const float TickSeconds = .24f, PourStagger = .04f, CrateGrid = .3f;
+        public const float TickSeconds = .24f, PourStagger = .03f, CrateGrid = .3f;
+
+        /// <summary>From the tap until the last ball of a crate has jumped out.</summary>
+        public const float PourTime = (Crate.CatCount - 1) * PourStagger;
 
         private float clock;
 
@@ -31,7 +34,10 @@ namespace CatConveyor.Machine
         /// <summary>Where slot <paramref name="slot"/> is drawn right now: one slot back, moving forward.</summary>
         public P2 SlotPoint(int slot) => BeltPoint(slot - 1 + Phase);
 
-        /// <summary>Taps a crate; its cats pour into the funnel from the crate's 3 x 3 grid.</summary>
+        /// <summary>
+        /// Taps a crate; its cats jump out of the crate's 3 x 3 grid one by one, the row nearest the
+        /// funnel first.
+        /// </summary>
         public TapResult Tap(int column)
         {
             var count = Session.CrateColumn(column).Count;
@@ -42,8 +48,9 @@ namespace CatConveyor.Machine
             var poured = Session.Waiting.Skip(Session.Waiting.Count - Crate.CatCount).ToList();
             for (var i = 0; i < poured.Count; i++)
             {
-                var at = new P2(crate.X + (i % 3 - 1) * CrateGrid, crate.Z + (i / 3 - 1) * CrateGrid);
-                Funnel.Pour(poured[i].Id, at, i * PourStagger);
+                var spread = new P2((i % 3 - 1) * CrateGrid, (i / 3 - 1) * CrateGrid);
+                var turn = (2 - i / 3) * 3 + i % 3; // Row 2 is nearest the funnel.
+                Funnel.Pour(poured[i].Id, new P2(crate.X + spread.X, crate.Z + spread.Z), turn * PourStagger, spread);
             }
             return result;
         }
