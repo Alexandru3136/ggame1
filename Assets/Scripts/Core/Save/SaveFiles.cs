@@ -27,7 +27,7 @@ namespace CatConveyor.Core
     /// <item>A write goes to the temporary file, is flushed to the disk, then replaces the save, and
     /// the old save becomes the backup. A crash or power cut never leaves only a half-written save.</item>
     /// <item>A load tries the save, then the backup, then the temporary file. An unreadable save is
-    /// copied aside (<c>save.unreadable-*.json</c>) before anything replaces it.</item>
+    /// moved aside (<c>save.unreadable-*.json</c>), so the backup stays the last good save.</item>
     /// </list>
     /// </summary>
     public sealed class SaveFiles
@@ -60,7 +60,7 @@ namespace CatConveyor.Core
                 catch (Exception e) when (e is FormatException || e is IOException || e is UnauthorizedAccessException)
                 {
                     Warning?.Invoke($"{Path.GetFileName(path)} unreadable: {e.Message}");
-                    if (source == SaveSource.Main) KeepAside(path);
+                    if (source == SaveSource.Main) SetAside(path);
                 }
             }
             return (new SaveData(), tried ? SaveSource.Lost : SaveSource.None);
@@ -94,12 +94,14 @@ namespace CatConveyor.Core
             }
         }
 
-        private void KeepAside(string path)
+        // Moves an unreadable save out of the way, so the next write does not rotate it into the
+        // backup over the good one.
+        private void SetAside(string path)
         {
-            try { File.Copy(path, Path.Combine(folder, $"save.unreadable-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json"), true); }
+            try { File.Move(path, Path.Combine(folder, $"save.unreadable-{DateTime.UtcNow:yyyyMMdd-HHmmss-fff}.json")); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                Warning?.Invoke($"Unreadable save not kept aside: {e.Message}"); // A full disk must not stop the game.
+                Warning?.Invoke($"Unreadable save not set aside: {e.Message}"); // A full disk must not stop the game.
             }
         }
     }

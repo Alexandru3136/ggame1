@@ -54,6 +54,19 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void TheBackupSurvivesTheWriteAfterARestore()
+        {
+            files.Write(AtLevel(5));
+            files.Write(AtLevel(6));
+            File.WriteAllText(files.Main, "");
+            var (restored, _) = files.Load();
+            files.Write(restored); // The game saves soon after starting.
+            File.WriteAllText(files.Main, ""); // Broken again.
+            var (save, from) = files.Load();
+            Assert.That((save.Level, from), Is.EqualTo((5, SaveSource.Backup)));
+        }
+
+        [Test]
         public void AWriteCutShortIsUsedWhenNothingElseReads()
         {
             files.Write(AtLevel(5));
