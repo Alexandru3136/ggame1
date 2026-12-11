@@ -121,6 +121,7 @@ jobs:
             -signing=${{ needs.license.outputs.signing }}
             -maxSdkKey=${{ secrets.MAX_SDK_KEY }}
             -privacyPolicyUrl=${{ vars.PRIVACY_POLICY_URL }}
+            -supportEmail=${{ vars.SUPPORT_EMAIL }}
             -maxRewarded=${{ matrix.platform == 'Android' && vars.MAX_ANDROID_REWARDED || vars.MAX_IOS_REWARDED }}
             -maxInterstitial=${{ matrix.platform == 'Android' && vars.MAX_ANDROID_INTERSTITIAL || vars.MAX_IOS_INTERSTITIAL }}
             -maxBanner=${{ matrix.platform == 'Android' && vars.MAX_ANDROID_BANNER || vars.MAX_IOS_BANNER }}

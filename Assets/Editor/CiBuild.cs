@@ -121,6 +121,7 @@ namespace CatConveyor.EditorTools
                 throw new Exception("CiBuild: a release build must not have TEST_BUILD.");
             Debug.Log($"CiBuild {target.TargetName}: {(release ? "release" : "test")} build {PlayerSettings.bundleVersion} ({code}).");
             CiBranding.Apply(target);
+            CiLinks.Write(release);
             CiAds.SetUp(target);
             CiGraphics.UseUrp();
         }

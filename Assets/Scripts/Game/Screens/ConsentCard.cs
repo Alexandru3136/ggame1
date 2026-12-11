@@ -4,7 +4,10 @@ using static CatConveyor.Game.HudStyle;
 
 namespace CatConveyor.Game
 {
-    /// <summary>The first-launch question about sending game statistics: a green yes and a plain no.</summary>
+    /// <summary>
+    /// The first-launch question about sending game statistics: a green yes, a plain no and, when the
+    /// build has one, a link to the privacy policy.
+    /// </summary>
     public sealed class ConsentCard : MetaScreen
     {
         private readonly Action<bool> answer;
@@ -22,6 +25,8 @@ namespace CatConveyor.Game
             var no = ScreenKit.Link("Nu, mulțumesc", () => Answer(false));
             no.style.marginTop = 10;
             body.Add(no);
+            var links = AppLinks.Current;
+            if (links.HasPrivacyPolicy) body.Add(ScreenKit.Link("Politica de confidențialitate", links.OpenPrivacyPolicy));
             return root;
         }
 
