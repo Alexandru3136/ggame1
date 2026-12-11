@@ -30,6 +30,19 @@ the game without the Unity splash.
 iOS builds run on iPhone and iPad, full screen and portrait only, from iOS 15. Every build tells
 App Store Connect that the game uses no encryption beyond the system's, so TestFlight does not ask.
 
+## Privacy policy and support in the app
+
+Both stores require the privacy policy to be reachable inside the app. Add two repository variables
+(*Settings > Secrets and variables > Actions > Variables*):
+
+- `PRIVACY_POLICY_URL`: the published policy (MAX's consent flow uses it too, see `docs/ADS.md`);
+- `SUPPORT_EMAIL`: the address players write to.
+
+`Assets/Editor/CiLinks.cs` writes them into the build. Settings then shows "Politica de
+confidențialitate" and "Contact" rows; the first-launch statistics card links the policy too.
+Without them the rows are hidden, and a release build warns in its log. Settings always shows
+the credits (fonts under the SIL Open Font License) and the version.
+
 ## Versions
 
 GameCI works the version out from the git tags, and `CiBuild` applies it:

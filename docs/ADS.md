@@ -39,7 +39,7 @@ owner of the game can create.
 5. **Add them to the repository** on GitHub:
    - Under *Settings > Secrets and variables > Actions*, add the secret `MAX_SDK_KEY`.
    - Under *Variables*, add:
-     - `PRIVACY_POLICY_URL`;
+     - `PRIVACY_POLICY_URL` (Settings links it too, see `docs/RELEASE.md`);
      - `MAX_ANDROID_REWARDED`, `MAX_ANDROID_INTERSTITIAL`, `MAX_ANDROID_BANNER`;
      - `MAX_IOS_REWARDED`, `MAX_IOS_INTERSTITIAL`, `MAX_IOS_BANNER`.
 
