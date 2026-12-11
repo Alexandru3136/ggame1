@@ -108,7 +108,7 @@ namespace CatConveyor.Game
         {
             ad.Refresh(ads);
             purchase.Refresh(store);
-            var height = ads.BannerHeight * UiPanel.Width / Mathf.Max(1, Screen.width);
+            var height = ads.BannerHeight * UiPanel.UnitsPerPixel;
             banner.style.display = height > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             banner.style.height = height;
             if (toastLeft <= 0) return;
