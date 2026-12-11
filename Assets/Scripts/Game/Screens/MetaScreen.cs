@@ -22,6 +22,9 @@ namespace CatConveyor.Game
             Refresh();
         }
 
+        /// <summary>The Android back button: closes the screen, unless the screen answers it otherwise.</summary>
+        public virtual void Back() => Close();
+
         protected void Close() => IsOpen = false;
 
         protected abstract VisualElement Build();

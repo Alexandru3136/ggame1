@@ -1,64 +1,43 @@
-using System;
-using System.IO;
 using CatConveyor.Core;
 using UnityEngine;
 
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// Keeps <see cref="SaveData"/> in <c>save.json</c> under <see cref="Application.persistentDataPath"/>.
-    /// Writes go to a temporary file first, so a crash mid-write never leaves a half-written save.
-    /// A save that cannot be read is copied aside (<c>save.unreadable-*.json</c>) before anything replaces it.
+    /// Keeps <see cref="SaveData"/> under <see cref="Application.persistentDataPath"/>, with a backup
+    /// of the save before it (<see cref="SaveFiles"/>).
     /// </summary>
     public static class SaveStore
     {
         private const string LegacyLevelKey = "level";
 
-        private static string Folder => Application.persistentDataPath;
-        private static string FilePath => Path.Combine(Folder, "save.json");
+        private static SaveFiles files;
 
-        public static SaveData Load()
+        private static SaveFiles Files
         {
-            if (!File.Exists(FilePath)) return FromLegacyPrefs();
-            try
+            get
             {
-                return SaveJson.Read(File.ReadAllText(FilePath));
+                if (files != null) return files;
+                files = new SaveFiles(Application.persistentDataPath);
+                files.Warning += message => Debug.LogWarning($"Save: {message}");
+                return files;
             }
-            catch (Exception e) when (e is FormatException || e is IOException || e is UnauthorizedAccessException)
-            {
-                Debug.LogWarning($"Save unreadable, starting fresh and keeping it aside: {e.Message}");
-                try { File.Copy(FilePath, Path.Combine(Folder, $"save.unreadable-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json"), true); }
-                catch (Exception copy) when (copy is IOException || copy is UnauthorizedAccessException)
-                {
-                    Debug.LogWarning($"Unreadable save not kept aside: {copy.Message}"); // A full disk must not stop the game.
-                }
-                return new SaveData();
-            }
+        }
+
+        /// <summary>The save, and where it came from: the player is told when a backup stood in.</summary>
+        public static (SaveData Save, SaveSource From) Load()
+        {
+            var (save, from) = Files.Load();
+            return from == SaveSource.None ? (FromLegacyPrefs(), from) : (save, from);
         }
 
         /// <summary>Writes the save; a failure (full disk, no access) is logged and play goes on.</summary>
         public static void Save(SaveData save)
         {
-            try { Write(save); }
-            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            try { Files.Write(save); }
+            catch (System.Exception e) when (e is System.IO.IOException || e is System.UnauthorizedAccessException)
             {
                 Debug.LogWarning($"Save not written: {e.Message}");
-            }
-        }
-
-        private static void Write(SaveData save)
-        {
-            var temp = FilePath + ".tmp";
-            File.WriteAllText(temp, SaveJson.Write(save));
-            if (!File.Exists(FilePath)) { File.Move(temp, FilePath); return; }
-            try
-            {
-                File.Replace(temp, FilePath, null);
-            }
-            catch (Exception e) when (e is PlatformNotSupportedException || e is IOException)
-            {
-                File.Copy(temp, FilePath, true); // Some file systems cannot replace atomically.
-                File.Delete(temp);
             }
         }
 

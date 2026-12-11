@@ -30,6 +30,9 @@ namespace CatConveyor.Game
             return root;
         }
 
+        /// <summary>Back is a no: nothing is sent without a yes.</summary>
+        public override void Back() => Answer(false);
+
         private void Answer(bool consent)
         {
             answer(consent);

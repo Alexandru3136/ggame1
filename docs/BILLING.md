@@ -25,9 +25,13 @@ store accounts and products below, which only the owner of the game can create.
   after the save was lost, No Ads and the starter pack come back. The game ignores the ones the
   save already has.
 - iOS shows a "Restaurează cumpărăturile" link in the store, as Apple requires.
+- A purchase that is cancelled, fails or waits for approval shows a short message saying so;
+  nothing is charged until the store says it was paid.
 - **When the store does not answer** (no internet, no Google Play on the device, products not
   set up yet):
   - A release build shows the prices as "Indisponibil".
+  - The game asks the store again after 2, 4, 8 … seconds, up to once a minute, and at once
+    when the store screen opens, so the prices come back without a restart.
   - Test builds use the simulated "Cumpărare simulată" sheet instead. Test builds are the
     Editor and builds with the `TEST_BUILD` define, which `CiBuild` adds to every CI
     build.

@@ -20,10 +20,12 @@ namespace CatConveyor.Core
         bool Showing { get; }
 
         /// <summary>
-        /// Asks the store to buy <paramref name="product"/>; <paramref name="done"/> gets true if it
-        /// was paid, false if cancelled, failed or left waiting (a payment that clears later).
+        /// Asks the store to buy <paramref name="product"/>; <paramref name="done"/> gets how it ended.
         /// </summary>
-        void Buy(Product product, Action<bool> done);
+        void Buy(Product product, Action<PurchaseOutcome> done);
+
+        /// <summary>Asks the store again now if it is not <see cref="Ready"/>; it also retries by itself.</summary>
+        void Reconnect();
 
         /// <summary>
         /// A product was paid for. Handlers give it and save before they return: the store is told
