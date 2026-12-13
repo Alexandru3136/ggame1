@@ -10,7 +10,9 @@ namespace CatConveyor.Game
     public static class CatBall
     {
         // Sizes in the ball's own units, where its radius is .5 (Unity's sphere), scaled from the mockup.
-        private const float FaceSize = .8f, FaceOut = .51f, Outline = 1.07f;
+        /// <summary>The face sticker's size, in the ball's units.</summary>
+        public const float FaceSize = .8f;
+        private const float FaceOut = .51f, Outline = 1.07f;
         private static readonly Vector3 EarAt = new Vector3(.235f, .31f, -.045f), EarSize = new Vector3(.136f, .242f, .098f);
         // The pink inside, in the ear's units: narrower, and pushed toward the camera so it shows.
         private static readonly Vector3 InnerAt = new Vector3(0, .09f, -.6f), InnerSize = new Vector3(.58f, .69f, .46f);

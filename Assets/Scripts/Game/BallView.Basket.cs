@@ -64,6 +64,7 @@ namespace CatConveyor.Game
             if (!f.Vanish || f.Time < f.PopAt) return; // A landed ball stays in the list, for its basket's clear.
             Squash3(f.Ball, 1); // The last one pops at its touch: the pop's swell stands in for the squash.
             faces.Remove(Face(f.Ball));
+            shown.Remove(Face(f.Ball));
             inBasket.Remove(Face(f.Ball));
             Motion.PopOut(f.Ball);
             column.Remove(f);

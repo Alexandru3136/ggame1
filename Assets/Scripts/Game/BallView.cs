@@ -53,6 +53,7 @@ namespace CatConveyor.Game
             Shapes.Clear(transform);
             live.Clear();
             faces.Clear();
+            shown.Clear();
             inBasket.Clear();
             landed.Clear();
             inFunnel.Clear();
@@ -120,19 +121,5 @@ namespace CatConveyor.Game
         }
 
         private static SpriteRenderer Face(GameObject ball) => CatBall.Face(ball);
-
-        // Every face and its ears turn toward the camera, leaning with the belt, with the breed equipped now.
-        private void TurnFaces(GameSession session, double idleSeconds)
-        {
-            var view = Camera.main;
-            if (view == null) return;
-            foreach (var pair in faces)
-            {
-                lean.TryGetValue(pair.Value.Id, out var roll);
-                pair.Key.transform.parent.rotation = view.transform.rotation * Quaternion.Euler(0, 0, roll); // The ball's look.
-                var mood = inBasket.Contains(pair.Key) ? Moods.InBasket : Moods.OnBelt(pair.Value, session, idleSeconds);
-                pair.Key.sprite = FaceOf?.Invoke(pair.Value.Coat, mood);
-            }
-        }
     }
 }

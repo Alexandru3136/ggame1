@@ -89,6 +89,12 @@ namespace CatConveyor.Machine
         }
 
         /// <summary>
+        /// The height of a face changing mood, as a blink: down to 1 - <paramref name="depth"/> halfway (where
+        /// the new face is swapped in) and back to 1.
+        /// </summary>
+        public static float Blink(float t, float depth) => 1 - depth * (float)Math.Sin(Clamp(t) * Math.PI);
+
+        /// <summary>
         /// The share of <paramref name="total"/> paid once <paramref name="arrived"/> of
         /// <paramref name="coins"/> flying coins have landed; the last coin pays the rest.
         /// </summary>

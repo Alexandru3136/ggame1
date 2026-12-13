@@ -96,6 +96,14 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void AMoodChangeBlinksClosedHalfwayAndOpensAgain()
+        {
+            Assert.That(Tween.Blink(0, .6f), Is.EqualTo(1).Within(1e-6));
+            Assert.That(Tween.Blink(.5f, .6f), Is.EqualTo(.4f).Within(1e-5));
+            Assert.That(Tween.Blink(1, .6f), Is.EqualTo(1).Within(1e-5));
+        }
+
+        [Test]
         public void FlyingCoinsPayTheWholeAmountByTheLastOne()
         {
             Assert.That(Tween.Paid(254, 8, 0), Is.EqualTo(0));
