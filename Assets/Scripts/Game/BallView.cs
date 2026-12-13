@@ -56,7 +56,7 @@ namespace CatConveyor.Game
             foreach (var b in driver.Funnel.Balls)
             {
                 var ball = Get(waiting[b.Id]);
-                Pose(ball, b);
+                Pose(ball, b, driver.Funnel);
                 inFunnel[b.Id] = ball.transform.localPosition;
                 CatBall.Show(ball, false); // Faces show on the belt and in baskets only (GDD).
             }
@@ -143,17 +143,17 @@ namespace CatConveyor.Game
 
         // In its pocket at the crate's size; in the air on a parabola from the pocket to the floor, growing
         // to full size on the way up; on the floor, hopping and squashing for a moment after the touch.
-        private void Pose(GameObject ball, FunnelSim.Ball b)
+        // Drawn between the last two physics steps, so it moves smoothly at any frame rate.
+        private void Pose(GameObject ball, FunnelSim.Ball b, FunnelSim sim)
         {
-            float y, size = Size, squash = 0;
+            float y, size = Size, squash = 0, t = sim.DrawFlight(b);
             if (b.InCrate)
             {
                 y = BoardView.CatY;
                 size = BoardView.CatScale;
             }
-            else if (b.Flight < 1)
+            else if (t < 1)
             {
-                var t = b.Flight;
                 y = Mathf.Lerp(BoardView.CatY, Floor, t) + JumpArc * 4 * t * (1 - t);
                 size = Mathf.Lerp(BoardView.CatScale, Size, Tween.EaseOut(Mathf.Min(1, t * 2.5f)));
             }
@@ -165,7 +165,7 @@ namespace CatConveyor.Game
                 if (age < BounceTime) y += BounceHeight * Mathf.Abs(Mathf.Sin(age / BounceTime * 2 * Mathf.PI)) * (1 - age / BounceTime);
                 if (age < SquashTime) squash = Squash * (1 - age / SquashTime);
             }
-            ball.transform.localPosition = World(new P2(b.X, b.Z), y);
+            ball.transform.localPosition = World(sim.DrawPoint(b), y);
             ball.transform.localScale = new Vector3(1 + squash * .6f, 1 - squash, 1 + squash * .6f) * size;
         }
 
