@@ -64,6 +64,24 @@ namespace CatConveyor.Core.Tests
             Assert.That(sunk, Is.LessThan(.02), "waiting balls sink into each other");
         }
 
+        [Test]
+        public void APourKnocksAsItLandsThenARestingPileIsSilent()
+        {
+            var sim = Full(9);
+            var knocks = new System.Collections.Generic.List<float>();
+            sim.Advance(1f);
+            sim.TakeImpacts(knocks);
+            Assert.That(knocks.Count(k => k == FunnelSim.LandImpact), Is.GreaterThanOrEqualTo(9), "each landing knocks");
+            Assert.That(knocks, Is.All.InRange(FunnelSim.MinImpact, 2 * FunnelSim.MaxSpeed));
+            sim.Advance(4f);
+            knocks.Clear();
+            sim.TakeImpacts(knocks);
+            sim.Advance(.5f);
+            knocks.Clear();
+            sim.TakeImpacts(knocks);
+            Assert.That(knocks, Is.Empty, "a waiting pile keeps knocking");
+        }
+
         // The neck is 3.8 balls wide: three sit side by side at the gate, and a fourth waits behind them
         // instead of squeezing into the row. (Where the pile presses, the balls pack as they lie.)
         [TestCase(4, 1)]

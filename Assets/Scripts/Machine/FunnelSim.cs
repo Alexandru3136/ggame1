@@ -120,7 +120,7 @@ namespace CatConveyor.Machine
             foreach (var b in balls) if (b.Flight >= 1) Cap(b, MaxSpeed);
         }
 
-        private static void Fly(Ball b, float h)
+        private void Fly(Ball b, float h)
         {
             b.Flight = Math.Min(1, b.Flight + h / FlightTime);
             b.X = b.FromX + (b.ToX - b.FromX) * b.Flight;
@@ -129,6 +129,7 @@ namespace CatConveyor.Machine
             b.Vx = b.KickX;
             b.Vz = (b.ToZ - b.FromZ) / FlightTime * .3f + b.KickZ;
             Cap(b, MaxLandSpeed);
+            Knock(LandImpact);
         }
 
         private void Roll(Ball b, float h)
