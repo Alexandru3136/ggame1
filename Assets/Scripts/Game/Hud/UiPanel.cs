@@ -57,6 +57,26 @@ namespace CatConveyor.Game
             return RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screen.x, Screen.height - screen.y));
         }
 
+        /// <summary>
+        /// Keeps <paramref name="element"/> <paramref name="top"/> units under the notch or status bar: its top,
+        /// or with <paramref name="padding"/> its top padding. On a cold start Android can give the safe area a
+        /// few frames late, so it is checked again while the element is on screen.
+        /// </summary>
+        public static void BelowNotch(VisualElement element, float top, bool padding = false)
+        {
+            var inset = float.NaN;
+            void Follow()
+            {
+                var now = SafeTop();
+                if (now == inset) return;
+                inset = now;
+                if (padding) element.style.paddingTop = top + now;
+                else element.style.top = top + now;
+            }
+            Follow();
+            element.schedule.Execute(Follow).Every(100);
+        }
+
         /// <summary>The notch or status bar inset at the top, in layout units.</summary>
         public static float SafeTop() => (Screen.height - Screen.safeArea.yMax) * UnitsPerPixel;
 

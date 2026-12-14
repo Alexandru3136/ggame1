@@ -60,11 +60,11 @@ namespace CatConveyor.Game
             root.Clear();
             root.pickingMode = PickingMode.Ignore;
             if (DisplayFont != null) root.style.unityFontDefinition = new StyleFontDefinition(DisplayFont);
-            top = new HudTopBar(14 + UiPanel.SafeTop(), () => OpenSettings?.Invoke(), () => Open(Tutorial.Store, OpenStore));
+            top = new HudTopBar(14, () => OpenSettings?.Invoke(), () => Open(Tutorial.Store, OpenStore));
             // The bars stay over the machine on a tablet; the top bar has its own column, to come over the card.
             bars = UiPanel.Column(root);
             bars.Add(top.Root);
-            UiPanel.Column(root).Add(BoosterRow(112 + UiPanel.SafeTop()));
+            UiPanel.Column(root).Add(BoosterRow(112));
             root.Add(belt.Root);
             root.Add(tips.Root);
             panel = new HudPanel(() => Next?.Invoke(), actions.KeepGoing, () => Retry?.Invoke());
@@ -113,10 +113,10 @@ namespace CatConveyor.Game
         private VisualElement BoosterRow(float y)
         {
             var row = new VisualElement { pickingMode = PickingMode.Ignore };
-            Place(row, 0, y, 0);
+            Place(row, 0, null, 0);
+            UiPanel.BelowNotch(row, y);
             row.style.flexDirection = FlexDirection.Row;
-            row.style.justifyContent = Justify.Center;
-            row.style.alignItems = Align.FlexStart;
+            row.style.justifyContent = Justify.Center; row.style.alignItems = Align.FlexStart;
             boosters = new[]
             {
                 new HudBooster(Booster.AddSlots, HudIcon.Slots, b => actions.Buy(b.Booster)),
