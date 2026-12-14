@@ -72,9 +72,31 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void TheLossRuleIsDueTheFirstTimeAFullBeltStopsDropping()
+        {
+            // A careless player opens crates nobody wants until the belt is full.
+            var session = Start(12);
+            var none = new HashSet<Tutorial>();
+            for (var tick = 0; tick < 3000 && session.Status == GameStatus.Playing && !Tutorials.FullBeltDue(session, none); tick++)
+            {
+                Assert.That(session.TicksWithoutDrop, Is.Zero);
+                var wanted = Enumerable.Range(0, session.BasketColumnCount).Select(session.ActiveBasket)
+                    .Where(b => b != null).Select(b => b.Coat).ToList();
+                var crate = Enumerable.Range(0, session.CrateColumnCount).Where(c => session.FrontCrate(c) != null)
+                    .OrderBy(c => wanted.Contains(session.FrontCrate(c).Coat)).First();
+                session.TapCrate(crate);
+                session.Tick();
+            }
+            Assert.That(Tutorials.FullBeltDue(session, none), Is.True);
+            Assert.That(session.Belt.Count, Is.GreaterThanOrEqualTo(session.Capacity));
+            Assert.That(Tutorials.FullBeltDue(session, new HashSet<Tutorial> { Tutorial.FullBelt }), Is.False, "once");
+            Assert.That(Tutorials.FullBeltDue(Start(12), none), Is.False, "not on a fresh level");
+        }
+
+        [Test]
         public void SaveNamesRoundTrip()
         {
-            Assert.That(Tutorials.All.Select(Tutorials.Key), Is.EqualTo(new[] { "first_tap", "hidden_crate", "sleepy_crate" }));
+            Assert.That(Tutorials.All.Select(Tutorials.Key), Is.EqualTo(new[] { "first_tap", "hidden_crate", "sleepy_crate", "full_belt" }));
             Assert.That(Tutorials.Parse(Tutorials.All.Select(Tutorials.Key)), Is.EquivalentTo(Tutorials.All));
         }
     }

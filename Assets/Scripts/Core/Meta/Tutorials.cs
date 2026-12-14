@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace CatConveyor.Core
 {
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt }
 
     /// <summary>A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column.</summary>
     public readonly struct TutorialHint
@@ -23,6 +23,7 @@ namespace CatConveyor.Core
     /// <summary>
     /// The one-time tutorials: the first tap on level 1, then each crate kind the first time a level
     /// has it, whatever its number, so a reordered catalog still teaches each element before it matters.
+    /// The loss rule is taught during play instead, the first time a full belt starts its last lap.
     /// </summary>
     public static class Tutorials
     {
@@ -44,6 +45,13 @@ namespace CatConveyor.Core
             return null;
         }
 
+        /// <summary>
+        /// True the first time the belt is full with no drop: the level is lost if that lasts one lap, and
+        /// the game stops to say so.
+        /// </summary>
+        public static bool FullBeltDue(GameSession session, ICollection<Tutorial> seen) =>
+            session.Status == GameStatus.Playing && session.TicksWithoutDrop > 0 && !seen.Contains(Tutorial.FullBelt);
+
         /// <summary>The save name of a tutorial.</summary>
         public static string Key(Tutorial tutorial)
         {
@@ -51,7 +59,8 @@ namespace CatConveyor.Core
             {
                 case Tutorial.FirstTap: return "first_tap";
                 case Tutorial.HiddenCrate: return "hidden_crate";
-                default: return "sleepy_crate";
+                case Tutorial.SleepyCrate: return "sleepy_crate";
+                default: return "full_belt";
             }
         }
 
@@ -59,7 +68,8 @@ namespace CatConveyor.Core
         public static HashSet<Tutorial> Parse(IEnumerable<string> keys) =>
             new HashSet<Tutorial>(All.Where(t => keys.Contains(Key(t))));
 
-        public static IReadOnlyList<Tutorial> All { get; } = new[] { Tutorial.FirstTap, Tutorial.HiddenCrate, Tutorial.SleepyCrate };
+        public static IReadOnlyList<Tutorial> All { get; } =
+            new[] { Tutorial.FirstTap, Tutorial.HiddenCrate, Tutorial.SleepyCrate, Tutorial.FullBelt };
 
         // Points at a front crate a basket wants, so the first tap already drops cats.
         private static TutorialHint? FirstTap(GameSession session)
