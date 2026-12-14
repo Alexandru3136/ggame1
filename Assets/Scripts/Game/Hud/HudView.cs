@@ -178,6 +178,13 @@ namespace CatConveyor.Game
                 landed => top.Landed(Tween.Paid(coins, Flying, landed)))).ExecuteLater(400);
         }
 
+        /// <summary>Puts the words built once into the current language; the rest follow on their next refresh.</summary>
+        public void Relabel()
+        {
+            collection.Q<Label>().text = Texts.CollectionButton;
+            capsules.Q<Label>().text = Texts.CapsulesButton;
+        }
+
         private void Update() => floats?.Step(Time.deltaTime);
 
         // The belt pill sits over the middle of the belt, wherever the camera puts it.

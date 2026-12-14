@@ -43,7 +43,7 @@ namespace CatConveyor.Game
 
         protected override VisualElement Build()
         {
-            var root = ScreenKit.Panel("Colecția mea", Close, out subtitle, out var body);
+            var root = ScreenKit.Panel(Texts.MyCollection, Close, out subtitle, out var body);
             body.Add(Chooser());
             foreach (Rarity rarity in Enum.GetValues(typeof(Rarity)))
             {
@@ -72,18 +72,18 @@ namespace CatConveyor.Game
 
         protected override void Refresh()
         {
-            subtitle.text = $"{collection.Owned.Count} din {Breeds.All.Count} pisici · orice pisică pe orice culoare";
+            subtitle.text = Texts.CollectionSubtitle(collection.Owned.Count, Breeds.All.Count);
             foreach (var pair in cells)
             {
                 var on = Collection.AllCoats.Where(c => collection.EquippedOn(c) == pair.Key).Select(Palette.Of);
                 var owned = collection.Owns(pair.Key);
-                pair.Value.Show(portraits.Of(pair.Key), owned ? BreedText.Name(pair.Key) : "???", owned, on,
+                pair.Value.Show(portraits.Of(pair.Key), owned ? Texts.BreedName(pair.Key) : "???", owned, on,
                     picking == pair.Key ? Color.white : on.Any() ? Worn : Color.clear);
             }
             chooser.style.display = picking == null ? DisplayStyle.None : DisplayStyle.Flex;
             if (picking == null) return;
             pickPortrait.style.backgroundImage = new StyleBackground(portraits.Of(picking));
-            pickName.text = BreedText.Name(picking);
+            pickName.text = Texts.BreedName(picking);
             foreach (var (coat, swatch) in swatches)
             {
                 var chosen = collection.EquippedOn(coat) == picking;
@@ -95,7 +95,7 @@ namespace CatConveyor.Game
         {
             if (!collection.Owns(id))
             {
-                toast($"{BreedText.Rarity(Breeds.Get(id).Rarity)}. O găsești în capsule.");
+                toast(Texts.FindInCapsules(Breeds.Get(id).Rarity));
                 return;
             }
             picking = picking == id ? null : id;
@@ -105,7 +105,7 @@ namespace CatConveyor.Game
         private void Put(Coat coat)
         {
             if (picking == null || !collection.Equip(coat, picking)) return;
-            toast($"{BreedText.Name(picking)} apare acum pe toate bilele {BreedText.Balls(coat)}.");
+            toast(Texts.NowOnBalls(picking, coat));
             picking = null;
             Equipped?.Invoke();
             Refresh();
@@ -114,6 +114,7 @@ namespace CatConveyor.Game
         // The row that asks which balls the picked cat goes on: its portrait, its name and five swatches.
         private VisualElement Chooser()
         {
+            swatches.Clear();
             chooser = new VisualElement();
             chooser.style.flexDirection = FlexDirection.Row;
             chooser.style.alignItems = Align.Center;
@@ -131,7 +132,7 @@ namespace CatConveyor.Game
             pickName = Text("", BodyFont, 16);
             pickName.style.unityTextAlign = TextAnchor.MiddleLeft;
             words.Add(pickName);
-            var ask = Text("Pe ce bile o pui?", BodyBoldFont, 12);
+            var ask = Text(Texts.WhichBalls, BodyBoldFont, 12);
             ask.style.unityTextAlign = TextAnchor.MiddleLeft;
             words.Add(ask);
             var row = new VisualElement();

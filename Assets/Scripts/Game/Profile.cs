@@ -14,6 +14,8 @@ namespace CatConveyor.Game
         public int WinStreak { get; set; }
         /// <summary>The level the player is on (the next one to play).</summary>
         public int Reached { get; set; }
+        /// <summary>The language the player chose in Settings; null follows the phone.</summary>
+        public Language? Language { get; set; }
         public bool Sound { get; set; }
         public bool Haptics { get; set; }
         public string FreeCapsuleDay { get; set; }
@@ -46,6 +48,7 @@ namespace CatConveyor.Game
                 Boosters = save.ToBoosters(),
                 WinStreak = save.WinStreak,
                 Reached = save.Level,
+                Language = save.Language,
                 Sound = save.Sound,
                 Haptics = save.Haptics,
                 FreeCapsuleDay = save.FreeCapsuleDay,
@@ -59,6 +62,6 @@ namespace CatConveyor.Game
         }
 
         public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials,
-            AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak));
+            AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak, Language));
     }
 }

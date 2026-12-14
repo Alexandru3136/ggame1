@@ -55,6 +55,8 @@ namespace CatConveyor.Game
             view = CameraRig.SetUp();
             backdrop = Backdrop.SetUp(view);
             StageLight.SetUp();
+            profile = Profile.Load();
+            Texts.Language = Texts.Pick(profile.Language, Application.systemLanguage.ToString()); // Before any text is built.
             hud = HudView.Create(gameObject);
             screens = ScreenHost.Create(gameObject);
             ads = AdNetwork.Create(simulatedAds);
@@ -66,7 +68,6 @@ namespace CatConveyor.Game
             };
             hud.Retry += () => { profile.WinStreak = 0; Load(level.Number); }; // Giving up a level ends the win streak.
             hud.BasketsMoved += () => baskets.Rebuild(driver.Session); // Shuffle sends no event.
-            profile = Profile.Load();
             analytics = new AnalyticsConsent(profile);
             ads.Shown += placement => analytics.Log(Analytics.AdShown(Ads.Name(placement)));
             hud.BoosterUsed += booster =>
@@ -91,6 +92,7 @@ namespace CatConveyor.Game
             hud.OpenSettings += () => Open(settingsScreen);
             collectionScreen.Equipped += Persist;
             settingsScreen.Changed += () => { Persist(); analytics.Refresh(); };
+            settingsScreen.LanguageChanged += Relabel;
             feedback = new FeedbackPlayer(gameObject);
             capsuleScreen.Opened += result =>
             {

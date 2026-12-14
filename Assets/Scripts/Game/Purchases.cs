@@ -38,12 +38,7 @@ namespace CatConveyor.Game
         }
 
         /// <summary>The thank-you line for a purchase.</summary>
-        public static string Received(PurchaseResult result)
-        {
-            if (result.Product == Product.NoAds) return "Gata: nu mai vezi reclame între niveluri.";
-            var coins = $"{StoreScreen.Coins(result.Coins)} monede";
-            var boosters = result.Boosters > 0 ? $", {result.Boosters} din fiecare booster" : "";
-            return result.Breed == null ? $"Ai primit {coins}{boosters}." : $"Ai primit {coins}{boosters} și pe {BreedText.Name(result.Breed.Id)}!";
-        }
+        public static string Received(PurchaseResult result) =>
+            result.Product == Product.NoAds ? Texts.NoAdsBought : Texts.GotPack(result.Coins, result.Boosters, result.Breed?.Id);
     }
 }

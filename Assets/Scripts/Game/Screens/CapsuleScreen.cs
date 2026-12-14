@@ -41,7 +41,7 @@ namespace CatConveyor.Game
 
         protected override VisualElement Build()
         {
-            var root = ScreenKit.Panel("Capsule", Back, out subtitle, out var body);
+            var root = ScreenKit.Panel(Texts.CapsulesButton, Back, out subtitle, out var body);
             machine = new CapsuleMachine();
             machine.Fill(portraits);
             machine.Root.style.marginTop = 6;
@@ -53,19 +53,19 @@ namespace CatConveyor.Game
             var price = Text(Capsule.Cost.ToString(), DisplayFont, 21);
             price.style.marginLeft = 4;
             buy.Add(price);
-            var open = Text("deschide", BodyFont, 13);
+            var open = Text(Texts.OpenCapsule, BodyFont, 13);
             open.style.marginLeft = 8;
             buy.Add(open);
             body.Add(buy);
             free = ScreenKit.BigButton(Green, Free);
             free.style.marginTop = 10;
-            var gratis = Text("Gratis", DisplayFont, 21);
+            var gratis = Text(Texts.Free, DisplayFont, 21);
             gratis.style.marginRight = 8;
             free.Add(gratis);
             freeText = Text("", BodyFont, 13);
             free.Add(freeText);
             body.Add(free);
-            back = ScreenKit.Link("Înapoi la aparat", () =>
+            back = ScreenKit.Link(Texts.BackToTheMachine, () =>
             {
                 shown = false;
                 Refresh();
@@ -77,13 +77,13 @@ namespace CatConveyor.Game
 
         protected override void Refresh()
         {
-            subtitle.text = $"O pisică la întâmplare din fiecare capsulă · ai {profile.Wallet.Coins} monede";
+            subtitle.text = Texts.CapsulesSubtitle(profile.Wallet.Coins);
             if (!shown) machine.Idle();
             back.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
             ScreenKit.Usable(buy, !opening && profile.Wallet.CanAfford(Capsule.Cost));
             var today = profile.FreeCapsuleToday;
             ScreenKit.Usable(free, !opening && today && ads.RewardedReady);
-            freeText.text = today ? "cu reclamă · 1 pe zi" : "revine mâine";
+            freeText.text = today ? Texts.OneFreeADay : Texts.BackTomorrow;
         }
 
         private void Buy()
@@ -136,7 +136,7 @@ namespace CatConveyor.Game
                 box.style.backgroundColor = ScreenKit.RarityColor(rarity);
                 Radius(box, 10);
                 box.Add(Text($"{Breeds.OddsPercent(rarity)}%", DisplayFont, 18));
-                box.Add(Text(BreedText.Rarity(rarity), BodyFont, 11));
+                box.Add(Text(Texts.RarityName(rarity), BodyFont, 11));
                 row.Add(box);
             }
             return row;

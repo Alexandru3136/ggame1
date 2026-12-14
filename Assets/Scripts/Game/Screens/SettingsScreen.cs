@@ -7,7 +7,7 @@ using static CatConveyor.Game.HudStyle;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// Settings: sound, vibrations and analytics on or off, saved with the profile; links to the ad
+    /// Settings: the language, and sound, vibrations and analytics on or off, saved with the profile; links to the ad
     /// privacy choices where the ad SDK has them (the GDPR form in the EU), the privacy policy and
     /// support when the build has them (<see cref="AppLinks"/>); the credits and the version.
     /// </summary>
@@ -28,37 +28,43 @@ namespace CatConveyor.Game
         /// <summary>Raised after a setting changed.</summary>
         public event Action Changed;
 
+        /// <summary>Raised after the player picked the other language; <see cref="Texts.Language"/> is already set.</summary>
+        public event Action LanguageChanged;
+
         protected override VisualElement Build()
         {
-            var root = ScreenKit.Panel("Setări", Close, out var subtitle, out var body);
-            subtitle.text = "Se salvează pe loc";
+            var root = ScreenKit.Panel(Texts.Settings, Close, out var subtitle, out var body);
+            subtitle.text = Texts.SavedRightAway;
             refresh = null;
-            body.Add(Row("Sunet", "Efectele sonore", () => profile.Sound, on => profile.Sound = on));
-            body.Add(Row("Vibrații", "La deschideri, combo și câștig", () => profile.Haptics, on => profile.Haptics = on));
-            body.Add(Row("Statistici de joc", "Date despre niveluri, fără nume sau contact",
+            body.Add(LinkRow(Texts.LanguageRow, Texts.Name(Texts.Language), SwitchLanguage));
+            body.Add(Row(Texts.Sound, Texts.SoundEffects, () => profile.Sound, on => profile.Sound = on));
+            body.Add(Row(Texts.Vibration, Texts.VibrationWhen, () => profile.Haptics, on => profile.Haptics = on));
+            body.Add(Row(Texts.Statistics, Texts.StatisticsWhat,
                 () => profile.AnalyticsConsent == true, on => profile.AnalyticsConsent = on));
             var links = AppLinks.Current;
-            if (links.HasPrivacyPolicy) body.Add(LinkRow("Politica de confidențialitate", "Ce date folosește jocul și de ce", links.OpenPrivacyPolicy));
-            if (links.HasSupport) body.Add(LinkRow("Contact", links.supportEmail, links.EmailSupport));
-            body.Add(LinkRow("Credite și licențe", "Fonturile și uneltele jocului", () =>
+            if (links.HasPrivacyPolicy) body.Add(LinkRow(Texts.PrivacyPolicy, Texts.PrivacyPolicyWhat, links.OpenPrivacyPolicy));
+            if (links.HasSupport) body.Add(LinkRow(Texts.Contact, links.supportEmail, links.EmailSupport));
+            body.Add(LinkRow(Texts.CreditsRow, Texts.CreditsWhat, () =>
                 credits.style.display = credits.resolvedStyle.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None));
-            credits = ScreenKit.Paragraph(Credits);
+            credits = ScreenKit.Paragraph(Texts.Credits);
             credits.style.fontSize = 13;
             credits.style.display = DisplayStyle.None;
             body.Add(credits);
-            privacy = ScreenKit.Link("Confidențialitate reclame", () => ads.ShowPrivacyChoices(() => { }));
+            privacy = ScreenKit.Link(Texts.AdPrivacy, () => ads.ShowPrivacyChoices(() => { }));
             body.Add(privacy);
-            var version = Text($"Versiunea {Application.version}{(TestBuild.On ? " (test)" : "")}", BodyBoldFont, 12, new Color(1, 1, 1, .7f));
+            var version = Text(Texts.Version(Application.version, TestBuild.On), BodyBoldFont, 12, new Color(1, 1, 1, .7f));
             version.style.marginTop = 8;
             body.Add(version);
             return root;
         }
 
-        private const string Credits =
-            "Cat Conveyor, făcut cu Unity.\n" +
-            "Fonturi: Baloo 2 (The Baloo 2 Project Authors) și Nunito (The Nunito Project Authors), " +
-            "sub SIL Open Font License 1.1.\n" +
-            "Reclame prin AppLovin MAX.";
+        // Two languages: a tap picks the other one, kept in the save over the phone's.
+        private void SwitchLanguage()
+        {
+            Texts.Language = Texts.Language == Language.Romanian ? Language.English : Language.Romanian;
+            profile.Language = Texts.Language;
+            LanguageChanged?.Invoke();
+        }
 
         protected override void Refresh()
         {

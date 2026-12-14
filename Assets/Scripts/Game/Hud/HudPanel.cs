@@ -78,7 +78,7 @@ namespace CatConveyor.Game
             linkButton.style.borderTopWidth = linkButton.style.borderBottomWidth = linkButton.style.borderLeftWidth = linkButton.style.borderRightWidth = 0;
             linkButton.style.marginTop = 12;
             linkButton.style.height = 30;
-            link = Text(Texts.RetryLevel, BodyFont, 15);
+            link = Text("", BodyFont, 15);
             linkButton.Add(link);
             body.Add(linkButton);
             card.Add(body);
@@ -121,6 +121,7 @@ namespace CatConveyor.Game
                 text.text = Texts.BeltStuckWhy;
                 mainText.text = Texts.Continue;
                 mainSmall.text = Texts.ContinueWithAd;
+                link.text = Texts.RetryLevel;
                 mainSmall.style.display = DisplayStyle.Flex;
                 reward.style.display = DisplayStyle.None;
                 bonusText.style.display = DisplayStyle.None;

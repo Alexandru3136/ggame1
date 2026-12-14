@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using CatConveyor.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -17,7 +16,6 @@ namespace CatConveyor.Game
     /// </summary>
     public sealed class StoreScreen : MetaScreen
     {
-        private static readonly NumberFormatInfo Thousands = new NumberFormatInfo { NumberGroupSeparator = "." };
         private readonly Profile profile;
         private readonly IAdService ads;
         private readonly IPurchaseService store;
@@ -44,11 +42,7 @@ namespace CatConveyor.Game
 
         /// <summary>A product's name in the store and on the purchase sheet.</summary>
         public static string Title(Product product) =>
-            product == Product.NoAds ? "Fără reclame"
-            : product == Product.Starter ? $"Pachet de start: {Coins(Store.StarterCoins)} monede, o pisică rară și {Store.StarterBoosters} din fiecare booster"
-            : $"{Coins(Store.Coins(product))} monede";
-
-        public static string Coins(int coins) => coins.ToString("#,0", Thousands);
+            Texts.ProductName(product, product == Product.Starter ? Store.StarterCoins : Store.Coins(product), Store.StarterBoosters);
 
         /// <summary>Call every frame: prices show once the store answers, even with the screen open.</summary>
         public void Tick()
@@ -58,8 +52,8 @@ namespace CatConveyor.Game
 
         protected override VisualElement Build()
         {
-            var root = ScreenKit.Panel("Magazin", Close, out subtitle, out var body);
-            starter = Offer(Pink, Product.Starter, "Pachet de start", $"{Coins(Store.StarterCoins)} monede, o pisică rară și {Store.StarterBoosters} din fiecare booster · o singură dată");
+            var root = ScreenKit.Panel(Texts.StoreTitle, Close, out subtitle, out var body);
+            starter = Offer(Pink, Product.Starter, Texts.StarterPack, $"{Texts.StarterContents(Store.StarterCoins, Store.StarterBoosters)} · {Texts.OneTimeOnly}");
             body.Add(starter);
             free = ScreenKit.BigButton(Green, Free);
             free.style.marginTop = 12;
@@ -71,33 +65,33 @@ namespace CatConveyor.Game
             freeText = Text("", BodyFont, 13);
             free.Add(freeText);
             body.Add(free);
-            unavailable = Text("Magazinul nu răspunde acum. Încearcă mai târziu, cu internet.", BodyFont, 13);
+            unavailable = Text(Texts.StoreDown, BodyFont, 13);
             unavailable.style.whiteSpace = WhiteSpace.Normal;
             unavailable.style.marginTop = 12;
             body.Add(unavailable);
-            body.Add(Heading("Monede"));
-            var tags = new[] { "", "Popular", "Cel mai avantajos" };
+            body.Add(Heading(Texts.CoinsHeading));
+            var tags = new[] { "", Texts.PopularTag, Texts.BestValueTag };
             for (var i = 0; i < Store.CoinPacks.Count; i++)
-                body.Add(Offer(Sky, Store.CoinPacks[i], $"{Coins(Store.Coins(Store.CoinPacks[i]))} monede", tags[i]));
-            body.Add(Heading("Fără reclame"));
-            body.Add(Offer(Purple, Product.NoAds, "Fără reclame", "Scoate reclamele dintre niveluri. Cele cu recompensă rămân."));
+                body.Add(Offer(Sky, Store.CoinPacks[i], Texts.Coins(Store.Coins(Store.CoinPacks[i])), tags[i]));
+            body.Add(Heading(Texts.NoAds));
+            body.Add(Offer(Purple, Product.NoAds, Texts.NoAds, Texts.NoAdsWhat));
             restore = Button(Restore);
             restore.style.backgroundColor = Color.clear;
             restore.style.borderTopWidth = restore.style.borderBottomWidth = restore.style.borderLeftWidth = restore.style.borderRightWidth = 0;
             restore.style.marginTop = 14;
             restore.style.height = 34;
-            restore.Add(Text("Restaurează cumpărăturile", BodyFont, 15));
+            restore.Add(Text(Texts.RestorePurchases, BodyFont, 15));
             body.Add(restore);
             return root;
         }
 
         protected override void Refresh()
         {
-            subtitle.text = $"Ai {Coins(profile.Wallet.Coins)} monede";
+            subtitle.text = Texts.YouHave(profile.Wallet.Coins);
             starter.style.display = Store.StarterOffered(profile.Reached, profile.StarterBought) ? DisplayStyle.Flex : DisplayStyle.None;
             var left = profile.FreeCoinsLeft;
             ScreenKit.Usable(free, left > 0 && ads.RewardedReady);
-            freeText.text = left > 0 ? $"cu reclamă · încă {left} azi" : "revine mâine";
+            freeText.text = left > 0 ? Texts.FreeCoinsLeft(left) : Texts.BackTomorrow;
             if (!store.Ready) store.Reconnect(); // Back online since the launch, or the connection dropped.
             shownReady = store.Ready;
             unavailable.style.display = shownReady ? DisplayStyle.None : DisplayStyle.Flex;
@@ -105,7 +99,7 @@ namespace CatConveyor.Game
             {
                 var owned = purchases.Owned(pair.Key);
                 ScreenKit.Usable(pair.Value.Button, shownReady && !owned);
-                pair.Value.Text.text = owned ? "Activ" : store.Price(pair.Key) ?? "Indisponibil";
+                pair.Value.Text.text = owned ? Texts.Active : store.Price(pair.Key) ?? Texts.Unavailable;
             }
             restore.style.display = store.CanRestore ? DisplayStyle.Flex : DisplayStyle.None;
         }
@@ -122,7 +116,7 @@ namespace CatConveyor.Game
         }
 
         private void Restore() =>
-            store.Restore(done => toast(done ? "Gata: cumpărăturile tale sunt înapoi." : "Nu s-au putut restaura cumpărăturile. Încearcă mai târziu."));
+            store.Restore(done => toast(done ? Texts.PurchasesRestored : Texts.RestoreFailed));
 
         private void Free()
         {
@@ -133,7 +127,7 @@ namespace CatConveyor.Game
                 (profile.FreeCoinsDay, profile.FreeCoinsTaken) = Store.TakeFreeCoins(profile.FreeCoinsDay, profile.FreeCoinsTaken, DateTime.Now);
                 profile.Wallet.Add(Store.FreeCoins);
                 FreeCoins?.Invoke();
-                toast($"Ai primit {Store.FreeCoins} monede.");
+                toast(Texts.GotCoins(Store.FreeCoins));
                 Refresh();
             });
         }
