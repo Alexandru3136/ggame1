@@ -135,6 +135,7 @@ namespace CatConveyor.Game
                 return; // The game pauses under an ad or a meta screen.
             }
             driver.Advance(Mathf.Min(Time.deltaTime, MaxFrame));
+            feedback.Knock(driver.Funnel, profile);
             idle += Time.deltaTime;
             foreach (var e in driver.Session.DrainEvents()) Apply(e);
             tutorials.Step(driver.Session, true); // After the events: the tapped crate has ended its hint.

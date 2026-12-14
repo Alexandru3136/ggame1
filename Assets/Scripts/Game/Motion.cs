@@ -16,6 +16,7 @@ namespace CatConveyor.Game
         private Vector3 slideFrom, slideTo;
         private float slideAt = Idle, popAt = Idle, growAt = Idle, wobbleAt = Idle, growFrom;
         private Quaternion rest;
+        private Vector3 popScale = Vector3.one;
 
         /// <summary>Moves <paramref name="t"/> to <paramref name="to"/> (local) after <paramref name="delay"/> seconds.</summary>
         public static void Slide(Transform t, Vector3 to, float delay = 0)
@@ -32,7 +33,9 @@ namespace CatConveyor.Game
         public static void PopOut(GameObject go, float delay = 0)
         {
             foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false; // It no longer takes taps.
-            Of(go.transform).popAt = -delay;
+            var m = Of(go.transform);
+            m.popScale = go.transform.localScale; // A small ball swells from its own size, not from 1.
+            m.popAt = -delay;
         }
 
         /// <summary>Grows <paramref name="t"/> from <paramref name="from"/> of its size, with a small overshoot.</summary>
@@ -65,7 +68,7 @@ namespace CatConveyor.Game
                 transform.localRotation = rest * Quaternion.AngleAxis(Tween.Wobble(w), Vector3.up); // A twist reads from the top-down camera.
             if (Step(ref popAt, dt, PopTime, out var p))
             {
-                transform.localScale = Vector3.one * Tween.PopOut(p);
+                transform.localScale = popScale * Tween.PopOut(p);
                 if (p >= 1) Destroy(gameObject);
             }
         }

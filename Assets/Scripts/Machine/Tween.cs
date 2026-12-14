@@ -60,6 +60,41 @@ namespace CatConveyor.Machine
         }
 
         /// <summary>
+        /// The height of a hop above the straight line, as a fraction of its peak: a slow rise to the peak at
+        /// <paramref name="apex"/>, then a faster fall, so a late apex lands with a decided drop.
+        /// </summary>
+        public static float Hop(float t, float apex)
+        {
+            t = Clamp(t);
+            var u = t < apex ? (apex - t) / apex : (t - apex) / (1 - apex);
+            return 1 - u * u;
+        }
+
+        /// <summary>The vertical stretch of a falling ball: 1 until <paramref name="from"/>, then up to 1 + amount at the touch.</summary>
+        public static float Stretch(float t, float from, float amount)
+        {
+            t = Clamp(t);
+            return t <= from ? 1 : 1 + amount * (t - from) / (1 - from);
+        }
+
+        /// <summary>
+        /// The vertical scale of a ball after it lands: squashed by <paramref name="depth"/> at the touch,
+        /// past 1 once (a small rebound), settled on 1 at t = 1.
+        /// </summary>
+        public static float Land(float t, float depth)
+        {
+            t = Clamp(t);
+            var u = 1 - t;
+            return 1 - depth * u * u * (float)Math.Cos(t * Math.PI * 1.5);
+        }
+
+        /// <summary>
+        /// The height of a face changing mood, as a blink: down to 1 - <paramref name="depth"/> halfway (where
+        /// the new face is swapped in) and back to 1.
+        /// </summary>
+        public static float Blink(float t, float depth) => 1 - depth * (float)Math.Sin(Clamp(t) * Math.PI);
+
+        /// <summary>
         /// The share of <paramref name="total"/> paid once <paramref name="arrived"/> of
         /// <paramref name="coins"/> flying coins have landed; the last coin pays the rest.
         /// </summary>
