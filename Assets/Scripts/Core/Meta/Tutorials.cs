@@ -3,8 +3,11 @@ using System.Linq;
 
 namespace CatConveyor.Core
 {
-    /// <summary>The one-time lessons; a booster's lesson ends with its first use, which is free.</summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle }
+    /// <summary>
+    /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
+    /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
+    /// </summary>
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store }
 
     /// <summary>A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column.</summary>
     public readonly struct TutorialHint
@@ -84,7 +87,10 @@ namespace CatConveyor.Core
                 case Tutorial.FullBelt: return "full_belt";
                 case Tutorial.AddSlots: return "booster_add_slots";
                 case Tutorial.Magnet: return "booster_magnet";
-                default: return "booster_shuffle";
+                case Tutorial.Shuffle: return "booster_shuffle";
+                case Tutorial.Collection: return "screen_collection";
+                case Tutorial.Capsules: return "screen_capsules";
+                default: return "screen_store";
             }
         }
 
@@ -92,8 +98,7 @@ namespace CatConveyor.Core
         public static HashSet<Tutorial> Parse(IEnumerable<string> keys) =>
             new HashSet<Tutorial>(All.Where(t => keys.Contains(Key(t))));
 
-        public static IReadOnlyList<Tutorial> All { get; } =
-            new[] { Tutorial.FirstTap, Tutorial.HiddenCrate, Tutorial.SleepyCrate, Tutorial.FullBelt, Tutorial.AddSlots, Tutorial.Magnet, Tutorial.Shuffle };
+        public static IReadOnlyList<Tutorial> All { get; } = (Tutorial[])System.Enum.GetValues(typeof(Tutorial));
 
         // Points at a front crate a basket wants, so the first tap already drops cats.
         private static TutorialHint? FirstTap(GameSession session)

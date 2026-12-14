@@ -97,7 +97,7 @@ namespace CatConveyor.Core.Tests
         public void SaveNamesRoundTrip()
         {
             Assert.That(Tutorials.All.Select(Tutorials.Key), Is.EqualTo(new[] { "first_tap", "hidden_crate", "sleepy_crate", "full_belt",
-                "booster_add_slots", "booster_magnet", "booster_shuffle" }));
+                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store" }));
             Assert.That(Tutorials.Parse(Tutorials.All.Select(Tutorials.Key)), Is.EquivalentTo(Tutorials.All));
         }
     }

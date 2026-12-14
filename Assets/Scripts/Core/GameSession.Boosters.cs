@@ -38,6 +38,10 @@ namespace CatConveyor.Core
             }
         }
 
+        /// <summary>Whether <paramref name="booster"/> would act now.</summary>
+        public bool CanUse(Booster booster) =>
+            booster == Booster.AddSlots ? CanAddSlots : booster == Booster.Magnet ? CanMagnet : CanShuffle;
+
         /// <summary>Whether a basket waits for a coat that is nowhere on the belt or in the funnel, and <see cref="Shuffle"/> would swap it.</summary>
         public bool HasIdleBasket
         {
