@@ -18,7 +18,7 @@ namespace CatConveyor.Game
 
         public readonly VisualElement Root = new VisualElement { pickingMode = PickingMode.Ignore };
         private readonly Label text;
-        private readonly VisualElement bar, fill;
+        private readonly VisualElement pill, bar, fill;
         private string last;
         private int lastTicks;
         private float shown = 1, swell;
@@ -27,12 +27,15 @@ namespace CatConveyor.Game
         {
             Place(Root, 0, 0, 0);
             Root.style.alignItems = Align.Center;
+            // The pill holds the label and the bar: a Label with children stops sizing itself to its text.
+            pill = new VisualElement { pickingMode = PickingMode.Ignore };
+            pill.style.backgroundColor = Calm;
+            pill.style.paddingLeft = pill.style.paddingRight = 12;
+            pill.style.paddingTop = pill.style.paddingBottom = 3;
+            Radius(pill, 99);
+            Root.Add(pill);
             text = Text("", BodyFont, 13);
-            text.style.backgroundColor = Calm;
-            text.style.paddingLeft = text.style.paddingRight = 12;
-            text.style.paddingTop = text.style.paddingBottom = 3;
-            Radius(text, 99);
-            Root.Add(text);
+            pill.Add(text);
             // The bar runs along the pill's lower edge, inside it: the gap between the belt's rows has no room under it.
             bar = new VisualElement { pickingMode = PickingMode.Ignore };
             bar.style.position = Position.Absolute;
@@ -46,7 +49,7 @@ namespace CatConveyor.Game
             fill.style.backgroundColor = Left;
             Radius(fill, 99);
             bar.Add(fill);
-            text.Add(bar);
+            pill.Add(bar);
         }
 
         /// <summary>Shows the belt's load and, while it is in danger, the lap left; call every frame.</summary>
@@ -57,7 +60,7 @@ namespace CatConveyor.Game
             var lap = session.Belt.SlotCount;
             var ticks = session.Status == GameStatus.Playing ? session.TicksWithoutDrop : 0;
             var danger = ticks > 0;
-            text.style.backgroundColor = danger ? Danger : Calm;
+            pill.style.backgroundColor = danger ? Danger : Calm;
             text.style.color = !danger && load >= session.Capacity - 2 ? Warm : Color.white;
             bar.style.visibility = danger ? Visibility.Visible : Visibility.Hidden;
             // The bar eases down tick by tick, and starts full at each new danger.
@@ -68,7 +71,7 @@ namespace CatConveyor.Game
             swell = Mathf.Max(0, swell - dt);
             var k = swell / SwellTime;
             var scale = 1 + Swell * k * k;
-            text.style.scale = new Scale(new Vector2(scale, scale));
+            pill.style.scale = new Scale(new Vector2(scale, scale));
         }
 
         /// <summary>Centres the pill on <paramref name="y"/>, the belt's middle on the panel.</summary>
