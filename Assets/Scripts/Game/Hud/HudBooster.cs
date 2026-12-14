@@ -54,7 +54,7 @@ namespace CatConveyor.Game
                 button.SetEnabled(canUse);
                 Root.style.opacity = canUse ? 1 : .45f;
             }
-            var text = free ? "GRATIS" : held > 0 ? $"×{held}" : coins ? cost.ToString() : "AD";
+            var text = free ? Texts.FreeBadge : held > 0 ? $"×{held}" : coins ? cost.ToString() : Texts.AdBadge;
             if (lastBadge == text) return;
             lastBadge = text;
             Pill(badge, free ? Pink : held > 0 ? Sky : coins ? Gold : Orange, 14, 0);

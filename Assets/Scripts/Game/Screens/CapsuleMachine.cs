@@ -126,8 +126,8 @@ namespace CatConveyor.Game
             tag?.RemoveFromHierarchy();
             tag = ScreenKit.RarityTag(result.Breed.Rarity, 13);
             reveal.Insert(1, tag);
-            name.text = BreedText.Name(result.Breed.Id);
-            news.text = result.IsNew ? "Pisică nouă în colecție!" : $"O ai deja: +{result.Coins} monede";
+            name.text = Texts.BreedName(result.Breed.Id);
+            news.text = result.IsNew ? Texts.NewCat : Texts.AlreadyOwned(result.Coins);
             var start = Time.realtimeSinceStartup;
             picture.schedule.Execute(() =>
             {

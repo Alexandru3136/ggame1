@@ -22,7 +22,7 @@ namespace CatConveyor.Game
         public readonly VisualElement Store;
         private readonly VisualElement tierTag;
         private readonly Label levelText, coinsText, pendingText, tierText;
-        private string lastLevel, lastCoins, lastPending;
+        private string lastLevel, lastCoins, lastPending, lastTierText;
         private LevelTier? lastTier;
         private int held, heldTotal; // Won coins still flying to the pill, not counted on it yet.
 
@@ -77,14 +77,14 @@ namespace CatConveyor.Game
 
         public void Refresh(int level, LevelTier tier, int coins, int pending)
         {
-            Set(levelText, ref lastLevel, $"Nivel {level}");
+            Set(levelText, ref lastLevel, Texts.Level(level));
             Set(coinsText, ref lastCoins, (coins - held).ToString());
-            Set(pendingText, ref lastPending, pending > 0 ? $"+{pending} la final" : "");
+            Set(pendingText, ref lastPending, pending > 0 ? Texts.PendingCoins(pending) : "");
+            Set(tierText, ref lastTierText, Texts.Tier(tier)); // Each frame, for a language changed in Settings.
             if (lastTier == tier) return;
             lastTier = tier;
             var tagged = tier == LevelTier.Hard || tier == LevelTier.SuperHard; // Normal and Relief levels have no tag.
             tierTag.style.display = tagged ? DisplayStyle.Flex : DisplayStyle.None;
-            tierText.text = tier == LevelTier.SuperHard ? "Super greu" : "Greu";
             Pill(tierTag, tier == LevelTier.SuperHard ? Violet : Red, 9, 3);
         }
 

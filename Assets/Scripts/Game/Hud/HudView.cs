@@ -123,13 +123,13 @@ namespace CatConveyor.Game
                 new HudBooster(Booster.Magnet, HudIcon.Magnet, b => actions.Buy(b.Booster)),
                 new HudBooster(Booster.Shuffle, HudIcon.Shuffle, b => actions.Buy(b.Booster))
             };
-            row.Add(collection = NavButton("Colecție", HudIcon.Paw, Purple, () => Open(Tutorial.Collection, OpenCollection)));
+            row.Add(collection = NavButton(Texts.CollectionButton, HudIcon.Paw, Purple, () => Open(Tutorial.Collection, OpenCollection)));
             foreach (var b in boosters)
             {
                 b.Root.style.marginLeft = b.Root.style.marginRight = 2;
                 row.Add(b.Root);
             }
-            row.Add(capsules = NavButton("Capsule", HudIcon.Capsule, Pink, () => Open(Tutorial.Capsules, OpenCapsules)));
+            row.Add(capsules = NavButton(Texts.CapsulesButton, HudIcon.Capsule, Pink, () => Open(Tutorial.Capsules, OpenCapsules)));
             return row;
         }
 
@@ -176,6 +176,13 @@ namespace CatConveyor.Game
             // The card lays out on the next frames; the coins leave once it stands.
             root.schedule.Execute(() => floats.Fly(panel.RewardCoin.worldBound.center, top.CoinIcon.worldBound.center, Flying,
                 landed => top.Landed(Tween.Paid(coins, Flying, landed)))).ExecuteLater(400);
+        }
+
+        /// <summary>Puts the words built once into the current language; the rest follow on their next refresh.</summary>
+        public void Relabel()
+        {
+            collection.Q<Label>().text = Texts.CollectionButton;
+            capsules.Q<Label>().text = Texts.CapsulesButton;
         }
 
         private void Update() => floats?.Step(Time.deltaTime);

@@ -22,6 +22,17 @@ namespace CatConveyor.Game
             Refresh();
         }
 
+        /// <summary>Builds the screen again, in place if it is shown: after the language changed.</summary>
+        public void Rebuild()
+        {
+            if (root == null) return;
+            var old = root;
+            root = Build();
+            if (old.parent != null) old.parent.Insert(old.parent.IndexOf(old), root);
+            old.RemoveFromHierarchy();
+            if (IsOpen) Refresh();
+        }
+
         /// <summary>The Android back button: closes the screen, unless the screen answers it otherwise.</summary>
         public virtual void Back() => Close();
 

@@ -1,4 +1,5 @@
 using System;
+using CatConveyor.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static CatConveyor.Game.HudStyle;
@@ -58,11 +59,25 @@ namespace CatConveyor.Game
             Radius(toast, 12);
             toast.style.display = DisplayStyle.None;
             root.Add(toast);
-            banner = Text("Banner (simulat)", BodyFont, 13, Hex(0x5a6180));
+            banner = Text(Texts.SimulatedBanner, BodyFont, 13, Hex(0x5a6180));
             Place(banner, 0, null, 0, 0);
             banner.style.backgroundColor = Hex(0xe4e7f2);
             banner.style.display = DisplayStyle.None;
             root.Add(banner);
+            Cards();
+        }
+
+        /// <summary>Puts the words built once into the current language: the banner and the simulated store and ad.</summary>
+        public void Relabel()
+        {
+            banner.text = Texts.SimulatedBanner;
+            purchase.Root.RemoveFromHierarchy();
+            ad.Root.RemoveFromHierarchy();
+            Cards();
+        }
+
+        private void Cards()
+        {
             purchase = new PurchaseCard();
             root.Add(purchase.Root);
             ad = new AdCard();

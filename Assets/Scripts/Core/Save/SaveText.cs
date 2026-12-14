@@ -10,9 +10,9 @@ namespace CatConveyor.Core
             {
                 case SaveSource.Backup:
                 case SaveSource.Unfinished:
-                    return "Salvarea era stricată, așa că am refăcut-o din copia de rezervă.";
+                    return Texts.SaveFromBackup;
                 case SaveSource.Lost:
-                    return "Salvarea nu s-a putut citi, așa că jocul începe de la capăt. Am păstrat-o deoparte; scrie-ne din Setări.";
+                    return Texts.SaveLost;
                 default:
                     return null;
             }

@@ -28,7 +28,7 @@ namespace CatConveyor.Game
                 case GameEventType.CrateWoke:
                     board.Rebuild(session);
                     var woke = BoardView.CrateTop(session, e.Column, session.CrateColumn(e.Column).Count - 1);
-                    hud.FloatAt("Miau?", woke + Vector3.up * .5f, view);
+                    hud.FloatAt(Texts.Meow, woke + Vector3.up * .5f, view);
                     break;
                 case GameEventType.CatDropped:
                     balls.Drop(e.Cat, e.Column);
@@ -65,7 +65,7 @@ namespace CatConveyor.Game
             profile.WinStreak++;
             if (!(WinStreak.Reward(profile.WinStreak, streakRng) is Booster gift)) return null;
             profile.Boosters.Add(gift);
-            return $"{profile.WinStreak} victorii la rând · booster cadou: {BreedText.Booster(gift)}";
+            return Texts.WinStreakGift(profile.WinStreak, gift);
         }
 
         // Over a cleared basket, as it pops: the coins it earned, and the combo above them.
@@ -74,7 +74,7 @@ namespace CatConveyor.Game
             var basket = BasketPoint(e.Column, 0);
             hud.CoinsAt(Economy.Reward(e, level.Tier), World(basket, TextHeight), view, BasketView.ClearPop);
             if (e.Combo > 1)
-                hud.FloatAt($"Combo x{e.Combo}!", World(new P2(basket.X, basket.Z - .8f), TextHeight), view, true, BasketView.ClearPop);
+                hud.FloatAt(Texts.Combo(e.Combo), World(new P2(basket.X, basket.Z - .8f), TextHeight), view, true, BasketView.ClearPop);
         }
     }
 }

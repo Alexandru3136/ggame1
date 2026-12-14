@@ -119,7 +119,7 @@ namespace CatConveyor.Game
         /// <summary>A small rounded rarity tag, white uppercase text on the rarity's color.</summary>
         public static Label RarityTag(Rarity rarity, float size)
         {
-            var tag = Text(BreedText.Rarity(rarity).ToUpperInvariant(), BodyFont, size);
+            var tag = Text(Texts.RarityName(rarity).ToUpperInvariant(), BodyFont, size);
             tag.style.backgroundColor = RarityColor(rarity);
             tag.style.paddingLeft = tag.style.paddingRight = size * .6f;
             tag.style.paddingTop = tag.style.paddingBottom = 1;
