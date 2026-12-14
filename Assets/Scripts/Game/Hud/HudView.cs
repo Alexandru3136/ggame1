@@ -135,12 +135,12 @@ namespace CatConveyor.Game
             return row;
         }
 
-        // The first time a booster not used yet would help, its lesson points at it, for the rest of the
-        // level while it can act, until it is used.
+        // When a booster not used yet would help, its lesson points at it, and stays while it can act, until
+        // it is used or another booster is due (a nearly full belt wants Add Slots over the magnet).
         private void ShowTip(GameSession session, ICollection<Tutorial> lessons)
         {
             if (session != tipLevel) (tipLevel, tipFor) = (session, null);
-            tipFor = tipFor ?? Tutorials.BoosterDue(session, lessons);
+            tipFor = Tutorials.BoosterDue(session, lessons) ?? tipFor;
             var on = tipFor is Booster b && actions.IsFree(b) && actions.CanUse(b);
             tip.Show(on ? boosters.First(x => x.Booster == tipFor).Root : null, tipFor ?? default, Time.deltaTime);
         }
