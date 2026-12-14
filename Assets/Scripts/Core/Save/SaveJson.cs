@@ -36,6 +36,7 @@ namespace CatConveyor.Core
                 Pair("boosters", BoosterInventory.All
                     .Select(b => Pair(Economy.Name(b), save.Boosters.TryGetValue(b, out var n) ? n : 0)).ToList()),
                 Pair("win_streak", save.WinStreak),
+                Pair("language", save.Language is Language language ? Texts.Key(language) : null),
             });
         }
 
@@ -66,6 +67,7 @@ namespace CatConveyor.Core
                 foreach (var booster in BoosterInventory.All)
                     if (Int(boosters, Economy.Name(booster)) is int count) save.Boosters[booster] = Math.Max(0, count);
             if (Int(root, "win_streak") is int streak) save.WinStreak = Math.Max(0, streak);
+            if (root.TryGetValue("language", out var language) && language is string key) save.Language = Texts.Parse(key);
             return save;
         }
 

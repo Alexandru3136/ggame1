@@ -24,9 +24,9 @@ namespace CatConveyor.Core
             switch (outcome)
             {
                 case PurchaseOutcome.Paid: return null;
-                case PurchaseOutcome.Cancelled: return "Cumpărarea a fost anulată. Nu ți s-a luat nimic.";
-                case PurchaseOutcome.Pending: return "Plata așteaptă o aprobare. Primești produsul când se confirmă.";
-                case PurchaseOutcome.Failed: return "Cumpărarea n-a mers și nu ți s-a luat nimic. Încearcă din nou mai târziu.";
+                case PurchaseOutcome.Cancelled: return Texts.PurchaseCancelled;
+                case PurchaseOutcome.Pending: return Texts.PurchasePending;
+                case PurchaseOutcome.Failed: return Texts.PurchaseFailed;
                 default: throw new ArgumentOutOfRangeException(nameof(outcome));
             }
         }
