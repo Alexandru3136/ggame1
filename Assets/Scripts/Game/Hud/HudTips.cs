@@ -40,6 +40,8 @@ namespace CatConveyor.Game
                 tip.Show(boosters.First(x => x.Booster == b).Root, Lesson(b), below, dt);
                 return;
             }
+            // A screen's arrow holds for the level, until that screen is opened and the next one may come.
+            if (screen is Tutorial opened && lessons.Contains(opened)) (screen, shown) = (null, false);
             screen = screen ?? MetaTips.Due(session, number, player.Wallet, player.Collection, player.Boosters, lessons);
             var on = screen is Tutorial s && !lessons.Contains(s) && session.Status == GameStatus.Playing;
             shown |= on;
