@@ -51,6 +51,14 @@ namespace CatConveyor.Game
             }
         }
 
+        // A crate that does not open (asleep, or the funnel has no room for its cats) twists and says no.
+        private void TapCrate(int column)
+        {
+            var result = driver.Tap(column);
+            feedback.Tapped(result, profile);
+            if (result == TapResult.Sleeping || result == TapResult.FunnelFull) board.Wobble(driver.Session, column);
+        }
+
         // Counts the win; every third in a row puts a booster in the inventory. Returns the won card's line for it.
         private string StreakGift()
         {

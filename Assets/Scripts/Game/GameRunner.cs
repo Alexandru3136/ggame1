@@ -72,6 +72,7 @@ namespace CatConveyor.Game
             hud.BoosterUsed += booster =>
             {
                 if (booster == "continue") continues++;
+                feedback.Buzz(Haptic.Medium, profile);
                 analytics.Log(Analytics.BoosterUsed(level.Number, booster));
                 Persist();
             };
@@ -81,7 +82,7 @@ namespace CatConveyor.Game
             settingsScreen = new SettingsScreen(profile, ads);
             var store = Billing.Create(simulatedStore);
             var purchases = new Purchases(profile, store);
-            purchases.Delivered += result => { analytics.Log(Analytics.Purchased(result)); Persist(); screens.Toast(Purchases.Received(result)); };
+            purchases.Delivered += result => { analytics.Log(Analytics.Purchased(result)); Persist(); screens.Toast(Purchases.Received(result)); feedback.Buzz(Haptic.Success, profile); };
             storeScreen = new StoreScreen(profile, ads, store, purchases, screens.Toast);
             storeScreen.FreeCoins += Persist;
             hud.OpenStore += () => Open(storeScreen);
@@ -94,6 +95,7 @@ namespace CatConveyor.Game
             capsuleScreen.Opened += result =>
             {
                 analytics.Log(Analytics.CapsuleOpened(result));
+                feedback.Buzz(Haptic.Success, profile);
                 Persist();
             };
             tutorials = new TutorialFlow(profile, view, screens);
@@ -138,6 +140,7 @@ namespace CatConveyor.Game
             feedback.Knock(driver.Funnel, profile);
             idle += Time.deltaTime;
             foreach (var e in driver.Session.DrainEvents()) Apply(e);
+            feedback.Danger(driver.Session, profile);
             tutorials.Step(driver.Session, true); // After the events: the tapped crate has ended its hint.
             machine.Follow(driver);
             balls.Follow(driver, idle);
@@ -151,12 +154,7 @@ namespace CatConveyor.Game
             if (e.type == EventType.MouseDown) idle = 0;
             if (e.type != EventType.MouseDown || hud.Blocks(e.mousePosition)) return; // HUD taps are not crate taps.
             var ray = view.ScreenPointToRay(new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y));
-            if (Physics.Raycast(ray, out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate))
-            {
-                var result = driver.Tap(crate.Column);
-                // A crate that does not open twists: asleep, or the funnel has no room for its cats.
-                if (result == TapResult.Sleeping || result == TapResult.FunnelFull) board.Wobble(driver.Session, crate.Column);
-            }
+            if (Physics.Raycast(ray, out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate)) TapCrate(crate.Column);
         }
 
         private void Load(int number)
