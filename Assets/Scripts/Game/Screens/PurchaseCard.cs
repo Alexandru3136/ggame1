@@ -1,3 +1,4 @@
+using CatConveyor.Core;
 using UnityEngine.UIElements;
 using static CatConveyor.Game.HudStyle;
 
@@ -15,15 +16,15 @@ namespace CatConveyor.Game
 
         public PurchaseCard()
         {
-            Root = ScreenKit.Card("Cumpărare simulată", out var body);
+            Root = ScreenKit.Card(Texts.SimulatedPurchase, out var body);
             what = ScreenKit.Paragraph("");
             body.Add(what);
-            body.Add(ScreenKit.Paragraph("Nu se plătește nimic: plățile reale vin cu Google Play și App Store."));
+            body.Add(ScreenKit.Paragraph(Texts.SimulatedPurchaseText));
             var pay = ScreenKit.BigButton(Green, () => store?.Answer(true));
             payText = Text("", DisplayFont, 21);
             pay.Add(payText);
             body.Add(pay);
-            var cancel = ScreenKit.Link("Anulează", () => store?.Answer(false));
+            var cancel = ScreenKit.Link(Texts.Cancel, () => store?.Answer(false));
             cancel.style.marginTop = 8;
             body.Add(cancel);
             Root.style.display = DisplayStyle.None;
@@ -38,7 +39,7 @@ namespace CatConveyor.Game
             var title = StoreScreen.Title(service.Pending);
             if (what.text == title) return;
             what.text = title;
-            payText.text = "Plătește " + service.Price(service.Pending);
+            payText.text = Texts.Pay(service.Price(service.Pending));
         }
     }
 }

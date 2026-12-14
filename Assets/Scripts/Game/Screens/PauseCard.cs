@@ -1,3 +1,4 @@
+using CatConveyor.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static CatConveyor.Game.HudStyle;
@@ -9,12 +10,12 @@ namespace CatConveyor.Game
     {
         protected override VisualElement Build()
         {
-            var root = ScreenKit.Card("Pauză", out var body);
-            body.Add(ScreenKit.Paragraph("Nivelul te așteaptă exact unde l-ai lăsat."));
+            var root = ScreenKit.Card(Texts.Paused, out var body);
+            body.Add(ScreenKit.Paragraph(Texts.PausedText));
             var resume = ScreenKit.BigButton(Green, Back);
-            resume.Add(Text("Continuă", DisplayFont, 20));
+            resume.Add(Text(Texts.Continue, DisplayFont, 20));
             body.Add(resume);
-            var leave = ScreenKit.Link("Ieși din joc", Application.Quit);
+            var leave = ScreenKit.Link(Texts.QuitGame, Application.Quit);
             leave.style.marginTop = 10;
             body.Add(leave);
             return root;

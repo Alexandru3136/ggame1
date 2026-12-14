@@ -81,7 +81,7 @@ namespace CatConveyor.Game
                 host.Hint(null, default, camera);
                 return;
             }
-            var text = hint.Value.Tutorial == Tutorial.FirstTap ? "Atinge cutia" : "";
+            var text = hint.Value.Tutorial == Tutorial.FirstTap ? Texts.TapTheCrate : "";
             host.Hint(text, BoardView.CrateTop(session, hint.Value.Column, hint.Value.Index), camera);
         }
 

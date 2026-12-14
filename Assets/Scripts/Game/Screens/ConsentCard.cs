@@ -1,4 +1,5 @@
 using System;
+using CatConveyor.Core;
 using UnityEngine.UIElements;
 using static CatConveyor.Game.HudStyle;
 
@@ -16,17 +17,16 @@ namespace CatConveyor.Game
 
         protected override VisualElement Build()
         {
-            var root = ScreenKit.Card("Statistici de joc", out var body);
-            body.Add(ScreenKit.Paragraph("Ne ajuți să facem jocul mai bun? Trimitem date despre cum joci (niveluri, boostere), " +
-                "fără nume sau date de contact. Poți schimba oricând din Setări."));
+            var root = ScreenKit.Card(Texts.Statistics, out var body);
+            body.Add(ScreenKit.Paragraph(Texts.ConsentText));
             var yes = ScreenKit.BigButton(Green, () => Answer(true));
-            yes.Add(Text("Da, sunt de acord", DisplayFont, 20));
+            yes.Add(Text(Texts.ConsentYes, DisplayFont, 20));
             body.Add(yes);
-            var no = ScreenKit.Link("Nu, mulțumesc", () => Answer(false));
+            var no = ScreenKit.Link(Texts.ConsentNo, () => Answer(false));
             no.style.marginTop = 10;
             body.Add(no);
             var links = AppLinks.Current;
-            if (links.HasPrivacyPolicy) body.Add(ScreenKit.Link("Politica de confidențialitate", links.OpenPrivacyPolicy));
+            if (links.HasPrivacyPolicy) body.Add(ScreenKit.Link(Texts.PrivacyPolicy, links.OpenPrivacyPolicy));
             return root;
         }
 

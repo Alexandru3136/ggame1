@@ -123,13 +123,13 @@ namespace CatConveyor.Game
                 new HudBooster(Booster.Magnet, HudIcon.Magnet, b => actions.Buy(b.Booster)),
                 new HudBooster(Booster.Shuffle, HudIcon.Shuffle, b => actions.Buy(b.Booster))
             };
-            row.Add(collection = NavButton("Colecție", HudIcon.Paw, Purple, () => Open(Tutorial.Collection, OpenCollection)));
+            row.Add(collection = NavButton(Texts.CollectionButton, HudIcon.Paw, Purple, () => Open(Tutorial.Collection, OpenCollection)));
             foreach (var b in boosters)
             {
                 b.Root.style.marginLeft = b.Root.style.marginRight = 2;
                 row.Add(b.Root);
             }
-            row.Add(capsules = NavButton("Capsule", HudIcon.Capsule, Pink, () => Open(Tutorial.Capsules, OpenCapsules)));
+            row.Add(capsules = NavButton(Texts.CapsulesButton, HudIcon.Capsule, Pink, () => Open(Tutorial.Capsules, OpenCapsules)));
             return row;
         }
 

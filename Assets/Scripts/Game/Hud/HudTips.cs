@@ -37,7 +37,7 @@ namespace CatConveyor.Game
             booster = Tutorials.BoosterDue(session, lessons) ?? booster;
             if (booster is Booster b && actions.IsFree(b) && actions.CanUse(b))
             {
-                tip.Show(boosters.First(x => x.Booster == b).Root, Lesson(b), below, dt);
+                tip.Show(boosters.First(x => x.Booster == b).Root, Texts.BoosterTip(b), below, dt);
                 return;
             }
             // A screen's arrow holds for the level, until that screen is opened and the next one may come.
@@ -45,7 +45,7 @@ namespace CatConveyor.Game
             screen = screen ?? MetaTips.Due(session, number, player.Wallet, player.Collection, player.Boosters, lessons);
             var on = screen is Tutorial s && !lessons.Contains(s) && session.Status == GameStatus.Playing;
             shown |= on;
-            tip.Show(on ? button(screen.Value) : null, on ? Lesson(screen.Value) : null, below, dt);
+            tip.Show(on ? button(screen.Value) : null, on ? Texts.ScreenTip(screen.Value) : null, below, dt);
         }
 
         /// <summary>The player opened a meta screen: its arrow is not needed any more.</summary>
@@ -58,26 +58,6 @@ namespace CatConveyor.Game
         {
             if (!profile.SeenTutorials.Add(lesson)) return;
             profile.Save();
-        }
-
-        private static string Lesson(Booster booster)
-        {
-            switch (booster)
-            {
-                case Booster.AddSlots: return "Banda e aproape plină: adaugă locuri pe ea. Prima dată e gratis!";
-                case Booster.Magnet: return "Magnetul trage în coșuri pisicile de pe bandă. Prima dată e gratis!";
-                default: return "Amestecă coșurile și aduce în față culorile de pe bandă. Prima dată e gratis!";
-            }
-        }
-
-        private static string Lesson(Tutorial screenTip)
-        {
-            switch (screenTip)
-            {
-                case Tutorial.Collection: return "Ai o pisică nouă! O găsești în Colecție.";
-                case Tutorial.Capsules: return "Ai destule monede pentru o capsulă cu o pisică la întâmplare!";
-                default: return "Îți lipsesc monede? Găsești mai multe în Magazin.";
-            }
         }
     }
 }

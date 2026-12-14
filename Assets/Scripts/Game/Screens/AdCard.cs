@@ -1,3 +1,4 @@
+using CatConveyor.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static CatConveyor.Game.HudStyle;
@@ -23,7 +24,7 @@ namespace CatConveyor.Game
             Root.style.backgroundColor = Hex(0x0b0930); // Opaque, like a real full-screen ad.
             Root.style.justifyContent = Justify.Center;
             Root.style.paddingLeft = Root.style.paddingRight = 30;
-            var title = Text("Reclamă simulată", DisplayFont, 28);
+            var title = Text(Texts.SimulatedAd, DisplayFont, 28);
             kind = Text("", BodyFont, 14, new Color(1, 1, 1, .7f));
             countdown = Text("", DisplayFont, 64, Gold[0]);
             countdown.style.marginTop = countdown.style.marginBottom = 18;
@@ -43,12 +44,12 @@ namespace CatConveyor.Game
             ads = service;
             Root.style.display = service.Showing ? DisplayStyle.Flex : DisplayStyle.None;
             if (!service.Showing) return;
-            kind.text = service.Rewarded ? "cu recompensă" : "între niveluri";
+            kind.text = service.Rewarded ? Texts.RewardedAd : Texts.InterstitialAd;
             var running = service.SecondsLeft > 0;
-            var count = running ? Mathf.CeilToInt(service.SecondsLeft).ToString() : "Gata!";
+            var count = running ? Mathf.CeilToInt(service.SecondsLeft).ToString() : Texts.AdDone;
             if (count != lastCount) countdown.text = lastCount = count;
             close.style.display = running && !service.Rewarded ? DisplayStyle.None : DisplayStyle.Flex;
-            closeText.text = running ? "Închide (fără recompensă)" : service.Rewarded ? "Închide și primește recompensa" : "Închide";
+            closeText.text = running ? Texts.CloseNoReward : service.Rewarded ? Texts.CloseWithReward : Texts.Close;
         }
     }
 }

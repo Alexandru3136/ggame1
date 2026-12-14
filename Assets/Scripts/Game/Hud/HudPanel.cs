@@ -78,7 +78,7 @@ namespace CatConveyor.Game
             linkButton.style.borderTopWidth = linkButton.style.borderBottomWidth = linkButton.style.borderLeftWidth = linkButton.style.borderRightWidth = 0;
             linkButton.style.marginTop = 12;
             linkButton.style.height = 30;
-            link = Text("Reîncearcă nivelul", BodyFont, 15);
+            link = Text(Texts.RetryLevel, BodyFont, 15);
             linkButton.Add(link);
             body.Add(linkButton);
             card.Add(body);
@@ -91,7 +91,7 @@ namespace CatConveyor.Game
         /// <summary>Sets the coins shown on the won card, and the line under them (none if null).</summary>
         public void Reward(int coins, string bonus)
         {
-            rewardText.text = $"+{coins}";
+            rewardText.text = $"+{Texts.Number(coins)}";
             bonusText.text = bonus ?? "";
             bonusText.style.display = bonus == null ? DisplayStyle.None : DisplayStyle.Flex;
         }
@@ -105,9 +105,9 @@ namespace CatConveyor.Game
             Root.style.display = status == GameStatus.Playing ? DisplayStyle.None : DisplayStyle.Flex;
             if (status == GameStatus.Won)
             {
-                title.text = $"Nivel {level} complet!";
-                text.text = "Bravo! Toate coșurile sunt pline.";
-                mainText.text = $"Nivelul {level + 1}";
+                title.text = Texts.LevelComplete(level);
+                text.text = Texts.AllBasketsFull;
+                mainText.text = Texts.NextLevel(level + 1);
                 mainSmall.style.display = DisplayStyle.None;
                 reward.style.display = DisplayStyle.Flex;
                 link.parent.style.display = DisplayStyle.None;
@@ -117,10 +117,10 @@ namespace CatConveyor.Game
             }
             else if (status == GameStatus.Lost)
             {
-                title.text = "Banda s-a blocat";
-                text.text = "Bilele s-au blocat și niciuna nu mai are coș liber.";
-                mainText.text = "Continuă";
-                mainSmall.text = "+4 locuri · reclamă";
+                title.text = Texts.BeltStuck;
+                text.text = Texts.BeltStuckWhy;
+                mainText.text = Texts.Continue;
+                mainSmall.text = Texts.ContinueWithAd;
                 mainSmall.style.display = DisplayStyle.Flex;
                 reward.style.display = DisplayStyle.None;
                 bonusText.style.display = DisplayStyle.None;

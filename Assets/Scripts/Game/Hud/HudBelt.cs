@@ -56,7 +56,7 @@ namespace CatConveyor.Game
         public void Refresh(GameSession session, float dt)
         {
             var load = session.Belt.Count;
-            HudTopBar.Set(text, ref last, $"PE BANDĂ  {load} / {session.Capacity}");
+            HudTopBar.Set(text, ref last, Texts.OnBelt(load, session.Capacity));
             var lap = session.Belt.SlotCount;
             var ticks = session.Status == GameStatus.Playing ? session.TicksWithoutDrop : 0;
             var danger = ticks > 0;
