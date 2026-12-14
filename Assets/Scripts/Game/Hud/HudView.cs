@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using CatConveyor.Core;
 using CatConveyor.Machine;
 using UnityEngine;
@@ -27,9 +25,8 @@ namespace CatConveyor.Game
         private HudPanel panel;
         private HudFloats floats;
         private GameStatus lastStatus;
-        private readonly HudTip tip = new HudTip();
-        private GameSession tipLevel;
-        private Booster? tipFor;
+        private readonly HudTips tips = new HudTips();
+        private VisualElement collection, capsules;
 
         public event Action Next, Retry, OpenCollection, OpenCapsules, OpenSettings, OpenStore;
 
@@ -63,14 +60,14 @@ namespace CatConveyor.Game
             root.Clear();
             root.pickingMode = PickingMode.Ignore;
             if (DisplayFont != null) root.style.unityFontDefinition = new StyleFontDefinition(DisplayFont);
-            top = new HudTopBar(14 + UiPanel.SafeTop(), () => OpenSettings?.Invoke(), () => OpenStore?.Invoke());
+            top = new HudTopBar(14 + UiPanel.SafeTop(), () => OpenSettings?.Invoke(), () => Open(Tutorial.Store, OpenStore));
             // The bars stay over the machine on a tablet; the top bar has its own column, to come over the card.
             bars = UiPanel.Column(root);
             bars.Add(top.Root);
             UiPanel.Column(root).Add(BoosterRow(112 + UiPanel.SafeTop()));
             root.Add(belt.Root);
-            root.Add(tip.Root);
-            panel =new HudPanel(() => Next?.Invoke(), actions.KeepGoing, () => Retry?.Invoke());
+            root.Add(tips.Root);
+            panel = new HudPanel(() => Next?.Invoke(), actions.KeepGoing, () => Retry?.Invoke());
             root.Add(panel.Root);
             floats = new HudFloats();
             root.Add(floats.Layer);
@@ -87,10 +84,10 @@ namespace CatConveyor.Game
             return picked != null && picked != root && root.Contains(picked);
         }
 
-        public void Refresh(GameSession session, int level, LevelTier tier, Wallet wallet, BoosterInventory held, int pending, IAdService ads,
-            ICollection<Tutorial> lessons, Camera view)
+        public void Refresh(GameSession session, int level, LevelTier tier, Profile profile, int pending, IAdService ads, Camera view)
         {
-            actions.Bind(session, wallet, held, ads, lessons);
+            var (wallet, held) = (profile.Wallet, profile.Boosters);
+            actions.Bind(session, wallet, held, ads, profile.SeenTutorials);
             top.Refresh(level, tier, wallet.Coins, pending);
             belt.Refresh(session, Time.deltaTime);
             PlaceBeltPill(view);
@@ -103,7 +100,8 @@ namespace CatConveyor.Game
                 var free = actions.IsFree(b.Booster);
                 b.Show(playing && actions.CanUse(b.Booster) && (free || count > 0 || withCoins || ads.RewardedReady), free, count, withCoins, cost);
             }
-            ShowTip(session, lessons);
+            tips.Step(session, level, profile, actions, boosters,
+                screen => screen == Tutorial.Collection ? collection : screen == Tutorial.Capsules ? capsules : top.Store, Time.deltaTime);
             panel.Show(session.Status, level, actions.CanContinue);
             if (session.Status == lastStatus) return;
             lastStatus = session.Status;
@@ -125,24 +123,21 @@ namespace CatConveyor.Game
                 new HudBooster(Booster.Magnet, HudIcon.Magnet, b => actions.Buy(b.Booster)),
                 new HudBooster(Booster.Shuffle, HudIcon.Shuffle, b => actions.Buy(b.Booster))
             };
-            row.Add(NavButton("Colecție", HudIcon.Paw, Purple, () => OpenCollection?.Invoke()));
+            row.Add(collection = NavButton("Colecție", HudIcon.Paw, Purple, () => Open(Tutorial.Collection, OpenCollection)));
             foreach (var b in boosters)
             {
                 b.Root.style.marginLeft = b.Root.style.marginRight = 2;
                 row.Add(b.Root);
             }
-            row.Add(NavButton("Capsule", HudIcon.Capsule, Pink, () => OpenCapsules?.Invoke()));
+            row.Add(capsules = NavButton("Capsule", HudIcon.Capsule, Pink, () => Open(Tutorial.Capsules, OpenCapsules)));
             return row;
         }
 
-        // When a booster not used yet would help, its lesson points at it, and stays while it can act, until
-        // it is used or another booster is due (a nearly full belt wants Add Slots over the magnet).
-        private void ShowTip(GameSession session, ICollection<Tutorial> lessons)
+        // Opening a meta screen ends its arrow.
+        private void Open(Tutorial screen, Action open)
         {
-            if (session != tipLevel) (tipLevel, tipFor) = (session, null);
-            tipFor = Tutorials.BoosterDue(session, lessons) ?? tipFor;
-            var on = tipFor is Booster b && actions.IsFree(b) && actions.CanUse(b);
-            tip.Show(on ? boosters.First(x => x.Booster == tipFor).Root : null, tipFor ?? default, Time.deltaTime);
+            tips.Opened(screen);
+            open?.Invoke();
         }
 
         private static VisualElement NavButton(string label, HudIcon icon, Color[] colors, Action clicked)

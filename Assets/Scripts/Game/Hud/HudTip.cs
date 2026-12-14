@@ -1,4 +1,3 @@
-using CatConveyor.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static CatConveyor.Game.HudStyle;
@@ -6,7 +5,7 @@ using static CatConveyor.Game.HudStyle;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// A booster's lesson: an arrow under its button, bobbing up at it, and one line on what it does,
+    /// A lesson on a HUD button (<see cref="HudTips"/>): an arrow under it, bobbing up at it, and one line,
     /// centred under the booster row. Taps go through it to the board.
     /// </summary>
     internal sealed class HudTip
@@ -37,8 +36,11 @@ namespace CatConveyor.Game
             Root.style.display = DisplayStyle.None;
         }
 
-        /// <summary>Points at <paramref name="button"/> with the lesson of <paramref name="booster"/>, or hides when the button is null.</summary>
-        public void Show(VisualElement button, Booster booster, float dt)
+        /// <summary>
+        /// Points at <paramref name="button"/> with <paramref name="text"/> under the arrow, and not above
+        /// <paramref name="below"/> (the booster row's bottom), or hides when the button is null.
+        /// </summary>
+        public void Show(VisualElement button, string text, float below, float dt)
         {
             var at = button?.worldBound ?? default;
             var shown = button != null && !float.IsNaN(at.yMax) && at.width > 0;
@@ -52,18 +54,8 @@ namespace CatConveyor.Game
             var bob = Bob * (.5f + .5f * Mathf.Sin(time * BobSpeed));
             arrow.style.left = at.center.x - 20;
             arrow.style.top = at.yMax + 6 + bob;
-            line.style.top = at.yMax + 52;
-            line.text = Lesson(booster);
-        }
-
-        private static string Lesson(Booster booster)
-        {
-            switch (booster)
-            {
-                case Booster.AddSlots: return "Banda e aproape plină: adaugă locuri pe ea. Prima dată e gratis!";
-                case Booster.Magnet: return "Magnetul trage în coșuri pisicile de pe bandă. Prima dată e gratis!";
-                default: return "Amestecă coșurile și aduce în față culorile de pe bandă. Prima dată e gratis!";
-            }
+            line.style.top = Mathf.Max(at.yMax, below) + 52;
+            line.text = text;
         }
     }
 }

@@ -33,8 +33,7 @@ namespace CatConveyor.Game
         /// <summary>A booster's first use is free; any use ends its lesson.</summary>
         public bool IsFree(Booster booster) => !learned.Contains(Tutorials.Of(booster));
 
-        public bool CanUse(Booster booster) =>
-            booster == Booster.AddSlots ? session.CanAddSlots : booster == Booster.Magnet ? session.CanMagnet : session.CanShuffle;
+        public bool CanUse(Booster booster) => session.CanUse(booster);
 
         public bool CanContinue => ads.RewardedReady && session.Capacity < session.Belt.SlotCount;
 
