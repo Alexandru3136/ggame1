@@ -7,14 +7,14 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// "PE BANDĂ x / y" over the middle of the belt. While the belt is full with no drop it turns red, a bar
-    /// under it shows how much of the lap is left before the level is lost, and it swells on each heartbeat
+    /// along its lower edge shows how much of the lap is left before the level is lost, and it swells on each heartbeat
     /// (<see cref="FeedbackRules.Heartbeat"/>), in step with the vibration.
     /// </summary>
     public sealed class HudBelt
     {
-        private const float BarWidth = 96, Swell = .14f, SwellTime = .28f, BarRate = 8;
+        private const float Swell = .14f, SwellTime = .28f, BarRate = 8;
         private static readonly Color Calm = Hex(0x141246, .55f), Danger = Hex(0xd8344a, .95f);
-        private static readonly Color Warm = Hex(0xff8a8a), Track = Hex(0x141246, .6f), Left = Hex(0xffd84a);
+        private static readonly Color Warm = Hex(0xff8a8a), Track = Hex(0x141246, .45f), Left = Hex(0xffd84a);
 
         public readonly VisualElement Root = new VisualElement { pickingMode = PickingMode.Ignore };
         private readonly Label text;
@@ -33,10 +33,12 @@ namespace CatConveyor.Game
             text.style.paddingTop = text.style.paddingBottom = 3;
             Radius(text, 99);
             Root.Add(text);
+            // The bar runs along the pill's lower edge, inside it: the gap between the belt's rows has no room under it.
             bar = new VisualElement { pickingMode = PickingMode.Ignore };
-            bar.style.width = BarWidth;
-            bar.style.height = 6;
-            bar.style.marginTop = 3;
+            bar.style.position = Position.Absolute;
+            bar.style.left = bar.style.right = 14;
+            bar.style.bottom = 2;
+            bar.style.height = 3;
             bar.style.backgroundColor = Track;
             Radius(bar, 99);
             fill = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -44,7 +46,7 @@ namespace CatConveyor.Game
             fill.style.backgroundColor = Left;
             Radius(fill, 99);
             bar.Add(fill);
-            Root.Add(bar);
+            text.Add(bar);
         }
 
         /// <summary>Shows the belt's load and, while it is in danger, the lap left; call every frame.</summary>
