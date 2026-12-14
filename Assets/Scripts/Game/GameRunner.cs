@@ -55,8 +55,7 @@ namespace CatConveyor.Game
             view = CameraRig.SetUp();
             backdrop = Backdrop.SetUp(view);
             StageLight.SetUp();
-            profile = Profile.Load();
-            Texts.Language = Texts.Pick(profile.Language, Application.systemLanguage.ToString()); // Before any text is built.
+            LoadProfile();
             hud = HudView.Create(gameObject);
             screens = ScreenHost.Create(gameObject);
             ads = AdNetwork.Create(simulatedAds);
@@ -162,7 +161,7 @@ namespace CatConveyor.Game
 
         private void Load(int number)
         {
-            level = LevelCatalog.Get(number);
+            level = TakeLevel(number);
             profile.Reached = number;
             Persist();
             driver = new MachineDriver(level.Data, number);
