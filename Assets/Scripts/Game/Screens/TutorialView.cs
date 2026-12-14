@@ -28,7 +28,7 @@ namespace CatConveyor.Game
             if (belt)
             {
                 root.style.justifyContent = Justify.FlexStart;
-                root.style.paddingTop = 70 + UiPanel.SafeTop();
+                UiPanel.BelowNotch(root, 70, padding: true);
             }
             body.Add(ScreenKit.Paragraph(Text(tutorial)));
             if (belt) body.Add(BoosterLine());

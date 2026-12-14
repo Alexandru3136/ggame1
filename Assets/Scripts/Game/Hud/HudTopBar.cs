@@ -29,7 +29,8 @@ namespace CatConveyor.Game
         public HudTopBar(float top, Action openSettings, Action openStore)
         {
             Root = Row(FlexDirection.Row);
-            Place(Root, 12, top, 12);
+            Place(Root, 12, null, 12);
+            UiPanel.BelowNotch(Root, top);
             Root.style.alignItems = Align.FlexStart;
             var settings = Pill(Button(openSettings), Purple, 12, 4);
             settings.style.width = settings.style.height = 44;
