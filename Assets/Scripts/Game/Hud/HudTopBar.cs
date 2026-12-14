@@ -18,6 +18,8 @@ namespace CatConveyor.Game
         public readonly VisualElement Root;
         /// <summary>The coin on the coins pill, where won coins fly to.</summary>
         public readonly VisualElement CoinIcon;
+        /// <summary>The "+" that opens the store.</summary>
+        public readonly VisualElement Store;
         private readonly VisualElement tierTag;
         private readonly Label levelText, coinsText, pendingText, tierText;
         private string lastLevel, lastCoins, lastPending;
@@ -65,7 +67,7 @@ namespace CatConveyor.Game
             plus.style.width = plus.style.height = 30;
             plus.style.justifyContent = Justify.Center;
             plus.Add(Text("+", DisplayFont, 26));
-            pill.Add(plus);
+            pill.Add(Store = plus);
             coins.Add(pill);
             pendingText = Text("", BodyFont, 12);
             pendingText.style.marginTop = 2;

@@ -6,10 +6,11 @@ namespace CatConveyor.Core
     public enum Cue { Click, CrateOpen, Drop, Lid, Combo, Win, Lose }
 
     /// <summary>
-    /// A vibration, from a light tick to the win pattern. The values are fixed: the iOS plugin
+    /// A vibration, from a light tick to the win pattern: <see cref="Nope"/> is a refused tap, <see cref="Burst"/>
+    /// a big combo and <see cref="Beat"/> the heartbeat of a full belt. The values are fixed: the iOS plugin
     /// (Assets/Plugins/iOS/CatHaptics.mm) receives them as numbers.
     /// </summary>
-    public enum Haptic { None = 0, Light = 1, Medium = 2, Heavy = 3, Success = 4 }
+    public enum Haptic { None = 0, Light = 1, Medium = 2, Heavy = 3, Success = 4, Nope = 5, Burst = 6, Beat = 7 }
 
     public readonly struct SoundCue
     {
@@ -27,7 +28,8 @@ namespace CatConveyor.Core
     /// <summary>
     /// Which sounds and vibration each game event makes: a click when a ball lands on the belt, a
     /// plop when it drops into a basket, a lid when a basket fills (plus a rising note from combo 2),
-    /// and the win and loss. Vibrations stay off the frequent events (landing, dropping).
+    /// and the win and loss. Vibrations stay off the frequent events (landing, dropping) and grow with the combo;
+    /// a crate that does not open says no, and a full belt beats faster as its lap runs out.
     /// </summary>
     public static class FeedbackRules
     {
@@ -51,11 +53,29 @@ namespace CatConveyor.Core
             switch (e.Type)
             {
                 case GameEventType.CrateOpened: return Haptic.Light;
-                case GameEventType.BasketCleared: return e.Combo >= 2 ? Haptic.Medium : Haptic.Light;
+                case GameEventType.BasketCleared: return Combo(e.Combo);
                 case GameEventType.Won: return Haptic.Success;
                 case GameEventType.Lost: return Haptic.Heavy;
                 default: return Haptic.None;
             }
         }
+
+        /// <summary>A tap on a crate that does not open (asleep, or no room in the funnel) says no.</summary>
+        public static Haptic HapticFor(TapResult result) =>
+            result == TapResult.Sleeping || result == TapResult.FunnelFull ? Haptic.Nope : Haptic.None;
+
+        /// <summary>
+        /// Whether a full belt beats after <paramref name="ticks"/> ticks without a drop: every 4 ticks in the
+        /// first half of the <paramref name="lap"/>, every 2 in the second, none at the loss itself.
+        /// </summary>
+        public static bool Heartbeat(int ticks, int lap)
+        {
+            if (ticks <= 0 || ticks >= lap) return false;
+            var every = lap - ticks > lap / 2 ? 4 : 2;
+            return (ticks - 1) % every == 0;
+        }
+
+        private static Haptic Combo(int combo) =>
+            combo >= 5 ? Haptic.Burst : combo >= 3 ? Haptic.Heavy : combo == 2 ? Haptic.Medium : Haptic.Light;
     }
 }

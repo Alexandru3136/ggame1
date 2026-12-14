@@ -7,7 +7,8 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// Turns game events into sounds and vibrations (<see cref="FeedbackRules"/>), each only while its setting
-    /// is on, and the funnel's knocks into soft, low clicks, louder the harder the hit.
+    /// is on, and the funnel's knocks into soft, low clicks, louder the harder the hit. It also says no to
+    /// a refused tap and beats while a full belt runs out its lap.
     /// </summary>
     public sealed class FeedbackPlayer
     {
@@ -19,6 +20,7 @@ namespace CatConveyor.Game
         private readonly HapticPlayer haptics = new HapticPlayer();
         private readonly List<float> knocks = new List<float>();
         private float lastKnock = float.MinValue, pending;
+        private int lastDanger;
 
         public FeedbackPlayer(GameObject host)
         {
@@ -29,7 +31,25 @@ namespace CatConveyor.Game
         {
             if (profile.Sound)
                 foreach (var cue in FeedbackRules.Sounds(e)) sound.Play(cue);
-            if (profile.Haptics) haptics.Play(FeedbackRules.HapticFor(e));
+            Buzz(FeedbackRules.HapticFor(e), profile);
+        }
+
+        /// <summary>A tapped crate that does not open says no.</summary>
+        public void Tapped(TapResult result, Profile profile) => Buzz(FeedbackRules.HapticFor(result), profile);
+
+        /// <summary>A vibration outside the game events: a booster, a capsule, a purchase.</summary>
+        public void Buzz(Haptic haptic, Profile profile)
+        {
+            if (profile.Haptics) haptics.Play(haptic);
+        }
+
+        /// <summary>Beats while the belt is full with no drop, once per belt tick that calls for it.</summary>
+        public void Danger(GameSession session, Profile profile)
+        {
+            var ticks = session.TicksWithoutDrop;
+            if (ticks == lastDanger) return;
+            lastDanger = ticks;
+            if (FeedbackRules.Heartbeat(ticks, session.Belt.SlotCount)) Buzz(Haptic.Beat, profile);
         }
 
         /// <summary>Plays the funnel's knocks since the last frame.</summary>

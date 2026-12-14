@@ -40,7 +40,7 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void EveryVibrationIsAValidAndroidWaveform()
         {
-            foreach (var haptic in new[] { Haptic.Light, Haptic.Medium, Haptic.Heavy, Haptic.Success })
+            foreach (var haptic in ((Haptic[])System.Enum.GetValues(typeof(Haptic))).Where(h => h != Haptic.None))
             {
                 var timings = HapticPattern.Timings(haptic);
                 var amplitudes = HapticPattern.Amplitudes(haptic);
@@ -55,8 +55,38 @@ namespace CatConveyor.Core.Tests
         public void HapticNumbersMatchTheIosPlugin()
         {
             // CatHaptics.mm switches on these numbers.
-            Assert.That(new[] { Haptic.None, Haptic.Light, Haptic.Medium, Haptic.Heavy, Haptic.Success }.Select(h => (int)h),
-                Is.EqualTo(new[] { 0, 1, 2, 3, 4 }));
+            Assert.That(new[] { Haptic.None, Haptic.Light, Haptic.Medium, Haptic.Heavy, Haptic.Success, Haptic.Nope, Haptic.Burst, Haptic.Beat }
+                .Select(h => (int)h), Is.EqualTo(new[] { 0, 1, 2, 3, 4, 5, 6, 7 }));
+        }
+
+        [Test]
+        public void BiggerCombosVibrateHarder()
+        {
+            Haptic Cleared(int combo) => FeedbackRules.HapticFor(new GameEvent(GameEventType.BasketCleared, 0, combo: combo));
+            Assert.That(new[] { 0, 1, 2, 3, 4, 5, 9 }.Select(Cleared), Is.EqualTo(new[]
+                { Haptic.Light, Haptic.Light, Haptic.Medium, Haptic.Heavy, Haptic.Heavy, Haptic.Burst, Haptic.Burst }));
+        }
+
+        [Test]
+        public void OnlyACrateThatDoesNotOpenSaysNo()
+        {
+            Assert.That(FeedbackRules.HapticFor(TapResult.Sleeping), Is.EqualTo(Haptic.Nope));
+            Assert.That(FeedbackRules.HapticFor(TapResult.FunnelFull), Is.EqualTo(Haptic.Nope));
+            foreach (var quiet in new[] { TapResult.Opened, TapResult.Empty, TapResult.GameOver })
+                Assert.That(FeedbackRules.HapticFor(quiet), Is.EqualTo(Haptic.None), quiet.ToString());
+        }
+
+        [Test]
+        public void AFullBeltBeatsFasterAsItsLapRunsOutAndStopsAtTheLoss()
+        {
+            var lap = new GameSession(TestLevels.Level12(), BeltLayout.Default).Belt.SlotCount;
+            var beats = Enumerable.Range(-1, lap + 3).Where(t => FeedbackRules.Heartbeat(t, lap)).ToList();
+            Assert.That(beats.First(), Is.EqualTo(1), "the first full tick warns at once");
+            Assert.That(beats.Last(), Is.LessThan(lap));
+            var gaps = beats.Zip(beats.Skip(1), (a, b) => b - a).ToList();
+            Assert.That(gaps.First(), Is.EqualTo(4));
+            Assert.That(gaps.Last(), Is.EqualTo(2));
+            Assert.That(gaps, Is.Ordered.Descending, "never slows down");
         }
 
         // Level 12 with a greedy player, keeping every event the session produced.

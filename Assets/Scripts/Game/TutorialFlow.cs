@@ -1,4 +1,5 @@
 using CatConveyor.Core;
+using CatConveyor.Machine;
 using UnityEngine;
 
 namespace CatConveyor.Game
@@ -6,14 +7,18 @@ namespace CatConveyor.Game
     /// <summary>
     /// Runs the one-time tutorials (<see cref="Tutorials"/>): at a level's start it picks the one due,
     /// points at the crate to tap until the first crate opens, or opens a crate-kind card that pauses
-    /// the game with an arrow on its crate, and records each tutorial in the profile once shown.
+    /// the game with an arrow on its crate, and records each tutorial in the profile once shown. The first
+    /// full belt with no drop opens the loss-rule card, its arrow on the belt.
     /// </summary>
     public sealed class TutorialFlow
     {
         private readonly Profile profile;
         private readonly Camera camera;
         private readonly ScreenHost host;
+        // The arrow of the loss-rule card points at the middle of the belt's run under the gate.
+        private static readonly Vector3 BeltTop = Shapes.World(new P2(0, MachineGeometry.BeltZ - MachineGeometry.BeltRadius), MachineView.BeltTop);
         private TutorialHint? firstTap, explained;
+        private bool beltCard;
 
         public TutorialFlow(Profile profile, Camera camera, ScreenHost host)
         {
@@ -42,6 +47,18 @@ namespace CatConveyor.Game
             });
         }
 
+        /// <summary>Returns the loss-rule card the first time the belt is full with no drop, else null; call every frame of play.</summary>
+        public MetaScreen Watch(GameSession session)
+        {
+            if (beltCard || !Tutorials.FullBeltDue(session, profile.SeenTutorials)) return null;
+            beltCard = true;
+            return new TutorialView(Tutorial.FullBelt, () =>
+            {
+                beltCard = false;
+                Seen(Tutorial.FullBelt);
+            });
+        }
+
         /// <summary>The first opened crate ends the first-tap hint.</summary>
         public void Apply(GameEvent e)
         {
@@ -53,6 +70,11 @@ namespace CatConveyor.Game
         /// <summary>Keeps the arrow on its crate, or hides it; the first-tap one shows only while the game is <paramref name="free"/>.</summary>
         public void Step(GameSession session, bool free)
         {
+            if (beltCard)
+            {
+                host.Hint("", BeltTop, camera);
+                return;
+            }
             var hint = explained ?? (free ? firstTap : null);
             if (hint == null || hint.Value.Index >= session.CrateColumn(hint.Value.Column).Count) // Its crate is gone.
             {

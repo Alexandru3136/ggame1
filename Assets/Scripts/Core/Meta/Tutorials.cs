@@ -3,7 +3,11 @@ using System.Linq;
 
 namespace CatConveyor.Core
 {
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate }
+    /// <summary>
+    /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
+    /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
+    /// </summary>
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store }
 
     /// <summary>A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column.</summary>
     public readonly struct TutorialHint
@@ -23,6 +27,7 @@ namespace CatConveyor.Core
     /// <summary>
     /// The one-time tutorials: the first tap on level 1, then each crate kind the first time a level
     /// has it, whatever its number, so a reordered catalog still teaches each element before it matters.
+    /// The loss rule is taught during play instead, the first time a full belt starts its last lap.
     /// </summary>
     public static class Tutorials
     {
@@ -44,6 +49,33 @@ namespace CatConveyor.Core
             return null;
         }
 
+        /// <summary>
+        /// True the first time the belt is full with no drop: the level is lost if that lasts one lap, and
+        /// the game stops to say so.
+        /// </summary>
+        public static bool FullBeltDue(GameSession session, ICollection<Tutorial> seen) =>
+            session.Status == GameStatus.Playing && session.TicksWithoutDrop > 0 && !seen.Contains(Tutorial.FullBelt);
+
+        /// <summary>
+        /// The first booster not used yet that would help now, or null: Add Slots when the belt is two cats
+        /// from full; once half the belt is taken, the magnet when it would pull a cat, then the shuffle when a
+        /// basket waits for a coat that is nowhere to be seen.
+        /// </summary>
+        public static Booster? BoosterDue(GameSession session, ICollection<Tutorial> seen)
+        {
+            if (session.Status != GameStatus.Playing) return null;
+            var load = session.Belt.Count;
+            if (!seen.Contains(Tutorial.AddSlots) && session.CanAddSlots && load >= session.Capacity - 2) return Booster.AddSlots;
+            if (load * 2 < session.Capacity) return null;
+            if (!seen.Contains(Tutorial.Magnet) && session.CanMagnet) return Booster.Magnet;
+            if (!seen.Contains(Tutorial.Shuffle) && session.HasIdleBasket) return Booster.Shuffle;
+            return null;
+        }
+
+        /// <summary>The lesson a booster's first use ends.</summary>
+        public static Tutorial Of(Booster booster) =>
+            booster == Booster.AddSlots ? Tutorial.AddSlots : booster == Booster.Magnet ? Tutorial.Magnet : Tutorial.Shuffle;
+
         /// <summary>The save name of a tutorial.</summary>
         public static string Key(Tutorial tutorial)
         {
@@ -51,7 +83,14 @@ namespace CatConveyor.Core
             {
                 case Tutorial.FirstTap: return "first_tap";
                 case Tutorial.HiddenCrate: return "hidden_crate";
-                default: return "sleepy_crate";
+                case Tutorial.SleepyCrate: return "sleepy_crate";
+                case Tutorial.FullBelt: return "full_belt";
+                case Tutorial.AddSlots: return "booster_add_slots";
+                case Tutorial.Magnet: return "booster_magnet";
+                case Tutorial.Shuffle: return "booster_shuffle";
+                case Tutorial.Collection: return "screen_collection";
+                case Tutorial.Capsules: return "screen_capsules";
+                default: return "screen_store";
             }
         }
 
@@ -59,7 +98,7 @@ namespace CatConveyor.Core
         public static HashSet<Tutorial> Parse(IEnumerable<string> keys) =>
             new HashSet<Tutorial>(All.Where(t => keys.Contains(Key(t))));
 
-        public static IReadOnlyList<Tutorial> All { get; } = new[] { Tutorial.FirstTap, Tutorial.HiddenCrate, Tutorial.SleepyCrate };
+        public static IReadOnlyList<Tutorial> All { get; } = (Tutorial[])System.Enum.GetValues(typeof(Tutorial));
 
         // Points at a front crate a basket wants, so the first tap already drops cats.
         private static TutorialHint? FirstTap(GameSession session)
