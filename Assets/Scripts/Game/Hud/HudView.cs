@@ -18,7 +18,7 @@ namespace CatConveyor.Game
         public const float Width = UiPanel.Width;
 
         private readonly HudActions actions = new HudActions();
-        private VisualElement root, beltPill;
+        private VisualElement root, bars, beltPill;
         private Label beltText;
         private string lastBelt;
         private HudTopBar top;
@@ -60,9 +60,10 @@ namespace CatConveyor.Game
             root.pickingMode = PickingMode.Ignore;
             if (DisplayFont != null) root.style.unityFontDefinition = new StyleFontDefinition(DisplayFont);
             top = new HudTopBar(14 + UiPanel.SafeTop(), () => OpenSettings?.Invoke(), () => OpenStore?.Invoke());
-            var column = UiPanel.Column(root); // The bars stay over the machine on a tablet.
-            column.Add(top.Root);
-            column.Add(BoosterRow(112 + UiPanel.SafeTop()));
+            // The bars stay over the machine on a tablet; the top bar has its own column, to come over the card.
+            bars = UiPanel.Column(root);
+            bars.Add(top.Root);
+            UiPanel.Column(root).Add(BoosterRow(112 + UiPanel.SafeTop()));
             beltPill = new VisualElement { pickingMode = PickingMode.Ignore };
             Place(beltPill, 0, 0, 0);
             beltPill.style.alignItems = Align.Center;
@@ -109,8 +110,8 @@ namespace CatConveyor.Game
             panel.Show(session.Status, level, actions.CanContinue);
             if (session.Status == lastStatus) return;
             lastStatus = session.Status;
-            if (session.Status == GameStatus.Playing) top.Root.SendToBack();
-            else top.Root.PlaceInFront(panel.Root); // The coins pill stays bright over the card, for the flying coins.
+            if (session.Status == GameStatus.Playing) bars.SendToBack();
+            else bars.PlaceInFront(panel.Root); // The coins pill stays bright over the card, for the flying coins.
         }
 
         // Collection, the three boosters, Capsules: one centred row.

@@ -33,13 +33,18 @@ namespace CatConveyor.Game
         /// <summary>Layout units per screen pixel.</summary>
         public static float UnitsPerPixel => Wide ? Height / Mathf.Max(1, Screen.height) : Width / Mathf.Max(1, Screen.width);
 
-        /// <summary>A column 360 units wide, centred in <paramref name="root"/> and as tall as it.</summary>
+        /// <summary>
+        /// A column 360 units wide, centred in <paramref name="root"/> and as tall as it. It is placed
+        /// absolutely, so a document can hold several, each drawn in its own order among its siblings.
+        /// </summary>
         public static VisualElement Column(VisualElement root)
         {
             var column = new VisualElement { pickingMode = PickingMode.Ignore };
+            column.style.position = Position.Absolute;
+            column.style.top = column.style.bottom = 0;
+            column.style.left = Length.Percent(50);
+            column.style.marginLeft = -Width / 2;
             column.style.width = Width;
-            column.style.flexGrow = 1;
-            column.style.alignSelf = Align.Center;
             root.Add(column);
             return column;
         }
