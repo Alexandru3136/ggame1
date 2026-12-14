@@ -133,22 +133,22 @@ namespace CatConveyor.Game
             label.style.unityTextOutlineColor = new Color(.16f, .08f, .35f, .7f);
         }
 
-        // A white downward triangle with a soft dark edge, pointing at the crate.
-        private static VisualElement Arrow()
+        /// <summary>A white triangle with a soft dark edge, pointing down at a crate, or <paramref name="up"/> at a button.</summary>
+        internal static VisualElement Arrow(bool up = false)
         {
             const int size = 64;
             var pixels = new uint[size * size];
             for (var y = 0; y < size; y++)
             for (var x = 0; x < size; x++)
             {
-                var half = (size - y) * .5f; // Wide at the top, a point at the bottom.
+                var half = (up ? y + 1 : size - y) * .5f; // Wide at the top (bottom when up), a point at the other end.
                 var d = Mathf.Abs(x + .5f - size / 2f);
                 pixels[y * size + x] = d < half - 3 ? 0xffffffffu : d < half ? 0x2a1f6bb0u : 0u;
             }
             var arrow = new VisualElement { pickingMode = PickingMode.Ignore };
             arrow.style.width = 40;
             arrow.style.height = 40;
-            arrow.style.backgroundImage = new StyleBackground(PixelTexture.Make(pixels, size, "Hint arrow"));
+            arrow.style.backgroundImage = new StyleBackground(PixelTexture.Make(pixels, size, up ? "Hint arrow up" : "Hint arrow"));
             return arrow;
         }
     }

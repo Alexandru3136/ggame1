@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using CatConveyor.Core;
 using CatConveyor.Machine;
 using UnityEngine;
@@ -25,6 +27,9 @@ namespace CatConveyor.Game
         private HudPanel panel;
         private HudFloats floats;
         private GameStatus lastStatus;
+        private readonly HudTip tip = new HudTip();
+        private GameSession tipLevel;
+        private Booster? tipFor;
 
         public event Action Next, Retry, OpenCollection, OpenCapsules, OpenSettings, OpenStore;
 
@@ -64,7 +69,8 @@ namespace CatConveyor.Game
             bars.Add(top.Root);
             UiPanel.Column(root).Add(BoosterRow(112 + UiPanel.SafeTop()));
             root.Add(belt.Root);
-            panel = new HudPanel(() => Next?.Invoke(), actions.KeepGoing, () => Retry?.Invoke());
+            root.Add(tip.Root);
+            panel =new HudPanel(() => Next?.Invoke(), actions.KeepGoing, () => Retry?.Invoke());
             root.Add(panel.Root);
             floats = new HudFloats();
             root.Add(floats.Layer);
@@ -81,9 +87,10 @@ namespace CatConveyor.Game
             return picked != null && picked != root && root.Contains(picked);
         }
 
-        public void Refresh(GameSession session, int level, LevelTier tier, Wallet wallet, BoosterInventory held, int pending, IAdService ads, Camera view)
+        public void Refresh(GameSession session, int level, LevelTier tier, Wallet wallet, BoosterInventory held, int pending, IAdService ads,
+            ICollection<Tutorial> lessons, Camera view)
         {
-            actions.Bind(session, wallet, held, ads);
+            actions.Bind(session, wallet, held, ads, lessons);
             top.Refresh(level, tier, wallet.Coins, pending);
             belt.Refresh(session, Time.deltaTime);
             PlaceBeltPill(view);
@@ -93,8 +100,10 @@ namespace CatConveyor.Game
                 var cost = Economy.Cost(b.Booster);
                 var withCoins = wallet.CanAfford(cost);
                 var count = held.Count(b.Booster);
-                b.Show(playing && actions.CanUse(b.Booster) && (count > 0 || withCoins || ads.RewardedReady), count, withCoins, cost);
+                var free = actions.IsFree(b.Booster);
+                b.Show(playing && actions.CanUse(b.Booster) && (free || count > 0 || withCoins || ads.RewardedReady), free, count, withCoins, cost);
             }
+            ShowTip(session, lessons);
             panel.Show(session.Status, level, actions.CanContinue);
             if (session.Status == lastStatus) return;
             lastStatus = session.Status;
@@ -124,6 +133,16 @@ namespace CatConveyor.Game
             }
             row.Add(NavButton("Capsule", HudIcon.Capsule, Pink, () => OpenCapsules?.Invoke()));
             return row;
+        }
+
+        // The first time a booster not used yet would help, its lesson points at it, for the rest of the
+        // level while it can act, until it is used.
+        private void ShowTip(GameSession session, ICollection<Tutorial> lessons)
+        {
+            if (session != tipLevel) (tipLevel, tipFor) = (session, null);
+            tipFor = tipFor ?? Tutorials.BoosterDue(session, lessons);
+            var on = tipFor is Booster b && actions.IsFree(b) && actions.CanUse(b);
+            tip.Show(on ? boosters.First(x => x.Booster == tipFor).Root : null, tipFor ?? default, Time.deltaTime);
         }
 
         private static VisualElement NavButton(string label, HudIcon icon, Color[] colors, Action clicked)
