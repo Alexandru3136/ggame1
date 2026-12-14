@@ -38,6 +38,19 @@ namespace CatConveyor.Core
             }
         }
 
+        /// <summary>Whether a basket waits for a coat that is nowhere on the belt or in the funnel, and <see cref="Shuffle"/> would swap it.</summary>
+        public bool HasIdleBasket
+        {
+            get
+            {
+                if (Status != GameStatus.Playing) return false;
+                var counts = CoatCounts();
+                foreach (var column in baskets)
+                    if (Shufflable(column) && CountOf(counts, column[0].Coat) == 0 && BestBasket(column, counts) > 0) return true;
+                return false;
+            }
+        }
+
         /// <summary>Adds belt capacity, up to the physical slot count.</summary>
         public bool AddSlots()
         {
