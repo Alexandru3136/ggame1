@@ -141,6 +141,7 @@ namespace CatConveyor.Game
             idle += Time.deltaTime;
             foreach (var e in driver.Session.DrainEvents()) Apply(e);
             feedback.Danger(driver.Session, profile);
+            Open(tutorials.Watch(driver.Session)); // The first full belt stops the game to teach the loss rule.
             tutorials.Step(driver.Session, true); // After the events: the tapped crate has ended its hint.
             machine.Follow(driver);
             balls.Follow(driver, idle);

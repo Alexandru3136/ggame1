@@ -10,7 +10,7 @@ namespace CatConveyor.Game
     /// <summary>
     /// The game HUD in UI Toolkit, laid out as the mockup on a 360-unit-wide screen: the top bar
     /// (<see cref="HudTopBar"/>), the green boosters between the Collection and Capsules buttons,
-    /// "PE BANDĂ x / y" over the belt, and the win and loss card (<see cref="HudPanel"/>). Boosters
+    /// "PE BANDĂ x / y" over the belt (<see cref="HudBelt"/>), and the win and loss card (<see cref="HudPanel"/>). Boosters
     /// are greyed out while they would do nothing or cannot be paid for (<see cref="HudActions"/>).
     /// </summary>
     public sealed class HudView : MonoBehaviour
@@ -18,9 +18,8 @@ namespace CatConveyor.Game
         public const float Width = UiPanel.Width;
 
         private readonly HudActions actions = new HudActions();
-        private VisualElement root, bars, beltPill;
-        private Label beltText;
-        private string lastBelt;
+        private VisualElement root, bars;
+        private readonly HudBelt belt = new HudBelt();
         private HudTopBar top;
         private HudBooster[] boosters;
         private HudPanel panel;
@@ -64,16 +63,7 @@ namespace CatConveyor.Game
             bars = UiPanel.Column(root);
             bars.Add(top.Root);
             UiPanel.Column(root).Add(BoosterRow(112 + UiPanel.SafeTop()));
-            beltPill = new VisualElement { pickingMode = PickingMode.Ignore };
-            Place(beltPill, 0, 0, 0);
-            beltPill.style.alignItems = Align.Center;
-            beltText = Text("", BodyFont, 13);
-            beltText.style.backgroundColor = Hex(0x141246, .55f);
-            beltText.style.paddingLeft = beltText.style.paddingRight = 12;
-            beltText.style.paddingTop = beltText.style.paddingBottom = 3;
-            Radius(beltText, 99);
-            beltPill.Add(beltText);
-            root.Add(beltPill);
+            root.Add(belt.Root);
             panel = new HudPanel(() => Next?.Invoke(), actions.KeepGoing, () => Retry?.Invoke());
             root.Add(panel.Root);
             floats = new HudFloats();
@@ -95,9 +85,7 @@ namespace CatConveyor.Game
         {
             actions.Bind(session, wallet, held, ads);
             top.Refresh(level, tier, wallet.Coins, pending);
-            var load = session.Belt.Count;
-            HudTopBar.Set(beltText, ref lastBelt, $"PE BANDĂ  {load} / {session.Capacity}");
-            beltText.style.color = load >= session.Capacity - 2 ? Hex(0xff8a8a) : Color.white;
+            belt.Refresh(session, Time.deltaTime);
             PlaceBeltPill(view);
             var playing = session.Status == GameStatus.Playing;
             foreach (var b in boosters)
@@ -182,7 +170,7 @@ namespace CatConveyor.Game
         private void PlaceBeltPill(Camera view)
         {
             if (ToPanel(view, Shapes.World(new P2(0, MachineGeometry.BeltZ), MachineView.BeltTop + .1f)) is Vector2 at)
-                beltPill.style.top = at.y - 13;
+                belt.MoveTo(at.y);
         }
 
         private Vector2? ToPanel(Camera view, Vector3 world) => UiPanel.ToPanel(root, view, world);
