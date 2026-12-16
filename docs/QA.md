@@ -1,0 +1,134 @@
+# Device QA
+
+What to check by hand on real phones before a release, and on which phones. The automated checks
+(`dotnet` tests, the compile check, the level audit and the Unity builds) cannot see the stores,
+the ads, the system bars or a slow phone. These checks can.
+
+Run the whole list before every release candidate. After a change to the store, the ads or the
+save, run the matching part again.
+
+## Which build
+
+| Build | Store and ads | Use it for |
+|---|---|---|
+| Test build (every CI build, `TEST_BUILD`) | simulated: the "Cumpărare simulată" sheet, a dark ad screen, the grey banner strip | play, layout, interruptions, the back button, the save |
+| Release build: Play *Internal testing* / TestFlight | real: Play Billing and App Store with test accounts, MAX in test mode | purchases, restore, consent, real ads |
+
+- Release builds come from [RELEASE.md](RELEASE.md).
+- Testers need setting up first:
+  - Play: license testers ([BILLING.md](BILLING.md), *Testers*).
+  - App Store: sandbox testers.
+  - Ads: each phone added under *MAX > Test Mode* ([ADS.md](ADS.md)).
+- The log line `Cat Conveyor <version>, test build.` or `... release build.` says which build is
+  installed.
+
+## Devices
+
+| Phone | Why | Check most |
+|---|---|---|
+| Low-end Android, 3 GB of memory (for example a Galaxy A-series), Android 10–12 | the Medium graphics tier, slow level starts, heat | Play, Speed |
+| Recent Pixel, Android 15 or 16, gesture navigation | edge-to-edge, the cutout, target API 36 | First launch, Play |
+| Any Android with 3-button navigation | the bottom inset: baskets must not sit under the buttons | Play |
+| Oldest Android you can get (the minimum is Android 7.1, API 25) | old WebView and Play services | First launch, Purchases |
+| Small iPhone (SE, 4.7") | the narrowest layout | First launch, Play |
+| iPhone with a notch or Dynamic Island | the top bars under the cutout, the home indicator | First launch, Play |
+| iPad | the build is iPhone and iPad (full screen): the wide layout | Play, Settings |
+
+## Checks
+
+Tick each line, and note the phone and the build next to anything that fails.
+
+### First launch (fresh install)
+
+- [ ] **EU, release build:** Google's consent form shows before the first ad.
+- [ ] **iPhone:** the App Tracking Transparency prompt shows with the game's own text.
+- [ ] **Analytics:** the analytics question shows once, and the answer stays after a restart.
+- [ ] **Language:** the game speaks the phone's language (Romanian or English), and Settings
+      switches it at once.
+- [ ] **Tutorial:** the first-tap arrow points at a crate. The full-belt card shows the first time
+      the belt fills.
+- [ ] **Top:** the top bars sit below the status bar, notch or cutout.
+- [ ] **Bottom:** nothing sits under the navigation bar or home indicator.
+
+### Play
+
+- [ ] **Crate taps:** tapping a crate opens it. Tapping the HUD (boosters, coins, Collection,
+      Capsules) never opens the crate under it.
+- [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
+- [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
+- [ ] **Lost card:** Continue (rewarded ad) gives 4 belt slots. Retry restarts the level.
+- [ ] **Win streak:**
+  - Every third win in a row gives a booster.
+  - Losing ends the streak, even if the app is closed on the lost card; Continue keeps it.
+- [ ] **Boosters:** each one works, with and without enough coins (without coins it offers an ad).
+- [ ] **Capsules and Collection:** opening a capsule adds the cat, and equipping it changes that
+      color's faces.
+
+### Purchases (release build, test accounts)
+
+Buy each product: the three coin packs, No Ads and the starter pack.
+
+- [ ] **Coins and starter pack:** the coins or the pack arrive at once, and a message says so.
+- [ ] **No Ads:** the banner and the interstitials disappear. Rewarded ads stay.
+- [ ] **Starter pack timing:** it is offered only after level 5, and only until it is bought.
+- [ ] **Cancelled purchase:** cancelling the payment sheet gives nothing and does not freeze the
+      store.
+      Known gap: no message says the purchase failed or was cancelled (audit m3).
+- [ ] **Slow payment:** Play's "slow test card" approves later, and the product arrives without a
+      restart.
+- [ ] **Reinstall:** uninstall and install again. No Ads and the starter pack come back on the first
+      launch.
+- [ ] **iPhone Restore:** the store's Restore link brings them back too.
+
+### Interruptions
+
+- [ ] **Offline launch:** start in airplane mode. The game plays, and the store does not freeze.
+      Note what it shows.
+      Known gap: the store reconnects only after a restart (audit M10).
+- [ ] **Purchase:** switch apps while the payment sheet is open, come back, and finish or cancel.
+- [ ] **Rewarded ad:** switch apps during it. The reward comes only for an ad watched to the end.
+- [ ] **Call or alarm:** during a level, the game pauses and goes on where it was.
+- [ ] **Killed mid-level:** kill the app during a level. It starts again on the same level, and
+      the wallet keeps its coins. Coins earned in a level are paid only when it is won.
+
+### Back button (Android)
+
+- [ ] **In play:** opens the pause card.
+- [ ] **Screens:** closes the open screen (Settings, Store, Collection, Capsules).
+- [ ] **Payment sheet (test build):** cancels the simulated sheet.
+- [ ] **During an ad:** does nothing.
+
+### Phone settings
+
+- [ ] **Rotation:** turning the phone does nothing. The game is locked to portrait.
+- [ ] **Text size:** the largest system font size does not break the layout.
+- [ ] **Dark mode:** the system's dark mode does not change the game's colors.
+- [ ] **Clock turned back:** set the clock back a day. The daily free capsule and free coins do not
+      come back.
+
+### Save
+
+- [ ] **Updates:** progress, coins, cats and settings survive an update over an older build.
+- [ ] **Broken save:** a broken `save.json` is replaced by the backup, and the player is told.
+      Test build: replace the file through `adb push` with a few bytes of text.
+- [ ] **Low storage:** with the phone's storage nearly full, the game keeps playing and does not
+      crash when it saves.
+
+### Speed (low-end phone)
+
+- [ ] **Smoothness:** ten minutes of play without stutters. In a test build the log shows the
+      graphics tier (`Graphics: Medium (… MB).`) and any step down.
+- [ ] **Next level:** starts without a pause. The log says `Level N was ready`.
+- [ ] **Heat:** the phone is not uncomfortably warm after twenty minutes.
+
+## Reporting a problem
+
+Send:
+- the phone and its OS version;
+- the build (the `Cat Conveyor <version>` log line);
+- what you did, and a screenshot or a screen recording;
+- for a crash or a freeze on Android, the log, from a PC with the phone on a cable:
+
+```powershell
+adb logcat -d -s Unity AndroidRuntime > catconveyor-log.txt
+```

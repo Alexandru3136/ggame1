@@ -684,7 +684,7 @@ Gaps:
 - Fix:
   - a Unity Test Runner PlayMode smoke test through GameCI (`game-ci/unity-test-runner`);
   - run the Builds workflow on PRs that touch `Assets/Scripts/{Billing,AdsMax}` or `Assets/Editor`;
-  - write `docs/QA.md`: a device matrix (low-end Android 3 GB, recent Pixel, small iPhone, iPad if
+  - write `docs/QA.md` (done): a device matrix (low-end Android 3 GB, recent Pixel, small iPhone, iPad if
     Universal) and a script (consent, buy each product with license testers or sandbox, restore,
     reinstall restore, airplane mode, interrupt during a purchase and during an ad, back button,
     rotation lock, low storage).
