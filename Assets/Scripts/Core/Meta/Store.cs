@@ -27,7 +27,7 @@ namespace CatConveyor.Core
     }
 
     /// <summary>
-    /// The store behind the coins "+", per the GDD: three coin packs, No Ads (interstitials only;
+    /// The store behind the coins "+", per the GDD: three coin packs, No Ads (interstitials and the banner;
     /// rewarded ads stay), a one-time starter pack from level 6, and a few free coins a day for a
     /// rewarded ad. Prices come from the store (Google Play, App Store), not from here.
     /// </summary>

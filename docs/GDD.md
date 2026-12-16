@@ -151,7 +151,7 @@ Reference: in Marble Sort! (Voodoo), about 85% of in-app revenue comes from a si
 pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 
 - IAP: a cheap starter pack (coins, one rare breed and 2 of each booster) shown after level 5;
-  coin packs for capsules; No Ads at $4.99 (removes interstitials only, rewarded stays).
+  coin packs for capsules; No Ads at $4.99 (removes interstitials and the banner; rewarded stays).
 - Store (the coins "+"): coin packs of 1,000 / 3,000 / 8,000; No Ads; a one-time starter pack
   from level 6 (1,500 coins, 2 of each booster and a rare breed the player lacks; its duplicate
   coins if they own every rare one); 100 free coins for a rewarded ad, 3 times a day. Purchases

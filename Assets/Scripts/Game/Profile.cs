@@ -24,7 +24,7 @@ namespace CatConveyor.Game
         public HashSet<Tutorial> SeenTutorials { get; private set; }
         /// <summary>Whether the player agreed to send analytics; null until asked.</summary>
         public bool? AnalyticsConsent { get; set; }
-        /// <summary>Bought in the store: No Ads removes interstitials.</summary>
+        /// <summary>Bought in the store: No Ads removes interstitials and the banner.</summary>
         public bool NoAds { get; set; }
         public bool StarterBought { get; set; }
         /// <summary>The day of the last free-coin ad, and how many were taken that day.</summary>
