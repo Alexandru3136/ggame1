@@ -55,11 +55,13 @@ namespace CatConveyor.Core
         public int WinStreak { get; set; }
         /// <summary>The language the player chose in Settings; null to follow the phone's.</summary>
         public Language? Language { get; set; }
+        /// <summary>The graphics tier play stepped down to (<see cref="GraphicsTiers"/>); null to go by the phone's memory.</summary>
+        public GraphicsTier? Graphics { get; set; }
 
         /// <summary>A snapshot of the live game state.</summary>
         public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics, string freeCapsuleDay = null,
             IEnumerable<Tutorial> tutorials = null, bool? analyticsConsent = null, StoreState store = default,
-            BoosterInventory boosters = null, int winStreak = 0, Language? language = null) => new SaveData
+            BoosterInventory boosters = null, int winStreak = 0, Language? language = null, GraphicsTier? graphics = null) => new SaveData
         {
             Level = level,
             Coins = wallet.Coins,
@@ -77,6 +79,7 @@ namespace CatConveyor.Core
             Boosters = (boosters ?? new BoosterInventory()).Snapshot(),
             WinStreak = winStreak,
             Language = language,
+            Graphics = graphics,
         };
 
         public BoosterInventory ToBoosters() => new BoosterInventory(Boosters);

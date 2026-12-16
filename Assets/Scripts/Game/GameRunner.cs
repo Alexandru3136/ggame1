@@ -54,9 +54,8 @@ namespace CatConveyor.Game
             balls = Child<BallView>("Balls");
             view = CameraRig.SetUp();
             backdrop = Backdrop.SetUp(view);
-            StageLight.SetUp();
-            profile = Profile.Load();
-            Texts.Language = Texts.Pick(profile.Language, Application.systemLanguage.ToString()); // Before any text is built.
+            LoadProfile();
+            SetUpStage();
             hud = HudView.Create(gameObject);
             screens = ScreenHost.Create(gameObject);
             ads = AdNetwork.Create(simulatedAds);
@@ -133,6 +132,7 @@ namespace CatConveyor.Game
             if (screen != null && !screen()) Show(waiting.Count > 0 ? waiting.Dequeue() : null);
             var free = !ads.Showing && screen == null;
             hud.Show(free);
+            WatchFrames(free);
             if (!free)
             {
                 tutorials.Step(driver.Session, false);
@@ -162,7 +162,7 @@ namespace CatConveyor.Game
 
         private void Load(int number)
         {
-            level = LevelCatalog.Get(number);
+            level = TakeLevel(number);
             profile.Reached = number;
             Persist();
             driver = new MachineDriver(level.Data, number);

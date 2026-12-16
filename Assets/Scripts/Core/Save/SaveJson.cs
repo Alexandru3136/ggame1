@@ -37,6 +37,7 @@ namespace CatConveyor.Core
                     .Select(b => Pair(Economy.Name(b), save.Boosters.TryGetValue(b, out var n) ? n : 0)).ToList()),
                 Pair("win_streak", save.WinStreak),
                 Pair("language", save.Language is Language language ? Texts.Key(language) : null),
+                Pair("graphics", save.Graphics is GraphicsTier graphics ? GraphicsTiers.Key(graphics) : null),
             });
         }
 
@@ -68,6 +69,7 @@ namespace CatConveyor.Core
                     if (Int(boosters, Economy.Name(booster)) is int count) save.Boosters[booster] = Math.Max(0, count);
             if (Int(root, "win_streak") is int streak) save.WinStreak = Math.Max(0, streak);
             if (root.TryGetValue("language", out var language) && language is string key) save.Language = Texts.Parse(key);
+            if (root.TryGetValue("graphics", out var graphics) && graphics is string tier) save.Graphics = GraphicsTiers.Parse(tier);
             return save;
         }
 
