@@ -60,13 +60,15 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
 After a test build, `smoke.yml` plays the APK on an Android emulator (API 34, x86-64) with
 `ci/smoke-test.sh`, in about 5–10 minutes:
 
-1. It installs the APK and starts the game fresh, and waits for the first level.
+1. It installs the APK and starts the game fresh, and waits for the first level. A freshly booted
+   emulator can still push the game back or refuse it storage for a minute or two, so a start that
+   does not get going is tried again, up to 4 times, from cleared data.
 2. It starts it again from `ci/smoke-save.json` (level 30, tutorials seen).
 3. It taps the front crates 30 times, and opens and closes the pause card with Back.
 
 It fails when the game stops, or its log shows a crash, a freeze (ANR) or a Unity exception.
-The **smoke** artifact keeps the log (`logcat-1.txt` for the first start, `logcat-2.txt` for the
-rest) and a screenshot of the end.
+The **smoke** artifact keeps the logs (`start-N.txt` for starts tried again, `logcat-1.txt` for the
+first start, `logcat-2.txt` for the rest) and a screenshot of the end.
 
 To run it on your own emulator or phone, with adb on the path (in Git Bash, set
 `MSYS_NO_PATHCONV=1` first):
