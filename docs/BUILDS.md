@@ -63,8 +63,9 @@ After a test build, `smoke.yml` plays the APK on an Android emulator (API 34, x8
 `ci/smoke-test.sh`, in about 5–10 minutes:
 
 1. It installs the APK and starts the game fresh, and waits for the first level. A freshly booted
-   emulator can still push the game back or refuse it storage for a minute or two, so a start that
-   does not get going is tried again, up to 4 times, from cleared data.
+   emulator can still close the game or refuse it storage for a minute or two, so a start that
+   stops or stalls before the first level is tried again, up to 4 times, from cleared data. A
+   crash fails at once.
 2. It starts it again from `ci/smoke-save.json` (level 30, tutorials seen).
 3. It taps the front crates 30 times, and opens and closes the pause card with Back.
 
