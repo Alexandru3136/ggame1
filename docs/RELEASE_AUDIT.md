@@ -683,7 +683,8 @@ Gaps:
   and failing on a logged exception.
 - Fix:
   - a Unity Test Runner PlayMode smoke test through GameCI (`game-ci/unity-test-runner`);
-  - run the Builds workflow on PRs that touch `Assets/Scripts/{Billing,AdsMax}` or `Assets/Editor`;
+  - run the Builds workflow on PRs that touch `Assets/Scripts/{Billing,AdsMax}` or `Assets/Editor`
+    (done, with `Integrations`, `Rendering` and the CI manifest too);
   - write `docs/QA.md` (done): a device matrix (low-end Android 3 GB, recent Pixel, small iPhone, iPad if
     Universal) and a script (consent, buy each product with license testers or sandbox, restore,
     reinstall restore, airplane mode, interrupt during a purchase and during an ad, back button,

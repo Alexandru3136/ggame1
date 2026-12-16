@@ -44,6 +44,10 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
 
 - It runs on every push to the default branch (`claude/cat-conveyor-core`) and to `main`. To
   run it on any branch: *Actions > Builds > Run workflow*.
+- It also runs on pull requests that change code only Unity compiles: `Assets/Scripts/Billing`,
+  `AdsMax`, `Integrations` and `Rendering`, `Assets/Editor`, `ci/unity-manifest.json` and the
+  workflow itself. The `dotnet` compile check in `ci.yml` cannot see that code: it builds against
+  Unity 2021.3 reference assemblies, without the store, MAX or URP packages.
 - A run takes about 20–40 minutes. The Unity `Library` folder is cached: only the default
   branch saves it (about 3.3 GB for both platforms, against GitHub's 10 GB per repository), and
   every run starts from the newest one.

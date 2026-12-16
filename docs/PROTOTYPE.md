@@ -86,7 +86,8 @@ them to GameAnalytics:
   failure.
 
 CI (`.github/workflows/ci.yml`) runs all three, the audit in `quick` mode, on every pull
-request and on every push to `main`.
+request and on every push to `main`. The Unity build (`builds.yml`) also runs on pull requests
+that change the store, ads, integrations, URP or editor code ([BUILDS.md](BUILDS.md)).
 
 ## Known limits
 

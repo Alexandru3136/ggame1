@@ -1,11 +1,8 @@
-# Builds the game with Unity (GameCI): an Android APK, and an iOS simulator build compiled by
-# Xcode on a macOS runner. The repository holds only scripts, so each job first makes a Unity
-# project from them (ci/unity-manifest.json); CiBuild sets the player settings in code. Slow
-# (20-40 min), so it runs on demand and on the default branch, not on every pull request. Needs
-# the UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD secrets (docs/BUILDS.md); without them it
-# skips. With the ANDROID_KEYSTORE_* secrets every APK has the same signature.
-# Release builds (a v* tag, or "release" when run by hand) make a Play Store bundle (AAB) and an
-# iPhone Xcode project without TEST_BUILD, signed with the upload key (docs/RELEASE.md).
+# Builds the game with Unity (GameCI): an Android APK, and an iOS simulator build that Xcode compiles
+# on a macOS runner, from a Unity project made of the scripts (ci/unity-manifest.json). Slow (20-40
+# min): it runs by hand, on the default branch, and on pull requests that change code only Unity
+# compiles. Needs the UNITY_* secrets (docs/BUILDS.md), else it skips. Release builds (a v* tag, or
+# "release" by hand) make an AAB and an iPhone project without TEST_BUILD (docs/RELEASE.md).
 name: Builds
 
 on:
@@ -22,6 +19,9 @@ on:
   push:
     branches: [claude/cat-conveyor-core, main]
     tags: ['v*']
+  pull_request: # Code the dotnet compile check cannot see: store, ads, integrations, URP, editor.
+    paths: [Assets/Scripts/Billing/**, Assets/Scripts/AdsMax/**, Assets/Scripts/Integrations/**,
+      Assets/Scripts/Rendering/**, Assets/Editor/**, ci/unity-manifest.json, .github/workflows/builds.yml]
 
 permissions:
   contents: read
@@ -91,8 +91,7 @@ jobs:
           cp ci/unity-manifest.json Packages/manifest.json
           # Without a version file Unity treats the project as a legacy one and adds its default packages.
           echo "m_EditorVersion: $UNITY_VERSION" > ProjectSettings/ProjectVersion.txt
-      # Each Library is about 2.5 GB (Android) and 0.8 GB (iOS), against the repository's 10 GB of
-      # cache. Only the default branch saves one; every branch starts from the newest of those.
+      # Libraries (2.5 GB Android, 0.8 GB iOS; 10 GB of cache) are saved by the default branch only.
       - uses: actions/cache/restore@v5
         with:
           path: Library
