@@ -1,8 +1,8 @@
-# Builds the game with Unity (GameCI): an Android APK, and an iOS simulator build that Xcode compiles
-# on a macOS runner, from a Unity project made of the scripts (ci/unity-manifest.json). Slow (20-40
-# min): it runs by hand, on the default branch, and on pull requests that change code only Unity
-# compiles. Needs the UNITY_* secrets (docs/BUILDS.md), else it skips. Release builds (a v* tag, or
-# "release" by hand) make an AAB and an iPhone project without TEST_BUILD (docs/RELEASE.md).
+# Builds the game with Unity (GameCI): an Android APK, which an emulator then plays (smoke.yml), and
+# an iOS simulator build that Xcode compiles on macOS. Slow (20-40 min): it runs by hand, on the
+# default branch, and on pull requests that change code only Unity compiles. Needs the UNITY_*
+# secrets (docs/BUILDS.md), else it skips. Release builds (a v* tag, or "release" by hand) make an
+# AAB and an iPhone project without TEST_BUILD (docs/RELEASE.md).
 name: Builds
 
 on:
@@ -21,7 +21,8 @@ on:
     tags: ['v*']
   pull_request: # Code the dotnet compile check cannot see: store, ads, integrations, URP, editor.
     paths: [Assets/Scripts/Billing/**, Assets/Scripts/AdsMax/**, Assets/Scripts/Integrations/**,
-      Assets/Scripts/Rendering/**, Assets/Editor/**, ci/unity-manifest.json, .github/workflows/builds.yml]
+      Assets/Scripts/Rendering/**, Assets/Editor/**, ci/**, .github/workflows/builds.yml,
+      .github/workflows/smoke.yml]
 
 permissions:
   contents: read
@@ -31,8 +32,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Unity 6.3 LTS, with GameCI Android and iOS images (unityci/editor on Docker Hub). Not 6000.0:
-  # its newer builds are Extended LTS, which a Personal license cannot activate.
+  # Unity 6.3 LTS (GameCI images). Not 6000.0: its newer builds are Extended LTS, not for Personal.
   UNITY_VERSION: 6000.3.28f1
 
 jobs:
@@ -108,8 +108,7 @@ jobs:
           buildMethod: ${{ env.RELEASE == 'true' && matrix.release || matrix.test }}
           buildName: CatConveyor
           androidExportType: ${{ env.RELEASE == 'true' && 'androidAppBundle' || 'androidPackage' }}
-          # GameCI writes the keystore into the project; CiBuild signs with it when it is there. The
-          # license job has checked the upload key is set before it picks it.
+          # GameCI writes the keystore; CiBuild signs with it. The license job checked the upload key.
           androidKeystoreName: ${{ env.UPLOAD == 'true' && 'upload.keystore' || 'ci-debug.keystore' }}
           androidKeystoreBase64: ${{ env.UPLOAD == 'true' && secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 || secrets.ANDROID_KEYSTORE_BASE64 }}
           androidKeystorePass: ${{ env.UPLOAD == 'true' && secrets.ANDROID_UPLOAD_KEYSTORE_PASS || secrets.ANDROID_KEYSTORE_PASS }}
@@ -124,8 +123,7 @@ jobs:
             -maxRewarded=${{ matrix.platform == 'Android' && vars.MAX_ANDROID_REWARDED || vars.MAX_IOS_REWARDED }}
             -maxInterstitial=${{ matrix.platform == 'Android' && vars.MAX_ANDROID_INTERSTITIAL || vars.MAX_IOS_INTERSTITIAL }}
             -maxBanner=${{ matrix.platform == 'Android' && vars.MAX_ANDROID_BANNER || vars.MAX_IOS_BANNER }}
-          # Making the project removes the tests and adds Packages/; the version check sees that as dirty.
-          allowDirtyBuild: true
+          allowDirtyBuild: true # Making the project removes the tests and adds Packages/.
       - if: github.ref_name == github.event.repository.default_branch && env.RELEASE != 'true'
         uses: actions/cache/save@v5
         with:
@@ -141,12 +139,11 @@ jobs:
           name: ${{ env.RELEASE == 'true' && 'iOS-release' || 'iOS' }}
           path: iOS.tgz
           retention-days: 14
-      # Not zipped, so the download is the APK itself, named CatConveyor.apk.
       - if: matrix.platform == 'Android' && env.RELEASE != 'true'
         uses: actions/upload-artifact@v7
         with:
           path: build/Android/CatConveyor.apk
-          archive: false
+          archive: false # The download is the APK itself, named CatConveyor.apk.
           retention-days: 14
       - name: Name the bundle (it says when the test key signed it)
         if: matrix.platform == 'Android' && env.RELEASE == 'true'
@@ -169,11 +166,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+  smoke: # Plays the APK on an Android emulator (ci/smoke-test.sh). A release run makes no APK.
+    needs: [license, build]
+    if: needs.license.outputs.release != 'true'
+    uses: ./.github/workflows/smoke.yml
+
   xcode:
     name: Xcode build for the iOS simulator
     needs: [license, build]
-    # A release run makes an iPhone project instead, which needs signing (docs/RELEASE.md).
-    if: needs.license.outputs.release != 'true'
+    if: needs.license.outputs.release != 'true' # A release run makes an iPhone project (docs/RELEASE.md).
     # Intel: free arm64 macOS runners are often short, and a job unassigned for 15 minutes is cancelled.
     runs-on: macos-26-intel
     timeout-minutes: 60
@@ -183,8 +184,7 @@ jobs:
           name: iOS
       - name: Unpack the Xcode project
         run: mkdir xcode && tar -xzf iOS.tgz -C xcode
-      # The ad SDK comes as a CocoaPod: with a Podfile, Xcode builds the workspace pod install makes.
-      - name: Install CocoaPods
+      - name: Install the ad SDK's CocoaPods (with a Podfile, Xcode builds the workspace they make)
         if: hashFiles('xcode/CatConveyor/Podfile') != ''
         run: cd xcode/CatConveyor && pod install --repo-update
       - name: Build without signing

@@ -682,7 +682,9 @@ Gaps:
 - There is no automated smoke test of the built player, such as launching the APK on an emulator in CI
   and failing on a logged exception.
 - Fix:
-  - a Unity Test Runner PlayMode smoke test through GameCI (`game-ci/unity-test-runner`);
+  - a Unity Test Runner PlayMode smoke test through GameCI (`game-ci/unity-test-runner`)
+    (done instead as a smoke test of the APK on an Android emulator: `smoke.yml`,
+    `ci/smoke-test.sh`);
   - run the Builds workflow on PRs that touch `Assets/Scripts/{Billing,AdsMax}` or `Assets/Editor`
     (done, with `Integrations`, `Rendering` and the CI manifest too);
   - write `docs/QA.md` (done): a device matrix (low-end Android 3 GB, recent Pixel, small iPhone, iPad if

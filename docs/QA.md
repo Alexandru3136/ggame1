@@ -4,6 +4,9 @@ What to check by hand on real phones before a release, and on which phones. The 
 (`dotnet` tests, the compile check, the level audit and the Unity builds) cannot see the stores,
 the ads, the system bars or a slow phone. These checks can.
 
+CI already starts every test build on an Android emulator and taps a few crates (the smoke test
+in [BUILDS.md](BUILDS.md)), so a crash at launch shows up there first.
+
 Run the whole list before every release candidate. After a change to the store, the ads or the
 save, run the matching part again.
 
