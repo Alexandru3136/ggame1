@@ -74,20 +74,21 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 - [ ] **Coins and starter pack:** the coins or the pack arrive at once, and a message says so.
 - [ ] **No Ads:** the banner and the interstitials disappear. Rewarded ads stay.
 - [ ] **Starter pack timing:** it is offered only after level 5, and only until it is bought.
-- [ ] **Cancelled purchase:** cancelling the payment sheet gives nothing and does not freeze the
-      store.
-      Known gap: no message says the purchase failed or was cancelled (audit m3).
-- [ ] **Slow payment:** Play's "slow test card" approves later, and the product arrives without a
-      restart.
+- [ ] **Cancelled purchase:** cancelling the payment sheet gives nothing, a message says it was
+      cancelled, and the store still works.
+- [ ] **Declined payment:** Play's "always declines" test card gives nothing, and a message says the
+      purchase failed.
+- [ ] **Slow payment:** Play's "slow test card" shows a message that the payment waits. It approves
+      later, and the product arrives without a restart.
 - [ ] **Reinstall:** uninstall and install again. No Ads and the starter pack come back on the first
       launch.
 - [ ] **iPhone Restore:** the store's Restore link brings them back too.
 
 ### Interruptions
 
-- [ ] **Offline launch:** start in airplane mode. The game plays, and the store does not freeze.
-      Note what it shows.
-      Known gap: the store reconnects only after a restart (audit M10).
+- [ ] **Offline launch (release build):** start in airplane mode. The game plays, and the store
+      says it does not answer. Turn airplane mode off: within a minute, or at once when the store
+      opens again, the prices come back without a restart.
 - [ ] **Purchase:** switch apps while the payment sheet is open, come back, and finish or cancel.
 - [ ] **Rewarded ad:** switch apps during it. The reward comes only for an ad watched to the end.
 - [ ] **Call or alarm:** during a level, the game pauses and goes on where it was.

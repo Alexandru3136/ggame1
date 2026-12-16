@@ -642,7 +642,8 @@ Good:
 - Owned one-time products show "Activ".
 
 Gaps:
-- **M10:**
+- **M10 (done in 4fb07f4: retries after 2, 4, 8 … seconds up to a minute, and at once when the store
+  screen opens):**
   - `Connect()` runs once (`UnityPurchaseService.cs:44,76-90`) and uses `FetchProductsWithNoRetries`
     (`:84`).
   - `OnStoreDisconnected` and fetch failures set `Ready = false` (`:36-38,139-143`) with no retry.
@@ -655,7 +656,7 @@ Gaps:
   - Patched billing apps will hand out free coins and No Ads.
   - Fix: add local validation first (M), and server-side validation with a small cloud function later
     (L), especially if revenue matters.
-- **m3:** `StoreScreen.Buy` passes `_ => { }` (`StoreScreen.cs:115`). Failed, cancelled and deferred
+- **m3 (done in 4fb07f4: `PurchaseText.Of` shows a message for each outcome):** `StoreScreen.Buy` passes `_ => { }` (`StoreScreen.cs:115`). Failed, cancelled and deferred
   ("waits for approval", `UnityPurchaseService.cs:42`) purchases give no message. Show a toast for each.
 - **m11:** refunds and revocations are not handled. A refunded No Ads stays forever. That is common for
   small games, but note it.
