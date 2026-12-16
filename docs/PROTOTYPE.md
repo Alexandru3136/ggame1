@@ -93,9 +93,9 @@ request and on every push to `main`.
 - `GameAnalyticsService` is compiled here only against a copy of the SDK's signatures; the
   real SDK is checked in the Editor.
 
-- The HUD, the meta screens, the tutorials and the simulated ads use UI Toolkit; crate taps still
-  come through IMGUI events. On a phone with only the new Input System enabled, check that taps
-  still reach both.
+- The HUD, the meta screens, the tutorials and the simulated ads use UI Toolkit; crate taps are
+  read in `Update` from the legacy Input manager (a touch counts as the mouse), which the Android
+  back button uses too. If the project ever moves to only the new Input System, both need porting.
 - Materials use URP Lit (the background URP Unlit) and fall back to Standard (Unlit/Texture).
   A player build may strip a shader that is only found by name: the CI build keeps them through
   materials in `Resources` (`CiGraphics`); a build made in the Editor needs the same.

@@ -15,7 +15,8 @@ namespace CatConveyor.Game
     /// the gate into its belt pocket (<c>BallView.Belt.cs</c>), rides the belt leaning into the motion,
     /// then hops into a basket hole and squashes as it lands (<c>BallView.Basket.cs</c>), staying there
     /// until the basket clears. On the belt and in baskets it shows the face of the breed equipped on its
-    /// color, in its current <see cref="Mood"/>, with ears, turned toward the camera.
+    /// color, in its current <see cref="Mood"/>, with ears, turned toward the camera. Balls are reused
+    /// (<c>BallView.Pool.cs</c>).
     /// </summary>
     public sealed partial class BallView : MonoBehaviour
     {
@@ -50,7 +51,7 @@ namespace CatConveyor.Game
 
         public void ResetAll()
         {
-            Shapes.Clear(transform);
+            ReleaseAll();
             live.Clear();
             faces.Clear();
             shown.Clear();
@@ -113,7 +114,7 @@ namespace CatConveyor.Game
         private GameObject Get(Cat cat)
         {
             if (live.TryGetValue(cat.Id, out var ball)) return ball;
-            ball = CatBall.Make(transform, Vector3.zero, Size, Palette.Of(cat.Coat));
+            ball = Take(cat.Coat);
             ball.name = "Cat " + cat.Id;
             faces[CatBall.Face(ball)] = cat;
             live[cat.Id] = ball;

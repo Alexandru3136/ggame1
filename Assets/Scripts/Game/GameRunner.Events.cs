@@ -54,6 +54,15 @@ namespace CatConveyor.Game
             }
         }
 
+        // A tap on the board opens the crate under it; screens in UI Toolkit take their own taps.
+        private void ReadTap()
+        {
+            if (!Input.GetMouseButtonDown(0)) return; // A touch counts as the mouse.
+            idle = 0;
+            var at = Input.mousePosition; // Bottom-left origin; the HUD picks from the top-left.
+            if (hud.Blocks(new Vector2(at.x, Screen.height - at.y))) return; // HUD taps are not crate taps.
+            if (Physics.Raycast(view.ScreenPointToRay(at), out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate)) TapCrate(crate.Column);
+        }
         // A crate that does not open (asleep, or the funnel has no room for its cats) twists and says no.
         private void TapCrate(int column)
         {

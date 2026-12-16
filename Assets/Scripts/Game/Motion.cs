@@ -5,7 +5,7 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// Small animations on one object, each after an optional delay: slide to a new place, pop out
-    /// (swell, shrink, then destroy the object), pop in (grow from a smaller size) and wobble.
+    /// (swell, shrink, then destroy the object or hand it back), pop in (grow from a smaller size) and wobble.
     /// Curves come from <see cref="Tween"/>.
     /// </summary>
     public sealed class Motion : MonoBehaviour
@@ -17,6 +17,7 @@ namespace CatConveyor.Game
         private float slideAt = Idle, popAt = Idle, growAt = Idle, wobbleAt = Idle, growFrom;
         private Quaternion rest;
         private Vector3 popScale = Vector3.one;
+        private System.Action<GameObject> popped; // Takes the object back after a pop; null destroys it.
 
         /// <summary>Moves <paramref name="t"/> to <paramref name="to"/> (local) after <paramref name="delay"/> seconds.</summary>
         public static void Slide(Transform t, Vector3 to, float delay = 0)
@@ -29,13 +30,25 @@ namespace CatConveyor.Game
             m.slideAt = -delay;
         }
 
-        /// <summary>Swells and shrinks <paramref name="go"/> away after <paramref name="delay"/> seconds, then destroys it.</summary>
-        public static void PopOut(GameObject go, float delay = 0)
+        /// <summary>
+        /// Swells and shrinks <paramref name="go"/> away after <paramref name="delay"/> seconds, then
+        /// destroys it, or gives it to <paramref name="done"/> to keep for reuse.
+        /// </summary>
+        public static void PopOut(GameObject go, float delay = 0, System.Action<GameObject> done = null)
         {
             foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false; // It no longer takes taps.
             var m = Of(go.transform);
             m.popScale = go.transform.localScale; // A small ball swells from its own size, not from 1.
             m.popAt = -delay;
+            m.popped = done;
+        }
+
+        /// <summary>Ends every animation on <paramref name="t"/> where it is, as before the object is reused.</summary>
+        public static void Stop(Transform t)
+        {
+            if (!t.TryGetComponent<Motion>(out var m)) return;
+            m.slideAt = m.popAt = m.growAt = m.wobbleAt = Idle;
+            m.popped = null;
         }
 
         /// <summary>Grows <paramref name="t"/> from <paramref name="from"/> of its size, with a small overshoot.</summary>
@@ -69,7 +82,9 @@ namespace CatConveyor.Game
             if (Step(ref popAt, dt, PopTime, out var p))
             {
                 transform.localScale = popScale * Tween.PopOut(p);
-                if (p >= 1) Destroy(gameObject);
+                if (p < 1) return;
+                if (popped == null) Destroy(gameObject);
+                else popped(gameObject);
             }
         }
 
