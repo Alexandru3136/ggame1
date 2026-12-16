@@ -1,0 +1,49 @@
+# Smoke test of the Android test build, called by builds.yml once the APK is built. An emulator
+# installs it, starts the game and plays a little (ci/smoke-test.sh). It fails on a crash, a freeze
+# or a Unity exception; the log and a screenshot are kept as the "smoke" artifact.
+name: Smoke test
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Smoke test on an Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: ci
+      # Version 8 keeps the APK as it is: upload-artifact sends it unzipped (archive: false).
+      - uses: actions/download-artifact@v8
+        with:
+          name: CatConveyor.apk
+          path: apk
+      # Hardware acceleration for the emulator, as the emulator action's README sets it up.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          disable-animations: true
+          script: bash ci/smoke-test.sh "$(find apk -name '*.apk' | head -1)" smoke
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke
+          path: smoke
+          if-no-files-found: ignore
+          retention-days: 14

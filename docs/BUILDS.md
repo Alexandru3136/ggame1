@@ -44,9 +44,35 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
 
 - It runs on every push to the default branch (`claude/cat-conveyor-core`) and to `main`. To
   run it on any branch: *Actions > Builds > Run workflow*.
+- It also runs on pull requests that change code only Unity compiles: `Assets/Scripts/Billing`,
+  `AdsMax`, `Integrations` and `Rendering`, `Assets/Editor`, `ci/` and the workflows
+  themselves. The `dotnet` compile check in `ci.yml` cannot see that code: it builds against
+  Unity 2021.3 reference assemblies, without the store, MAX or URP packages.
 - A run takes about 20–40 minutes. The Unity `Library` folder is cached: only the default
   branch saves it (about 3.3 GB for both platforms, against GitHub's 10 GB per repository), and
   every run starts from the newest one.
 - When it finishes, the run page lists the artifacts: **CatConveyor.apk**, downloaded as the APK
   itself, to install as in `ANDROID.md`, and **iOS** (the Xcode project, zipped).
   Artifacts are kept 14 days.
+
+## Smoke test
+
+After a test build, `smoke.yml` plays the APK on an Android emulator (API 34, x86-64) with
+`ci/smoke-test.sh`, in about 5–10 minutes:
+
+1. It installs the APK and starts the game fresh, and waits for the first level. A freshly booted
+   emulator can still push the game back or refuse it storage for a minute or two, so a start that
+   does not get going is tried again, up to 4 times, from cleared data.
+2. It starts it again from `ci/smoke-save.json` (level 30, tutorials seen).
+3. It taps the front crates 30 times, and opens and closes the pause card with Back.
+
+It fails when the game stops, or its log shows a crash, a freeze (ANR) or a Unity exception.
+The **smoke** artifact keeps the logs (`start-N.txt` for starts tried again, `logcat-1.txt` for the
+first start, `logcat-2.txt` for the rest) and a screenshot of the end.
+
+To run it on your own emulator or phone, with adb on the path (in Git Bash, set
+`MSYS_NO_PATHCONV=1` first):
+
+```powershell
+bash ci/smoke-test.sh CatConveyor.apk smoke
+```

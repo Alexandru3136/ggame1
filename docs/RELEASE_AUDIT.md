@@ -642,7 +642,8 @@ Good:
 - Owned one-time products show "Activ".
 
 Gaps:
-- **M10:**
+- **M10 (done in 4fb07f4: retries after 2, 4, 8 … seconds up to a minute, and at once when the store
+  screen opens):**
   - `Connect()` runs once (`UnityPurchaseService.cs:44,76-90`) and uses `FetchProductsWithNoRetries`
     (`:84`).
   - `OnStoreDisconnected` and fetch failures set `Ready = false` (`:36-38,139-143`) with no retry.
@@ -655,7 +656,7 @@ Gaps:
   - Patched billing apps will hand out free coins and No Ads.
   - Fix: add local validation first (M), and server-side validation with a small cloud function later
     (L), especially if revenue matters.
-- **m3:** `StoreScreen.Buy` passes `_ => { }` (`StoreScreen.cs:115`). Failed, cancelled and deferred
+- **m3 (done in 4fb07f4: `PurchaseText.Of` shows a message for each outcome):** `StoreScreen.Buy` passes `_ => { }` (`StoreScreen.cs:115`). Failed, cancelled and deferred
   ("waits for approval", `UnityPurchaseService.cs:42`) purchases give no message. Show a toast for each.
 - **m11:** refunds and revocations are not handled. A refunded No Ads stays forever. That is common for
   small games, but note it.
@@ -682,9 +683,12 @@ Gaps:
 - There is no automated smoke test of the built player, such as launching the APK on an emulator in CI
   and failing on a logged exception.
 - Fix:
-  - a Unity Test Runner PlayMode smoke test through GameCI (`game-ci/unity-test-runner`);
-  - run the Builds workflow on PRs that touch `Assets/Scripts/{Billing,AdsMax}` or `Assets/Editor`;
-  - write `docs/QA.md`: a device matrix (low-end Android 3 GB, recent Pixel, small iPhone, iPad if
+  - a Unity Test Runner PlayMode smoke test through GameCI (`game-ci/unity-test-runner`)
+    (done instead as a smoke test of the APK on an Android emulator: `smoke.yml`,
+    `ci/smoke-test.sh`);
+  - run the Builds workflow on PRs that touch `Assets/Scripts/{Billing,AdsMax}` or `Assets/Editor`
+    (done, with `Integrations`, `Rendering` and the CI manifest too);
+  - write `docs/QA.md` (done): a device matrix (low-end Android 3 GB, recent Pixel, small iPhone, iPad if
     Universal) and a script (consent, buy each product with license testers or sandbox, restore,
     reinstall restore, airplane mode, interrupt during a purchase and during an ad, back button,
     rotation lock, low storage).

@@ -87,6 +87,8 @@ registered.
 2. In the Play Console, *Testing > Internal testing > Create new release*, upload the bundle.
 3. Under the release, *App bundle explorer > Downloads > Native debug symbols*, upload the
    symbols zip, so crash reports show function names.
+4. Before promoting the release past internal testing, run the device checks in [QA.md](QA.md)
+   on the internal test build.
 
 The build pins `targetSdkVersion` 36, which Play requires since 31 August 2026, and
 `minSdkVersion` 25 (Android 7.1), the lowest Unity 6.3 supports.
