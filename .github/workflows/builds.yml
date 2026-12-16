@@ -114,9 +114,10 @@ jobs:
           androidKeystorePass: ${{ env.UPLOAD == 'true' && secrets.ANDROID_UPLOAD_KEYSTORE_PASS || secrets.ANDROID_KEYSTORE_PASS }}
           androidKeyaliasName: ${{ env.UPLOAD == 'true' && secrets.ANDROID_UPLOAD_KEY_ALIAS || 'ci-debug' }}
           androidKeyaliasPass: ${{ env.UPLOAD == 'true' && secrets.ANDROID_UPLOAD_KEYSTORE_PASS || secrets.ANDROID_KEYSTORE_PASS }}
-          # AppLovin MAX (docs/ADS.md): ads stay off until the key, the privacy link and the ids are set.
+          # Ads (docs/ADS.md) and crash reports (docs/CRASHES.md) stay off until their keys are set.
           customParameters: >-
             -signing=${{ needs.license.outputs.signing }}
+            -sentryDsn=${{ vars.SENTRY_DSN }}
             -maxSdkKey=${{ secrets.MAX_SDK_KEY }}
             -privacyPolicyUrl=${{ vars.PRIVACY_POLICY_URL }}
             -supportEmail=${{ vars.SUPPORT_EMAIL }}

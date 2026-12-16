@@ -22,6 +22,11 @@ Cat Conveyor („jocul”) este un joc pentru telefon. Această pagină spune ce
   iPhone, iOS te întreabă dacă aplicația are voie să te urmărească.
   Politica AppLovin: https://www.applovin.com/privacy/
 - **Cumpărături:** plățile trec prin Google Play sau App Store. Noi nu vedem datele cardului.
+- **Rapoarte de erori:** când jocul se blochează sau are o eroare, trimite un raport la Sentry
+  (Functional Software, Inc.), ca să o putem repara: ce s-a întâmplat în joc chiar înainte,
+  versiunea jocului, modelul și sistemul telefonului. Raportul nu conține numele tău, date de
+  contact, identificatori ai telefonului sau capturi de ecran, iar adresa IP nu se păstrează.
+  Politica Sentry: https://sentry.io/privacy/
 
 ## Copii
 

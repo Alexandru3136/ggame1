@@ -38,6 +38,8 @@ Both stores require the privacy policy to be reachable inside the app. Add two r
 - `PRIVACY_POLICY_URL`: the published policy (MAX's consent flow uses it too, see `docs/ADS.md`);
 - `SUPPORT_EMAIL`: the address players write to.
 
+Crash reports need one more variable, `SENTRY_DSN`; see `docs/CRASHES.md`.
+
 `Assets/Editor/CiLinks.cs` writes them into the build. Settings then shows "Politica de
 confidențialitate" and "Contact" rows; the first-launch statistics card links the policy too.
 Without them the rows are hidden, and a release build warns in its log. Settings always shows

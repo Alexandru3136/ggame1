@@ -279,7 +279,7 @@ None of these exist:
 | Advertising ID (AAID) / IDFA, device ids | AppLovin MAX (`AD_ID` permission added by the SDK) | Collected and shared with ad partners | Advertising, analytics, fraud prevention |
 | Approximate location (from IP) | AppLovin MAX | Collected and shared | Advertising |
 | App interactions (levels, boosters, ads, capsules) | GameAnalytics, *only once M2 ships*, with consent (`AnalyticsConsent.cs`) | Collected | Analytics |
-| Crash logs and diagnostics | Crash reporter, *once M1 ships* | Collected | App performance |
+| Crash logs and diagnostics | Sentry, once `SENTRY_DSN` is set (`docs/CRASHES.md`), not linked to the player | Collected | App functionality (crash and error fixing) |
 | Purchase history | Google Play / App Store billing (the app keeps flags in `save.json` only) | Not sent to the developer | — |
 | Game progress | `save.json` on the device only (`SaveStore.cs`) | Not collected | — |
 
@@ -517,6 +517,10 @@ knowing. Play Console vitals see native crashes and ANRs only, not managed excep
 - Report managed exceptions with level, build and device context.
 - Upload IL2CPP symbols from the release job.
 - Mention it in the privacy policy and Data safety form.
+
+**Status:** the Sentry SDK is in every build and the privacy policy mentions it
+(`docs/CRASHES.md`); it reports once the owner sets `SENTRY_DSN`. Still open: symbol upload from
+release builds, and the store forms.
 
 ### M2: Remote analytics never ship (MAJOR, Dev + Owner, M)
 

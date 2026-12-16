@@ -123,6 +123,7 @@ namespace CatConveyor.EditorTools
             CiBranding.Apply(target);
             CiLinks.Write(release);
             CiAds.SetUp(target);
+            CiSentry.SetUp(release);
             CiGraphics.UseUrp();
         }
 

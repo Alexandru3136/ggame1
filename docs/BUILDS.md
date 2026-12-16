@@ -27,6 +27,8 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
    - `UNITY_EMAIL` and `UNITY_PASSWORD`: your Unity account;
    - optional, `MAX_SDK_KEY` and the ad variables in [ADS.md](ADS.md): without them the builds
      have no real ads, only the simulated ones;
+   - optional, the variable `SENTRY_DSN` in [CRASHES.md](CRASHES.md): without it the builds send
+     no crash reports;
    - optional, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS`: a test signing key (alias
      `ci-debug`) as base64, and its password. With them every APK has the same signature and
      installs over the last one; without them each build signs with a new debug key, so the old
