@@ -17,7 +17,7 @@ namespace CatConveyor.Core
         public static string AllBasketsFull => L("Bravo! Toate coșurile sunt pline.", "Well done! Every basket is full.");
         public static string NextLevel(int level) => L($"Nivelul {level}", $"Level {level}");
         public static string BeltStuck => L("Banda s-a blocat", "The belt is stuck");
-        public static string BeltStuckWhy => L("Bilele s-au blocat și niciuna nu mai are coș liber.", "The balls are stuck and none has a free basket left.");
+        public static string BeltStuckWhy => L("Bilele s-au blocat și niciuna nu mai are coș liber.", "The cats are stuck and none has a free basket left.");
         public static string Continue => L("Continuă", "Continue");
         public static string ContinueWithAd => L("+4 locuri · reclamă", "+4 slots · ad");
         public static string RetryLevel => L("Reîncearcă nivelul", "Retry level");

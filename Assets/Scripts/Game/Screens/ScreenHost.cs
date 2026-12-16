@@ -129,6 +129,7 @@ namespace CatConveyor.Game
             var height = ads.BannerHeight * UiPanel.UnitsPerPixel;
             banner.style.display = height > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             banner.style.height = height;
+            banner.style.bottom = UiPanel.SafeBottom(); // Where MAX puts a real one: inside the safe area.
             if (toastLeft <= 0) return;
             toastLeft -= Mathf.Min(dt, .1f); // A slow frame (a level being built) must not eat the message.
             if (toastLeft <= 0) toast.style.display = DisplayStyle.None;

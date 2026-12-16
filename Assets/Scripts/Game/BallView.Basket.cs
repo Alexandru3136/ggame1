@@ -66,7 +66,7 @@ namespace CatConveyor.Game
             faces.Remove(Face(f.Ball));
             shown.Remove(Face(f.Ball));
             inBasket.Remove(Face(f.Ball));
-            Motion.PopOut(f.Ball);
+            Motion.PopOut(f.Ball, done: Release);
             column.Remove(f);
         }
     }

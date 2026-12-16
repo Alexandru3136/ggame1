@@ -76,7 +76,7 @@ namespace CatConveyor.Game
         /// <summary>Hides the HUD (and its taps) under an ad, a meta screen or a tutorial panel.</summary>
         public void Show(bool visible) => root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
 
-        /// <summary>True when a tap at an IMGUI position (top-left origin) lands on the HUD, not the board.</summary>
+        /// <summary>True when a tap at a screen position with a top-left origin lands on the HUD, not the board.</summary>
         public bool Blocks(Vector2 guiPosition)
         {
             if (root?.panel == null || root.resolvedStyle.display == DisplayStyle.None) return false;

@@ -31,6 +31,17 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void TurningTheClockBackGivesNoFreeCapsule()
+        {
+            var today = new DateTime(2026, 12, 6, 12, 0, 0);
+            var takenTomorrow = AdRules.Day(today.AddDays(1)); // The clock was set ahead, then back.
+            Assert.That(AdRules.FreeCapsuleAvailable(takenTomorrow, today), Is.False);
+            Assert.That(AdRules.FreeCapsuleAvailable(takenTomorrow, today.AddDays(1)), Is.False, "that day itself");
+            Assert.That(AdRules.FreeCapsuleAvailable(takenTomorrow, today.AddDays(2)), Is.True, "the day after it");
+            Assert.That(AdRules.FreeCapsuleAvailable("not a day", today), Is.True, "a broken save never locks it");
+        }
+
+        [Test]
         public void PlacementsHaveAnalyticsNames()
         {
             var names = Enum.GetValues(typeof(AdPlacement)).Cast<AdPlacement>().Select(Ads.Name).ToList();

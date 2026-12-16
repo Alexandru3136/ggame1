@@ -27,7 +27,7 @@ namespace CatConveyor.Core
     }
 
     /// <summary>
-    /// The store behind the coins "+", per the GDD: three coin packs, No Ads (interstitials only;
+    /// The store behind the coins "+", per the GDD: three coin packs, No Ads (interstitials and the banner;
     /// rewarded ads stay), a one-time starter pack from level 6, and a few free coins a day for a
     /// rewarded ad. Prices come from the store (Google Play, App Store), not from here.
     /// </summary>
@@ -109,9 +109,13 @@ namespace CatConveyor.Core
             return new PurchaseResult(product, coins, breed, given);
         }
 
-        /// <summary>How many free-coin ads are left today, given the day of the last one and how many were taken that day.</summary>
+        /// <summary>
+        /// How many free-coin ads are left today, given the day of the last one and how many were taken
+        /// that day. None while the saved day is after today (the clock was turned back).
+        /// </summary>
         public static int FreeCoinsLeft(string day, int taken, DateTime localNow) =>
-            day == AdRules.Day(localNow) ? Math.Max(0, FreeCoinsPerDay - taken) : FreeCoinsPerDay;
+            day == AdRules.Day(localNow) ? Math.Max(0, FreeCoinsPerDay - taken)
+            : AdRules.AheadOf(day, localNow) ? 0 : FreeCoinsPerDay;
 
         /// <summary>Counts one free-coin ad today: returns the day and the count to save.</summary>
         public static (string Day, int Taken) TakeFreeCoins(string day, int taken, DateTime localNow)

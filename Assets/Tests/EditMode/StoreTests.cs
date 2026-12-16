@@ -85,6 +85,7 @@ namespace CatConveyor.Core.Tests
             var tomorrow = morning.AddDays(1);
             Assert.That(Store.FreeCoinsLeft(day, taken, tomorrow), Is.EqualTo(Store.FreeCoinsPerDay));
             Assert.That(Store.TakeFreeCoins(day, taken, tomorrow), Is.EqualTo((AdRules.Day(tomorrow), 1)));
+            Assert.That(Store.FreeCoinsLeft(AdRules.Day(tomorrow), 1, morning), Is.Zero, "the clock was turned back");
         }
 
         [Test]

@@ -10,6 +10,7 @@ namespace CatConveyor.Game
     {
         private const float TextHeight = 1.2f;
         private readonly Rng streakRng = new Rng((ulong)System.DateTime.Now.Ticks);
+        private int streakAtLoss; // The win streak a Continue on the lost card gives back.
 
         // What each game event does to coins, sounds, tutorials, views and effects.
         private void Apply(GameEvent e)
@@ -46,11 +47,22 @@ namespace CatConveyor.Game
                     break;
                 case GameEventType.Lost:
                     analytics.Log(Analytics.LevelLose(level.Number, level.Tier, session, continues));
+                    streakAtLoss = profile.WinStreak; // Saved as ended, so closing the app on the card ends it too;
+                    profile.WinStreak = 0;            // a Continue gives it back.
                     Persist();
                     break;
             }
         }
 
+        // A tap on the board opens the crate under it; screens in UI Toolkit take their own taps.
+        private void ReadTap()
+        {
+            if (!Input.GetMouseButtonDown(0)) return; // A touch counts as the mouse.
+            idle = 0;
+            var at = Input.mousePosition; // Bottom-left origin; the HUD picks from the top-left.
+            if (hud.Blocks(new Vector2(at.x, Screen.height - at.y))) return; // HUD taps are not crate taps.
+            if (Physics.Raycast(view.ScreenPointToRay(at), out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate)) TapCrate(crate.Column);
+        }
         // A crate that does not open (asleep, or the funnel has no room for its cats) twists and says no.
         private void TapCrate(int column)
         {

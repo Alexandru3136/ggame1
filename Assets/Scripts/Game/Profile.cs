@@ -10,7 +10,7 @@ namespace CatConveyor.Game
         public Wallet Wallet { get; private set; }
         public Collection Collection { get; private set; }
         public BoosterInventory Boosters { get; private set; }
-        /// <summary>Levels won in a row; a retried level ends the streak.</summary>
+        /// <summary>Levels won in a row; a lost level ends the streak unless the player continues.</summary>
         public int WinStreak { get; set; }
         /// <summary>The level the player is on (the next one to play).</summary>
         public int Reached { get; set; }
@@ -24,7 +24,7 @@ namespace CatConveyor.Game
         public HashSet<Tutorial> SeenTutorials { get; private set; }
         /// <summary>Whether the player agreed to send analytics; null until asked.</summary>
         public bool? AnalyticsConsent { get; set; }
-        /// <summary>Bought in the store: No Ads removes interstitials.</summary>
+        /// <summary>Bought in the store: No Ads removes interstitials and the banner.</summary>
         public bool NoAds { get; set; }
         public bool StarterBought { get; set; }
         /// <summary>The day of the last free-coin ad, and how many were taken that day.</summary>

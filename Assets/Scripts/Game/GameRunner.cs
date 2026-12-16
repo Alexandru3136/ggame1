@@ -65,13 +65,13 @@ namespace CatConveyor.Game
                 if (AdRules.InterstitialAfterWin(level.Number, profile.NoAds)) ads.ShowInterstitial(() => Load(next));
                 else Load(next);
             };
-            hud.Retry += () => { profile.WinStreak = 0; Load(level.Number); }; // Giving up a level ends the win streak.
+            hud.Retry += () => Load(level.Number); // Losing already ended the win streak.
             hud.BasketsMoved += () => baskets.Rebuild(driver.Session); // Shuffle sends no event.
             analytics = new AnalyticsConsent(profile);
             ads.Shown += placement => analytics.Log(Analytics.AdShown(Ads.Name(placement)));
             hud.BoosterUsed += booster =>
             {
-                if (booster == "continue") continues++;
+                if (booster == "continue") { continues++; profile.WinStreak = streakAtLoss; }
                 feedback.Buzz(Haptic.Medium, profile);
                 analytics.Log(Analytics.BoosterUsed(level.Number, booster));
                 Persist();
@@ -138,6 +138,7 @@ namespace CatConveyor.Game
                 tutorials.Step(driver.Session, false);
                 return; // The game pauses under an ad or a meta screen.
             }
+            ReadTap();
             driver.Advance(Mathf.Min(Time.deltaTime, MaxFrame));
             feedback.Knock(driver.Funnel, profile);
             idle += Time.deltaTime;
@@ -148,16 +149,6 @@ namespace CatConveyor.Game
             machine.Follow(driver);
             balls.Follow(driver, idle);
             hud.Refresh(driver.Session, level.Number, level.Tier, profile, purse.Pending, ads, view);
-        }
-
-        private void OnGUI()
-        {
-            if (driver == null || ads.Showing || screen != null) return; // Screens in UI Toolkit take their own taps.
-            var e = Event.current;
-            if (e.type == EventType.MouseDown) idle = 0;
-            if (e.type != EventType.MouseDown || hud.Blocks(e.mousePosition)) return; // HUD taps are not crate taps.
-            var ray = view.ScreenPointToRay(new Vector3(e.mousePosition.x, Screen.height - e.mousePosition.y));
-            if (Physics.Raycast(ray, out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate)) TapCrate(crate.Column);
         }
 
         private void Load(int number)

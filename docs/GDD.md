@@ -151,7 +151,7 @@ Reference: in Marble Sort! (Voodoo), about 85% of in-app revenue comes from a si
 pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 
 - IAP: a cheap starter pack (coins, one rare breed and 2 of each booster) shown after level 5;
-  coin packs for capsules; No Ads at $4.99 (removes interstitials only, rewarded stays).
+  coin packs for capsules; No Ads at $4.99 (removes interstitials and the banner; rewarded stays).
 - Store (the coins "+"): coin packs of 1,000 / 3,000 / 8,000; No Ads; a one-time starter pack
   from level 6 (1,500 coins, 2 of each booster and a rare breed the player lacks; its duplicate
   coins if they own every rare one); 100 free coins for a rewarded ad, 3 times a day. Purchases
@@ -269,7 +269,8 @@ Designed on purpose, each must work as a 10-second clip:
   are allowed) in `Core`; `AdNetwork` and `FakeAdService` in `Game`; `MaxAdService` in
   `Scripts/AdsMax`, compiled only with the MAX package. Setup: [ADS.md](ADS.md).
 - Analytics: level start, win, lose, booster used, ad shown, capsule opened, behind
-  `IAnalytics`. `LocalAnalytics` always writes them to the console and `analytics.jsonl`;
+  `IAnalytics`. `LocalAnalytics` always writes them to `analytics.jsonl` (rotated past 512 KB)
+  and, in test builds, to the console;
   GameAnalytics gets them only with the player's consent (asked once on first launch,
   changed in Settings). Level events become progression events (`level_0012`, for level
   funnels and D1/D7 retention); the others become design events (`booster:magnet`,

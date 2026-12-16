@@ -13,7 +13,7 @@ namespace CatConveyor.Core
         public static string PopularTag => L("Popular", "Popular");
         public static string BestValueTag => L("Cel mai avantajos", "Best value");
         public static string NoAds => L("Fără reclame", "No ads");
-        public static string NoAdsWhat => L("Scoate reclamele dintre niveluri. Cele cu recompensă rămân.", "Removes the ads between levels. Rewarded ads stay.");
+        public static string NoAdsWhat => L("Scoate reclamele dintre niveluri și bannerul de jos. Cele cu recompensă rămân.", "Removes the ads between levels and the bottom banner. Rewarded ads stay.");
         public static string RestorePurchases => L("Restaurează cumpărăturile", "Restore purchases");
         public static string FreeCoinsLeft(int left) => L($"cu reclamă · încă {left} azi", $"with an ad · {left} more today");
         public static string Active => L("Activ", "Active");
@@ -29,7 +29,7 @@ namespace CatConveyor.Core
             : product == Product.Starter ? $"{StarterPack}: {StarterContents(coins, boosters)}"
             : Coins(coins);
 
-        public static string NoAdsBought => L("Gata: nu mai vezi reclame între niveluri.", "Done: no more ads between levels.");
+        public static string NoAdsBought => L("Gata: fără reclame între niveluri și fără banner.", "Done: no more ads between levels and no banner.");
 
         /// <summary>What a paid pack brought: its coins, boosters and the breed, if it had one.</summary>
         public static string GotPack(int coins, int boosters, string breedId)
