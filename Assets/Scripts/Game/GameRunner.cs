@@ -54,8 +54,8 @@ namespace CatConveyor.Game
             balls = Child<BallView>("Balls");
             view = CameraRig.SetUp();
             backdrop = Backdrop.SetUp(view);
-            StageLight.SetUp();
             LoadProfile();
+            SetUpStage();
             hud = HudView.Create(gameObject);
             screens = ScreenHost.Create(gameObject);
             ads = AdNetwork.Create(simulatedAds);
@@ -132,6 +132,7 @@ namespace CatConveyor.Game
             if (screen != null && !screen()) Show(waiting.Count > 0 ? waiting.Dequeue() : null);
             var free = !ads.Showing && screen == null;
             hud.Show(free);
+            WatchFrames(free);
             if (!free)
             {
                 tutorials.Step(driver.Session, false);

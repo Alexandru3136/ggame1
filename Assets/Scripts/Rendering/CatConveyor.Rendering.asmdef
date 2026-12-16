@@ -1,0 +1,27 @@
+{
+    "name": "CatConveyor.Rendering",
+    "rootNamespace": "CatConveyor.Rendering",
+    "references": [
+        "CatConveyor.Core",
+        "CatConveyor.Game",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "URP"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.render-pipelines.universal",
+            "expression": "17.0.0",
+            "define": "URP"
+        }
+    ],
+    "noEngineReferences": false
+}
