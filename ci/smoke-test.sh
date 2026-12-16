@@ -17,7 +17,12 @@ finish() {
 trap finish EXIT
 fail() { echo "::error::$1"; exit 1; }
 
-launch() { adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; }
+# Starts the game and waits for its process, which a slow emulator makes a second or more later.
+launch() {
+  adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+  for _ in $(seq 30); do adb shell pidof $pkg > /dev/null && return 0; sleep 1; done
+  fail "The game did not start within 30 s."
+}
 
 # Waits up to $2 seconds for a Unity log line matching $1, while the game runs.
 wait_for() {
