@@ -269,7 +269,8 @@ Designed on purpose, each must work as a 10-second clip:
   are allowed) in `Core`; `AdNetwork` and `FakeAdService` in `Game`; `MaxAdService` in
   `Scripts/AdsMax`, compiled only with the MAX package. Setup: [ADS.md](ADS.md).
 - Analytics: level start, win, lose, booster used, ad shown, capsule opened, behind
-  `IAnalytics`. `LocalAnalytics` always writes them to the console and `analytics.jsonl`;
+  `IAnalytics`. `LocalAnalytics` always writes them to `analytics.jsonl` (rotated past 512 KB)
+  and, in test builds, to the console;
   GameAnalytics gets them only with the player's consent (asked once on first launch,
   changed in Settings). Level events become progression events (`level_0012`, for level
   funnels and D1/D7 retention); the others become design events (`booster:magnet`,

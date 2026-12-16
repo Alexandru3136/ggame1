@@ -21,8 +21,16 @@ namespace CatConveyor.Core
         /// <summary>The calendar day a free capsule was taken on, as saved (yyyy-MM-dd, local time).</summary>
         public static string Day(DateTime localNow) => localNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-        /// <summary>One free capsule per calendar day, unlocked by a rewarded ad.</summary>
+        /// <summary>
+        /// One free capsule per calendar day, unlocked by a rewarded ad. A day saved after today means
+        /// the clock was turned back, so nothing is free again until today catches up with it.
+        /// </summary>
         public static bool FreeCapsuleAvailable(string lastFreeCapsuleDay, DateTime localNow) =>
-            lastFreeCapsuleDay != Day(localNow);
+            lastFreeCapsuleDay != Day(localNow) && !AheadOf(lastFreeCapsuleDay, localNow);
+
+        /// <summary>Whether a saved day comes after today: the phone's clock was turned back since.</summary>
+        public static bool AheadOf(string day, DateTime localNow) =>
+            DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var saved)
+            && saved > localNow.Date;
     }
 }

@@ -65,13 +65,13 @@ namespace CatConveyor.Game
                 if (AdRules.InterstitialAfterWin(level.Number, profile.NoAds)) ads.ShowInterstitial(() => Load(next));
                 else Load(next);
             };
-            hud.Retry += () => { profile.WinStreak = 0; Load(level.Number); }; // Giving up a level ends the win streak.
+            hud.Retry += () => Load(level.Number); // Losing already ended the win streak.
             hud.BasketsMoved += () => baskets.Rebuild(driver.Session); // Shuffle sends no event.
             analytics = new AnalyticsConsent(profile);
             ads.Shown += placement => analytics.Log(Analytics.AdShown(Ads.Name(placement)));
             hud.BoosterUsed += booster =>
             {
-                if (booster == "continue") continues++;
+                if (booster == "continue") { continues++; profile.WinStreak = streakAtLoss; }
                 feedback.Buzz(Haptic.Medium, profile);
                 analytics.Log(Analytics.BoosterUsed(level.Number, booster));
                 Persist();

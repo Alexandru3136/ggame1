@@ -10,7 +10,7 @@ namespace CatConveyor.Game
         public Wallet Wallet { get; private set; }
         public Collection Collection { get; private set; }
         public BoosterInventory Boosters { get; private set; }
-        /// <summary>Levels won in a row; a retried level ends the streak.</summary>
+        /// <summary>Levels won in a row; a lost level ends the streak unless the player continues.</summary>
         public int WinStreak { get; set; }
         /// <summary>The level the player is on (the next one to play).</summary>
         public int Reached { get; set; }

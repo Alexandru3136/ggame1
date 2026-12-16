@@ -10,6 +10,7 @@ namespace CatConveyor.Game
     {
         private const float TextHeight = 1.2f;
         private readonly Rng streakRng = new Rng((ulong)System.DateTime.Now.Ticks);
+        private int streakAtLoss; // The win streak a Continue on the lost card gives back.
 
         // What each game event does to coins, sounds, tutorials, views and effects.
         private void Apply(GameEvent e)
@@ -46,6 +47,8 @@ namespace CatConveyor.Game
                     break;
                 case GameEventType.Lost:
                     analytics.Log(Analytics.LevelLose(level.Number, level.Tier, session, continues));
+                    streakAtLoss = profile.WinStreak; // Saved as ended, so closing the app on the card ends it too;
+                    profile.WinStreak = 0;            // a Continue gives it back.
                     Persist();
                     break;
             }
