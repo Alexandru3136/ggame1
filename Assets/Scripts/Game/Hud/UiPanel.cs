@@ -59,5 +59,8 @@ namespace CatConveyor.Game
 
         /// <summary>The notch or status bar inset at the top, in layout units.</summary>
         public static float SafeTop() => (Screen.height - Screen.safeArea.yMax) * UnitsPerPixel;
+
+        /// <summary>The navigation bar or home indicator inset at the bottom, in layout units.</summary>
+        public static float SafeBottom() => Mathf.Max(0, Screen.safeArea.yMin) * UnitsPerPixel;
     }
 }

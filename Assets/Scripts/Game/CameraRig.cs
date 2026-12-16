@@ -20,11 +20,14 @@ namespace CatConveyor.Game
 
         /// <summary>
         /// Keeps the mockup's framing: the whole machine width stays visible on any aspect ratio, in the
-        /// part of the screen above a banner <paramref name="bannerPixels"/> tall.
+        /// part of the screen above a banner <paramref name="bannerPixels"/> tall and above the bottom
+        /// inset (a navigation bar or home indicator the game is drawn behind). MAX places its banner
+        /// inside the safe area, so the two add up.
         /// </summary>
         public static void Fit(Camera view, float bannerPixels = 0)
         {
-            var below = Mathf.Clamp01(bannerPixels / Mathf.Max(1, Screen.height));
+            var reserved = bannerPixels + Mathf.Max(0, Screen.safeArea.yMin);
+            var below = Mathf.Clamp01(reserved / Mathf.Max(1, Screen.height));
             if (!Mathf.Approximately(view.rect.y, below)) view.rect = new Rect(0, below, 1, 1 - below);
             var halfWidth = Mathf.Atan(Mathf.Tan(FovPortrait * Mathf.Deg2Rad / 2) * DesignAspect);
             view.fieldOfView = Mathf.Max(FovPortrait, 2 * Mathf.Atan(Mathf.Tan(halfWidth) / view.aspect) * Mathf.Rad2Deg);
