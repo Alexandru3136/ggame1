@@ -52,6 +52,8 @@ tap() { adb shell input tap $(($1 * w / 1080)) $(($2 * h / 2400)); }
 
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard > /dev/null 2>&1
+# Android's one-time "Viewing full screen" card would take the focus from the game, as if seen already.
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb install -r "$apk" > /dev/null || fail "The APK did not install."
 
 # The first start, from a fresh install. A freshly booted emulator goes on starting for a minute or
