@@ -97,7 +97,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | m9 | MINOR | Tech | Crate taps go through IMGUI `OnGUI` (per-frame overhead, Input System risk); no ball pooling | Dev | S |
 | m10 | MINOR | Ops | No release docs, CHANGELOG, symbol upload, tagging or minify/stripping settings; company name and splash unset | Dev | S |
 | m11 | MINOR | Privacy | Ad privacy choices are only offered in GDPR regions (no US-state opt-out); a refunded No Ads is never revoked | Dev | S |
-| m12 | MINOR | Growth | No in-app review prompt, push notifications or attribution SDK | Dev + Owner | M |
+| m12 | MINOR | Growth | No push notifications or attribution SDK. The in-app review prompt is in: after 3 wins in a row from level 12, never before an ad, once per version (`ReviewAsk`, `StoreReview`) | Dev + Owner | M |
 
 ---
 

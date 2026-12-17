@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Play's in-app review (StoreReview.cs). External Dependency Manager's Android Resolver
+     puts it in the Android build, with the ad SDK's libraries (CiAds.ResolveAndroid). -->
+<dependencies>
+  <androidPackages>
+    <repositories>
+      <repository>https://maven.google.com</repository>
+    </repositories>
+    <androidPackage spec="com.google.android.play:review:2.0.2" />
+  </androidPackages>
+</dependencies>

@@ -31,6 +31,8 @@ namespace CatConveyor.Game
         /// <summary>The day of the last free-coin ad, and how many were taken that day.</summary>
         public string FreeCoinsDay { get; set; }
         public int FreeCoinsTaken { get; set; }
+        /// <summary>The version the game last asked for a store review in; null if never.</summary>
+        public string ReviewAskedIn { get; set; }
 
         public int FreeCoinsLeft => Store.FreeCoinsLeft(FreeCoinsDay, FreeCoinsTaken, DateTime.Now);
 
@@ -63,10 +65,11 @@ namespace CatConveyor.Game
                 StarterBought = store.StarterBought,
                 FreeCoinsDay = store.FreeCoinsDay,
                 FreeCoinsTaken = store.FreeCoinsTaken,
+                ReviewAskedIn = save.ReviewAskedIn,
             };
         }
 
         public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials,
-            AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak, Language, Graphics, Music));
+            AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak, Language, Graphics, Music, ReviewAskedIn));
     }
 }

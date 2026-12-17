@@ -39,6 +39,7 @@ namespace CatConveyor.Core
                 Pair("language", save.Language is Language language ? Texts.Key(language) : null),
                 Pair("graphics", save.Graphics is GraphicsTier graphics ? GraphicsTiers.Key(graphics) : null),
                 Pair("music", save.Music),
+                Pair("review_asked_in", save.ReviewAskedIn),
             });
         }
 
@@ -72,6 +73,7 @@ namespace CatConveyor.Core
             if (root.TryGetValue("language", out var language) && language is string key) save.Language = Texts.Parse(key);
             if (root.TryGetValue("graphics", out var graphics) && graphics is string tier) save.Graphics = GraphicsTiers.Parse(tier);
             if (root.TryGetValue("music", out var music) && music is bool m) save.Music = m;
+            if (root.TryGetValue("review_asked_in", out var asked) && asked is string askedIn) save.ReviewAskedIn = askedIn;
             return save;
         }
 
