@@ -33,7 +33,7 @@ namespace CatConveyor.Game
             head.style.flexDirection = FlexDirection.Row;
             head.style.alignItems = Align.Center;
             head.style.paddingLeft = head.style.paddingRight = 14;
-            head.style.paddingTop = 16 + UiPanel.SafeTop();
+            UiPanel.BelowNotch(head, 16, padding: true);
             head.style.paddingBottom = 10;
             var titles = new VisualElement { pickingMode = PickingMode.Ignore };
             titles.style.flexGrow = 1;
