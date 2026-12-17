@@ -59,7 +59,8 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
 
 ## Smoke test
 
-After a test build, `smoke.yml` plays the APK on an Android emulator (API 34, x86-64) with
+After a test build, `smoke.yml` plays the APK on an Android emulator (API 34, x86-64, plain Android
+without Google's services, which froze it) with
 `ci/smoke-test.sh`, in about 5–10 minutes:
 
 1. It installs the APK and starts the game fresh, and waits for the first level. A freshly booted
