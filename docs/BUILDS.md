@@ -68,9 +68,12 @@ without Google's services, which froze it) with
    stops or stalls before the first level is tried again, up to 4 times, from cleared data. A
    crash fails at once.
 2. It starts it again from `ci/smoke-save.json` (level 30, tutorials seen).
-3. It taps the front crates 30 times, and opens and closes the pause card with Back.
+3. It taps the front crates 30 times, and opens and closes the pause card with Back. The game
+   logs each Back press, so the test sees whether Android still passes the button to it (on
+   Android 13 and newer, the predictive back gesture can keep it from the game).
 
-It fails when the game stops, or its log shows a crash, a freeze (ANR) or a Unity exception.
+It fails when the game stops, misses a Back press, or its log shows a crash, a freeze (ANR) or a
+Unity exception.
 The **smoke** artifact keeps the logs (`start-N.txt` for starts tried again, `logcat-1.txt` for the
 first start, `logcat-2.txt` for the rest) and a screenshot of the end.
 
