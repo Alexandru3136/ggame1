@@ -6,9 +6,9 @@ using UnityEngine;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// Turns game events into sounds and vibrations (<see cref="FeedbackRules"/>), each only while its setting
-    /// is on, and the funnel's knocks into soft, low clicks, louder the harder the hit. It also says no to
-    /// a refused tap and beats while a full belt runs out its lap.
+    /// Plays the background tune, and turns game events into sounds and vibrations (<see cref="FeedbackRules"/>),
+    /// each only while its setting is on, and the funnel's knocks into soft, low clicks, louder the harder
+    /// the hit. It also says no to a refused tap and beats while a full belt runs out its lap.
     /// </summary>
     public sealed class FeedbackPlayer
     {
@@ -17,6 +17,7 @@ namespace CatConveyor.Game
         private const float HardKnock = FunnelSim.LandImpact * 1.6f;
 
         private readonly SoundPlayer sound;
+        private readonly MusicPlayer music;
         private readonly HapticPlayer haptics = new HapticPlayer();
         private readonly List<float> knocks = new List<float>();
         private float lastKnock = float.MinValue, pending;
@@ -25,6 +26,7 @@ namespace CatConveyor.Game
         public FeedbackPlayer(GameObject host)
         {
             sound = new SoundPlayer(host);
+            music = new MusicPlayer(host);
         }
 
         public void Play(GameEvent e, Profile profile)
@@ -33,6 +35,9 @@ namespace CatConveyor.Game
                 foreach (var cue in FeedbackRules.Sounds(e)) sound.Play(cue);
             Buzz(FeedbackRules.HapticFor(e), profile);
         }
+
+        /// <summary>Called each frame: the background tune follows the Music setting and pauses under an ad.</summary>
+        public void Music(Profile profile, bool underAd) => music.Step(profile.Music, underAd);
 
         /// <summary>A tapped crate that does not open says no.</summary>
         public void Tapped(TapResult result, Profile profile) => Buzz(FeedbackRules.HapticFor(result), profile);

@@ -5,9 +5,10 @@ using UnityEngine;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// Plays <see cref="SoundSynth"/> cues through a few audio sources, building each clip the first time it
-    /// is played. The frequent knocks and clicks vary their pitch by 3–6% either way, so a run of them does
-    /// not sound like one sample repeating; the musical cues (combo, win, loss) keep their exact notes.
+    /// Plays cues through a few audio sources: a recorded clip when the build has one (<see cref="SoundFiles"/>),
+    /// else a <see cref="SoundSynth"/> clip, built the first time it is played. The frequent knocks and clicks
+    /// vary their pitch by 3–6% either way, so a run of them does not sound like one sample repeating; the
+    /// musical cues (combo, win, loss) keep their exact notes.
     /// </summary>
     public sealed class SoundPlayer
     {
@@ -32,8 +33,11 @@ namespace CatConveyor.Game
         /// <param name="pitch">The base pitch, before the variation.</param>
         public void Play(SoundCue cue, float volume = 1, float pitch = 1)
         {
+            var clip = SoundFiles.Pick(cue.Cue);
+            // A recorded combo climbs a semitone per step, as the synthesized one climbs its scale.
+            if (clip != null && cue.Cue == Cue.Combo) pitch *= Mathf.Pow(2, Mathf.Min(cue.Step, 12) / 12f);
             var key = (cue.Cue, cue.Step);
-            if (!clips.TryGetValue(key, out var clip))
+            if (clip == null && !clips.TryGetValue(key, out clip))
             {
                 var samples = SoundSynth.Samples(cue.Cue, cue.Step);
                 clip = AudioClip.Create($"{cue.Cue} {cue.Step}", samples.Length, 1, SoundSynth.DefaultRate, false);

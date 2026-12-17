@@ -125,8 +125,9 @@ has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. I
 - **Capsules:** 300 coins, or one free per day with a rewarded ad. Odds: common 60%,
   rare 28%, epic 10%, legendary 2%. A duplicate converts to coins (25 / 60 / 150 / 500).
   Odds are shown in the capsule screen (Google Play requirement for randomized items
-  tied to purchasable currency). In regions restricting paid loot boxes (e.g. Belgium,
-  Netherlands), capsules open only with coins earned in play.
+  tied to purchasable currency). Capsules open with any coins, bought ones too. Countries that
+  restrict paid loot boxes (e.g. Belgium, Netherlands) are a store distribution decision, made
+  before launch (docs/RELEASE_AUDIT.md, M16).
 - **Win streak:** every third level won in a row puts a booster, at random, in the inventory;
   the won card says which. Retrying a level ends the streak; a Continue that wins keeps it.
 - No lives system in v0.1, to keep sessions long while retention is measured.
@@ -283,7 +284,9 @@ Designed on purpose, each must work as a 10-second clip:
 - Sound and haptics: `FeedbackRules` in `Core` maps game events to sounds (crate open, ball
   click on the belt, drop, basket lid, a combo note climbing a pentatonic scale from combo 2,
   win, loss) and vibrations (crate open, basket, win, loss; none on the frequent landings and
-  drops). Until the final audio exists, `SoundSynth` synthesizes placeholder sounds from code.
+  drops). Recorded clips in `Resources/Audio` are played when the build has them, else
+  `SoundSynth` makes the sound from code; a looped background tune has its own Music setting
+  (docs/AUDIO.md).
   In `Game`, `HapticPlayer` plays Android waveforms (Android 8+, Unity's default buzz before)
   and, on iOS, the system's light, medium and heavy taps and its success feedback through a
   small native plugin (`Assets/Plugins/iOS/CatHaptics.mm`); both follow the Sound and

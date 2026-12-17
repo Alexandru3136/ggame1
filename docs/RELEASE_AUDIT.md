@@ -369,6 +369,10 @@ Bought coins and earned coins are not tracked separately (`Wallet` holds one num
 - or track purchased coins apart and block capsules bought with them by storefront country (Dev, M);
 - and fix the GDD either way.
 
+**Status:** decided on 2026-12-17: capsules open with any coins, and the GDD no longer claims a
+regional rule. Whether to leave Belgium and the Netherlands out of the store countries is still the
+owner's call before launch.
+
 ## 3. Game content and feel
 
 ### M8: Placeholder art (MAJOR, Owner, L)
@@ -402,6 +406,10 @@ optional; the procedural toy look may be acceptable.
 
 **Dev:** load clips from Resources, add a music source with separate Music and Sound toggles, pause
 music while an ad shows, and fix the setting text now (S).
+
+**Status:** the code is done (docs/AUDIO.md): clips in `Resources/Audio` replace the synthesized
+sounds cue by cue, a looped tune plays under its own Music setting and pauses under ads, and the
+setting text says "Efectele sonore". The CC0 files are chosen but not yet in the project.
 
 ### M7: Localization: Romanian only (MAJOR, Dev + Owner, M)
 

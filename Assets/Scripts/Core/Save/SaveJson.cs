@@ -38,6 +38,7 @@ namespace CatConveyor.Core
                 Pair("win_streak", save.WinStreak),
                 Pair("language", save.Language is Language language ? Texts.Key(language) : null),
                 Pair("graphics", save.Graphics is GraphicsTier graphics ? GraphicsTiers.Key(graphics) : null),
+                Pair("music", save.Music),
             });
         }
 
@@ -70,6 +71,7 @@ namespace CatConveyor.Core
             if (Int(root, "win_streak") is int streak) save.WinStreak = Math.Max(0, streak);
             if (root.TryGetValue("language", out var language) && language is string key) save.Language = Texts.Parse(key);
             if (root.TryGetValue("graphics", out var graphics) && graphics is string tier) save.Graphics = GraphicsTiers.Parse(tier);
+            if (root.TryGetValue("music", out var music) && music is bool m) save.Music = m;
             return save;
         }
 
