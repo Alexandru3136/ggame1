@@ -77,7 +77,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M10 | MAJOR | IAP | The store connects once with no retries; a disconnect or offline launch leaves the store "Indisponibil" until restart | Dev | S |
 | M11 | MAJOR | IAP | No receipt validation, local or server | Dev | M |
 | M12 | MAJOR | Data | An unreadable save silently resets all progress (bought coins included); no backup fallback or cloud save | Dev | S (backup) / L (cloud) |
-| M13 | MAJOR | Retention | Thin long-term loop: 2 crate mechanics (last one at level 13), 17 breeds, no daily reward, events or notifications | Owner + Dev | L |
+| M13 | MAJOR | Retention | Thin long-term loop: 2 crate mechanics (last one at level 13), 17 breeds, no events or notifications (a daily gift is in: `DailyReward`) | Owner + Dev | L |
 | M14 | MAJOR | Economy | Coin earn rate is generous against sinks and packs; Continue is ad-only (no coin sink) | Owner + Dev | S |
 | M15 | MAJOR | Ads | MAX with AppLovin demand only (no adapters); no ad-revenue (ILRD) tracking | Owner + Dev | M |
 | M16 | MAJOR | Legal | Loot-box regional rule (BE/NL) claimed in the GDD is not implemented | Owner + Dev | M |
@@ -434,14 +434,15 @@ the copy and store listing.
   implementation.
 - The meta has 17 breeds (`Breeds.cs`). Collecting them all takes roughly 100+ capsules (each
   legendary is 1%), about 100 levels. After that, capsules give only duplicates and coins have few sinks.
-- No daily login reward, events, missions, lives, leaderboards or local notifications. The free capsule
-  and free coins exist only through rewarded ads.
+- No events, missions, lives, leaderboards or local notifications. The free capsule and free coins
+  exist only through rewarded ads. **Status:** a daily gift is in (`DailyReward`, `DailyCard`): a
+  7-day week of growing coins, with a Magnet on day 7.
 
 The levels themselves are fine. I verified: the generator never fails, the sawtooth curve holds, and
 the quick audit has 0 failures.
 
 **Fix (prioritize with data):**
-- a daily login reward (S–M);
+- a daily login reward (S–M; done);
 - 2–3 more crate/belt mechanics on a 10–20 level cadence (M each);
 - breed sets and seasonal breeds;
 - a coin sink at the end of the collection (cosmetic belts or backgrounds);
@@ -679,6 +680,9 @@ Gaps:
 - **m6:** the free capsule and free coins reset by the device's local calendar day (`AdRules.cs:22-26`,
   `Profile.cs:30-32`). Changing the clock gives unlimited ad-gated rewards. They are ad-gated, so the
   impact is low; mitigate by storing the last-seen time and refusing backwards jumps.
+- **m6:** the daily gift uses the same calendar day. Turning the clock back gives nothing until
+  today catches up, but moving it forward a day gives the next gift: at most 1,000 coins and a
+  Magnet a week of game days. The same last-seen-time fix covers it.
 - **m6:** killing the app after a loss keeps the win streak. `WinStreak = 0` happens only on Retry
   (`GameRunner.cs:66`). Minor.
 

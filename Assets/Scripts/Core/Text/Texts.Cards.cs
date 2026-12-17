@@ -71,6 +71,12 @@ namespace CatConveyor.Core
         public static string PurchaseFailed => L("Cumpărarea n-a mers și nu ți s-a luat nimic. Încearcă din nou mai târziu.",
             "The purchase didn't go through and you were not charged. Try again later.");
 
+        public static string DailyGift => L("Cadou zilnic", "Daily gift");
+        public static string DailyGiftText => L("Vino în fiecare zi și cadoul crește. O zi ratată o ia de la capăt.",
+            "Come back every day and the gift grows. Miss a day and it starts again.");
+        public static string Day(int day) => L($"Ziua {day}", $"Day {day}");
+        public static string TakeGift => L("Ia cadoul", "Take the gift");
+
         public static string SaveFromBackup => L("Salvarea era stricată, așa că am refăcut-o din copia de rezervă.",
             "Your save was damaged, so we restored it from the backup.");
         public static string SaveLost => L("Salvarea nu s-a putut citi, așa că jocul începe de la capăt. Am păstrat-o deoparte; scrie-ne din Setări.",

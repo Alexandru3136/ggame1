@@ -61,12 +61,15 @@ namespace CatConveyor.Core
         public GraphicsTier? Graphics { get; set; }
         /// <summary>The version the game last asked for a store review in (<see cref="ReviewAsk"/>); null if never.</summary>
         public string ReviewAskedIn { get; set; }
+        /// <summary>The day the last daily gift was taken (<see cref="AdRules.Day"/>), null if never, and its day of the week (<see cref="DailyReward"/>).</summary>
+        public string DailyDay { get; set; }
+        public int DailyWeekDay { get; set; }
 
         /// <summary>A snapshot of the live game state.</summary>
         public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics, string freeCapsuleDay = null,
             IEnumerable<Tutorial> tutorials = null, bool? analyticsConsent = null, StoreState store = default,
             BoosterInventory boosters = null, int winStreak = 0, Language? language = null, GraphicsTier? graphics = null, bool music = true,
-            string reviewAskedIn = null) => new SaveData
+            string reviewAskedIn = null, string dailyDay = null, int dailyWeekDay = 0) => new SaveData
         {
             Level = level,
             Coins = wallet.Coins,
@@ -87,6 +90,8 @@ namespace CatConveyor.Core
             Language = language,
             Graphics = graphics,
             ReviewAskedIn = reviewAskedIn,
+            DailyDay = dailyDay,
+            DailyWeekDay = dailyWeekDay,
         };
 
         public BoosterInventory ToBoosters() => new BoosterInventory(Boosters);
