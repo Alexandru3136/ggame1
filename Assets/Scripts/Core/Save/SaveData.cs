@@ -40,6 +40,8 @@ namespace CatConveyor.Core
         /// <summary>The background music, apart from the sound effects.</summary>
         public bool Music { get; set; } = true;
         public bool Haptics { get; set; } = true;
+        /// <summary>The color-blind option: a symbol on each color (<see cref="CoatMarks"/>).</summary>
+        public bool ColorMarks { get; set; }
         /// <summary>The day the last free capsule was taken (<see cref="AdRules.Day"/>); null if never.</summary>
         public string FreeCapsuleDay { get; set; }
         /// <summary>The tutorials already shown, by <see cref="Tutorials.Key"/>.</summary>
@@ -69,7 +71,7 @@ namespace CatConveyor.Core
         public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics, string freeCapsuleDay = null,
             IEnumerable<Tutorial> tutorials = null, bool? analyticsConsent = null, StoreState store = default,
             BoosterInventory boosters = null, int winStreak = 0, Language? language = null, GraphicsTier? graphics = null, bool music = true,
-            string reviewAskedIn = null, string dailyDay = null, int dailyWeekDay = 0) => new SaveData
+            string reviewAskedIn = null, string dailyDay = null, int dailyWeekDay = 0, bool colorMarks = false) => new SaveData
         {
             Level = level,
             Coins = wallet.Coins,
@@ -92,6 +94,7 @@ namespace CatConveyor.Core
             ReviewAskedIn = reviewAskedIn,
             DailyDay = dailyDay,
             DailyWeekDay = dailyWeekDay,
+            ColorMarks = colorMarks,
         };
 
         public BoosterInventory ToBoosters() => new BoosterInventory(Boosters);

@@ -93,7 +93,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | m5 | MINOR | Perf | `analytics.jsonl` grows without limit; a `Debug.Log` per event in release; full stack traces | Dev | S |
 | m6 | MINOR | Economy | Daily resets use the device clock (clock-change exploit); killing the app keeps the win streak | Dev | S |
 | m7 | MINOR | Onboarding | No tutorial for boosters, belt capacity or the lose rule, nor for the meta screens | Dev | M |
-| m8 | MINOR | A11y | No text scaling, reduced-motion option, screen-reader labels or color-blind symbol option | Dev | M |
+| m8 | MINOR | A11y | No text scaling, reduced-motion option or screen-reader labels (color symbols are in) | Dev | M |
 | m9 | MINOR | Tech | Crate taps go through IMGUI `OnGUI` (per-frame overhead, Input System risk); no ball pooling | Dev | S |
 | m10 | MINOR | Ops | No release docs, CHANGELOG, symbol upload, tagging or minify/stripping settings; company name and splash unset | Dev | S |
 | m11 | MINOR | Privacy | Ad privacy choices are only offered in GDPR regions (no US-state opt-out); a refunded No Ads is never revoked | Dev | S |
@@ -479,9 +479,10 @@ the quick audit has 0 failures.
   them.
 - **m8 (MINOR):** accessibility.
   - Good: the palette is color-blind-tested (`ColorBlindnessTests`).
-  - Missing: crates and balls carry no shape symbol; there is no reduced-motion or vibration-only
-    option, no dynamic text size, and no screen-reader labels on UI Toolkit buttons.
-  - Add an optional symbol per color (S–M).
+  - Missing: there is no reduced-motion or vibration-only option, no dynamic text size, and no
+    screen-reader labels on UI Toolkit buttons.
+  - **Status:** the optional symbol per color is in. "Color symbols" in Settings puts a shape on every
+    ball and in every empty basket hole (`CoatMarks`, `CoatMarksTests`).
 - **Text quality:** the Romanian copy is consistent and friendly. It mixes in English ("Combo x2!",
   "boostere", "Popular"). Have a native speaker do one pass.
 

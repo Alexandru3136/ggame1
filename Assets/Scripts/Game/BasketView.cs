@@ -10,7 +10,7 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// The basket columns in front of the belt: glossy pills in the mockup's basket colors with three
-    /// dimples. Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
+    /// dimples (with the color-blind option, the color's symbol in each). Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
     /// shuffled one slides to its new place and one that comes into view grows in.
     /// </summary>
     public sealed class BasketView : MonoBehaviour
@@ -18,7 +18,7 @@ namespace CatConveyor.Game
         public const float Height = .3f;
         /// <summary>When a cleared basket pops: once its last cat has landed (<see cref="BallView"/>).</summary>
         public const float ClearPop = BallView.FlyTime;
-        private const float Width = 1.5f, Depth = .62f, Dimple = .36f, MoveUp = ClearPop + .15f;
+        private const float Width = 1.5f, Depth = .62f, Dimple = .36f, MarkSize = .28f, MoveUp = ClearPop + .15f;
         private static Mesh pill, dimple;
 
         private readonly Dictionary<Basket, GameObject> shown = new Dictionary<Basket, GameObject>();
@@ -68,8 +68,19 @@ namespace CatConveyor.Game
             var look = Palette.Basket(basket.Coat);
             var body = Place(pill, transform, at, Palette.Toy(look.Body, .8f), "Basket");
             var hole = Palette.Toy(look.Dimple, .3f);
+            var symbol = CoatMarkSprites.Of(basket.Coat);
             for (var i = 0; i < Basket.PerCrate; i++)
-                Place(dimple, body.transform, World(new P2((i - 1) * BasketHole, 0), Height - .004f), hole, "Dimple");
+            {
+                var spot = new P2((i - 1) * BasketHole, 0);
+                Place(dimple, body.transform, World(spot, Height - .004f), hole, "Dimple");
+                if (symbol == null) continue;
+                var mark = new GameObject("Symbol", typeof(SpriteRenderer)).transform; // Flat in the hole, its top away from the camera.
+                mark.SetParent(body.transform, false);
+                mark.localPosition = World(spot, Height + .012f);
+                mark.localRotation = Quaternion.Euler(90, 0, 0);
+                mark.localScale = Vector3.one * MarkSize;
+                mark.GetComponent<SpriteRenderer>().sprite = symbol;
+            }
             return body;
         }
     }

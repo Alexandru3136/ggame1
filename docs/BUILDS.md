@@ -67,7 +67,7 @@ without Google's services, which froze it) with
    emulator can still close the game or refuse it storage for a minute or two, so a start that
    stops or stalls before the first level is tried again, up to 4 times, from cleared data. A
    crash fails at once.
-2. It starts it again from `ci/smoke-save.json` (level 30, tutorials seen).
+2. It starts it again from `ci/smoke-save.json` (level 30, tutorials seen, color symbols on so the screenshot shows them).
 3. It taps the front crates 30 times, and opens and closes the pause card with Back. The game
    logs each Back press, so the test sees whether Android still passes the button to it (on
    Android 13 and newer, the predictive back gesture can keep it from the game).

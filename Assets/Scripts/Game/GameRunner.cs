@@ -85,7 +85,7 @@ namespace CatConveyor.Game
             hud.OpenCapsules += () => Open(capsuleScreen);
             hud.OpenSettings += () => Open(settingsScreen);
             collectionScreen.Equipped += Persist;
-            settingsScreen.Changed += () => { Persist(); analytics.Refresh(); };
+            settingsScreen.Changed += () => { Persist(); analytics.Refresh(); ApplyMarks(); };
             settingsScreen.LanguageChanged += Relabel;
             feedback = new FeedbackPlayer(gameObject);
             capsuleScreen.Opened += result =>

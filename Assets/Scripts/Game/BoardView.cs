@@ -147,6 +147,7 @@ namespace CatConveyor.Game
                 Place(pocket, box.transform, offset + Vector3.up * Height, hole, "Pocket");
                 var ball = CatBall.Make(root, offset + Vector3.up * (Height + CatScale / 2), CatScale, cat);
                 ball.name = "Cat";
+                if (view != null) CatBall.Mark(ball, CoatMarkSprites.Of(data.Coat), view.transform.rotation);
                 if (face == null || view == null) continue;
                 CatBall.Face(ball).sprite = face;
                 CatBall.TurnTo(ball, view);

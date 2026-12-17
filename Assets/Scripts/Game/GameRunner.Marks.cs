@@ -1,0 +1,18 @@
+namespace CatConveyor.Game
+{
+    public sealed partial class GameRunner
+    {
+        // The color-blind symbols follow the Settings switch: the crates and baskets are built again with
+        // or without them, and the balls pick the change up on their next frame.
+        private void ApplyMarks()
+        {
+            if (CoatMarkSprites.On == profile.ColorMarks) return;
+            CoatMarkSprites.On = profile.ColorMarks;
+            if (driver == null) return; // Before the first level: it is built with them.
+            board.Reset();
+            board.Rebuild(driver.Session);
+            baskets.Reset();
+            baskets.Rebuild(driver.Session);
+        }
+    }
+}

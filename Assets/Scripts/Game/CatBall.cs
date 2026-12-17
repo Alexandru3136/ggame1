@@ -5,14 +5,16 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// The mockup's cat ball: a glossy shell in the cat's color with a dark outline, and a "look"
-    /// that always faces the camera, holding the face sticker and two ears.
+    /// that always faces the camera, holding the face sticker and two ears. With the color-blind option,
+    /// a symbol sits on its lower right, also facing the camera, even where the face is hidden.
     /// </summary>
     public static class CatBall
     {
         // Sizes in the ball's own units, where its radius is .5 (Unity's sphere), scaled from the mockup.
         /// <summary>The face sticker's size, in the ball's units.</summary>
         public const float FaceSize = .8f;
-        private const float FaceOut = .51f, Outline = 1.07f;
+        private const float FaceOut = .51f, Outline = 1.07f, MarkSize = .4f;
+        private static readonly Vector3 MarkAt = new Vector3(.27f, -.27f, -.55f);
         private static readonly Vector3 EarAt = new Vector3(.235f, .31f, -.045f), EarSize = new Vector3(.136f, .242f, .098f);
         // The pink inside, in the ear's units: narrower, and pushed toward the camera so it shows.
         private static readonly Vector3 InnerAt = new Vector3(0, .09f, -.6f), InnerSize = new Vector3(.58f, .69f, .46f);
@@ -37,6 +39,12 @@ namespace CatConveyor.Game
             face.localScale = Vector3.one * FaceSize;
             foreach (var side in new[] { -1, 1 }) Ear(look, side, shell);
             look.gameObject.SetActive(false);
+            var pivot = new GameObject("Mark").transform;
+            pivot.SetParent(ball.transform, false);
+            var mark = new GameObject("Symbol", typeof(SpriteRenderer)).transform;
+            mark.SetParent(pivot, false);
+            mark.localPosition = MarkAt;
+            mark.localScale = Vector3.one * MarkSize;
 
             if (Palette.Outline != null)
             {
@@ -59,6 +67,14 @@ namespace CatConveyor.Game
 
         /// <summary>Turns the face and ears toward the camera.</summary>
         public static void TurnTo(GameObject ball, Camera view) => Look(ball).rotation = view.transform.rotation;
+
+        /// <summary>Sets the color-blind symbol (null for none) and turns it to <paramref name="facing"/>, the camera's rotation.</summary>
+        public static void Mark(GameObject ball, Sprite symbol, Quaternion facing)
+        {
+            var pivot = ball.transform.GetChild(1);
+            pivot.rotation = facing;
+            pivot.GetChild(0).GetComponent<SpriteRenderer>().sprite = symbol;
+        }
 
         private static Transform Look(GameObject ball) => ball.transform.GetChild(0);
 

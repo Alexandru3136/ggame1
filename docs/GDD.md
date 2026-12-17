@@ -323,7 +323,7 @@ needs the store setup in [BILLING.md](BILLING.md).
 | Check | How | Pass |
 |---|---|---|
 | Readability | Screenshot at real phone size, viewed at 40 cm | Every color recognized within 1 s |
-| Color blindness | Deuteranopia and protanopia simulation; automated in `ColorBlindnessTests` (Machado 2009 simulation, CIEDE2000) | No pair of colors confused: every pair at least 20 apart |
+| Color blindness | Deuteranopia and protanopia simulation; automated in `ColorBlindnessTests` (Machado 2009 simulation, CIEDE2000) | No pair of colors confused: every pair at least 20 apart. On top of that, "Color symbols" in Settings (off by default) puts a shape on every ball and in every empty basket hole: red triangle, blue square, green dot, yellow plus, purple diamond (`CoatMarks`) |
 | 3-second test | Someone new looks at the screen | Knows what to tap |
 | Performance | Low-end Android, 3 GB RAM | Stable 60 fps |
 | First minute | 5 people play, nobody helps | Nobody asks what to do |
