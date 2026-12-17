@@ -38,6 +38,7 @@ namespace CatConveyor.Game
             refresh = null;
             body.Add(LinkRow(Texts.LanguageRow, Texts.Name(Texts.Language), SwitchLanguage));
             body.Add(Row(Texts.Sound, Texts.SoundEffects, () => profile.Sound, on => profile.Sound = on));
+            body.Add(Row(Texts.Music, Texts.MusicWhat, () => profile.Music, on => profile.Music = on));
             body.Add(Row(Texts.Vibration, Texts.VibrationWhen, () => profile.Haptics, on => profile.Haptics = on));
             body.Add(Row(Texts.Statistics, Texts.StatisticsWhat,
                 () => profile.AnalyticsConsent == true, on => profile.AnalyticsConsent = on));

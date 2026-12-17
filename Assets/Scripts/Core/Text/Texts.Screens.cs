@@ -25,6 +25,8 @@ namespace CatConveyor.Core
         public static string SavedRightAway => L("Se salvează pe loc", "Saved right away");
         public static string Sound => L("Sunet", "Sound");
         public static string SoundEffects => L("Efectele sonore", "Sound effects");
+        public static string Music => L("Muzică", "Music");
+        public static string MusicWhat => L("Melodia de fundal", "The background tune");
         public static string Vibration => L("Vibrații", "Vibration");
         public static string VibrationWhen => L("La deschideri, combo și câștig", "On openings, combos and wins");
         public static string StatisticsWhat => L("Date despre niveluri, fără nume sau contact", "Level data, with no name or contact");

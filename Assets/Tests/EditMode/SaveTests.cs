@@ -17,7 +17,7 @@ namespace CatConveyor.Core.Tests
             return SaveData.Capture(42, new Wallet(1234), collection, sound: false, haptics: true, freeCapsuleDay: "2026-12-06",
                 tutorials: new[] { Tutorial.SleepyCrate, Tutorial.FirstTap }, analyticsConsent: false,
                 store: new StoreState(noAds: true, starterBought: true, freeCoinsDay: "2026-12-10", freeCoinsTaken: 2),
-                boosters: new BoosterInventory(new Dictionary<Booster, int> { [Booster.Magnet] = 2, [Booster.Shuffle] = 1 }), winStreak: 2);
+                boosters: new BoosterInventory(new Dictionary<Booster, int> { [Booster.Magnet] = 2, [Booster.Shuffle] = 1 }), winStreak: 2, music: false);
         }
 
         [Test]
@@ -27,7 +27,7 @@ namespace CatConveyor.Core.Tests
             Assert.That(save.Level, Is.EqualTo(1));
             Assert.That(save.Coins, Is.EqualTo(Economy.StartCoins));
             Assert.That(save.ToCollection().Owned, Is.EquivalentTo(new Collection().Owned));
-            Assert.That(save.Sound && save.Haptics, Is.True);
+            Assert.That(save.Sound && save.Haptics && save.Music, Is.True);
         }
 
         [Test]
@@ -44,6 +44,8 @@ namespace CatConveyor.Core.Tests
             Assert.That(collection.EquippedOn(Coat.Purple), Is.EqualTo("galaxy"));
             Assert.That(collection.EquippedOn(Coat.Red), Is.EqualTo(new Collection().EquippedOn(Coat.Red)));
             Assert.That(back.Sound, Is.False);
+            Assert.That(back.Music, Is.False);
+            Assert.That(SaveJson.Read("{\"sound\": false}").Music, Is.True, "a save from before the music keeps it on");
             Assert.That(back.Haptics, Is.True);
             Assert.That(back.FreeCapsuleDay, Is.EqualTo("2026-12-06"));
             Assert.That(new SaveData().FreeCapsuleDay, Is.Null, "a new player has a free capsule waiting");
@@ -73,7 +75,7 @@ namespace CatConveyor.Core.Tests
             StringAssert.Contains("\"sound\": false", json);
             var root = (Dictionary<string, object>)MiniJson.Parse(json);
             Assert.That(root.Keys, Is.EqualTo(new[] { "version", "level", "coins", "owned", "equipped", "sound", "haptics", "free_capsule_day", "tutorials", "analytics_consent",
-                "no_ads", "starter_bought", "free_coins_day", "free_coins_taken", "boosters", "win_streak", "language", "graphics" }));
+                "no_ads", "starter_bought", "free_coins_day", "free_coins_taken", "boosters", "win_streak", "language", "graphics", "music" }));
             StringAssert.Contains("\"magnet\": 2", json);
             Assert.That(root["tutorials"], Is.EqualTo(new List<object> { "first_tap", "sleepy_crate" }));
             Assert.That(root["version"], Is.EqualTo((long)SaveData.CurrentVersion));

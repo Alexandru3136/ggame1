@@ -37,6 +37,8 @@ namespace CatConveyor.Core
         public List<string> Owned { get; set; } = new Collection().Owned.ToList();
         public Dictionary<Coat, string> Equipped { get; set; } = Collection.AllCoats.ToDictionary(c => c, new Collection().EquippedOn);
         public bool Sound { get; set; } = true;
+        /// <summary>The background music, apart from the sound effects.</summary>
+        public bool Music { get; set; } = true;
         public bool Haptics { get; set; } = true;
         /// <summary>The day the last free capsule was taken (<see cref="AdRules.Day"/>); null if never.</summary>
         public string FreeCapsuleDay { get; set; }
@@ -61,13 +63,14 @@ namespace CatConveyor.Core
         /// <summary>A snapshot of the live game state.</summary>
         public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics, string freeCapsuleDay = null,
             IEnumerable<Tutorial> tutorials = null, bool? analyticsConsent = null, StoreState store = default,
-            BoosterInventory boosters = null, int winStreak = 0, Language? language = null, GraphicsTier? graphics = null) => new SaveData
+            BoosterInventory boosters = null, int winStreak = 0, Language? language = null, GraphicsTier? graphics = null, bool music = true) => new SaveData
         {
             Level = level,
             Coins = wallet.Coins,
             Owned = collection.Owned.OrderBy(id => id, StringComparer.Ordinal).ToList(),
             Equipped = Collection.AllCoats.ToDictionary(c => c, collection.EquippedOn),
             Sound = sound,
+            Music = music,
             Haptics = haptics,
             FreeCapsuleDay = freeCapsuleDay,
             Tutorials = (tutorials ?? Enumerable.Empty<Tutorial>()).OrderBy(t => t).Select(Core.Tutorials.Key).ToList(),

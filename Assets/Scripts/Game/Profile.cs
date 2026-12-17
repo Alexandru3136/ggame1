@@ -19,6 +19,7 @@ namespace CatConveyor.Game
         /// <summary>The graphics tier play stepped down to; null goes by the phone's memory.</summary>
         public GraphicsTier? Graphics { get; set; }
         public bool Sound { get; set; }
+        public bool Music { get; set; }
         public bool Haptics { get; set; }
         public string FreeCapsuleDay { get; set; }
         public HashSet<Tutorial> SeenTutorials { get; private set; }
@@ -53,6 +54,7 @@ namespace CatConveyor.Game
                 Language = save.Language,
                 Graphics = save.Graphics,
                 Sound = save.Sound,
+                Music = save.Music,
                 Haptics = save.Haptics,
                 FreeCapsuleDay = save.FreeCapsuleDay,
                 SeenTutorials = Tutorials.Parse(save.Tutorials),
@@ -65,6 +67,6 @@ namespace CatConveyor.Game
         }
 
         public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials,
-            AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak, Language, Graphics));
+            AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak, Language, Graphics, Music));
     }
 }
