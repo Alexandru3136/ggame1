@@ -7,39 +7,59 @@ namespace CatConveyor.Core
         {
             switch (breedId)
             {
-                case "ginger": return L("Roșcată", "Ginger");
+                case "ginger": return L("Roșcată", "Ginger", "Pelirroja", "Ruiva", "Rote Katze", "Rousse");
                 case "british": return "British";
-                case "black": return L("Neagră", "Black");
-                case "white": return L("Albă", "White");
-                case "chocolate": return L("Ciocolatie", "Chocolate");
-                case "persian": return L("Persană roșie", "Red Persian");
-                case "russian": return L("Albastră rusească", "Russian Blue");
-                case "tuxedo": return L("Smoking", "Tuxedo");
-                case "siamese": return L("Siameză", "Siamese");
-                case "bengal": return L("Bengaleză", "Bengal");
+                case "black": return L("Neagră", "Black", "Negra", "Preta", "Schwarze Katze", "Noire");
+                case "white": return L("Albă", "White", "Blanca", "Branca", "Weiße Katze", "Blanche");
+                case "chocolate": return L("Ciocolatie", "Chocolate", "Chocolate", "Chocolate", "Schoko", "Chocolat");
+                case "persian": return L("Persană roșie", "Red Persian", "Persa roja", "Persa vermelha", "Rote Perser", "Persan roux");
+                case "russian": return L("Albastră rusească", "Russian Blue", "Azul ruso", "Azul russo", "Russisch Blau", "Bleu russe");
+                case "tuxedo": return L("Smoking", "Tuxedo", "Esmoquin", "Smoking", "Smoking", "Smoking");
+                case "siamese": return L("Siameză", "Siamese", "Siamesa", "Siamesa", "Siamkatze", "Siamoise");
+                case "bengal": return L("Bengaleză", "Bengal", "Bengalí", "Bengal", "Bengal", "Bengal");
                 case "calico": return "Calico";
                 case "scottish": return "Scottish Fold";
                 case "bombay": return "Bombay";
                 case "ragdoll": return "Ragdoll";
-                case "abyssinian": return L("Abisiniană", "Abyssinian");
-                case "maneki": return L("Maneki de aur", "Golden Maneki");
-                case "galaxy": return L("Pisica cosmică", "Cosmic Cat");
+                case "abyssinian": return L("Abisiniană", "Abyssinian", "Abisinia", "Abissínia", "Abessinier", "Abyssine");
+                case "maneki": return L("Maneki de aur", "Golden Maneki", "Maneki dorada", "Maneki dourada", "Goldene Maneki", "Maneki dorée");
+                case "galaxy": return L("Pisica cosmică", "Cosmic Cat", "Gato cósmico", "Gato cósmico", "Kosmische Katze", "Chat cosmique");
                 default: return breedId;
             }
         }
 
-        public static string RarityName(Rarity rarity) =>
-            Language == Language.Romanian ? new[] { "Comună", "Rară", "Epică", "Legendară" }[(int)rarity] : new[] { "Common", "Rare", "Epic", "Legendary" }[(int)rarity];
+        public static string RarityName(Rarity rarity) => L(
+            new[] { "Comună", "Rară", "Epică", "Legendară" },
+            new[] { "Common", "Rare", "Epic", "Legendary" },
+            new[] { "Común", "Rara", "Épica", "Legendaria" },
+            new[] { "Comum", "Rara", "Épica", "Lendária" },
+            new[] { "Gewöhnlich", "Selten", "Episch", "Legendär" },
+            new[] { "Commune", "Rare", "Épique", "Légendaire" })[(int)rarity];
 
-        public static string ColorName(Coat coat) =>
-            Language == Language.Romanian ? new[] { "Roșu", "Albastru", "Verde", "Galben", "Mov" }[(int)coat] : new[] { "Red", "Blue", "Green", "Yellow", "Purple" }[(int)coat];
+        public static string ColorName(Coat coat) => L(
+            new[] { "Roșu", "Albastru", "Verde", "Galben", "Mov" },
+            new[] { "Red", "Blue", "Green", "Yellow", "Purple" },
+            new[] { "Rojo", "Azul", "Verde", "Amarillo", "Morado" },
+            new[] { "Vermelho", "Azul", "Verde", "Amarelo", "Roxo" },
+            new[] { "Rot", "Blau", "Grün", "Gelb", "Lila" },
+            new[] { "Rouge", "Bleu", "Vert", "Jaune", "Violet" })[(int)coat];
 
-        /// <summary>The color as it reads with "balls": "bilele roșii", "the red balls".</summary>
-        public static string Balls(Coat coat) =>
-            Language == Language.Romanian ? new[] { "roșii", "albastre", "verzi", "galbene", "mov" }[(int)coat] : new[] { "red", "blue", "green", "yellow", "purple" }[(int)coat];
+        /// <summary>The color as it reads with "balls": "bilele roșii", "the red balls", "allen roten Kugeln".</summary>
+        public static string Balls(Coat coat) => L(
+            new[] { "roșii", "albastre", "verzi", "galbene", "mov" },
+            new[] { "red", "blue", "green", "yellow", "purple" },
+            new[] { "rojas", "azules", "verdes", "amarillas", "moradas" },
+            new[] { "vermelhas", "azuis", "verdes", "amarelas", "roxas" },
+            new[] { "roten", "blauen", "grünen", "gelben", "lila" },
+            new[] { "rouges", "bleues", "vertes", "jaunes", "violettes" })[(int)coat];
 
         /// <summary>A booster's name, as on its button's label.</summary>
-        public static string BoosterName(Booster booster) =>
-            Language == Language.Romanian ? new[] { "+4 locuri", "Magnet", "Amestecă" }[(int)booster] : new[] { "+4 slots", "Magnet", "Shuffle" }[(int)booster];
+        public static string BoosterName(Booster booster) => L(
+            new[] { "+4 locuri", "Magnet", "Amestecă" },
+            new[] { "+4 slots", "Magnet", "Shuffle" },
+            new[] { "+4 huecos", "Imán", "Mezclar" },
+            new[] { "+4 vagas", "Ímã", "Misturar" },
+            new[] { "+4 Plätze", "Magnet", "Mischen" },
+            new[] { "+4 places", "Aimant", "Mélanger" })[(int)booster];
     }
 }

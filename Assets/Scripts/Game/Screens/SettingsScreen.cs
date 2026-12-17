@@ -28,7 +28,7 @@ namespace CatConveyor.Game
         /// <summary>Raised after a setting changed.</summary>
         public event Action Changed;
 
-        /// <summary>Raised after the player picked the other language; <see cref="Texts.Language"/> is already set.</summary>
+        /// <summary>Raised after the player picked another language; <see cref="Texts.Language"/> is already set.</summary>
         public event Action LanguageChanged;
 
         protected override VisualElement Build()
@@ -60,10 +60,10 @@ namespace CatConveyor.Game
             return root;
         }
 
-        // Two languages: a tap picks the other one, kept in the save over the phone's.
+        // A tap goes on to the next language, kept in the save over the phone's.
         private void SwitchLanguage()
         {
-            Texts.Language = Texts.Language == Language.Romanian ? Language.English : Language.Romanian;
+            Texts.Language = Texts.Next(Texts.Language);
             profile.Language = Texts.Language;
             LanguageChanged?.Invoke();
         }

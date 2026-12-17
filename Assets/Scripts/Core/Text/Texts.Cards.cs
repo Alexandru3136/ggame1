@@ -1,19 +1,21 @@
 namespace CatConveyor.Core
 {
-    /// <summary>The cards over the level: tutorials, pause, consent, simulated ads and purchases, toasts.</summary>
+    /// <summary>The cards over the level: tutorials, pause, consent, daily gift and save notices.</summary>
     public static partial class Texts
     {
-        public static string GotIt => L("Am înțeles", "Got it");
-        public static string AddSlotsButtonSays => L("Butonul ăsta adaugă locuri pe bandă.", "This button adds slots to the belt.");
+        public static string GotIt => L("Am înțeles", "Got it", "Entendido", "Entendi", "Verstanden", "Compris");
+        public static string AddSlotsButtonSays => L("Butonul ăsta adaugă locuri pe bandă.", "This button adds slots to the belt.",
+            "Este botón añade huecos a la cinta.", "Este botão adiciona vagas na esteira.",
+            "Dieser Knopf fügt dem Band Plätze hinzu.", "Ce bouton ajoute des places sur le tapis.");
 
         /// <summary>A tutorial card's title.</summary>
         public static string TutorialTitle(Tutorial tutorial)
         {
             switch (tutorial)
             {
-                case Tutorial.HiddenCrate: return L("Cutie ascunsă", "Hidden crate");
-                case Tutorial.SleepyCrate: return L("Cutie adormită", "Sleepy crate");
-                default: return L("Banda e plină!", "The belt is full!");
+                case Tutorial.HiddenCrate: return L("Cutie ascunsă", "Hidden crate", "Caja oculta", "Caixa oculta", "Versteckte Kiste", "Caisse cachée");
+                case Tutorial.SleepyCrate: return L("Cutie adormită", "Sleepy crate", "Caja dormida", "Caixa dormindo", "Schlafende Kiste", "Caisse endormie");
+                default: return L("Banda e plină!", "The belt is full!", "¡La cinta está llena!", "A esteira está cheia!", "Das Band ist voll!", "Le tapis est plein !");
             }
         }
 
@@ -24,62 +26,82 @@ namespace CatConveyor.Core
             {
                 case Tutorial.HiddenCrate:
                     return L("Nu știi ce pisici are până nu ajunge în față. Atunci îi apare culoarea.",
-                        "You don't know which cats it holds until it reaches the front. Then its color shows.");
+                        "You don't know which cats it holds until it reaches the front. Then its color shows.",
+                        "No sabes qué gatos tiene hasta que llega al frente. Entonces se ve su color.",
+                        "Você não sabe quais gatos ela tem até ela chegar na frente. Aí a cor aparece.",
+                        "Du weißt nicht, welche Katzen drin sind, bis sie vorne ankommt. Dann zeigt sie ihre Farbe.",
+                        "Tu ne sais pas quels chats elle contient avant qu'elle arrive devant. Sa couleur apparaît alors.");
                 case Tutorial.SleepyCrate:
                     return L("Nu se deschide încă. Se trezește când deschizi o cutie din coloana de lângă ea.",
-                        "It doesn't open yet. It wakes up when you open a crate in the column next to it.");
+                        "It doesn't open yet. It wakes up when you open a crate in the column next to it.",
+                        "Todavía no se abre. Se despierta cuando abres una caja de la columna de al lado.",
+                        "Ela ainda não abre. Ela acorda quando você abre uma caixa da coluna ao lado.",
+                        "Sie öffnet sich noch nicht. Sie wacht auf, wenn du eine Kiste in der Spalte daneben öffnest.",
+                        "Elle ne s'ouvre pas encore. Elle se réveille quand tu ouvres une caisse de la colonne d'à côté.");
                 default:
                     return L("Dacă nicio pisică nu intră într-un coș cât banda face un tur întreg, pierzi nivelul. " +
                         "Eticheta benzii se înroșește, iar bara de sub ea arată cât timp mai ai.",
                         "If no cat drops into a basket while the belt goes round once, you lose the level. " +
-                        "The belt's label turns red, and the bar under it shows how much time you have left.");
+                        "The belt's label turns red, and the bar under it shows how much time you have left.",
+                        "Si ningún gato entra en una cesta mientras la cinta da una vuelta entera, pierdes el nivel. " +
+                        "La etiqueta de la cinta se pone roja y la barra de abajo muestra cuánto tiempo te queda.",
+                        "Se nenhum gato cair numa cesta enquanto a esteira dá uma volta inteira, você perde o nível. " +
+                        "A etiqueta da esteira fica vermelha, e a barra embaixo mostra quanto tempo ainda resta.",
+                        "Wenn keine Katze in einen Korb fällt, während das Band eine ganze Runde dreht, verlierst du das Level. " +
+                        "Das Schild des Bands wird rot, und der Balken darunter zeigt, wie viel Zeit dir bleibt.",
+                        "Si aucun chat ne tombe dans un panier pendant que le tapis fait un tour complet, tu perds le niveau. " +
+                        "L'étiquette du tapis devient rouge et la barre en dessous montre le temps qu'il te reste.");
             }
         }
 
-        public static string Paused => L("Pauză", "Paused");
-        public static string PausedText => L("Nivelul te așteaptă exact unde l-ai lăsat.", "Your level is waiting right where you left it.");
-        public static string QuitGame => L("Ieși din joc", "Quit the game");
+        public static string Paused => L("Pauză", "Paused", "Pausa", "Pausa", "Pause", "Pause");
+        public static string PausedText => L("Nivelul te așteaptă exact unde l-ai lăsat.", "Your level is waiting right where you left it.",
+            "Tu nivel te espera justo donde lo dejaste.", "Seu nível está esperando bem onde você parou.",
+            "Dein Level wartet genau da, wo du aufgehört hast.", "Ton niveau t'attend exactement là où tu l'as laissé.");
+        public static string QuitGame => L("Ieși din joc", "Quit the game", "Salir del juego", "Sair do jogo", "Spiel beenden", "Quitter le jeu");
 
-        public static string Statistics => L("Statistici de joc", "Game statistics");
+        public static string Statistics => L("Statistici de joc", "Game statistics",
+            "Estadísticas de juego", "Estatísticas de jogo", "Spielstatistiken", "Statistiques de jeu");
         public static string ConsentText => L(
             "Ne ajuți să facem jocul mai bun? Trimitem date despre cum joci (niveluri, boostere), " +
             "fără nume sau date de contact. Poți schimba oricând din Setări.",
             "Will you help us make the game better? We send data about how you play (levels, boosters), " +
-            "with no name or contact details. You can change this anytime in Settings.");
-        public static string ConsentYes => L("Da, sunt de acord", "Yes, I agree");
-        public static string ConsentNo => L("Nu, mulțumesc", "No, thanks");
-        public static string PrivacyPolicy => L("Politica de confidențialitate", "Privacy policy");
+            "with no name or contact details. You can change this anytime in Settings.",
+            "¿Nos ayudas a mejorar el juego? Enviamos datos sobre cómo juegas (niveles, boosters), " +
+            "sin nombre ni datos de contacto. Puedes cambiarlo cuando quieras en Ajustes.",
+            "Você nos ajuda a melhorar o jogo? Enviamos dados sobre como você joga (níveis, boosters), " +
+            "sem nome nem dados de contato. Você pode mudar isso quando quiser em Configurações.",
+            "Hilfst du uns, das Spiel besser zu machen? Wir senden Daten dazu, wie du spielst (Levels, Booster), " +
+            "ohne Namen oder Kontaktdaten. Du kannst das jederzeit in den Einstellungen ändern.",
+            "Tu nous aides à améliorer le jeu ? Nous envoyons des données sur ta façon de jouer (niveaux, boosters), " +
+            "sans nom ni coordonnées. Tu peux changer ça à tout moment dans les Réglages.");
+        public static string ConsentYes => L("Da, sunt de acord", "Yes, I agree", "Sí, acepto", "Sim, eu aceito", "Ja, einverstanden", "Oui, j'accepte");
+        public static string ConsentNo => L("Nu, mulțumesc", "No, thanks", "No, gracias", "Não, obrigado", "Nein, danke", "Non merci");
+        public static string PrivacyPolicy => L("Politica de confidențialitate", "Privacy policy",
+            "Política de privacidad", "Política de privacidade", "Datenschutzerklärung", "Politique de confidentialité");
 
-        public static string SimulatedAd => L("Reclamă simulată", "Simulated ad");
-        public static string RewardedAd => L("cu recompensă", "rewarded");
-        public static string InterstitialAd => L("între niveluri", "between levels");
-        public static string AdDone => L("Gata!", "Done!");
-        public static string CloseNoReward => L("Închide (fără recompensă)", "Close (no reward)");
-        public static string CloseWithReward => L("Închide și primește recompensa", "Close and get the reward");
-        public static string Close => L("Închide", "Close");
-        public static string SimulatedBanner => L("Banner (simulat)", "Banner (simulated)");
-
-        public static string SimulatedPurchase => L("Cumpărare simulată", "Simulated purchase");
-        public static string SimulatedPurchaseText => L("Nu se plătește nimic: plățile reale vin cu Google Play și App Store.",
-            "Nothing is charged: real payments come with Google Play and the App Store.");
-        public static string Cancel => L("Anulează", "Cancel");
-        public static string Pay(string price) => L($"Plătește {price}", $"Pay {price}");
-
-        public static string PurchaseCancelled => L("Cumpărarea a fost anulată. Nu ți s-a luat nimic.", "The purchase was cancelled. You were not charged.");
-        public static string PurchasePending => L("Plata așteaptă o aprobare. Primești produsul când se confirmă.",
-            "The payment is waiting for approval. You get the product once it goes through.");
-        public static string PurchaseFailed => L("Cumpărarea n-a mers și nu ți s-a luat nimic. Încearcă din nou mai târziu.",
-            "The purchase didn't go through and you were not charged. Try again later.");
-
-        public static string DailyGift => L("Cadou zilnic", "Daily gift");
+        public static string DailyGift => L("Cadou zilnic", "Daily gift", "Regalo diario", "Presente diário", "Tagesgeschenk", "Cadeau du jour");
         public static string DailyGiftText => L("Vino în fiecare zi și cadoul crește. O zi ratată o ia de la capăt.",
-            "Come back every day and the gift grows. Miss a day and it starts again.");
-        public static string Day(int day) => L($"Ziua {day}", $"Day {day}");
-        public static string TakeGift => L("Ia cadoul", "Take the gift");
+            "Come back every day and the gift grows. Miss a day and it starts again.",
+            "Vuelve cada día y el regalo crece. Si faltas un día, empieza de nuevo.",
+            "Volte todo dia e o presente cresce. Se perder um dia, ele recomeça.",
+            "Komm jeden Tag wieder, dann wächst das Geschenk. Verpasst du einen Tag, fängt es von vorn an.",
+            "Reviens chaque jour et le cadeau grandit. Si tu rates un jour, tout recommence.");
+        public static string Day(int day) => L($"Ziua {day}", $"Day {day}", $"Día {day}", $"Dia {day}", $"Tag {day}", $"Jour {day}");
+        public static string TakeGift => L("Ia cadoul", "Take the gift", "Tomar el regalo", "Pegar o presente", "Geschenk nehmen", "Prendre le cadeau");
 
         public static string SaveFromBackup => L("Salvarea era stricată, așa că am refăcut-o din copia de rezervă.",
-            "Your save was damaged, so we restored it from the backup.");
-        public static string SaveLost => L("Salvarea nu s-a putut citi, așa că jocul începe de la capăt. Am păstrat-o deoparte; scrie-ne din Setări.",
-            "Your save couldn't be read, so the game starts over. We kept it aside; write to us from Settings.");
+            "Your save was damaged, so we restored it from the backup.",
+            "Tu partida guardada estaba dañada, así que la recuperamos de la copia de seguridad.",
+            "Seu progresso salvo estava corrompido, então o restauramos do backup.",
+            "Dein Spielstand war beschädigt, deshalb haben wir ihn aus der Sicherung wiederhergestellt.",
+            "Ta sauvegarde était abîmée, alors nous l'avons restaurée depuis la copie de secours.");
+        public static string SaveLost => L(
+            "Salvarea nu s-a putut citi, așa că jocul începe de la capăt. Am păstrat-o deoparte; scrie-ne din Setări.",
+            "Your save couldn't be read, so the game starts over. We kept it aside; write to us from Settings.",
+            "No se pudo leer tu partida guardada, así que el juego empieza de cero. La guardamos aparte; escríbenos desde Ajustes.",
+            "Não foi possível ler seu progresso salvo, então o jogo começa do zero. Nós o guardamos à parte; escreva para nós em Configurações.",
+            "Dein Spielstand konnte nicht gelesen werden, deshalb beginnt das Spiel von vorn. Wir haben ihn aufbewahrt; schreib uns über die Einstellungen.",
+            "Ta sauvegarde n'a pas pu être lue, alors le jeu recommence à zéro. Nous l'avons gardée de côté ; écris-nous depuis les Réglages.");
     }
 }

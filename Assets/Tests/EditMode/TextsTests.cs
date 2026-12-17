@@ -10,12 +10,14 @@ namespace CatConveyor.Tests
     public class TextsTests
     {
         private static readonly char[] RomanianLetters = "ăâîșțşţĂÂÎȘȚŞŢ".ToCharArray();
+        // Romanian letters no other language here uses: French and Portuguese have â and î.
+        private static readonly char[] OnlyRomanian = "ășțşţĂȘȚŞŢ".ToCharArray();
 
         [TearDown]
         public void BackToRomanian() => Texts.Language = Language.Romanian;
 
         [Test]
-        public void EveryTextIsWrittenInBothLanguages()
+        public void EveryTextIsWrittenInEveryLanguage()
         {
             Texts.Language = Language.Romanian;
             var romanian = AllTexts();
@@ -27,16 +29,28 @@ namespace CatConveyor.Tests
             Assert.That(english.Where(t => t.Value.IndexOfAny(RomanianLetters) >= 0 && !t.Key.StartsWith("Name(")).Select(t => t.Key + ": " + t.Value),
                 Is.Empty, "no Romanian is left in English");
             Assert.That(romanian.Count(t => english[t.Key] != t.Value), Is.GreaterThan(romanian.Count * 8 / 10), "most texts differ between the languages");
+
+            foreach (var language in new[] { Language.Spanish, Language.Portuguese, Language.German, Language.French })
+            {
+                Texts.Language = language;
+                var texts = AllTexts();
+                Assert.That(texts.Keys, Is.EquivalentTo(english.Keys));
+                Assert.That(texts.Where(t => string.IsNullOrWhiteSpace(t.Value)).Select(t => t.Key), Is.Empty, $"no text is empty in {language}");
+                Assert.That(texts.Where(t => t.Value.IndexOfAny(OnlyRomanian) >= 0 && !t.Key.StartsWith("Name(")).Select(t => t.Key + ": " + t.Value),
+                    Is.Empty, $"no Romanian is left in {language}");
+                Assert.That(texts.Count(t => english[t.Key] != t.Value), Is.GreaterThan(texts.Count * 7 / 10), $"most of {language} is not English");
+            }
         }
 
         [Test]
-        public void EveryBreedHasANameInBothLanguages()
+        public void EveryBreedHasANameInEveryLanguage()
         {
-            foreach (var language in new[] { Language.Romanian, Language.English })
+            foreach (var language in Texts.All)
             {
                 Texts.Language = language;
                 Assert.That(Breeds.All.Where(b => Texts.BreedName(b.Id) == b.Id).Select(b => b.Id), Is.Empty, $"every breed is named in {language}");
             }
+            Texts.Language = Language.English;
             Assert.That(Texts.BreedName("ginger"), Is.EqualTo("Ginger"));
             Texts.Language = Language.Romanian;
             Assert.That(Texts.BreedName("ginger"), Is.EqualTo("Roșcată"));
@@ -59,12 +73,38 @@ namespace CatConveyor.Tests
             Assert.That(Texts.Coins(coins), Is.EqualTo(english));
         }
 
+        [TestCase(Language.Spanish, 0, "0 monedas")]
+        [TestCase(Language.Spanish, 1, "1 moneda")]
+        [TestCase(Language.Portuguese, 1500, "1.500 moedas")]
+        [TestCase(Language.German, 1, "1 Münze")]
+        [TestCase(Language.German, 8000, "8.000 Münzen")]
+        [TestCase(Language.French, 0, "0 pièce")]
+        [TestCase(Language.French, 1500, "1\u00a0500 pièces")]
+        public void CoinsReadRightInTheOtherLanguages(Language language, int coins, string expected)
+        {
+            Texts.Language = language;
+            Assert.That(Texts.Coins(coins), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void TheSettingsRowGoesThroughEveryLanguage()
+        {
+            var seen = new List<Language>();
+            var language = Language.Romanian;
+            do { seen.Add(language); language = Texts.Next(language); } while (language != Language.Romanian);
+            Assert.That(seen, Is.EqualTo(Texts.All));
+            Assert.That(Texts.All.Select(Texts.Name).Distinct().Count(), Is.EqualTo(6));
+            Assert.That(Texts.All.Select(l => Texts.Parse(Texts.Key(l))), Is.EqualTo(Texts.All.Cast<Language?>()));
+        }
+
         [Test]
         public void ThePhonePicksTheLanguageUntilThePlayerDoes()
         {
             Assert.That(Texts.Pick(null, "Romanian"), Is.EqualTo(Language.Romanian));
             Assert.That(Texts.Pick(null, "English"), Is.EqualTo(Language.English));
-            Assert.That(Texts.Pick(null, "German"), Is.EqualTo(Language.English), "any other phone gets English");
+            Assert.That(Texts.Pick(null, "German"), Is.EqualTo(Language.German));
+            Assert.That(Texts.Pick(null, "Portuguese"), Is.EqualTo(Language.Portuguese));
+            Assert.That(Texts.Pick(null, "Japanese"), Is.EqualTo(Language.English), "any other phone gets English");
             Assert.That(Texts.Pick(Language.Romanian, "German"), Is.EqualTo(Language.Romanian), "the player's choice wins");
             Assert.That(Texts.Pick(Language.English, "Romanian"), Is.EqualTo(Language.English));
         }
@@ -73,7 +113,7 @@ namespace CatConveyor.Tests
         public void TheChosenLanguageIsSaved()
         {
             Assert.That(SaveJson.Read(SaveJson.Write(new SaveData())).Language, Is.Null, "a new player follows the phone");
-            foreach (var language in new[] { Language.Romanian, Language.English })
+            foreach (var language in Texts.All)
                 Assert.That(SaveJson.Read(SaveJson.Write(new SaveData { Language = language })).Language, Is.EqualTo(language));
             Assert.That(SaveJson.Read("{\"language\": \"klingon\"}").Language, Is.Null, "an unknown language follows the phone");
         }
