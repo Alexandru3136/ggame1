@@ -40,6 +40,7 @@ namespace CatConveyor.Game
             body.Add(Row(Texts.Sound, Texts.SoundEffects, () => profile.Sound, on => profile.Sound = on));
             body.Add(Row(Texts.Music, Texts.MusicWhat, () => profile.Music, on => profile.Music = on));
             body.Add(Row(Texts.Vibration, Texts.VibrationWhen, () => profile.Haptics, on => profile.Haptics = on));
+            body.Add(Row(Texts.ColorMarks, Texts.ColorMarksWhat, () => profile.ColorMarks, on => profile.ColorMarks = on));
             body.Add(Row(Texts.Statistics, Texts.StatisticsWhat,
                 () => profile.AnalyticsConsent == true, on => profile.AnalyticsConsent = on));
             var links = AppLinks.Current;

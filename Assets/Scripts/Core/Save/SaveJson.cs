@@ -42,6 +42,7 @@ namespace CatConveyor.Core
                 Pair("review_asked_in", save.ReviewAskedIn),
                 Pair("daily_day", save.DailyDay),
                 Pair("daily_week_day", save.DailyWeekDay),
+                Pair("color_marks", save.ColorMarks),
             });
         }
 
@@ -78,6 +79,7 @@ namespace CatConveyor.Core
             if (root.TryGetValue("review_asked_in", out var asked) && asked is string askedIn) save.ReviewAskedIn = askedIn;
             if (root.TryGetValue("daily_day", out var dailyDay) && dailyDay is string dd) save.DailyDay = dd;
             if (Int(root, "daily_week_day") is int weekDay) save.DailyWeekDay = Math.Max(0, Math.Min(DailyReward.Days, weekDay));
+            if (root.TryGetValue("color_marks", out var marks) && marks is bool cm) save.ColorMarks = cm;
             return save;
         }
 

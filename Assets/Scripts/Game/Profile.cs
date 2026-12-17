@@ -21,6 +21,8 @@ namespace CatConveyor.Game
         public bool Sound { get; set; }
         public bool Music { get; set; }
         public bool Haptics { get; set; }
+        /// <summary>The color-blind option: a symbol on each color.</summary>
+        public bool ColorMarks { get; set; }
         public string FreeCapsuleDay { get; set; }
         public HashSet<Tutorial> SeenTutorials { get; private set; }
         /// <summary>Whether the player agreed to send analytics; null until asked.</summary>
@@ -61,6 +63,7 @@ namespace CatConveyor.Game
                 Sound = save.Sound,
                 Music = save.Music,
                 Haptics = save.Haptics,
+                ColorMarks = save.ColorMarks,
                 FreeCapsuleDay = save.FreeCapsuleDay,
                 SeenTutorials = Tutorials.Parse(save.Tutorials),
                 AnalyticsConsent = save.AnalyticsConsent,
@@ -76,6 +79,6 @@ namespace CatConveyor.Game
 
         public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials,
             AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak, Language, Graphics, Music, ReviewAskedIn,
-            DailyDay, DailyWeekDay));
+            DailyDay, DailyWeekDay, ColorMarks));
     }
 }

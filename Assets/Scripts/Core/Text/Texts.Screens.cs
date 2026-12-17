@@ -28,6 +28,8 @@ namespace CatConveyor.Core
         public static string Music => L("Muzică", "Music");
         public static string MusicWhat => L("Melodia de fundal", "The background tune");
         public static string Vibration => L("Vibrații", "Vibration");
+        public static string ColorMarks => L("Simboluri pe culori", "Color symbols");
+        public static string ColorMarksWhat => L("O formă pe fiecare culoare, pentru daltoniști", "A shape on each color, for color blindness");
         public static string VibrationWhen => L("La deschideri, combo și câștig", "On openings, combos and wins");
         public static string StatisticsWhat => L("Date despre niveluri, fără nume sau contact", "Level data, with no name or contact");
         public static string PrivacyPolicyWhat => L("Ce date folosește jocul și de ce", "What data the game uses and why");

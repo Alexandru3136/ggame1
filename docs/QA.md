@@ -107,6 +107,9 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 - [ ] **Rotation:** turning the phone does nothing. The game is locked to portrait.
 - [ ] **Text size:** the largest system font size does not break the layout.
 - [ ] **Dark mode:** the system's dark mode does not change the game's colors.
+- [ ] **Color symbols:** switch "Color symbols" on in Settings during a level. Every ball (in the crates,
+      the funnel, on the belt and in the baskets) and every empty basket hole shows its shape at once;
+      switching it off removes them. The choice stays after a restart.
 - [ ] **Clock turned back:** set the clock back a day. The daily free capsule, the daily gift and
       the free coins do not come back.
 

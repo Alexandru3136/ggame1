@@ -14,6 +14,7 @@ namespace CatConveyor.Game
         private void LoadProfile()
         {
             profile = Profile.Load();
+            ApplyMarks();
             Texts.Language = Texts.Pick(profile.Language, Application.systemLanguage.ToString());
             levels.Warm(profile.Reached);
         }

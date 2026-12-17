@@ -18,7 +18,7 @@ namespace CatConveyor.Core.Tests
                 tutorials: new[] { Tutorial.SleepyCrate, Tutorial.FirstTap }, analyticsConsent: false,
                 store: new StoreState(noAds: true, starterBought: true, freeCoinsDay: "2026-12-10", freeCoinsTaken: 2),
                 boosters: new BoosterInventory(new Dictionary<Booster, int> { [Booster.Magnet] = 2, [Booster.Shuffle] = 1 }), winStreak: 2, music: false,
-                reviewAskedIn: "0.0.240", dailyDay: "2026-12-16", dailyWeekDay: 4);
+                reviewAskedIn: "0.0.240", dailyDay: "2026-12-16", dailyWeekDay: 4, colorMarks: true);
         }
 
         [Test]
@@ -51,6 +51,8 @@ namespace CatConveyor.Core.Tests
             Assert.That(back.ReviewAskedIn, Is.EqualTo("0.0.240"));
             Assert.That(new SaveData().ReviewAskedIn, Is.Null, "a new player was never asked for a review");
             Assert.That((back.DailyDay, back.DailyWeekDay), Is.EqualTo(("2026-12-16", 4)));
+            Assert.That(back.ColorMarks, Is.True);
+            Assert.That(new SaveData().ColorMarks, Is.False, "the symbols are off until asked for");
             Assert.That(SaveJson.Read("{\"daily_week_day\": 99}").DailyWeekDay, Is.EqualTo(DailyReward.Days));
             Assert.That(back.FreeCapsuleDay, Is.EqualTo("2026-12-06"));
             Assert.That(new SaveData().FreeCapsuleDay, Is.Null, "a new player has a free capsule waiting");
@@ -80,7 +82,7 @@ namespace CatConveyor.Core.Tests
             StringAssert.Contains("\"sound\": false", json);
             var root = (Dictionary<string, object>)MiniJson.Parse(json);
             Assert.That(root.Keys, Is.EqualTo(new[] { "version", "level", "coins", "owned", "equipped", "sound", "haptics", "free_capsule_day", "tutorials", "analytics_consent",
-                "no_ads", "starter_bought", "free_coins_day", "free_coins_taken", "boosters", "win_streak", "language", "graphics", "music", "review_asked_in", "daily_day", "daily_week_day" }));
+                "no_ads", "starter_bought", "free_coins_day", "free_coins_taken", "boosters", "win_streak", "language", "graphics", "music", "review_asked_in", "daily_day", "daily_week_day", "color_marks" }));
             StringAssert.Contains("\"magnet\": 2", json);
             Assert.That(root["tutorials"], Is.EqualTo(new List<object> { "first_tap", "sleepy_crate" }));
             Assert.That(root["version"], Is.EqualTo((long)SaveData.CurrentVersion));
