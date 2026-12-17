@@ -102,6 +102,7 @@ namespace CatConveyor.Game
         private void Start()
         {
             Open(analytics.Ask()); // Consent is asked once, before the level's tutorial.
+            Open(DailyGift());
             var restored = SaveText.Restored(profile.LoadedFrom);
             if (restored != null) screens.Toast(restored, 5);
             Load(profile.Reached);
@@ -110,6 +111,7 @@ namespace CatConveyor.Game
         private void OnApplicationPause(bool paused)
         {
             if (paused) Persist();
+            else if (driver != null) Open(DailyGift()); // A new day may have begun while away.
         }
 
         private void OnApplicationQuit() => Persist();

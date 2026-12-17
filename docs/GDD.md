@@ -130,6 +130,11 @@ has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. I
   before launch (docs/RELEASE_AUDIT.md, M16).
 - **Win streak:** every third level won in a row puts a booster, at random, in the inventory;
   the won card says which. Retrying a level ends the streak; a Continue that wins keeps it.
+- **Daily gift:** from level 3, the first start of each calendar day (or coming back to the
+  game on a new day) opens a card with the week's gifts: 50, 75, 100, 125, 150, 200 and 300
+  coins, the seventh day with a Magnet too. Taking a gift the day after the last one moves to
+  the next day of the week; a missed day or a finished week starts again at day 1. Back takes
+  the gift too. In code: `DailyReward` in `Core`, `DailyCard` in `Game`.
 - No lives system in v0.1, to keep sessions long while retention is measured.
 
 ## Boosters

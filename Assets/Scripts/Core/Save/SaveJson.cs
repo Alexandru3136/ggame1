@@ -40,6 +40,8 @@ namespace CatConveyor.Core
                 Pair("graphics", save.Graphics is GraphicsTier graphics ? GraphicsTiers.Key(graphics) : null),
                 Pair("music", save.Music),
                 Pair("review_asked_in", save.ReviewAskedIn),
+                Pair("daily_day", save.DailyDay),
+                Pair("daily_week_day", save.DailyWeekDay),
             });
         }
 
@@ -74,6 +76,8 @@ namespace CatConveyor.Core
             if (root.TryGetValue("graphics", out var graphics) && graphics is string tier) save.Graphics = GraphicsTiers.Parse(tier);
             if (root.TryGetValue("music", out var music) && music is bool m) save.Music = m;
             if (root.TryGetValue("review_asked_in", out var asked) && asked is string askedIn) save.ReviewAskedIn = askedIn;
+            if (root.TryGetValue("daily_day", out var dailyDay) && dailyDay is string dd) save.DailyDay = dd;
+            if (Int(root, "daily_week_day") is int weekDay) save.DailyWeekDay = Math.Max(0, Math.Min(DailyReward.Days, weekDay));
             return save;
         }
 

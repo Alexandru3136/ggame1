@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Smoke test of the Android test build on an emulator (builds.yml, docs/BUILDS.md). It installs the
-# APK and starts the game twice: fresh, then from ci/smoke-save.json at level 30, where it taps the
-# front crates and opens and closes the pause card with the back button. It fails when the game
-# stops, crashes, freezes (ANR), logs a Unity exception or misses a back press. The logs and a
+# APK and starts the game twice: fresh, then from ci/smoke-save.json at level 30, where it takes the
+# daily gift with the back button, taps the front crates and opens and closes the pause card with the
+# back button. It fails when the game stops, crashes, freezes (ANR), logs a Unity exception or misses a back press. The logs and a
 # screenshot go to the output folder.
 # Usage: ci/smoke-test.sh <apk> [output folder]; with several devices, set ANDROID_SERIAL.
 set -uo pipefail
@@ -91,6 +91,10 @@ adb push "$(dirname "$0")/smoke-save.json" /sdcard/Android/data/$pkg/files/save.
 adb logcat -c
 start || fail "The game did not start again within 30 s."
 wait_for "Level 30 (was ready|waited)" 180
+# Past level 3 the game opens on the daily gift card; back takes the gift.
+wait_for "Daily gift: day 1 shown" 10
+adb shell input keyevent KEYCODE_BACK
+wait_for "Daily gift: day 1 taken" 10
 sleep 3
 for _ in 1 2 3 4 5 6; do
   for x in 228 383 540 696 853; do tap $x 990; sleep 0.4; done

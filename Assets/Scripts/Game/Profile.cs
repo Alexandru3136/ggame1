@@ -33,6 +33,9 @@ namespace CatConveyor.Game
         public int FreeCoinsTaken { get; set; }
         /// <summary>The version the game last asked for a store review in; null if never.</summary>
         public string ReviewAskedIn { get; set; }
+        /// <summary>The day the last daily gift was taken, null if never, and its day of the week.</summary>
+        public string DailyDay { get; set; }
+        public int DailyWeekDay { get; set; }
 
         public int FreeCoinsLeft => Store.FreeCoinsLeft(FreeCoinsDay, FreeCoinsTaken, DateTime.Now);
 
@@ -66,10 +69,13 @@ namespace CatConveyor.Game
                 FreeCoinsDay = store.FreeCoinsDay,
                 FreeCoinsTaken = store.FreeCoinsTaken,
                 ReviewAskedIn = save.ReviewAskedIn,
+                DailyDay = save.DailyDay,
+                DailyWeekDay = save.DailyWeekDay,
             };
         }
 
         public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials,
-            AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak, Language, Graphics, Music, ReviewAskedIn));
+            AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak, Language, Graphics, Music, ReviewAskedIn,
+            DailyDay, DailyWeekDay));
     }
 }

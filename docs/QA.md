@@ -107,8 +107,8 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 - [ ] **Rotation:** turning the phone does nothing. The game is locked to portrait.
 - [ ] **Text size:** the largest system font size does not break the layout.
 - [ ] **Dark mode:** the system's dark mode does not change the game's colors.
-- [ ] **Clock turned back:** set the clock back a day. The daily free capsule and free coins do not
-      come back.
+- [ ] **Clock turned back:** set the clock back a day. The daily free capsule, the daily gift and
+      the free coins do not come back.
 
 ### Save
 
