@@ -59,12 +59,7 @@ namespace CatConveyor.Game
             hud = HudView.Create(gameObject);
             screens = ScreenHost.Create(gameObject);
             ads = AdNetwork.Create(simulatedAds);
-            hud.Next += () =>
-            {
-                var next = level.Number + 1;
-                if (AdRules.InterstitialAfterWin(level.Number, profile.NoAds)) ads.ShowInterstitial(() => Load(next));
-                else Load(next);
-            };
+            hud.Next += NextLevel;
             hud.Retry += () => Load(level.Number); // Losing already ended the win streak.
             hud.BasketsMoved += () => baskets.Rebuild(driver.Session); // Shuffle sends no event.
             analytics = new AnalyticsConsent(profile);
