@@ -1,52 +1,38 @@
 namespace CatConveyor.Core
 {
-    /// <summary>The meta screens: Capsules, Collection and Settings.</summary>
+    /// <summary>The meta screens: Capsules and Collection.</summary>
     public static partial class Texts
     {
-        public static string CapsulesSubtitle(int coins) =>
-            L($"O pisică la întâmplare din fiecare capsulă · ai {Coins(coins)}", $"A random cat in every capsule · you have {Coins(coins)}");
-        public static string OpenCapsule => L("deschide", "open");
-        public static string Free => L("Gratis", "Free");
-        public static string OneFreeADay => L("cu reclamă · 1 pe zi", "with an ad · 1 a day");
-        public static string BackTomorrow => L("revine mâine", "back tomorrow");
-        public static string BackToTheMachine => L("Înapoi la aparat", "Back to the machine");
-        public static string NewCat => L("Pisică nouă în colecție!", "A new cat in your collection!");
-        public static string AlreadyOwned(int coins) => L($"O ai deja: +{Coins(coins)}", $"You have it already: +{Coins(coins)}");
+        public static string CapsulesSubtitle(int coins) => L(
+            $"O pisică la întâmplare din fiecare capsulă · ai {Coins(coins)}", $"A random cat in every capsule · you have {Coins(coins)}",
+            $"Un gato al azar en cada cápsula · tienes {Coins(coins)}", $"Um gato aleatório em cada cápsula · você tem {Coins(coins)}",
+            $"Eine zufällige Katze in jeder Kapsel · du hast {Coins(coins)}", $"Un chat au hasard dans chaque capsule · tu as {Coins(coins)}");
+        public static string OpenCapsule => L("deschide", "open", "abrir", "abrir", "öffnen", "ouvrir");
+        public static string Free => L("Gratis", "Free", "Gratis", "Grátis", "Gratis", "Gratuit");
+        public static string OneFreeADay => L("cu reclamă · 1 pe zi", "with an ad · 1 a day",
+            "con un anuncio · 1 al día", "com um anúncio · 1 por dia", "mit Werbung · 1 pro Tag", "avec une pub · 1 par jour");
+        public static string BackTomorrow => L("revine mâine", "back tomorrow", "vuelve mañana", "volta amanhã", "morgen wieder", "de retour demain");
+        public static string BackToTheMachine => L("Înapoi la aparat", "Back to the machine",
+            "Volver a la máquina", "Voltar à máquina", "Zurück zum Automaten", "Retour à la machine");
+        public static string NewCat => L("Pisică nouă în colecție!", "A new cat in your collection!",
+            "¡Un gato nuevo en tu colección!", "Um gato novo na sua coleção!", "Eine neue Katze in deiner Sammlung!", "Un nouveau chat dans ta collection !");
+        public static string AlreadyOwned(int coins) => L($"O ai deja: +{Coins(coins)}", $"You have it already: +{Coins(coins)}",
+            $"Ya lo tienes: +{Coins(coins)}", $"Você já tem: +{Coins(coins)}", $"Hast du schon: +{Coins(coins)}", $"Tu l'as déjà : +{Coins(coins)}");
 
-        public static string MyCollection => L("Colecția mea", "My collection");
-        public static string CollectionSubtitle(int owned, int all) =>
-            L($"{owned} din {all} pisici · orice pisică pe orice culoare", $"{owned} of {all} cats · any cat on any color");
-        public static string FindInCapsules(Rarity rarity) => L($"{RarityName(rarity)}. O găsești în capsule.", $"{RarityName(rarity)}. Find it in capsules.");
-        public static string NowOnBalls(string breedId, Coat coat) =>
-            L($"{BreedName(breedId)} apare acum pe toate bilele {Balls(coat)}.", $"{BreedName(breedId)} now shows on all the {Balls(coat)} balls.");
-        public static string WhichBalls => L("Pe ce bile o pui?", "Which balls do you put it on?");
-
-        public static string Settings => L("Setări", "Settings");
-        public static string SavedRightAway => L("Se salvează pe loc", "Saved right away");
-        public static string Sound => L("Sunet", "Sound");
-        public static string SoundEffects => L("Efectele sonore", "Sound effects");
-        public static string Music => L("Muzică", "Music");
-        public static string MusicWhat => L("Melodia de fundal", "The background tune");
-        public static string Vibration => L("Vibrații", "Vibration");
-        public static string ColorMarks => L("Simboluri pe culori", "Color symbols");
-        public static string ColorMarksWhat => L("O formă pe fiecare culoare, pentru daltoniști", "A shape on each color, for color blindness");
-        public static string VibrationWhen => L("La deschideri, combo și câștig", "On openings, combos and wins");
-        public static string StatisticsWhat => L("Date despre niveluri, fără nume sau contact", "Level data, with no name or contact");
-        public static string PrivacyPolicyWhat => L("Ce date folosește jocul și de ce", "What data the game uses and why");
-        public static string Contact => L("Contact", "Contact");
-        public static string LanguageRow => L("Limba", "Language");
-        public static string CreditsRow => L("Credite și licențe", "Credits and licenses");
-        public static string CreditsWhat => L("Fonturile și uneltele jocului", "The game's fonts and tools");
-        public static string AdPrivacy => L("Confidențialitate reclame", "Ad privacy");
-        public static string Version(string version, bool test) => L($"Versiunea {version}", $"Version {version}") + (test ? " (test)" : "");
-        public static string Credits => L(
-            "Cat Conveyor, făcut cu Unity.\n" +
-            "Fonturi: Baloo 2 (The Baloo 2 Project Authors) și Nunito (The Nunito Project Authors), " +
-            "sub SIL Open Font License 1.1.\n" +
-            "Reclame prin AppLovin MAX.",
-            "Cat Conveyor, made with Unity.\n" +
-            "Fonts: Baloo 2 (The Baloo 2 Project Authors) and Nunito (The Nunito Project Authors), " +
-            "under the SIL Open Font License 1.1.\n" +
-            "Ads by AppLovin MAX.");
+        public static string MyCollection => L("Colecția mea", "My collection", "Mi colección", "Minha coleção", "Meine Sammlung", "Ma collection");
+        public static string CollectionSubtitle(int owned, int all) => L(
+            $"{owned} din {all} pisici · orice pisică pe orice culoare", $"{owned} of {all} cats · any cat on any color",
+            $"{owned} de {all} gatos · cualquier gato en cualquier color", $"{owned} de {all} gatos · qualquer gato em qualquer cor",
+            $"{owned} von {all} Katzen · jede Katze auf jeder Farbe", $"{owned} chats sur {all} · n'importe quel chat sur n'importe quelle couleur");
+        public static string FindInCapsules(Rarity rarity) => L(
+            $"{RarityName(rarity)}. O găsești în capsule.", $"{RarityName(rarity)}. Find it in capsules.",
+            $"{RarityName(rarity)}. La encuentras en las cápsulas.", $"{RarityName(rarity)}. Encontre nas cápsulas.",
+            $"{RarityName(rarity)}. Zu finden in Kapseln.", $"{RarityName(rarity)}. À trouver dans les capsules.");
+        public static string NowOnBalls(string breedId, Coat coat) => L(
+            $"{BreedName(breedId)} apare acum pe toate bilele {Balls(coat)}.", $"{BreedName(breedId)} now shows on all the {Balls(coat)} balls.",
+            $"{BreedName(breedId)} ahora aparece en todas las bolas {Balls(coat)}.", $"{BreedName(breedId)} agora aparece em todas as bolas {Balls(coat)}.",
+            $"{BreedName(breedId)} erscheint jetzt auf allen {Balls(coat)} Kugeln.", $"{BreedName(breedId)} apparaît maintenant sur toutes les boules {Balls(coat)}.");
+        public static string WhichBalls => L("Pe ce bile o pui?", "Which balls do you put it on?",
+            "¿En qué bolas lo pones?", "Em quais bolas você coloca?", "Auf welche Kugeln kommt sie?", "Sur quelles boules le mets-tu ?");
     }
 }

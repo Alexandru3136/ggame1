@@ -1,0 +1,67 @@
+namespace CatConveyor.Core
+{
+    /// <summary>The Settings screen and its credits.</summary>
+    public static partial class Texts
+    {
+        public static string Settings => L("Setări", "Settings", "Ajustes", "Configurações", "Einstellungen", "Réglages");
+        public static string SavedRightAway => L("Se salvează pe loc", "Saved right away",
+            "Se guarda al instante", "Salvo na hora", "Wird sofort gespeichert", "Enregistré tout de suite");
+        public static string Sound => L("Sunet", "Sound", "Sonido", "Som", "Ton", "Son");
+        public static string SoundEffects => L("Efectele sonore", "Sound effects", "Efectos de sonido", "Efeitos sonoros", "Soundeffekte", "Effets sonores");
+        public static string Music => L("Muzică", "Music", "Música", "Música", "Musik", "Musique");
+        public static string MusicWhat => L("Melodia de fundal", "The background tune",
+            "La melodía de fondo", "A música de fundo", "Die Hintergrundmusik", "La musique de fond");
+        public static string Vibration => L("Vibrații", "Vibration", "Vibración", "Vibração", "Vibration", "Vibrations");
+        public static string VibrationWhen => L("La deschideri, combo și câștig", "On openings, combos and wins",
+            "Al abrir, en combos y al ganar", "Ao abrir, em combos e vitórias", "Beim Öffnen, bei Combos und Siegen", "Aux ouvertures, combos et victoires");
+        public static string ColorMarks => L("Simboluri pe culori", "Color symbols",
+            "Símbolos de colores", "Símbolos nas cores", "Farbsymbole", "Symboles des couleurs");
+        public static string ColorMarksWhat => L("O formă pe fiecare culoare, pentru daltoniști", "A shape on each color, for color blindness",
+            "Una forma en cada color, para daltonismo", "Uma forma em cada cor, para daltonismo",
+            "Eine Form auf jeder Farbe, bei Farbenblindheit", "Une forme sur chaque couleur, pour le daltonisme");
+        public static string StatisticsWhat => L("Date despre niveluri, fără nume sau contact", "Level data, with no name or contact",
+            "Datos de niveles, sin nombre ni contacto", "Dados dos níveis, sem nome nem contato",
+            "Level-Daten, ohne Namen oder Kontakt", "Données de niveaux, sans nom ni contact");
+        public static string PrivacyPolicyWhat => L("Ce date folosește jocul și de ce", "What data the game uses and why",
+            "Qué datos usa el juego y por qué", "Quais dados o jogo usa e por quê",
+            "Welche Daten das Spiel nutzt und warum", "Quelles données le jeu utilise et pourquoi");
+        public static string Contact => L("Contact", "Contact", "Contacto", "Contato", "Kontakt", "Contact");
+        public static string LanguageRow => L("Limba", "Language", "Idioma", "Idioma", "Sprache", "Langue");
+        public static string CreditsRow => L("Credite și licențe", "Credits and licenses",
+            "Créditos y licencias", "Créditos e licenças", "Credits und Lizenzen", "Crédits et licences");
+        public static string CreditsWhat => L("Fonturile și uneltele jocului", "The game's fonts and tools",
+            "Las fuentes y herramientas del juego", "As fontes e ferramentas do jogo",
+            "Die Schriften und Werkzeuge des Spiels", "Les polices et outils du jeu");
+        public static string AdPrivacy => L("Confidențialitate reclame", "Ad privacy",
+            "Privacidad de anuncios", "Privacidade de anúncios", "Werbe-Datenschutz", "Confidentialité des pubs");
+        public static string Version(string version, bool test) =>
+            L($"Versiunea {version}", $"Version {version}", $"Versión {version}", $"Versão {version}", $"Version {version}", $"Version {version}") +
+            (test ? " (test)" : "");
+
+        public static string Credits => L(
+            "Cat Conveyor, făcut cu Unity.\n" +
+            "Fonturi: Baloo 2 (The Baloo 2 Project Authors) și Nunito (The Nunito Project Authors), " +
+            "sub SIL Open Font License 1.1.\n" +
+            "Reclame prin AppLovin MAX.",
+            "Cat Conveyor, made with Unity.\n" +
+            "Fonts: Baloo 2 (The Baloo 2 Project Authors) and Nunito (The Nunito Project Authors), " +
+            "under the SIL Open Font License 1.1.\n" +
+            "Ads by AppLovin MAX.",
+            "Cat Conveyor, hecho con Unity.\n" +
+            "Fuentes: Baloo 2 (The Baloo 2 Project Authors) y Nunito (The Nunito Project Authors), " +
+            "bajo la SIL Open Font License 1.1.\n" +
+            "Anuncios de AppLovin MAX.",
+            "Cat Conveyor, feito com Unity.\n" +
+            "Fontes: Baloo 2 (The Baloo 2 Project Authors) e Nunito (The Nunito Project Authors), " +
+            "sob a SIL Open Font License 1.1.\n" +
+            "Anúncios por AppLovin MAX.",
+            "Cat Conveyor, gemacht mit Unity.\n" +
+            "Schriften: Baloo 2 (The Baloo 2 Project Authors) und Nunito (The Nunito Project Authors), " +
+            "unter der SIL Open Font License 1.1.\n" +
+            "Werbung über AppLovin MAX.",
+            "Cat Conveyor, fait avec Unity.\n" +
+            "Polices : Baloo 2 (The Baloo 2 Project Authors) et Nunito (The Nunito Project Authors), " +
+            "sous la SIL Open Font License 1.1.\n" +
+            "Publicités par AppLovin MAX.");
+    }
+}

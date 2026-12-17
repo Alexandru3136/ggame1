@@ -424,6 +424,12 @@ setting text says "Efectele sonore". The CC0 files are chosen but not yet in the
 first; a language row in Settings; locale-aware number formatting. **Owner:** a native English review of
 the copy and store listing.
 
+**Status:** done in code for six languages: Romanian, English, Spanish, Portuguese (Brazil),
+German and French. Every text in `Core/Text` gives all six side by side, so none can be missing; the
+phone's language picks one, the Settings row goes through them, and numbers use each language's
+thousands separator. **Owner:** the four new languages were written without a native speaker:
+have each one reviewed, and check on a phone that the German and French texts fit.
+
 ### M13: Content depth and retention loop (MAJOR, Owner + Dev, L)
 
 **Evidence**
