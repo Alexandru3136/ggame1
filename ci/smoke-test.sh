@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Smoke test of the Android test build on an emulator (builds.yml, docs/BUILDS.md). It installs the
 # APK and starts the game twice: fresh, then from ci/smoke-save.json at level 30, where it taps the
-# front crates and opens and closes the pause card. It fails when the game stops, crashes, freezes
-# (ANR) or logs a Unity exception. The logs and a screenshot go to the output folder.
+# front crates and opens and closes the pause card with the back button. It fails when the game
+# stops, crashes, freezes (ANR), logs a Unity exception or misses a back press. The logs and a
+# screenshot go to the output folder.
 # Usage: ci/smoke-test.sh <apk> [output folder]; with several devices, set ANDROID_SERIAL.
 set -uo pipefail
 apk=$1
@@ -96,6 +97,17 @@ for _ in 1 2 3 4 5 6; do
   sleep 1.5
 done
 check "Crate taps"
-adb shell input keyevent KEYCODE_BACK; sleep 2
-adb shell input keyevent KEYCODE_BACK; sleep 2
+# Android 13+ may keep the back button from the game (predictive back). The game logs each press it
+# gets ("Back button…"), so press N must make the Nth such line.
+back() {
+  adb shell input keyevent KEYCODE_BACK
+  for _ in $(seq 10); do
+    [ "$(adb logcat -d -s Unity | grep -c "Back button")" -ge "$1" ] && { sleep 2; return 0; }
+    sleep 1
+  done
+  fail "Back press $1 did not reach the game (predictive back?)."
+}
+adb logcat -c
+back 1
+back 2
 check "Pause card"
