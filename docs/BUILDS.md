@@ -27,6 +27,8 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
    - `UNITY_EMAIL` and `UNITY_PASSWORD`: your Unity account;
    - optional, `MAX_SDK_KEY` and the ad variables in [ADS.md](ADS.md): without them the builds
      have no real ads, only the simulated ones;
+   - optional, the variable `SENTRY_DSN` in [CRASHES.md](CRASHES.md): without it the builds send
+     no crash reports;
    - optional, `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS`: a test signing key (alias
      `ci-debug`) as base64, and its password. With them every APK has the same signature and
      installs over the last one; without them each build signs with a new debug key, so the old
@@ -57,12 +59,14 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
 
 ## Smoke test
 
-After a test build, `smoke.yml` plays the APK on an Android emulator (API 34, x86-64) with
+After a test build, `smoke.yml` plays the APK on an Android emulator (API 34, x86-64, plain Android
+without Google's services, which froze it) with
 `ci/smoke-test.sh`, in about 5–10 minutes:
 
 1. It installs the APK and starts the game fresh, and waits for the first level. A freshly booted
-   emulator can still push the game back or refuse it storage for a minute or two, so a start that
-   does not get going is tried again, up to 4 times, from cleared data.
+   emulator can still close the game or refuse it storage for a minute or two, so a start that
+   stops or stalls before the first level is tried again, up to 4 times, from cleared data. A
+   crash fails at once.
 2. It starts it again from `ci/smoke-save.json` (level 30, tutorials seen).
 3. It taps the front crates 30 times, and opens and closes the pause card with Back.
 

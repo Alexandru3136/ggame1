@@ -17,11 +17,20 @@ finish() {
 trap finish EXIT
 fail() { echo "::error::$1"; exit 1; }
 
-# Starts the game and waits for its process, which a slow emulator makes a second or more later.
+# Starts the game and waits for its process ($pid), which a slow emulator makes a second or more later.
+pid=
 start() {
+  pid=
   adb shell monkey -p $pkg -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
-  for _ in $(seq 30); do adb shell pidof $pkg > /dev/null && return 0; sleep 1; done
+  for _ in $(seq 30); do pid=$(adb shell pidof $pkg) && return 0; sleep 1; done
   return 1
+}
+
+# Prints the crash, freeze (ANR) and Unity exception lines of the game's last start, even when it has
+# stopped since. Only the game's own lines count: the emulator's services crash now and then.
+crashes() {
+  { [ -n "$pid" ] && adb logcat -d --pid="$pid"; adb logcat -d | grep "ANR in $pkg"; } \
+    | grep -E "FATAL EXCEPTION|Fatal signal|ANR in| [EF] CRASH *:| [EF] Unity *: .*Exception"
 }
 
 # Waits up to $2 seconds for a Unity log line matching $1; gives up at once if the game stops.
@@ -35,14 +44,12 @@ seen() {
 }
 wait_for() { seen "$1" "$2" || fail "No log line like '$1' within $2 s, or the game stopped."; }
 
-# Fails when the game is gone, or its log so far shows a crash, a freeze (ANR) or a Unity
-# exception. Only the game's own lines count: the emulator's services crash now and then.
+# Fails when the game is gone, or its log so far shows a crash, a freeze or a Unity exception.
 check() {
-  local pid bad
-  pid=$(adb shell pidof $pkg) || fail "$1: the game is not running."
-  bad=$({ adb logcat -d --pid="$pid"; adb logcat -d | grep "ANR in $pkg"; } \
-    | grep -E "FATAL EXCEPTION|Fatal signal|ANR in| [EF] CRASH *:| [EF] Unity *: .*Exception")
+  local bad
+  bad=$(crashes)
   [ -z "$bad" ] || { echo "$bad" | head -20; fail "$1: the log shows a crash, a freeze or an exception."; }
+  adb shell pidof $pkg > /dev/null || fail "$1: the game is not running."
   echo "$1: ok"
 }
 
@@ -57,20 +64,22 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb install -r "$apk" > /dev/null || fail "The APK did not install."
 
 # The first start, from a fresh install. A freshly booted emulator goes on starting for a minute or
-# two after it says it booted: it has pushed the game back to its home screen, and shown "Not
-# enough storage space". So a start that does not get going is tried again, from cleared data;
-# a game that never gets going still fails, and each try's log is kept (start-N.txt).
+# two after it says it booted: it has paused and closed the game for its home screen, and shown
+# "Not enough storage space". So a start that stops or stalls before the first level is tried
+# again, from cleared data. A crash still fails at once, a game that never loads a level fails
+# after 4 tries, and each failed try's log is kept (start-N.txt).
 for try in 1 2 3 4; do
   adb logcat -c
-  start && seen "Cat Conveyor .*, test build\." 60 && break
+  start && seen "Level [0-9]+ (was ready|waited)" 180 && break
   adb logcat -d > "$out/start-$try.txt"
-  [ "$try" = 4 ] && fail "The game did not get going in 4 tries (start-*.txt)."
-  echo "::warning::Start $try did not get going (the emulator may still be booting); trying again."
+  bad=$(crashes)
+  [ -z "$bad" ] || { echo "$bad" | head -20; fail "Start $try: the log shows a crash, a freeze or an exception."; }
+  [ "$try" = 4 ] && fail "The game did not load a level in 4 tries (start-*.txt)."
+  echo "::warning::Start $try did not load a level (the emulator may still be booting); trying again."
   adb shell am force-stop $pkg
   adb shell pm clear $pkg > /dev/null
   sleep 30
 done
-wait_for "Level [0-9]+ (was ready|waited)" 180
 sleep 5
 check "First launch"
 adb logcat -d > "$out/logcat-1.txt"
