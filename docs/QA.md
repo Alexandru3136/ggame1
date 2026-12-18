@@ -44,7 +44,8 @@ Tick each line, and note the phone and the build next to anything that fails.
 ### First launch (fresh install)
 
 - [ ] **EU, release build:** Google's consent form shows before the first ad.
-- [ ] **iPhone:** the App Tracking Transparency prompt shows with the game's own text.
+- [ ] **iPhone:** the App Tracking Transparency prompt shows with the game's own text, in the
+      phone's language (check Romanian and English).
 - [ ] **Analytics:** the analytics question shows once, and the answer stays after a restart.
 - [ ] **Language:** the game speaks the phone's language (Romanian, English, Spanish,
       Portuguese, German or French; English for any other), and each tap on the Settings row
@@ -137,6 +138,9 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 - [ ] **Daily gift:** with the gift taken, put the game away and set the clock to 18:00 the next day
       (or wait). "Your daily gift is ready" shows with that day's coins. Opening the game clears it.
 - [ ] **Come back:** after 3 days away "Level N is ready to play" shows, with the level reached.
+- [ ] **Missions (level 5+):** take the gift, leave missions unfinished and put the game away before
+      18:00. At 18:00 "Today's missions are waiting" shows with the number left. All done: none shows.
+- [ ] **Icon (Android):** the notification's small icon is a white cat head, not a white square.
 - [ ] **Setting off:** switch Notifications off in Settings and put the game away. Nothing shows.
 - [ ] **Restart (Android):** restart the phone before 18:00. The reminder still shows.
 

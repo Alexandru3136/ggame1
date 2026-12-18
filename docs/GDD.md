@@ -147,7 +147,9 @@ has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. I
 - **Reminders:** local phone notifications, left on the phone when the player puts the game
   away and taken off when they come back, all at 18:00 local time: the daily gift (from level 3:
   today if it still waits and 18:00 has not come, else tomorrow, with that day's coins) and a
-  nudge after 3 days away ("Level N is ready to play"). The game asks the phone to allow them
+  nudge after 3 days away ("Level N is ready to play"). From level 5, missions not done today
+  get that evening ("2 missions left, then the chest is yours"), unless the gift has it: one
+  note at a time. Android shows a white cat head as the small icon. The game asks the phone to allow them
   after the first daily gift, or when the player switches them on in Settings; never at first
   launch. In code: `Reminders` in `Core`, `MobileReminders` (Unity Mobile Notifications).
 - No lives system in v0.1, to keep sessions long while retention is measured.

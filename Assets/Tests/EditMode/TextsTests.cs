@@ -124,7 +124,7 @@ namespace CatConveyor.Tests
             var texts = new Dictionary<string, string>();
             foreach (var p in typeof(Texts).GetProperties(BindingFlags.Public | BindingFlags.Static).Where(p => p.PropertyType == typeof(string)))
                 texts[p.Name] = (string)p.GetValue(null);
-            foreach (var m in typeof(Texts).GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.ReturnType == typeof(string) && m.Name != "Key"))
+            foreach (var m in typeof(Texts).GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.ReturnType == typeof(string) && m.Name != "Key" && m.Name != "In"))
                 foreach (var args in Arguments(m.GetParameters()))
                     texts[$"{m.Name}({string.Join(", ", args)})"] = (string)m.Invoke(null, args);
             return texts;

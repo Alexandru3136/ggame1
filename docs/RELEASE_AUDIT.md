@@ -81,7 +81,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M14 | MAJOR | Economy | Coin earn rate is generous against sinks and packs; Continue is ad-only (no coin sink; a coin Continue is in) | Owner + Dev | S |
 | M15 | MAJOR | Ads | MAX with AppLovin demand only (no adapters); ad-revenue (ILRD) tracking is in (`AdRevenue`, `ad_revenue`) | Owner + Dev | M |
 | M16 | MAJOR | Legal | Loot-box regional rule (BE/NL) claimed in the GDD is not implemented | Owner + Dev | M |
-| M17 | MAJOR | iOS | Not set or verified: iPad full-screen (upload error ITMS-90474), ATT usage text, SKAdNetwork ids, export compliance | Dev | S |
+| M17 | MAJOR | iOS | Set, to verify on a device and in App Store Connect: iPad full-screen (ITMS-90474), ATT text in 6 languages, SKAdNetwork ids, export compliance | Dev | S |
 | M18 | MAJOR | Android | Target API is auto-detected, not pinned (Play needs 36); 16 KB page size and Play Billing Library version unverified | Dev | S |
 | M19 | MAJOR | Compliance | Audience and age rating undecided: the cartoon-cat look may "appeal to children"; no age gate; personalized ads | Owner | S |
 | M20 | MAJOR | Store | Final name and bundle id not decided (`com.catconveyor.game` is a placeholder; fixed for good after the first upload) | Owner | S |
@@ -306,11 +306,13 @@ Steps listed in `docs/ADS.md` and `docs/BILLING.md`, none done yet:
   `PlayerSettings.iOS.targetDevice` or `requiresFullScreen`. A Universal portrait-only build without
   `UIRequiresFullScreen` is rejected at upload (ITMS-90474). Either set `requiresFullScreen = true`, or
   ship iPhone-only (this also avoids the iPad screenshots). *Verify* the generated Info.plist.
-- **ATT:** `CiAds.SetUp` (`CiAds.cs:41-48`) turns MAX's consent flow on but sets no user-tracking
-  usage description. *Verify* that MAX's iOS post-processor writes `NSUserTrackingUsageDescription`
-  (asking for tracking without it crashes the app) and `SKAdNetworkItems`. Set the English and Romanian
-  texts explicitly through `AppLovinInternalSettings` (`UserTrackingUsageDescriptionEn`, localization
-  on).
+- **ATT (done, to verify):** `CiAds.SetUp` sets MAX's English `NSUserTrackingUsageDescription` with
+  its consent flow, and `CiIosPlist.AfterMax` writes the text in all six languages
+  (`Texts.TrackingAsk`, an `InfoPlist.strings` per `.lproj`). *Verify* the prompt on an iPhone in
+  Romanian and English.
+- **SKAdNetwork (done, to verify):** MAX adds its ids, fetched from AppLovin at build time; when the
+  fetch fails, `CiIosPlist.AfterMax` adds AppLovin's own id and warns. *Verify* `SKAdNetworkItems` in
+  the archive's Info.plist.
 - **Export compliance:** add `ITSAppUsesNonExemptEncryption = false` in a post-process step, so each
   TestFlight build does not stop on the question.
 - **Privacy manifest:** Unity 6.3, MAX 8.x and IAP 5 ship their own `PrivacyInfo.xcprivacy`. *Verify*
@@ -443,7 +445,7 @@ have each one reviewed, and check on a phone that the German and French texts fi
 - No events, lives or leaderboards (daily missions and local reminders are in; see below). The free capsule and free coins
   exist only through rewarded ads. **Status:** a daily gift is in (`DailyReward`, `DailyCard`): a
   7-day week of growing coins, with a Magnet on day 7. Local reminders are in too (`Reminders`):
-  the daily gift at 18:00 and a nudge after 3 days away. Daily missions are in (`Missions`,
+  the daily gift at 18:00, today's unfinished missions at 18:00 and a nudge after 3 days away. Daily missions are in (`Missions`,
   `MissionsScreen`): three a day from level 5, a chest for all three.
 
 The levels themselves are fine. I verified: the generator never fails, the sawtooth curve holds, and
