@@ -24,7 +24,9 @@ namespace CatConveyor.Billing
     /// connection, is asked again after 2, 4, 8 … seconds, up to a minute (<see cref="PurchaseText.RetrySeconds"/>),
     /// and at once when the store screen opens. On Android a new order is given only if its receipt
     /// passes <see cref="ReceiptCheck"/>; one that fails is never confirmed, so Google Play refunds it.
-    /// Confirmed orders carry no receipt; they passed the check before they were confirmed.
+    /// Confirmed orders carry no receipt; they passed the check before they were confirmed. Refunds:
+    /// Google Play drops a refunded product from the purchases listed at launch, and StoreKit reports
+    /// a revoked one; either way it comes out of <see cref="Revoked"/>.
     /// </summary>
     public sealed class UnityPurchaseService : IPurchaseService
     {
@@ -50,10 +52,14 @@ namespace CatConveyor.Billing
                 $"purchase failed: {order.FailureReason} {order.Details}");
             store.OnPurchaseDeferred += _ => Finish(PurchaseOutcome.Pending, "purchase waits for approval");
             store.ProcessPendingOrdersOnPurchasesFetched(true);
+            if (Application.platform == RuntimePlatform.IPhonePlayer && store.AppleStoreExtendedPurchaseService is { } apple)
+                apple.OnEntitlementRevoked += id => { if (Store.Within(id) is Product p) Revoked?.Invoke(p); };
             Connect();
         }
 
         public event Action<Product> Paid;
+
+        public event Action<Product> Revoked;
 
         public bool Ready { get; private set; }
 
@@ -130,6 +136,10 @@ namespace CatConveyor.Billing
             foreach (var order in orders.ConfirmedOrders)
                 foreach (var product in Products(order))
                     if (Store.OneTime(product)) Paid?.Invoke(product);
+            // Google Play lists every product the player still owns; one missing was refunded.
+            if (Ready && Application.platform == RuntimePlatform.Android)
+                foreach (var product in Store.Lost(orders.ConfirmedOrders.Concat<Order>(orders.PendingOrders).SelectMany(Products).ToList()))
+                    Revoked?.Invoke(product);
         }
 
         private void Pending(PendingOrder order)

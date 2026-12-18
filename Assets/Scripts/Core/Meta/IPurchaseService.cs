@@ -33,6 +33,9 @@ namespace CatConveyor.Core
         /// </summary>
         event Action<Product> Paid;
 
+        /// <summary>The store took back a one-time product (refunded or revoked); handlers remove it and save.</summary>
+        event Action<Product> Revoked;
+
         /// <summary>True where the player restores purchases by hand (the App Store asks for a button).</summary>
         bool CanRestore { get; }
 

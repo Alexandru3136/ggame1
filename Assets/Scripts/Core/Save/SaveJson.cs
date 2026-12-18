@@ -43,6 +43,8 @@ namespace CatConveyor.Core
                 Pair("daily_day", save.DailyDay),
                 Pair("daily_week_day", save.DailyWeekDay),
                 Pair("color_marks", save.ColorMarks),
+                Pair("clock_utc_ticks", save.Clock.UtcTicks),
+                Pair("clock_boot_ms", save.Clock.BootMs),
             });
         }
 
@@ -80,6 +82,9 @@ namespace CatConveyor.Core
             if (root.TryGetValue("daily_day", out var dailyDay) && dailyDay is string dd) save.DailyDay = dd;
             if (Int(root, "daily_week_day") is int weekDay) save.DailyWeekDay = Math.Max(0, Math.Min(DailyReward.Days, weekDay));
             if (root.TryGetValue("color_marks", out var marks) && marks is bool cm) save.ColorMarks = cm;
+            if (root.TryGetValue("clock_utc_ticks", out var ticks) && ticks is long utc && utc > 0
+                && root.TryGetValue("clock_boot_ms", out var boot) && boot is long ms && ms >= 0)
+                save.Clock = new ClockMark(utc, ms);
             return save;
         }
 

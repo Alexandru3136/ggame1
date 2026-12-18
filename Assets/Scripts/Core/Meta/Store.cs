@@ -80,6 +80,20 @@ namespace CatConveyor.Core
         /// <summary>Whether a product can be bought only once (No Ads and the starter pack).</summary>
         public static bool OneTime(Product product) => product == Product.NoAds || product == Product.Starter;
 
+        /// <summary>
+        /// The one-time products missing from a store's full list of what the player owns: refunded or
+        /// revoked since they were bought.
+        /// </summary>
+        public static IEnumerable<Product> Lost(IEnumerable<Product> owned)
+        {
+            var kept = new HashSet<Product>(owned);
+            return ((Product[])Enum.GetValues(typeof(Product))).Where(p => OneTime(p) && !kept.Contains(p));
+        }
+
+        /// <summary>The product a store id names, exactly or inside a longer id (StoreKit's), or null.</summary>
+        public static Product? Within(string id) =>
+            FromName(id) ?? ((Product[])Enum.GetValues(typeof(Product))).Select(p => (Product?)p).FirstOrDefault(p => id != null && id.Contains(Name(p.Value)));
+
         /// <summary>Whether the starter pack shows: past <see cref="StarterAfterLevel"/> and not bought yet.</summary>
         public static bool StarterOffered(int reachedLevel, bool bought) => !bought && reachedLevel > StarterAfterLevel;
 

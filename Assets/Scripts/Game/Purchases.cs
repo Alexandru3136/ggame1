@@ -6,7 +6,8 @@ namespace CatConveyor.Game
     /// <summary>
     /// Gives what each paid product holds, whenever the store says it was paid: coins, the starter
     /// pack's breed and boosters, the No Ads flag. A one-time product already owned gives nothing
-    /// again, so the store may report it on every launch.
+    /// again, so the store may report it on every launch. A refunded No Ads is taken back; a refunded
+    /// starter pack keeps what it gave, which was likely spent already.
     /// </summary>
     public sealed class Purchases
     {
@@ -17,6 +18,7 @@ namespace CatConveyor.Game
         {
             this.profile = profile;
             store.Paid += Deliver;
+            store.Revoked += TakeBack;
         }
 
         /// <summary>
@@ -24,6 +26,9 @@ namespace CatConveyor.Game
         /// the profile.
         /// </summary>
         public event Action<PurchaseResult> Delivered;
+
+        /// <summary>Raised after a refunded No Ads was taken back: handlers save the profile.</summary>
+        public event Action TookBack;
 
         /// <summary>A one-time product already bought.</summary>
         public bool Owned(Product product) =>
@@ -35,6 +40,14 @@ namespace CatConveyor.Game
             if (product == Product.NoAds) profile.NoAds = true;
             if (product == Product.Starter) profile.StarterBought = true;
             Delivered?.Invoke(Store.Grant(product, profile.Wallet, profile.Collection, profile.Boosters, rng));
+        }
+
+        private void TakeBack(Product product)
+        {
+            if (product != Product.NoAds || !profile.NoAds) return;
+            profile.NoAds = false;
+            UnityEngine.Debug.Log("Purchases: No Ads was refunded; ads are back.");
+            TookBack?.Invoke();
         }
 
         /// <summary>The thank-you line for a purchase.</summary>
