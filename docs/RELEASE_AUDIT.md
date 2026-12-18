@@ -689,6 +689,8 @@ Gaps:
   ("waits for approval", `UnityPurchaseService.cs:42`) purchases give no message. Show a toast for each.
 - **m11:** refunds and revocations are not handled. A refunded No Ads stays forever. That is common for
   small games, but note it.
+  - **Status:** handled. A refunded No Ads is taken back: Google Play's launch purchase list and
+    StoreKit's revoked event (`Store.Lost`, `Purchases`). A refunded starter pack keeps its contents.
 - The prices planned in lei have to be set in both consoles for every country (B9).
 
 ### Daily rewards and exploits
@@ -699,6 +701,11 @@ Gaps:
 - **m6:** the daily gift uses the same calendar day. Turning the clock back gives nothing until
   today catches up, but moving it forward a day gives the next gift: at most 1,000 coins and a
   Magnet a week of game days. The same last-seen-time fix covers it.
+  - **Status:** handled on Android. `TrustedClock` saves the last time seen with Android's time since
+    boot, which the player cannot set. A clock more than two hours away from the time that really
+    passed is replaced by the real time, both ways, for the gift, the free capsule and the free coins.
+    A phone restart resets that count, so the clock is believed again after one. iOS keeps the
+    backwards guard only.
 - **m6:** killing the app after a loss keeps the win streak. `WinStreak = 0` happens only on Retry
   (`GameRunner.cs:66`). Minor.
 

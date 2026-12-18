@@ -78,6 +78,7 @@ namespace CatConveyor.Game
             var store = Billing.Create(simulatedStore);
             var purchases = new Purchases(profile, store);
             purchases.Delivered += result => { analytics.Log(Analytics.Purchased(result)); Persist(); screens.Toast(Purchases.Received(result)); feedback.Buzz(Haptic.Success, profile); };
+            purchases.TookBack += Persist;
             storeScreen = new StoreScreen(profile, ads, store, purchases, screens.Toast);
             storeScreen.FreeCoins += Persist;
             hud.OpenStore += () => Open(storeScreen);

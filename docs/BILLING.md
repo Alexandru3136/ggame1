@@ -30,6 +30,11 @@ store accounts and products below, which only the owner of the game can create.
   patched billing app cannot hand out coins or No Ads. An order that fails is never confirmed, and
   Google Play refunds it after three days. On iOS StoreKit 2 checks every transaction itself. There
   is no server check yet: that needs a small backend (audit M11).
+- **Refunds.** A refunded or revoked No Ads is taken back, and ads return. Google Play no longer lists
+  a refunded product among the purchases the game asks for at launch (only once the store is
+  ready), and StoreKit reports a revoked one. A refunded starter pack keeps what it gave: its coins
+  and boosters are likely spent. Signing in to Google Play with another account also drops No Ads,
+  since the purchase belongs to the account that bought it.
 - iOS shows a "Restaurează cumpărăturile" link in the store, as Apple requires.
 - A purchase that is cancelled, fails or waits for approval shows a short message saying so;
   nothing is charged until the store says it was paid.

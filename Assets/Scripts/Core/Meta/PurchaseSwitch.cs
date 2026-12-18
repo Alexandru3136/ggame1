@@ -18,10 +18,14 @@ namespace CatConveyor.Core
             this.real = real;
             this.simulated = simulated;
             if (real != null) real.Paid += product => Paid?.Invoke(product);
+            if (real != null) real.Revoked += product => Revoked?.Invoke(product);
             if (simulated != null) simulated.Paid += product => Paid?.Invoke(product);
         }
 
         public event Action<Product> Paid;
+
+        /// <summary>Only the real store takes products back; the simulated one never does.</summary>
+        public event Action<Product> Revoked;
 
         private IPurchaseService Active => real != null && real.Ready ? real : simulated;
 

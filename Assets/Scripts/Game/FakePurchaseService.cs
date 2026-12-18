@@ -23,6 +23,9 @@ namespace CatConveyor.Game
 
         public event Action<Product> Paid;
 
+        // Nothing bought here is ever taken back.
+        public event Action<Product> Revoked { add { } remove { } }
+
         public void Restore(Action<bool> finished) => finished(false);
 
         public void Reconnect()

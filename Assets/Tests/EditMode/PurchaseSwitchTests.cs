@@ -15,11 +15,26 @@ namespace CatConveyor.Core.Tests
             public bool Showing { get; set; }
             public bool CanRestore { get; set; }
             public event Action<Product> Paid;
+            public event Action<Product> Revoked;
+            public void Revoke(Product product) => Revoked?.Invoke(product);
             public string Price(Product product) => Name;
             public int Reconnects;
             public void Buy(Product product, Action<PurchaseOutcome> done) { Bought.Add(product); Paid?.Invoke(product); done(PurchaseOutcome.Paid); }
             public void Reconnect() => Reconnects++;
             public void Restore(Action<bool> done) => done(true);
+        }
+
+        [Test]
+        public void OnlyTheRealStoreTakesProductsBack()
+        {
+            var real = new StubStore("real", true);
+            var simulated = new StubStore("simulated", true);
+            var store = new PurchaseSwitch(real, simulated);
+            var revoked = new List<Product>();
+            store.Revoked += revoked.Add;
+            real.Revoke(Product.NoAds);
+            simulated.Revoke(Product.Starter);
+            Assert.That(revoked, Is.EqualTo(new[] { Product.NoAds }));
         }
 
         [Test]

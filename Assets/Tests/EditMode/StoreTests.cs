@@ -89,6 +89,23 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void OneTimeProductsMissingFromTheStoresListAreLost()
+        {
+            Assert.That(Store.Lost(new[] { Product.NoAds, Product.Starter }), Is.Empty);
+            Assert.That(Store.Lost(new[] { Product.Starter, Product.CoinsSmall }), Is.EqualTo(new[] { Product.NoAds }));
+            Assert.That(Store.Lost(new Product[0]), Is.EqualTo(new[] { Product.NoAds, Product.Starter }), "coin packs are never lost");
+        }
+
+        [Test]
+        public void AStoreIdNamesAProductExactlyOrWithinIt()
+        {
+            Assert.That(Store.Within("no_ads"), Is.EqualTo(Product.NoAds));
+            Assert.That(Store.Within("com.catconveyor.game.no_ads"), Is.EqualTo(Product.NoAds));
+            Assert.That(Store.Within("gems"), Is.Null);
+            Assert.That(Store.Within(null), Is.Null);
+        }
+
+        [Test]
         public void ProductsHaveStoreAndAnalyticsNames()
         {
             var names = Enum.GetValues(typeof(Product)).Cast<Product>().Select(Store.Name).ToList();
