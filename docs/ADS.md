@@ -14,14 +14,18 @@ owner of the game can create.
 | Banner | at the bottom from level 10, while playing; the machine is drawn above it | removed |
 
 - **Consent:** before the first ad, MAX's consent flow asks for consent. In the EU that is
-  Google's certified form; on iPhone it is the App Tracking Transparency prompt, with the text
-  in `CiAds.TrackingText` (English: MAX has no Romanian). In the EU, Settings shows a
+  Google's certified form; on iPhone it is the App Tracking Transparency prompt. Its text
+  (`Texts.TrackingAsk`) is in all six languages: `CiIosPlist` writes an `InfoPlist.strings` per
+  language, since MAX's own translations have no Romanian or Portuguese. In the EU, Settings shows a
   "Confidențialitate reclame" link to change the choice.
 - **Without ads:**
   - In a release build without real ads, the offers paid with an ad are greyed out and no
     banner shows.
   - Test builds (`TEST_BUILD`, which every CI build has) show simulated ads instead: a dark
     screen with a countdown, and a grey "Banner (simulat)" strip.
+- **SKAdNetwork:** MAX fetches its networks' SKAdNetwork ids from AppLovin at build time and adds
+  them to Info.plist. If that fetch fails, `CiIosPlist` adds AppLovin's own id and the build log
+  warns; rebuild to get the full list.
 - **Failed loads** are retried after 2, 4, 8 seconds, doubling up to 64.
 
 ## Set it up
