@@ -19,6 +19,7 @@ namespace CatConveyor.Game
             profile.Wallet.Add(paid);
             feedback.Play(e, profile);
             tutorials.Apply(e);
+            CountMissions(e);
             var session = driver.Session;
             switch (e.Type)
             {

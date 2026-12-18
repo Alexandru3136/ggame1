@@ -87,6 +87,10 @@ namespace CatConveyor.Core
                     return L("Ai destule monede pentru o capsulă cu o pisică la întâmplare!", "You have enough coins for a capsule with a random cat!",
                         "¡Tienes monedas suficientes para una cápsula con un gato al azar!", "Você tem moedas suficientes para uma cápsula com um gato aleatório!",
                         "Du hast genug Münzen für eine Kapsel mit einer zufälligen Katze!", "Tu as assez de pièces pour une capsule avec un chat au hasard !");
+                case Tutorial.Missions:
+                    return L("Misiunile zilnice s-au deschis! Fiecare dă monede.", "Daily missions are open! Each one pays coins.",
+                        "¡Ya hay misiones diarias! Cada una da monedas.", "As missões diárias abriram! Cada uma dá moedas.",
+                        "Tägliche Missionen sind da! Jede bringt Münzen.", "Les missions du jour sont ouvertes\u00a0! Chacune rapporte des pièces.");
                 default:
                     return L("Îți lipsesc monede? Găsești mai multe în Magazin.", "Short of coins? Find more in the Store.",
                         "¿Te faltan monedas? Encuentra más en la Tienda.", "Faltam moedas? Encontre mais na Loja.",

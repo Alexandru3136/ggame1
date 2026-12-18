@@ -136,6 +136,14 @@ has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. I
   coins, the seventh day with a Magnet too. Taking a gift the day after the last one moves to
   the next day of the week; a missed day or a finished week starts again at day 1. Back takes
   the gift too. In code: `DailyReward` in `Core`, `DailyCard` in `Game`.
+- **Daily missions:** from level 5, three a day of different kinds, picked from the date (the
+  same all day, new at midnight; turning the clock back brings none): win 2-4 levels (75 coins),
+  fill 20-40 baskets (50), make a x8-x12 combo (75), use 1-2 boosters (50), open a capsule (50),
+  win a hard level (100). A finished mission is claimed with a tap in the Missions screen (the
+  button under Settings, from level 5, with a red dot while a reward waits); all three claimed
+  open the day's chest: 100 coins and a booster. Small next to a level's 250-300 coins, so they
+  guide play more than they pay. In code: `Missions` and `MissionLog` in `Core`, `MissionsScreen`
+  in `Game`.
 - **Reminders:** local phone notifications, left on the phone when the player puts the game
   away and taken off when they come back, all at 18:00 local time: the daily gift (from level 3:
   today if it still waits and 18:00 has not come, else tomorrow, with that day's coins) and a

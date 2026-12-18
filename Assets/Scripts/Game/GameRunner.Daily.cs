@@ -9,6 +9,7 @@ namespace CatConveyor.Game
         // Today's gift card, when the gift waits and the card is not up or queued already: on start and on coming back to the game.
         private MetaScreen DailyGift()
         {
+            profile.Missions.Roll(profile.Now); // A new day brings new missions too, for the top bar's dot.
             daily ??= new DailyCard(profile, gift =>
             {
                 feedback.Buzz(Haptic.Success, profile);
