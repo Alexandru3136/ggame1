@@ -5,8 +5,8 @@ namespace CatConveyor.Core
 {
     /// <summary>
     /// The one-time arrows on the meta screens' buttons, during play: the collection once a new breed joined
-    /// it, the capsules from the second level on (a level was won) when the coins pay for one, and the store
-    /// the first time a booster would act but must be paid and the coins are short.
+    /// it, the capsules from the second level on (a level was won) when the coins pay for one, the daily
+    /// missions once they open, and the store the first time a booster would act but must be paid and the coins are short.
     /// </summary>
     public static class MetaTips
     {
@@ -19,6 +19,7 @@ namespace CatConveyor.Core
             if (session.Status != GameStatus.Playing) return null;
             if (!seen.Contains(Tutorial.Collection) && collection.Owned.Count > Starters) return Tutorial.Collection;
             if (!seen.Contains(Tutorial.Capsules) && number >= 2 && wallet.CanAfford(Capsule.Cost)) return Tutorial.Capsules;
+            if (!seen.Contains(Tutorial.Missions) && Missions.Open(number)) return Tutorial.Missions;
             if (!seen.Contains(Tutorial.Store) && BoosterInventory.All.Any(b => Short(session, wallet, held, seen, b))) return Tutorial.Store;
             return null;
         }

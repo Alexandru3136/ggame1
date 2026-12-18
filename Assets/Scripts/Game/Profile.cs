@@ -41,6 +41,8 @@ namespace CatConveyor.Game
         /// <summary>The Notifications setting, and whether the game asked the phone to allow them yet.</summary>
         public bool Reminders { get; set; }
         public bool RemindersAsked { get; set; }
+        /// <summary>Today's daily missions; <see cref="MissionLog.Roll"/> moves them to a new day.</summary>
+        public MissionLog Missions { get; private set; }
 
         /// <summary>The last time the clock was checked; see <see cref="Now"/>.</summary>
         public ClockMark Clock { get; private set; }
@@ -86,6 +88,7 @@ namespace CatConveyor.Game
                 Clock = save.Clock,
                 Reminders = save.Reminders,
                 RemindersAsked = save.RemindersAsked,
+                Missions = save.Missions,
             };
         }
 
@@ -98,6 +101,7 @@ namespace CatConveyor.Game
             save.Clock = Clock;
             save.Reminders = Reminders;
             save.RemindersAsked = RemindersAsked;
+            save.Missions = Missions;
             SaveStore.Save(save);
         }
     }

@@ -52,6 +52,12 @@ namespace CatConveyor.Core
         public static AnalyticsEvent CapsuleOpened(CapsuleResult result) =>
             Make("capsule_opened", ("breed", result.Breed.Id), ("rarity", result.Breed.Rarity), ("new", result.IsNew));
 
+        /// <summary>A daily mission finished, by its kind ("win_levels") and target.</summary>
+        public static AnalyticsEvent MissionDone(Mission mission) =>
+            Make("mission_done", ("mission", Missions.Name(mission.Kind)), ("target", mission.Target));
+
+        public static AnalyticsEvent MissionsChest(Booster booster) => Make("missions_chest", ("booster", Economy.Name(booster)));
+
         public static AnalyticsEvent Purchased(PurchaseResult result) =>
             Make("purchase", ("product", Store.Name(result.Product)), ("coins", result.Coins), ("breed", result.Breed?.Id ?? ""));
 

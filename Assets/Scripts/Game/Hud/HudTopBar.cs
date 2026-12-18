@@ -7,7 +7,8 @@ using static CatConveyor.Game.HudStyle;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// The HUD's top row, as in the mockup: the purple settings button, the level pill with the
+    /// The HUD's top row, as in the mockup: the purple settings button (and the daily missions' under
+    /// it, from the level they open on, with a red dot while a reward waits), the level pill with the
     /// difficulty tag under it, and the coins pill with its gold "+", which opens the store (and the
     /// coins the level holds until the win, under it).
     /// </summary>
@@ -20,13 +21,16 @@ namespace CatConveyor.Game
         public readonly VisualElement CoinIcon;
         /// <summary>The "+" that opens the store.</summary>
         public readonly VisualElement Store;
+        /// <summary>The button that opens the daily missions.</summary>
+        public readonly VisualElement Missions;
+        private readonly VisualElement missionsDot;
         private readonly VisualElement tierTag;
         private readonly Label levelText, coinsText, pendingText, tierText;
         private string lastLevel, lastCoins, lastPending, lastTierText;
         private LevelTier? lastTier;
         private int held, heldTotal; // Won coins still flying to the pill, not counted on it yet.
 
-        public HudTopBar(float top, Action openSettings, Action openStore)
+        public HudTopBar(float top, Action openSettings, Action openStore, Action openMissions)
         {
             Root = Row(FlexDirection.Row);
             Place(Root, 12, null, 12);
@@ -35,7 +39,20 @@ namespace CatConveyor.Game
             var settings = Pill(Button(openSettings), Purple, 12, 4);
             settings.style.width = settings.style.height = 44;
             settings.Add(Icon(HudIcon.Gear, 26));
-            Root.Add(settings);
+            var left = Row(FlexDirection.Column);
+            left.Add(settings);
+            Missions = Pill(Button(openMissions), Purple, 12, 4);
+            Missions.style.width = Missions.style.height = 44;
+            Missions.style.marginTop = 8;
+            Missions.Add(Icon(HudIcon.Missions, 28));
+            missionsDot = new VisualElement { pickingMode = PickingMode.Ignore };
+            missionsDot.style.position = Position.Absolute;
+            missionsDot.style.right = missionsDot.style.top = -3;
+            missionsDot.style.width = missionsDot.style.height = 14;
+            Pill(missionsDot, Red, 7, 0);
+            Missions.Add(missionsDot);
+            left.Add(Missions);
+            Root.Add(left);
             var middle = Row(FlexDirection.Column);
             middle.style.flexGrow = 1;
             middle.style.alignItems = Align.Center;
@@ -76,8 +93,10 @@ namespace CatConveyor.Game
             Root.Add(coins);
         }
 
-        public void Refresh(int level, LevelTier tier, int coins, int pending)
+        public void Refresh(int level, LevelTier tier, int coins, int pending, bool missions, bool reward)
         {
+            Missions.style.display = missions ? DisplayStyle.Flex : DisplayStyle.None;
+            missionsDot.style.display = reward ? DisplayStyle.Flex : DisplayStyle.None;
             Set(levelText, ref lastLevel, Texts.Level(level));
             Set(coinsText, ref lastCoins, (coins - held).ToString());
             Set(pendingText, ref lastPending, pending > 0 ? Texts.PendingCoins(pending) : "");

@@ -87,6 +87,10 @@ namespace CatConveyor.Core.Tests
             var rng = new Rng(5);
             var collection = new Collection();
             for (var i = 0; i < 300; i++) yield return Analytics.CapsuleOpened(Capsule.Open(collection, rng));
+            foreach (var kind in (MissionKind[])Enum.GetValues(typeof(MissionKind)))
+                yield return Analytics.MissionDone(new Mission(kind, 40, 50));
+            foreach (var booster in BoosterInventory.All)
+                yield return Analytics.MissionsChest(booster);
             foreach (var product in (Product[])Enum.GetValues(typeof(Product)))
                 yield return Analytics.Purchased(Store.Grant(product, new Wallet(), new Collection(), new BoosterInventory(), rng));
         }

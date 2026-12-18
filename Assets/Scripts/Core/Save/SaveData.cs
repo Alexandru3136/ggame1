@@ -71,6 +71,8 @@ namespace CatConveyor.Core
         /// <summary>Whether the phone may show reminders (<see cref="Reminders"/>), and whether the game asked to allow them yet.</summary>
         public bool Reminders { get; set; } = true;
         public bool RemindersAsked { get; set; }
+        /// <summary>Today's daily missions and how far they got.</summary>
+        public MissionLog Missions { get; set; } = new MissionLog();
 
         /// <summary>A snapshot of the live game state.</summary>
         public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics, string freeCapsuleDay = null,

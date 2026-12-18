@@ -8,7 +8,7 @@ namespace CatConveyor.Game
             Persist();
             hud.Relabel();
             screens.Relabel();
-            foreach (var screen in new MetaScreen[] { storeScreen, capsuleScreen, collectionScreen, settingsScreen })
+            foreach (var screen in new MetaScreen[] { storeScreen, capsuleScreen, collectionScreen, settingsScreen, missionsScreen })
                 screen.Rebuild();
         }
     }

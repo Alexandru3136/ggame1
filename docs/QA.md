@@ -119,6 +119,17 @@ Buy each product: the three coin packs, No Ads and the starter pack.
       game. No new gift, free capsule or free coins until a real day has passed. After a phone restart
       the clock is believed again.
 
+### Daily missions
+
+- [ ] **Opening:** the Missions button (under Settings) shows from level 5, with an arrow the first time.
+      Before level 5 it is hidden.
+- [ ] **Counting:** fill baskets, make a combo, use a booster, open a capsule, win a level (a hard one
+      too). Each finished mission shows "Mission done" and its bar is full; the button gets a red dot.
+- [ ] **Claim:** "Claim +N" adds the coins once; the row says "Claimed". With all three claimed the chest
+      gives 100 coins and the booster it names.
+- [ ] **New day:** the next day brings three new missions, empty. Turning the clock back a day brings none.
+- [ ] **Save:** progress and claims stay after closing the game from the recent apps.
+
 ### Notifications
 
 - [ ] **Ask:** a fresh install does not ask for notifications at launch. Taking the first daily gift

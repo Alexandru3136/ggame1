@@ -28,7 +28,7 @@ namespace CatConveyor.Game
         private readonly HudTips tips = new HudTips();
         private VisualElement collection, capsules;
 
-        public event Action Next, Retry, OpenCollection, OpenCapsules, OpenSettings, OpenStore;
+        public event Action Next, Retry, OpenCollection, OpenCapsules, OpenSettings, OpenStore, OpenMissions;
 
         public event Action BasketsMoved
         {
@@ -60,7 +60,7 @@ namespace CatConveyor.Game
             root.Clear();
             root.pickingMode = PickingMode.Ignore;
             if (DisplayFont != null) root.style.unityFontDefinition = new StyleFontDefinition(DisplayFont);
-            top = new HudTopBar(14, () => OpenSettings?.Invoke(), () => Open(Tutorial.Store, OpenStore));
+            top = new HudTopBar(14, () => OpenSettings?.Invoke(), () => Open(Tutorial.Store, OpenStore), () => Open(Tutorial.Missions, OpenMissions));
             // The bars stay over the machine on a tablet; the top bar has its own column, to come over the card.
             bars = UiPanel.Column(root);
             bars.Add(top.Root);
@@ -88,7 +88,7 @@ namespace CatConveyor.Game
         {
             var (wallet, held) = (profile.Wallet, profile.Boosters);
             actions.Bind(session, wallet, held, ads, profile.SeenTutorials);
-            top.Refresh(level, tier, wallet.Coins, pending);
+            top.Refresh(level, tier, wallet.Coins, pending, Missions.Open(level), profile.Missions.AnythingToClaim);
             belt.Refresh(session, Time.deltaTime);
             PlaceBeltPill(view);
             var playing = session.Status == GameStatus.Playing;
@@ -101,7 +101,7 @@ namespace CatConveyor.Game
                 b.Show(playing && actions.CanUse(b.Booster) && (free || count > 0 || withCoins || ads.RewardedReady), free, count, withCoins, cost);
             }
             tips.Step(session, level, profile, actions, boosters,
-                screen => screen == Tutorial.Collection ? collection : screen == Tutorial.Capsules ? capsules : top.Store, Time.deltaTime);
+                screen => screen == Tutorial.Collection ? collection : screen == Tutorial.Capsules ? capsules : screen == Tutorial.Missions ? top.Missions : top.Store, Time.deltaTime);
             panel.Show(session.Status, level, actions.Offer);
             if (session.Status == lastStatus) return;
             lastStatus = session.Status;

@@ -6,7 +6,8 @@ namespace CatConveyor.Core.Tests
 {
     public class MetaTipsTests
     {
-        private static readonly Tutorial[] Boosters = BoosterInventory.All.Select(Tutorials.Of).ToArray();
+        // The boosters learned, and the missions' arrow already seen (it comes before the store's).
+        private static readonly Tutorial[] Boosters = BoosterInventory.All.Select(Tutorials.Of).Append(Tutorial.Missions).ToArray();
 
         private static GameSession Start(int number) => new GameSession(LevelCatalog.Get(number).Data, BeltLayout.Default);
 
@@ -27,6 +28,14 @@ namespace CatConveyor.Core.Tests
         public void ANewPlayerOnLevelOneSeesNoArrow()
         {
             Assert.That(Due(Start(1), 1, new Wallet()), Is.Null);
+        }
+
+        [Test]
+        public void TheMissionsComeOnceTheyOpen()
+        {
+            Assert.That(Due(Start(Missions.FirstLevel), Missions.FirstLevel, new Wallet(0)), Is.EqualTo(Tutorial.Missions));
+            Assert.That(Due(Start(Missions.FirstLevel), Missions.FirstLevel - 1, new Wallet(0)), Is.Null, "not before they open");
+            Assert.That(Due(Start(Missions.FirstLevel), Missions.FirstLevel, new Wallet(0), seen: new[] { Tutorial.Missions }), Is.Null, "once");
         }
 
         [Test]
@@ -59,7 +68,7 @@ namespace CatConveyor.Core.Tests
             var poor = new Wallet(0);
 
             Assert.That(Due(session, 12, poor, seen: Boosters), Is.EqualTo(Tutorial.Store));
-            Assert.That(Due(session, 12, poor), Is.Null, "a booster's first use is free");
+            Assert.That(Due(session, 12, poor, seen: new[] { Tutorial.Missions }), Is.Null, "a booster's first use is free");
             Assert.That(Due(session, 12, new Wallet(Economy.MagnetCost), seen: Boosters), Is.Null, "coins for any booster");
             var stocked = new BoosterInventory(BoosterInventory.All.ToDictionary(b => b, b => 1));
             Assert.That(Due(session, 12, poor, held: stocked, seen: Boosters), Is.Null, "held boosters pay");

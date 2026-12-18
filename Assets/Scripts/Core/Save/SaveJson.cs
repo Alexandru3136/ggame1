@@ -47,6 +47,7 @@ namespace CatConveyor.Core
                 Pair("clock_boot_ms", save.Clock.BootMs),
                 Pair("reminders", save.Reminders),
                 Pair("reminders_asked", save.RemindersAsked),
+                Pair("missions", save.Missions.Write()),
             });
         }
 
@@ -89,6 +90,7 @@ namespace CatConveyor.Core
                 save.Clock = new ClockMark(utc, ms);
             if (root.TryGetValue("reminders", out var reminders) && reminders is bool r) save.Reminders = r;
             if (root.TryGetValue("reminders_asked", out var remindersAsked) && remindersAsked is bool ra) save.RemindersAsked = ra;
+            save.Missions = MissionLog.Read(root.TryGetValue("missions", out var missions) ? missions : null);
             return save;
         }
 
