@@ -19,7 +19,10 @@ Cat Conveyor („jocul”) este un joc pentru telefon. Această pagină spune ce
   identificatorul de publicitate al telefonului, adresa IP aproximativă și date despre telefon,
   ca să aleagă și să măsoare reclamele. În Uniunea Europeană îți cerem acordul la prima pornire,
   printr-un formular Google, și îl poți schimba din Setări > „Confidențialitate reclame”. Pe
-  iPhone, iOS te întreabă dacă aplicația are voie să te urmărească.
+  iPhone, iOS te întreabă dacă aplicația are voie să te urmărească. În afara Uniunii Europene, din
+  Setări > „Nu vinde datele mele” poți cere ca datele tale să nu fie vândute sau partajate pentru
+  reclame țintite (drept pe care ți-l dau, de exemplu, legile statelor americane, precum CCPA în
+  California). Reclamele rămân, dar nu mai sunt alese după datele tale.
   Politica AppLovin: https://www.applovin.com/privacy/
 - **Cumpărături:** plățile trec prin Google Play sau App Store. Noi nu vedem datele cardului.
 - **Rapoarte de erori:** când jocul se blochează sau are o eroare, trimite un raport la Sentry

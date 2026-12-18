@@ -96,7 +96,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | m8 | MINOR | A11y | No text scaling, reduced-motion option or screen-reader labels (color symbols are in) | Dev | M |
 | m9 | MINOR | Tech | Crate taps go through IMGUI `OnGUI` (per-frame overhead, Input System risk); no ball pooling | Dev | S |
 | m10 | MINOR | Ops | No release docs, CHANGELOG, symbol upload, tagging or minify/stripping settings; company name and splash unset | Dev | S |
-| m11 | MINOR | Privacy | Ad privacy choices are only offered in GDPR regions (no US-state opt-out); a refunded No Ads is never revoked | Dev | S |
+| m11 | MINOR | Privacy | Ad privacy choices are offered in GDPR regions, with a US-state "do not sell" switch elsewhere (`SetDoNotSell`); a refunded No Ads is never revoked | Dev | S |
 | m12 | MINOR | Growth | No attribution SDK (local reminders are in: `Reminders`; no remote push). The in-app review prompt is in: after 3 wins in a row from level 12, never before an ad, once per version (`ReviewAsk`, `StoreReview`) | Dev + Owner | M |
 
 ---
@@ -654,8 +654,9 @@ Gaps:
   - Dev: add the adapter packages to the manifest (S each). Ad revenue is tracked:
     `OnAdRevenuePaidEvent` → `ad_revenue` → GameAnalytics (docs/ADS.md).
 - **m11:** `HasPrivacyChoices` covers only `ConsentFlowUserGeography.Gdpr` (`MaxAdService.cs:93-95`).
-  There is no US-state "Do Not Sell/Share" entry point. UMP supports US-state messages: show the link
-  where the CMP has one.
+  Done: outside the GDPR regions, Settings has a "do not sell or share" switch that goes to
+  `MaxSdk.SetDoNotSell` and is set again before MAX starts (docs/ADS.md). The owner can also
+  publish UMP's US-state message.
 - **m4:** the No Ads copy, "Scoate reclamele dintre niveluri" (`StoreScreen.cs:83`, and the thank-you
   line in `Purchases.cs`), undersells what it does: it also removes the banner (`AdRules.cs:19`).
   `GDD.md` (*Monetization*: "removes interstitials only") contradicts `ADS.md` (removes the banner).

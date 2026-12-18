@@ -39,6 +39,11 @@ namespace CatConveyor.Game
         public void SetBanner(bool wanted) => Banner = wanted;
 
         public void ShowPrivacyChoices(Action done) => done();
+
+        /// <summary>Shown in test builds so the Settings row can be checked; nothing to tell.</summary>
+        public bool HasDoNotSell => true;
+
+        public void SetDoNotSell(bool on) => Debug.Log($"Ads (simulated): do not sell {on}.");
         public bool Showing => rewardedDone != null || interstitialDone != null;
 
         public void ShowRewarded(AdPlacement where, Action<bool> done)

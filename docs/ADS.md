@@ -33,6 +33,12 @@ owner of the game can create.
   With analytics consent it goes to GameAnalytics as the design event `ad_revenue:<format>`, with
   the dollars as the event's value, so the dashboard sums revenue per format, day or cohort.
   Simulated ads earn nothing. In code: `AdRevenue`, `MaxAdService.Revenue`, `GaMapping`.
+- **Do not sell or share (US states):** outside the GDPR regions, Settings has a "Nu vinde datele
+  mele" switch, for the opt-out that US-state laws such as California's CCPA/CPRA give. It goes to
+  MAX at once (`MaxSdk.SetDoNotSell`), MAX passes it to the networks, and the saved choice
+  (`do_not_sell`) is set again before MAX starts on each launch. Ads stay, just not targeted. MAX
+  tells only GDPR or not, so every other country gets the switch. The owner can also publish
+  Google's US-states message in AdMob (*Privacy & messaging*). Test builds always show the switch.
 
 ## Set it up
 
