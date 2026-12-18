@@ -46,6 +46,28 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void MissionsLeftGetTheEveningWhenTheGiftIsTakenAlready()
+        {
+            var missions = Reminders.Plan(10, Today, 2, Morning, missionsLeft: 2).Single(r => r.Id == Reminders.MissionsId);
+            Assert.That(missions.When, Is.EqualTo(new DateTime(2026, 12, 18, Reminders.Hour, 0, 0)));
+            Assert.That(missions.Title, Is.EqualTo("Today's missions are waiting"));
+            Assert.That(missions.Text, Is.EqualTo("2 missions left, then the chest is yours."));
+            Assert.That(Reminders.Plan(10, Today, 2, Morning, missionsLeft: 1).Single(r => r.Id == Reminders.MissionsId).Text,
+                Is.EqualTo("One mission left, then the chest is yours."));
+        }
+
+        [Test]
+        public void MissionsGiveWayToAWaitingGiftAndToTheNight()
+        {
+            Assert.That(Reminders.Plan(10, Yesterday, 2, Morning, missionsLeft: 3).Select(r => r.Id),
+                Is.EqualTo(new[] { Reminders.GiftId, Reminders.ComebackId }), "the gift has this evening");
+            Assert.That(Reminders.Plan(10, Today, 2, Evening, missionsLeft: 3).Select(r => r.Id),
+                Is.EqualTo(new[] { Reminders.GiftId, Reminders.ComebackId }), "past the hour, tomorrow brings new missions");
+            Assert.That(Reminders.Plan(10, Today, 2, Morning).Select(r => r.Id),
+                Is.EqualTo(new[] { Reminders.GiftId, Reminders.ComebackId }), "all done");
+        }
+
+        [Test]
         public void NewPlayersGetOnlyWhatTheyHaveReached()
         {
             Assert.That(Reminders.Plan(1, null, 0, Evening), Is.Empty, "nothing before the first level is won");

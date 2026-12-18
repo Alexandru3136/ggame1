@@ -29,8 +29,10 @@ namespace CatConveyor.Core.Tests
         public void MissionsCountClaimOnceAndOpenTheChest()
         {
             var log = new MissionLog();
+            Assert.That(log.Left, Is.Zero, "no missions before the first roll");
             log.Roll(Today);
             Assert.That(log.Today.Count, Is.EqualTo(Missions.PerDay));
+            Assert.That(log.Left, Is.EqualTo(Missions.PerDay));
             Assert.That(log.AnythingToClaim, Is.False);
             var coins = 0;
             for (var i = 0; i < Missions.PerDay; i++)
@@ -39,6 +41,7 @@ namespace CatConveyor.Core.Tests
                 Assert.That(log.Claim(i), Is.Zero, "not finished yet");
                 var finished = Finish(log, mission);
                 Assert.That(finished, Has.Count.EqualTo(1));
+                Assert.That(log.Left, Is.EqualTo(Missions.PerDay - i - 1));
                 Assert.That(log.Progress(i), Is.EqualTo(mission.Target));
                 Assert.That(log.AnythingToClaim);
                 coins += log.Claim(i);

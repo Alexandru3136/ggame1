@@ -10,8 +10,10 @@ namespace CatConveyor.Game
         {
             var phone = Notifications.Real;
             if (phone == null || profile == null) return;
+            profile.Missions.Roll(profile.Now);
+            var missionsLeft = Missions.Open(profile.Reached) ? profile.Missions.Left : 0;
             phone.Replace(leaving && profile.Reminders
-                ? Reminders.Plan(profile.Reached, profile.DailyDay, profile.DailyWeekDay, profile.Now)
+                ? Reminders.Plan(profile.Reached, profile.DailyDay, profile.DailyWeekDay, profile.Now, missionsLeft)
                 : Array.Empty<Reminder>());
         }
 

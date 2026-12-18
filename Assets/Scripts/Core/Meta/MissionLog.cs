@@ -23,6 +23,18 @@ namespace CatConveyor.Core
         public int Progress(int i) => progress[i];
         public bool Done(int i) => i < today.Length && progress[i] >= today[i].Target;
         public bool Claimed(int i) => claimed[i];
+
+        /// <summary>Today's missions not done yet (none before the first <see cref="Roll"/>).</summary>
+        public int Left
+        {
+            get
+            {
+                var left = 0;
+                for (var i = 0; i < today.Length; i++)
+                    if (!Done(i)) left++;
+                return left;
+            }
+        }
         public bool BonusReady => Day != null && Array.TrueForAll(claimed, c => c) && !BonusClaimed;
 
         /// <summary>A reward waits to be taken: the HUD button shows a dot. Asked every frame, so no LINQ.</summary>

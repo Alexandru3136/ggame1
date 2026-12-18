@@ -34,13 +34,16 @@ namespace CatConveyor.Core
     /// The reminders the game leaves on the phone when the player puts it away, all at
     /// <see cref="Hour"/> local time: the daily gift (from <see cref="DailyReward.FirstLevel"/>), today
     /// if it still waits and the hour has not come, else tomorrow, with that day's coins; and a nudge
-    /// after <see cref="ComebackDays"/> days away. Coming back takes them all off again.
+    /// after <see cref="ComebackDays"/> days away. When today's missions are not all done and the hour
+    /// has not come, they get the evening instead, unless the gift already has it: one note at a time.
+    /// Coming back takes them all off again.
     /// </summary>
     public static class Reminders
     {
-        public const int Hour = 18, ComebackDays = 3, GiftId = 1, ComebackId = 2;
+        public const int Hour = 18, ComebackDays = 3, GiftId = 1, ComebackId = 2, MissionsId = 3;
 
-        public static IReadOnlyList<Reminder> Plan(int reached, string dailyDay, int dailyWeekDay, DateTime localNow)
+        /// <param name="missionsLeft">Today's missions not done yet; 0 before they open.</param>
+        public static IReadOnlyList<Reminder> Plan(int reached, string dailyDay, int dailyWeekDay, DateTime localNow, int missionsLeft = 0)
         {
             var plan = new List<Reminder>();
             var today = localNow.Date.AddHours(Hour);
@@ -50,6 +53,8 @@ namespace CatConveyor.Core
                 var day = DailyReward.Today(dailyDay, dailyWeekDay, when);
                 plan.Add(new Reminder(GiftId, when, Texts.GiftReminderTitle, Texts.GiftReminderText(day, DailyReward.Gift(day).Coins)));
             }
+            if (missionsLeft > 0 && localNow < today && plan.TrueForAll(r => r.When != today))
+                plan.Add(new Reminder(MissionsId, today, Texts.MissionsReminderTitle, Texts.MissionsReminderText(missionsLeft)));
             if (reached > 1)
                 plan.Add(new Reminder(ComebackId, today.AddDays(ComebackDays), Texts.ComebackTitle, Texts.ComebackText(reached)));
             return plan;
