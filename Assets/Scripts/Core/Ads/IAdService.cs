@@ -44,6 +44,12 @@ namespace CatConveyor.Core
 
         /// <summary>Shows the privacy choices form again; <paramref name="done"/> runs when it closes.</summary>
         void ShowPrivacyChoices(Action done);
+
+        /// <summary>True where Settings offers "do not sell or share my data" (US-state privacy laws): outside the GDPR regions.</summary>
+        bool HasDoNotSell { get; }
+
+        /// <summary>Tells the ad networks not to sell or share the player's data for ads (or that they may again).</summary>
+        void SetDoNotSell(bool on);
     }
 
     public static class Ads

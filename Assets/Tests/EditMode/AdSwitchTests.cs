@@ -10,7 +10,8 @@ namespace CatConveyor.Core.Tests
         private sealed class StubAds : IAdService
         {
             public readonly List<string> Calls = new List<string>();
-            public bool Rewarded = true, Interstitial = true, Banner, Privacy;
+            public bool Rewarded = true, Interstitial = true, Banner, Privacy, DoNotSellShown;
+            public bool? DoNotSell;
             public event Action<AdPlacement> Shown;
             public event Action<AdRevenue> Paid;
             public void Pay(AdRevenue revenue) => Paid?.Invoke(revenue);
@@ -23,6 +24,8 @@ namespace CatConveyor.Core.Tests
             public float BannerHeight => Banner ? 120 : 0;
             public bool HasPrivacyChoices => Privacy;
             public void ShowPrivacyChoices(Action done) { Calls.Add("privacy"); done(); }
+            public bool HasDoNotSell => DoNotSellShown;
+            public void SetDoNotSell(bool on) => DoNotSell = on;
         }
 
         [Test]
@@ -107,6 +110,21 @@ namespace CatConveyor.Core.Tests
             Assert.That(shown, Is.EqualTo(new[] { AdPlacement.FreeCapsule }));
             Assert.That(real.Calls, Does.Contain("privacy"));
             Assert.That(new AdSwitch(null, new StubAds { Privacy = true }).HasPrivacyChoices, Is.False);
+        }
+
+        [Test]
+        public void DoNotSellFollowsTheSdkAndReachesEveryAdService()
+        {
+            var real = new StubAds();
+            var simulated = new StubAds { DoNotSellShown = true };
+            var ads = new AdSwitch(real, simulated);
+            Assert.That(ads.HasDoNotSell, Is.False, "the SDK says where it applies");
+            real.DoNotSellShown = true;
+            Assert.That(ads.HasDoNotSell);
+            ads.SetDoNotSell(true);
+            Assert.That((real.DoNotSell, simulated.DoNotSell), Is.EqualTo(((bool?)true, (bool?)true)));
+            Assert.That(new AdSwitch(null, simulated).HasDoNotSell, "test builds without the SDK show the row");
+            Assert.That(new AdSwitch(null, null).HasDoNotSell, Is.False);
         }
 
         [Test]

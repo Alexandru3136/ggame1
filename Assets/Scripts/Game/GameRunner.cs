@@ -58,7 +58,7 @@ namespace CatConveyor.Game
             SetUpStage();
             hud = HudView.Create(gameObject);
             screens = ScreenHost.Create(gameObject);
-            ads = AdNetwork.Create(simulatedAds);
+            ads = AdNetwork.Create(simulatedAds, profile.DoNotSell);
             hud.Next += NextLevel;
             hud.Retry += () => Load(level.Number); // Losing already ended the win streak.
             hud.BasketsMoved += () => baskets.Rebuild(driver.Session); // Shuffle sends no event.

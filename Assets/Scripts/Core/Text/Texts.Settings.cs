@@ -34,6 +34,11 @@ namespace CatConveyor.Core
             "Die Schriften und Werkzeuge des Spiels", "Les polices et outils du jeu");
         public static string AdPrivacy => L("Confidențialitate reclame", "Ad privacy",
             "Privacidad de anuncios", "Privacidade de anúncios", "Werbe-Datenschutz", "Confidentialité des pubs");
+        /// <summary>The US-state "Do Not Sell or Share My Personal Information" choice, outside the GDPR regions.</summary>
+        public static string DoNotSell => L("Nu vinde datele mele", "Do not sell my data", "No vender mis datos",
+            "Não vender meus dados", "Daten nicht verkaufen", "Ne pas vendre mes données");
+        public static string DoNotSellWhat => L("Nici nu le partaja pentru reclame", "Nor share it for targeted ads",
+            "Ni compartirlos para anuncios", "Nem compartilhar para anúncios", "Auch nicht für Werbung teilen", "Ni les partager pour la pub");
         public static string Version(string version, bool test) =>
             L($"Versiunea {version}", $"Version {version}", $"Versión {version}", $"Versão {version}", $"Version {version}", $"Version {version}") +
             (test ? " (test)" : "");

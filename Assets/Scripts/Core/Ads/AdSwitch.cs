@@ -62,6 +62,15 @@ namespace CatConveyor.Core
 
         public bool HasPrivacyChoices => real?.HasPrivacyChoices == true;
 
+        /// <summary>The SDK's when there is one, else the simulated ads', so test builds show the row.</summary>
+        public bool HasDoNotSell => real != null ? real.HasDoNotSell : simulated?.HasDoNotSell == true;
+
+        public void SetDoNotSell(bool on)
+        {
+            real?.SetDoNotSell(on);
+            simulated?.SetDoNotSell(on);
+        }
+
         public void ShowPrivacyChoices(Action done)
         {
             if (HasPrivacyChoices) real.ShowPrivacyChoices(done);

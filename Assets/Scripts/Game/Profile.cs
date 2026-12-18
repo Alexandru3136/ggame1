@@ -43,6 +43,8 @@ namespace CatConveyor.Game
         public bool RemindersAsked { get; set; }
         /// <summary>Today's daily missions; <see cref="MissionLog.Roll"/> moves them to a new day.</summary>
         public MissionLog Missions { get; private set; }
+        /// <summary>The US-state "do not sell or share" setting for ads; null until the player chose.</summary>
+        public bool? DoNotSell { get; set; }
 
         /// <summary>The last time the clock was checked; see <see cref="Now"/>.</summary>
         public ClockMark Clock { get; private set; }
@@ -89,6 +91,7 @@ namespace CatConveyor.Game
                 Reminders = save.Reminders,
                 RemindersAsked = save.RemindersAsked,
                 Missions = save.Missions,
+                DoNotSell = save.DoNotSell,
             };
         }
 
@@ -102,6 +105,7 @@ namespace CatConveyor.Game
             save.Reminders = Reminders;
             save.RemindersAsked = RemindersAsked;
             save.Missions = Missions;
+            save.DoNotSell = DoNotSell;
             SaveStore.Save(save);
         }
     }

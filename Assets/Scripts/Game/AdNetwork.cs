@@ -11,9 +11,11 @@ namespace CatConveyor.Game
     /// </summary>
     public static class AdNetwork
     {
-        /// <summary>Set before the first scene by the ad SDK's assembly; null without one.</summary>
-        public static Func<IAdService> Real { get; set; }
+        /// <summary>Set before the first scene by the ad SDK's assembly; null without one. It gets the saved
+        /// "do not sell" choice (null for none), which the SDK must have before it starts.</summary>
+        public static Func<bool?, IAdService> Real { get; set; }
 
-        public static AdSwitch Create(FakeAdService simulated) => new AdSwitch(Real?.Invoke(), TestBuild.On ? simulated : null);
+        public static AdSwitch Create(FakeAdService simulated, bool? doNotSell) =>
+            new AdSwitch(Real?.Invoke(doNotSell), TestBuild.On ? simulated : null);
     }
 }

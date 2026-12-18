@@ -60,6 +60,9 @@ namespace CatConveyor.Core.Tests
             Assert.That(Tutorials.Parse(back.Tutorials), Is.EquivalentTo(new[] { Tutorial.FirstTap, Tutorial.SleepyCrate }));
             Assert.That(back.AnalyticsConsent, Is.False, "a refusal is kept, not asked again");
             Assert.That(SaveJson.Read(SaveJson.Write(new SaveData())).AnalyticsConsent, Is.Null, "a new player is asked");
+            Assert.That(SaveJson.Read(SaveJson.Write(new SaveData())).DoNotSell, Is.Null, "no US-state choice made yet");
+            Assert.That(SaveJson.Read(SaveJson.Write(new SaveData { DoNotSell = true })).DoNotSell, Is.True);
+            Assert.That(SaveJson.Read(SaveJson.Write(new SaveData { DoNotSell = false })).DoNotSell, Is.False, "switching it back off is kept too");
             var store = back.ToStore();
             Assert.That(store.NoAds && store.StarterBought, Is.True);
             Assert.That((store.FreeCoinsDay, store.FreeCoinsTaken), Is.EqualTo(("2026-12-10", 2)));
@@ -83,7 +86,7 @@ namespace CatConveyor.Core.Tests
             var root = (Dictionary<string, object>)MiniJson.Parse(json);
             Assert.That(root.Keys, Is.EqualTo(new[] { "version", "level", "coins", "owned", "equipped", "sound", "haptics", "free_capsule_day", "tutorials", "analytics_consent",
                 "no_ads", "starter_bought", "free_coins_day", "free_coins_taken", "boosters", "win_streak", "language", "graphics", "music", "review_asked_in", "daily_day", "daily_week_day", "color_marks",
-                "clock_utc_ticks", "clock_boot_ms", "reminders", "reminders_asked", "missions" }));
+                "clock_utc_ticks", "clock_boot_ms", "reminders", "reminders_asked", "missions", "do_not_sell" }));
             StringAssert.Contains("\"magnet\": 2", json);
             Assert.That(root["tutorials"], Is.EqualTo(new List<object> { "first_tap", "sleepy_crate" }));
             Assert.That(root["version"], Is.EqualTo((long)SaveData.CurrentVersion));

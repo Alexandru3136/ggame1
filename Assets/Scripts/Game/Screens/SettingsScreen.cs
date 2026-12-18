@@ -8,7 +8,8 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// Settings: the language, and sound, vibrations, reminders and analytics on or off, saved with the profile; links to the ad
-    /// privacy choices where the ad SDK has them (the GDPR form in the EU), the privacy policy and
+    /// privacy choices where the ad SDK has them (the GDPR form in the EU) and, elsewhere, the US-state
+    /// "do not sell or share" switch, which goes to the ads at once; the privacy policy and
     /// support when the build has them (<see cref="AppLinks"/>); the credits and the version.
     /// </summary>
     public sealed class SettingsScreen : MetaScreen
@@ -17,6 +18,7 @@ namespace CatConveyor.Game
         private readonly IAdService ads;
         private Action refresh;
         private Button privacy;
+        private VisualElement doNotSell;
         private Label credits;
 
         public SettingsScreen(Profile profile, IAdService ads)
@@ -51,6 +53,12 @@ namespace CatConveyor.Game
             }));
             body.Add(Row(Texts.Statistics, Texts.StatisticsWhat,
                 () => profile.AnalyticsConsent == true, on => profile.AnalyticsConsent = on));
+            doNotSell = Row(Texts.DoNotSell, Texts.DoNotSellWhat, () => profile.DoNotSell == true, on =>
+            {
+                profile.DoNotSell = on;
+                ads.SetDoNotSell(on);
+            });
+            body.Add(doNotSell);
             var links = AppLinks.Current;
             if (links.HasPrivacyPolicy) body.Add(LinkRow(Texts.PrivacyPolicy, Texts.PrivacyPolicyWhat, links.OpenPrivacyPolicy));
             if (links.HasSupport) body.Add(LinkRow(Texts.Contact, links.supportEmail, links.EmailSupport));
@@ -80,6 +88,7 @@ namespace CatConveyor.Game
         {
             refresh?.Invoke();
             privacy.style.display = ads.HasPrivacyChoices ? DisplayStyle.Flex : DisplayStyle.None;
+            doNotSell.style.display = ads.HasDoNotSell ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
         // A lavender row that opens something: a name and a line under it, an arrow on the right.

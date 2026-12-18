@@ -28,12 +28,17 @@ namespace CatConveyor.AdsMax
         private static void Register()
         {
             var units = MaxAdUnits.Load();
-            if (units != null) AdNetwork.Real = () => new MaxAdService(units);
+            if (units != null) AdNetwork.Real = doNotSell => new MaxAdService(units, doNotSell);
         }
 
-        private MaxAdService(MaxAdUnits units)
+        private MaxAdService(MaxAdUnits units, bool? doNotSell)
         {
             this.units = units;
+            if (doNotSell is bool chosen) // Before the SDK starts, so its first ads follow it.
+            {
+                MaxSdk.SetDoNotSell(chosen);
+                Debug.Log($"Ads: do not sell {chosen}.");
+            }
             MaxSdkCallbacks.OnSdkInitializedEvent += Started;
             MaxSdkCallbacks.Rewarded.OnAdLoadedEvent += (_, __) => rewardedTries = 0;
             MaxSdkCallbacks.Rewarded.OnAdLoadFailedEvent += (_, error) => Retry(() => MaxSdk.LoadRewardedAd(units.rewarded), ++rewardedTries, error);
@@ -101,6 +106,12 @@ namespace CatConveyor.AdsMax
             && MaxSdk.GetSdkConfiguration().ConsentFlowUserGeography == MaxSdkBase.ConsentFlowUserGeography.Gdpr;
 
         public void ShowPrivacyChoices(Action done) => MaxSdk.CmpService.ShowCmpForExistingUser(_ => done());
+
+        // MAX tells only GDPR or not; the US states are among the rest.
+        public bool HasDoNotSell =>
+            started && MaxSdk.GetSdkConfiguration().ConsentFlowUserGeography != MaxSdkBase.ConsentFlowUserGeography.Gdpr;
+
+        public void SetDoNotSell(bool on) => MaxSdk.SetDoNotSell(on);
 
         private void Started(MaxSdkBase.SdkConfiguration configuration)
         {
