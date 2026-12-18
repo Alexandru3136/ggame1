@@ -41,6 +41,7 @@ namespace CatConveyor.Core
             ["ad_shown"] = ("ad", "placement"),
             ["capsule_opened"] = ("capsule", "rarity"),
             ["purchase"] = ("purchase", "product"),
+            ["mission_done"] = ("mission", "mission"),
         };
 
         public static GaCall Map(AnalyticsEvent e)
