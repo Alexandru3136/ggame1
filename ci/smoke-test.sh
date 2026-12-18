@@ -63,6 +63,9 @@ adb shell wm dismiss-keyguard > /dev/null 2>&1
 # Android's one-time "Viewing full screen" card would take the focus from the game, as if seen already.
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb install -r "$apk" > /dev/null || fail "The APK did not install."
+# Android 13+ would show its notifications permission dialog when the game asks, after the first
+# daily gift, and the dialog would take the back presses below. Granted, the ask returns at once.
+adb shell pm grant $pkg android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
 
 # The first start, from a fresh install. A freshly booted emulator goes on starting for a minute or
 # two after it says it booted: it has paused and closed the game for its home screen, and shown
