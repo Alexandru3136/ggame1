@@ -49,6 +49,10 @@ namespace CatConveyor.Core
 
         public static AnalyticsEvent AdShown(string placement) => Make("ad_shown", ("placement", placement));
 
+        /// <summary>An impression's revenue in US dollars, written so it reads back exactly.</summary>
+        public static AnalyticsEvent AdRevenue(AdRevenue paid) => Make("ad_revenue", ("format", Core.AdRevenue.Name(paid.Format)),
+            ("network", paid.Network), ("revenue", paid.Usd.ToString("R", System.Globalization.CultureInfo.InvariantCulture)), ("precision", paid.Precision));
+
         public static AnalyticsEvent CapsuleOpened(CapsuleResult result) =>
             Make("capsule_opened", ("breed", result.Breed.Id), ("rarity", result.Breed.Rarity), ("new", result.IsNew));
 

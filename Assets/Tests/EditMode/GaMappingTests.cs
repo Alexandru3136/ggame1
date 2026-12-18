@@ -63,6 +63,17 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void AdRevenueBecomesADesignEventWithTheDollarsAsItsValue()
+        {
+            var call = GaMapping.Map(Analytics.AdRevenue(new AdRevenue(AdFormat.Rewarded, "AppLovin", 0.0215, "exact")));
+            Assert.That(call.Kind, Is.EqualTo(GaCallKind.Design));
+            Assert.That(call.Id, Is.EqualTo("ad_revenue:rewarded"));
+            Assert.That(call.Value, Is.EqualTo(0.0215f));
+            Assert.That(call.Fields, Is.EquivalentTo(new Dictionary<string, object> { ["network"] = "AppLovin", ["precision"] = "exact" }));
+            Assert.That(GaMapping.Map(Analytics.AdShown("continue")).Value, Is.Null, "other events have no value");
+        }
+
+        [Test]
         public void LevelNamesSortInOrder()
         {
             var names = new[] { 1, 9, 10, 100, 1000 }.Select(GaMapping.LevelName).ToList();
@@ -87,6 +98,8 @@ namespace CatConveyor.Core.Tests
             var rng = new Rng(5);
             var collection = new Collection();
             for (var i = 0; i < 300; i++) yield return Analytics.CapsuleOpened(Capsule.Open(collection, rng));
+            foreach (var format in (AdFormat[])Enum.GetValues(typeof(AdFormat)))
+                yield return Analytics.AdRevenue(new AdRevenue(format, "Google AdMob", 0.000123, "publisher_defined"));
             foreach (var kind in (MissionKind[])Enum.GetValues(typeof(MissionKind)))
                 yield return Analytics.MissionDone(new Mission(kind, 40, 50));
             foreach (var booster in BoosterInventory.All)

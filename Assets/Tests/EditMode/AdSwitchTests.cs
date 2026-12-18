@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 
 namespace CatConveyor.Core.Tests
@@ -11,6 +12,8 @@ namespace CatConveyor.Core.Tests
             public readonly List<string> Calls = new List<string>();
             public bool Rewarded = true, Interstitial = true, Banner, Privacy;
             public event Action<AdPlacement> Shown;
+            public event Action<AdRevenue> Paid;
+            public void Pay(AdRevenue revenue) => Paid?.Invoke(revenue);
             public bool RewardedReady => Rewarded;
             public bool InterstitialReady => Interstitial;
             public bool Showing { get; set; }
@@ -104,6 +107,30 @@ namespace CatConveyor.Core.Tests
             Assert.That(shown, Is.EqualTo(new[] { AdPlacement.FreeCapsule }));
             Assert.That(real.Calls, Does.Contain("privacy"));
             Assert.That(new AdSwitch(null, new StubAds { Privacy = true }).HasPrivacyChoices, Is.False);
+        }
+
+        [Test]
+        public void RevenueComesOnlyFromTheSdk()
+        {
+            var real = new StubAds();
+            var simulated = new StubAds();
+            var ads = new AdSwitch(real, simulated);
+            var paid = new List<AdRevenue>();
+            ads.Paid += paid.Add;
+            real.Pay(new AdRevenue(AdFormat.Banner, "AppLovin", 0.0012, "exact"));
+            simulated.Pay(new AdRevenue(AdFormat.Rewarded, "Simulated", 1, "exact"));
+            Assert.That(paid.Select(p => p.Usd), Is.EqualTo(new[] { 0.0012 }));
+        }
+
+        [Test]
+        public void RevenueWithoutAFigureIsNotReal()
+        {
+            Assert.That(new AdRevenue(AdFormat.Rewarded, "AppLovin", 0.01, "exact").Valid);
+            Assert.That(new AdRevenue(AdFormat.Rewarded, "AppLovin", -1, "exact").Valid, Is.False, "MAX's -1 means no figure");
+            Assert.That(new AdRevenue(AdFormat.Rewarded, "AppLovin", 0, "exact").Valid, Is.False);
+            Assert.That(new AdRevenue(AdFormat.Rewarded, "AppLovin", double.NaN, "exact").Valid, Is.False);
+            var blank = new AdRevenue(AdFormat.Interstitial, null, 0.01, "");
+            Assert.That((blank.Network, blank.Precision), Is.EqualTo(("unknown", "unknown")));
         }
 
         [Test]

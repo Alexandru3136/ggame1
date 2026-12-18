@@ -21,6 +21,9 @@ namespace CatConveyor.Game
         /// <summary>Raised when an ad starts, for analytics.</summary>
         public event Action<AdPlacement> Shown;
 
+        /// <summary>Simulated ads earn nothing.</summary>
+        public event Action<AdRevenue> Paid { add { } remove { } }
+
         /// <summary>Whether the network has an ad to show.</summary>
         public bool Fill { get; set; } = true;
 

@@ -64,6 +64,7 @@ namespace CatConveyor.Game
             hud.BasketsMoved += () => baskets.Rebuild(driver.Session); // Shuffle sends no event.
             analytics = new AnalyticsConsent(profile);
             ads.Shown += placement => analytics.Log(Analytics.AdShown(Ads.Name(placement)));
+            ads.Paid += paid => analytics.Log(Analytics.AdRevenue(paid));
             hud.BoosterUsed += booster =>
             {
                 if (booster.StartsWith("continue")) { continues++; profile.WinStreak = streakAtLoss; }

@@ -15,6 +15,9 @@ namespace CatConveyor.Core
         /// <summary>Raised when an ad starts, for analytics.</summary>
         event Action<AdPlacement> Shown;
 
+        /// <summary>Raised for each impression the SDK reports revenue for (<see cref="AdRevenue"/>); never by simulated ads.</summary>
+        event Action<AdRevenue> Paid;
+
         /// <summary>False while no rewarded ad is loaded (no fill, offline): hide or grey out the offer.</summary>
         bool RewardedReady { get; }
 
