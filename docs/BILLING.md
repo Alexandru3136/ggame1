@@ -24,6 +24,12 @@ store accounts and products below, which only the owner of the game can create.
 - At every launch the store lists the one-time products the player owns. On a new install, or
   after the save was lost, No Ads and the starter pack come back. The game ignores the ones the
   save already has.
+- **Receipts are checked on the phone.** On Android an order is given only if its receipt is signed
+  by Google Play for this app (Unity IAP's `CrossPlatformValidator`, in `ReceiptCheck`, Android
+  builds only), so a
+  patched billing app cannot hand out coins or No Ads. An order that fails is never confirmed, and
+  Google Play refunds it after three days. On iOS StoreKit 2 checks every transaction itself. There
+  is no server check yet: that needs a small backend (audit M11).
 - iOS shows a "Restaurează cumpărăturile" link in the store, as Apple requires.
 - A purchase that is cancelled, fails or waits for approval shows a short message saying so;
   nothing is charged until the store says it was paid.
@@ -43,6 +49,10 @@ store accounts and products below, which only the owner of the game can create.
    USD 25 and needs an identity check.
 2. **The app.** Create it in the Play Console with the package name `com.catconveyor.game`. The
    package name is fixed for good after the first upload; `CiBuild.ApplicationId` holds it.
+   Then copy the app's license key from *Monetize > Monetization setup* into the repository
+   variable `GOOGLE_PLAY_PUBLIC_KEY` (*Settings > Secrets and variables > Actions > Variables*).
+   It is a public key, not a secret. An Android release build stops without it, since it
+   checks every purchase against it; test builds work without it.
 3. **Upload key.** Make an upload key, kept apart from the CI test key. Play signs the
    published app itself (Play App Signing). The upload key only proves the uploads come from
    you.

@@ -75,7 +75,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M8 | MAJOR | Art | Placeholder art: breed faces drawn by code "until the real art exists", machine from primitives, no splash or branding | Owner | L |
 | M9 | MAJOR | Audio | Placeholder synthesized SFX and no music, yet Settings says "Muzica și efectele" | Owner + Dev | M |
 | M10 | MAJOR | IAP | The store connects once with no retries; a disconnect or offline launch leaves the store "Indisponibil" until restart | Dev | S |
-| M11 | MAJOR | IAP | No receipt validation, local or server | Dev | M |
+| M11 | MAJOR | IAP | No receipt validation, local or server (local is in) | Dev | M |
 | M12 | MAJOR | Data | An unreadable save silently resets all progress (bought coins included); no backup fallback or cloud save | Dev | S (backup) / L (cloud) |
 | M13 | MAJOR | Retention | Thin long-term loop: 2 crate mechanics (last one at level 13), 17 breeds, no events or notifications (a daily gift is in: `DailyReward`) | Owner + Dev | L |
 | M14 | MAJOR | Economy | Coin earn rate is generous against sinks and packs; Continue is ad-only (no coin sink; a coin Continue is in) | Owner + Dev | S |
@@ -681,6 +681,10 @@ Gaps:
   - Patched billing apps will hand out free coins and No Ads.
   - Fix: add local validation first (M), and server-side validation with a small cloud function later
     (L), especially if revenue matters.
+  - **Status:** local validation is in. Android orders are checked with `CrossPlatformValidator`
+    against the `GOOGLE_PLAY_PUBLIC_KEY` variable (`ReceiptCheck`, `CiReceipts`), and an Android
+    release build stops without the key. iOS relies on StoreKit 2's own check. Server validation is
+    still open.
 - **m3 (done in 4fb07f4: `PurchaseText.Of` shows a message for each outcome):** `StoreScreen.Buy` passes `_ => { }` (`StoreScreen.cs:115`). Failed, cancelled and deferred
   ("waits for approval", `UnityPurchaseService.cs:42`) purchases give no message. Show a toast for each.
 - **m11:** refunds and revocations are not handled. A refunded No Ads stays forever. That is common for
