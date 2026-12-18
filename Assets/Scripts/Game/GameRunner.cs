@@ -66,7 +66,7 @@ namespace CatConveyor.Game
             ads.Shown += placement => analytics.Log(Analytics.AdShown(Ads.Name(placement)));
             hud.BoosterUsed += booster =>
             {
-                if (booster == "continue") { continues++; profile.WinStreak = streakAtLoss; }
+                if (booster.StartsWith("continue")) { continues++; profile.WinStreak = streakAtLoss; }
                 feedback.Buzz(Haptic.Medium, profile);
                 analytics.Log(Analytics.BoosterUsed(level.Number, booster));
                 Persist();

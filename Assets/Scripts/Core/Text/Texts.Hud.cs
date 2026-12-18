@@ -29,8 +29,10 @@ namespace CatConveyor.Core
             "Los gatos se han atascado y ninguno tiene una cesta libre.", "Os gatos travaram e nenhum tem cesta livre.",
             "Die Katzen stecken fest und keine hat noch einen freien Korb.", "Les chats sont bloqués et aucun n'a de panier libre.");
         public static string Continue => L("Continuă", "Continue", "Continuar", "Continuar", "Weiter", "Continuer");
-        public static string ContinueWithAd => L("+4 locuri · reclamă", "+4 slots · ad",
-            "+4 huecos · anuncio", "+4 vagas · anúncio", "+4 Plätze · Werbung", "+4 places · pub");
+        public static string ContinueForCoins(int coins) => L($"+4 locuri · {Coins(coins)}", $"+4 slots · {Coins(coins)}",
+            $"+4 huecos · {Coins(coins)}", $"+4 vagas · {Coins(coins)}", $"+4 Plätze · {Coins(coins)}", $"+4 places · {Coins(coins)}");
+        public static string ContinueWithAd => L("Continuă cu o reclamă", "Continue with an ad",
+            "Continuar con un anuncio", "Continuar com um anúncio", "Weiter mit Werbung", "Continuer avec une pub");
         public static string RetryLevel => L("Reîncearcă nivelul", "Retry level",
             "Reintentar nivel", "Tentar de novo", "Level wiederholen", "Rejouer le niveau");
 

@@ -108,7 +108,8 @@ has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. I
   boosters. A basket pays 3, plus 1 per combo step up to 6 (combos chain long, 7-9 on
   average, so an uncapped multiplier would pay thousands per level). A win pays 100, x2 on
   hard and x3 on super hard. A normal level pays about 250-300. Prices: capsule 300, +4 slots
-  150, Magnet 200, Shuffle 100; a new player starts with 300. In code: `Economy`,
+  150, Magnet 200, Shuffle 100, Continue 250 then 500 and 1,000 in the same level; a new player
+  starts with 300. In code: `Economy`,
   `LevelPurse` and `Wallet` in `Core`.
 - **Collection:** 17 breeds at launch. The player equips one breed per gameplay color, and
   any breed can go on any color, even on several at once. Cosmetic only; it never changes
@@ -144,7 +145,7 @@ has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. I
 | +4 slots | Unlocks 4 more pockets, up to all 26 | Coins or rewarded ad |
 | Magnet | Pulls matching balls from the belt into the active baskets, moving on to the next basket as each fills | Coins or rewarded ad |
 | Shuffle | Brings forward, in each empty-active column, the basket whose color is most common on the belt | Coins or rewarded ad |
-| Continue | After a loss: unlocks 4 pockets and resumes | Rewarded ad |
+| Continue | After a loss: unlocks 4 pockets and resumes | 250 coins, doubling with each Continue in the level up to 1,000, or a rewarded ad |
 
 Boosters can also be held: the inventory (saved with the profile) is filled by the starter pack
 and win streaks. A held booster is used first, then coins, then a rewarded ad, and it is taken

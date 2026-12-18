@@ -80,7 +80,7 @@ namespace CatConveyor.Core.Tests
                 yield return Analytics.LevelWin(9999, tier, session, 3);
                 yield return Analytics.LevelLose(9999, tier, session, 3);
             }
-            foreach (var booster in new[] { Booster.AddSlots, Booster.Magnet, Booster.Shuffle }.Select(Economy.Name).Append("continue"))
+            foreach (var booster in new[] { Booster.AddSlots, Booster.Magnet, Booster.Shuffle }.Select(Economy.Name).Append(Economy.ContinueName(false)).Append(Economy.ContinueName(true)))
                 yield return Analytics.BoosterUsed(1, booster);
             foreach (var placement in (AdPlacement[])Enum.GetValues(typeof(AdPlacement)))
                 yield return Analytics.AdShown(Ads.Name(placement));

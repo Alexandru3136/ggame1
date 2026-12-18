@@ -60,7 +60,9 @@ Tick each line, and note the phone and the build next to anything that fails.
       Capsules) never opens the crate under it.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
-- [ ] **Lost card:** Continue (rewarded ad) gives 4 belt slots. Retry restarts the level.
+- [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with
+      an ad each give 4 belt slots; the coin button is greyed out when the coins are short, and the
+      top bar's store still opens over the card. Retry restarts the level.
 - [ ] **Win streak:**
   - Every third win in a row gives a booster.
   - Losing ends the streak, even if the app is closed on the lost card; Continue keeps it.

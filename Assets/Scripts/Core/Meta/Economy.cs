@@ -15,6 +15,14 @@ namespace CatConveyor.Core
     {
         public const int StartCoins = 300, BasketCoins = 3, MaxBasketCoins = 6, WinCoins = 100;
         public const int AddSlotsCost = 150, MagnetCost = 200, ShuffleCost = 100;
+        /// <summary>The first Continue's price in coins; each later one in the same level doubles it, up to four times the first.</summary>
+        public const int ContinueCoins = 250;
+
+        /// <summary>A Continue's price in coins after <paramref name="used"/> Continues in this level, paid either way: 250, 500, 1,000.</summary>
+        public static int ContinueCost(int used) => ContinueCoins << Math.Min(Math.Max(0, used), 2);
+
+        /// <summary>The analytics name of a Continue: "continue" for an ad, "continue_coins" for coins.</summary>
+        public static string ContinueName(bool withCoins) => withCoins ? "continue_coins" : "continue";
 
         public static int Cost(Booster booster)
         {
