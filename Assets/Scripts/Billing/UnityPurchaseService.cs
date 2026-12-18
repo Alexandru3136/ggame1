@@ -22,12 +22,14 @@ namespace CatConveyor.Billing
     /// so one cut short by a crash comes back at the next launch. Unity IAP's own FakeStore never
     /// counts as ready: it would sell for nothing. A store that does not answer, or drops the
     /// connection, is asked again after 2, 4, 8 … seconds, up to a minute (<see cref="PurchaseText.RetrySeconds"/>),
-    /// and at once when the store screen opens.
+    /// and at once when the store screen opens. On Android an order is given only if its receipt passes
+    /// <see cref="ReceiptCheck"/>; one that fails is never confirmed, so Google Play refunds it.
     /// </summary>
     public sealed class UnityPurchaseService : IPurchaseService
     {
         private readonly StoreController store = UnityIAPServices.StoreController();
         private readonly Dictionary<Product, string> prices = new Dictionary<Product, string>();
+        private readonly ReceiptCheck receipts = new ReceiptCheck();
         private Product? buying;
         private Action<PurchaseOutcome> done;
         private bool connecting, retryDue;
@@ -124,7 +126,7 @@ namespace CatConveyor.Billing
         // One-time products the player owns, on every launch: given again only if the save lost them.
         private void Owned(Orders orders)
         {
-            foreach (var order in orders.ConfirmedOrders)
+            foreach (var order in orders.ConfirmedOrders.Where(receipts.Genuine))
                 foreach (var product in Products(order))
                     if (Store.OneTime(product)) Paid?.Invoke(product);
         }
@@ -132,9 +134,15 @@ namespace CatConveyor.Billing
         private void Pending(PendingOrder order)
         {
             var products = Products(order).ToList();
+            var wanted = buying is Product p && products.Contains(p);
+            if (!receipts.Genuine(order))
+            {
+                if (wanted) Finish(PurchaseOutcome.Failed, "the order's receipt failed the check");
+                return;
+            }
             foreach (var product in products) Paid?.Invoke(product);
             store.ConfirmPurchase(order);
-            if (buying is Product wanted && products.Contains(wanted)) Finish(PurchaseOutcome.Paid, null);
+            if (wanted) Finish(PurchaseOutcome.Paid, null);
         }
 
         private static IEnumerable<Product> Products(Order order) =>

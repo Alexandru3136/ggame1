@@ -53,6 +53,7 @@ namespace CatConveyor.EditorTools
             UnityEditor.Purchasing.UnityPurchasingEditor.TargetAndroidStore(UnityEngine.Purchasing.AppStore.GooglePlay);
 #endif
             CiAds.ResolveAndroid();
+            CiReceipts.Write(release);
             UseKeystore(release);
             Build(BuildTarget.Android);
         }
