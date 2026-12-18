@@ -4,7 +4,7 @@
   "coins": 300,
   "sound": false,
   "haptics": false,
-  "tutorials": ["first_tap", "full_belt", "hidden_crate", "sleepy_crate", "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_capsules", "screen_collection", "screen_store"],
+  "tutorials": ["first_tap", "full_belt", "hidden_crate", "sleepy_crate", "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_capsules", "screen_collection", "screen_store", "screen_missions"],
   "analytics_consent": false,
   "starter_bought": true,
   "language": "en",
