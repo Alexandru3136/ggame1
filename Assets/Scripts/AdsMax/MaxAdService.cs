@@ -13,7 +13,8 @@ namespace CatConveyor.AdsMax
     /// stays out of the assembly definitions so it sees the package's scripts whatever their assembly.
     /// It runs only when the build has ad units (<see cref="MaxAdUnits"/>); MAX asks for consent
     /// (Google's form in the EU, App Tracking Transparency on iOS) before its first ad. A failed
-    /// load is retried after 2, 4, 8 … up to 64 seconds.
+    /// load is retried after 2, 4, 8 … up to 64 seconds. Each impression's revenue goes to
+    /// <see cref="Paid"/> (ILRD), for analytics.
     /// </summary>
     public sealed class MaxAdService : IAdService
     {
@@ -44,10 +45,15 @@ namespace CatConveyor.AdsMax
             MaxSdkCallbacks.Interstitial.OnAdHiddenEvent += (_, __) => InterstitialClosed();
             MaxSdkCallbacks.Interstitial.OnAdDisplayFailedEvent += (_, error, __) => InterstitialClosed();
             MaxSdkCallbacks.Banner.OnAdLoadedEvent += (_, __) => bannerLoaded = true;
+            MaxSdkCallbacks.Rewarded.OnAdRevenuePaidEvent += (_, info) => Revenue(AdFormat.Rewarded, info);
+            MaxSdkCallbacks.Interstitial.OnAdRevenuePaidEvent += (_, info) => Revenue(AdFormat.Interstitial, info);
+            MaxSdkCallbacks.Banner.OnAdRevenuePaidEvent += (_, info) => Revenue(AdFormat.Banner, info);
             MaxSdk.InitializeSdk();
         }
 
         public event Action<AdPlacement> Shown;
+
+        public event Action<AdRevenue> Paid;
 
         public bool RewardedReady => started && !Showing && MaxSdk.IsRewardedAdReady(units.rewarded);
 
@@ -135,6 +141,13 @@ namespace CatConveyor.AdsMax
             interstitialDone = null;
             MaxSdk.LoadInterstitial(units.interstitial);
             done?.Invoke();
+        }
+
+        // MAX reports -1 when it has no figure; those are left out.
+        private void Revenue(AdFormat format, MaxSdkBase.AdInfo info)
+        {
+            var paid = new AdRevenue(format, info.NetworkName, info.Revenue, info.RevenuePrecision);
+            if (paid.Valid) Paid?.Invoke(paid);
         }
 
         private static async void Retry(Action load, int tries, MaxSdkBase.ErrorInfo error)

@@ -40,6 +40,7 @@ namespace CatConveyor.Integrations
             var call = GaMapping.Map(e);
             var fields = call.Fields.ToDictionary(p => p.Key, p => p.Value);
             if (call.Kind == GaCallKind.Progression) GameAnalytics.NewProgressionEvent(Status(call.Progression), call.Id, fields);
+            else if (call.Value is float value) GameAnalytics.NewDesignEvent(call.Id, value, fields);
             else GameAnalytics.NewDesignEvent(call.Id, fields);
         }
 

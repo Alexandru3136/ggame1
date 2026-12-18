@@ -17,11 +17,18 @@ namespace CatConveyor.Core
         {
             this.real = real;
             this.simulated = simulated;
-            if (real != null) real.Shown += placement => Shown?.Invoke(placement);
+            if (real != null)
+            {
+                real.Shown += placement => Shown?.Invoke(placement);
+                real.Paid += revenue => Paid?.Invoke(revenue);
+            }
             if (simulated != null) simulated.Shown += placement => Shown?.Invoke(placement);
         }
 
         public event Action<AdPlacement> Shown;
+
+        /// <summary>The SDK's revenue reports; simulated ads earn nothing.</summary>
+        public event Action<AdRevenue> Paid;
 
         public bool RewardedReady => !Showing && (real?.RewardedReady == true || simulated?.RewardedReady == true);
 

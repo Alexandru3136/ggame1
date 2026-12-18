@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace CatConveyor.Core
@@ -10,8 +11,9 @@ namespace CatConveyor.Core
     /// <summary>One GameAnalytics call, engine- and SDK-free: a progression or a design event with custom fields.</summary>
     public readonly struct GaCall
     {
-        public GaCall(GaCallKind kind, GaProgression progression, string id, IReadOnlyDictionary<string, object> fields)
+        public GaCall(GaCallKind kind, GaProgression progression, string id, IReadOnlyDictionary<string, object> fields, float? value = null)
         {
+            Value = value;
             Kind = kind;
             Progression = progression;
             Id = id;
@@ -25,12 +27,15 @@ namespace CatConveyor.Core
         public string Id { get; }
         /// <summary>The other parameters; whole numbers as ints, the rest as strings.</summary>
         public IReadOnlyDictionary<string, object> Fields { get; }
+        /// <summary>A design event's value, which the dashboard sums: an ad's revenue in US dollars; null for none.</summary>
+        public float? Value { get; }
     }
 
     /// <summary>
     /// Turns our <see cref="AnalyticsEvent"/>s into GameAnalytics calls: level start, win and lose
     /// become progression events, which GameAnalytics turns into level funnels; the others become
     /// design events named "kind:value" so the dashboard splits them by booster, placement or rarity.
+    /// An ad's revenue becomes "ad_revenue:format" with the dollars as the event's value.
     /// </summary>
     public static class GaMapping
     {
@@ -51,9 +56,10 @@ namespace CatConveyor.Core
                 case "level_start": return Progress(GaProgression.Start, e);
                 case "level_win": return Progress(GaProgression.Complete, e);
                 case "level_lose": return Progress(GaProgression.Fail, e);
+                case "ad_revenue": return Revenue(e);
             }
             if (!Design.TryGetValue(e.Name, out var design) || !e.Parameters.TryGetValue(design.Key, out var value))
-                return new GaCall(GaCallKind.Design, default, e.Name, Fields(e, null));
+                return new GaCall(GaCallKind.Design, default, e.Name, Fields(e));
             return new GaCall(GaCallKind.Design, default, design.Prefix + ":" + value, Fields(e, design.Key));
         }
 
@@ -63,8 +69,14 @@ namespace CatConveyor.Core
         private static GaCall Progress(GaProgression status, AnalyticsEvent e) =>
             new GaCall(GaCallKind.Progression, status, LevelName(int.Parse(e.Parameters["level"])), Fields(e, "level"));
 
-        private static IReadOnlyDictionary<string, object> Fields(AnalyticsEvent e, string skip) =>
-            e.Parameters.Where(p => p.Key != skip)
+        private static GaCall Revenue(AnalyticsEvent e)
+        {
+            double.TryParse(e.Parameters["revenue"], NumberStyles.Float, CultureInfo.InvariantCulture, out var usd);
+            return new GaCall(GaCallKind.Design, default, "ad_revenue:" + e.Parameters["format"], Fields(e, "format", "revenue"), (float)usd);
+        }
+
+        private static IReadOnlyDictionary<string, object> Fields(AnalyticsEvent e, params string[] skip) =>
+            e.Parameters.Where(p => !skip.Contains(p.Key))
                 .ToDictionary(p => p.Key, p => int.TryParse(p.Value, out var n) ? (object)n : p.Value);
     }
 }

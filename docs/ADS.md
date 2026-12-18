@@ -23,6 +23,12 @@ owner of the game can create.
   - Test builds (`TEST_BUILD`, which every CI build has) show simulated ads instead: a dark
     screen with a countdown, and a grey "Banner (simulat)" strip.
 - **Failed loads** are retried after 2, 4, 8 seconds, doubling up to 64.
+- **Ad revenue (ILRD):** MAX reports what each impression earned (`OnAdRevenuePaidEvent`, for
+  rewarded, interstitial and banner ads). The game logs it as `ad_revenue` with the format, the
+  network, the US dollars and how exact the figure is; figures MAX does not have (-1) are left out.
+  With analytics consent it goes to GameAnalytics as the design event `ad_revenue:<format>`, with
+  the dollars as the event's value, so the dashboard sums revenue per format, day or cohort.
+  Simulated ads earn nothing. In code: `AdRevenue`, `MaxAdService.Revenue`, `GaMapping`.
 
 ## Set it up
 

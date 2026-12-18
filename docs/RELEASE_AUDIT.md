@@ -79,7 +79,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M12 | MAJOR | Data | An unreadable save silently resets all progress (bought coins included); no backup fallback or cloud save | Dev | S (backup) / L (cloud) |
 | M13 | MAJOR | Retention | Thin long-term loop: 2 crate mechanics (last one at level 13), 17 breeds, no weekly events (a daily gift, daily missions and local reminders are in: `DailyReward`, `Missions`, `Reminders`) | Owner + Dev | L |
 | M14 | MAJOR | Economy | Coin earn rate is generous against sinks and packs; Continue is ad-only (no coin sink; a coin Continue is in) | Owner + Dev | S |
-| M15 | MAJOR | Ads | MAX with AppLovin demand only (no adapters); no ad-revenue (ILRD) tracking | Owner + Dev | M |
+| M15 | MAJOR | Ads | MAX with AppLovin demand only (no adapters); ad-revenue (ILRD) tracking is in (`AdRevenue`, `ad_revenue`) | Owner + Dev | M |
 | M16 | MAJOR | Legal | Loot-box regional rule (BE/NL) claimed in the GDD is not implemented | Owner + Dev | M |
 | M17 | MAJOR | iOS | Not set or verified: iPad full-screen (upload error ITMS-90474), ATT usage text, SKAdNetwork ids, export compliance | Dev | S |
 | M18 | MAJOR | Android | Target API is auto-detected, not pinned (Play needs 36); 16 KB page size and Play Billing Library version unverified | Dev | S |
@@ -649,8 +649,8 @@ Gaps:
 - **M15:** only the AppLovin network. The manifest has no `com.applovin.mediation.adapters.*`, so
   fill and eCPM will be low, especially in tier-2/3 countries.
   - Owner: add AdMob, Unity Ads, Meta/Mintegral etc. in the MAX dashboard.
-  - Dev: add the adapter packages to the manifest (S each) and track ad revenue
-    (`OnAdRevenuePaidEvent` → analytics).
+  - Dev: add the adapter packages to the manifest (S each). Ad revenue is tracked:
+    `OnAdRevenuePaidEvent` → `ad_revenue` → GameAnalytics (docs/ADS.md).
 - **m11:** `HasPrivacyChoices` covers only `ConsentFlowUserGeography.Gdpr` (`MaxAdService.cs:93-95`).
   There is no US-state "Do Not Sell/Share" entry point. UMP supports US-state messages: show the link
   where the CMP has one.
