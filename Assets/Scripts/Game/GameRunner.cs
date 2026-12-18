@@ -87,6 +87,7 @@ namespace CatConveyor.Game
             hud.OpenSettings += () => Open(settingsScreen);
             collectionScreen.Equipped += Persist;
             settingsScreen.Changed += () => { Persist(); analytics.Refresh(); ApplyMarks(); };
+            settingsScreen.RemindersOn += AskForReminders;
             settingsScreen.LanguageChanged += Relabel;
             feedback = new FeedbackPlayer(gameObject);
             capsuleScreen.Opened += result =>
@@ -107,10 +108,12 @@ namespace CatConveyor.Game
             var restored = SaveText.Restored(profile.LoadedFrom);
             if (restored != null) screens.Toast(restored, 5);
             Load(profile.Reached);
+            Remind(false); // Reminders already shown are not needed while playing.
         }
 
         private void OnApplicationPause(bool paused)
         {
+            Remind(paused);
             if (paused) Persist();
             else if (driver != null) Open(DailyGift()); // A new day may have begun while away.
         }

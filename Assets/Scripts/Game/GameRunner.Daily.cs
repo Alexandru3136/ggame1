@@ -12,6 +12,7 @@ namespace CatConveyor.Game
             daily ??= new DailyCard(profile, gift =>
             {
                 feedback.Buzz(Haptic.Success, profile);
+                AskForReminders();
                 Persist();
             });
             return daily.Waiting && !daily.IsOpen && !waiting.Contains(daily) ? daily : null;

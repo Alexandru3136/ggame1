@@ -77,7 +77,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M10 | MAJOR | IAP | The store connects once with no retries; a disconnect or offline launch leaves the store "Indisponibil" until restart | Dev | S |
 | M11 | MAJOR | IAP | No receipt validation, local or server (local is in) | Dev | M |
 | M12 | MAJOR | Data | An unreadable save silently resets all progress (bought coins included); no backup fallback or cloud save | Dev | S (backup) / L (cloud) |
-| M13 | MAJOR | Retention | Thin long-term loop: 2 crate mechanics (last one at level 13), 17 breeds, no events or notifications (a daily gift is in: `DailyReward`) | Owner + Dev | L |
+| M13 | MAJOR | Retention | Thin long-term loop: 2 crate mechanics (last one at level 13), 17 breeds, no events (a daily gift and local reminders are in: `DailyReward`, `Reminders`) | Owner + Dev | L |
 | M14 | MAJOR | Economy | Coin earn rate is generous against sinks and packs; Continue is ad-only (no coin sink; a coin Continue is in) | Owner + Dev | S |
 | M15 | MAJOR | Ads | MAX with AppLovin demand only (no adapters); no ad-revenue (ILRD) tracking | Owner + Dev | M |
 | M16 | MAJOR | Legal | Loot-box regional rule (BE/NL) claimed in the GDD is not implemented | Owner + Dev | M |
@@ -97,7 +97,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | m9 | MINOR | Tech | Crate taps go through IMGUI `OnGUI` (per-frame overhead, Input System risk); no ball pooling | Dev | S |
 | m10 | MINOR | Ops | No release docs, CHANGELOG, symbol upload, tagging or minify/stripping settings; company name and splash unset | Dev | S |
 | m11 | MINOR | Privacy | Ad privacy choices are only offered in GDPR regions (no US-state opt-out); a refunded No Ads is never revoked | Dev | S |
-| m12 | MINOR | Growth | No push notifications or attribution SDK. The in-app review prompt is in: after 3 wins in a row from level 12, never before an ad, once per version (`ReviewAsk`, `StoreReview`) | Dev + Owner | M |
+| m12 | MINOR | Growth | No attribution SDK (local reminders are in: `Reminders`; no remote push). The in-app review prompt is in: after 3 wins in a row from level 12, never before an ad, once per version (`ReviewAsk`, `StoreReview`) | Dev + Owner | M |
 
 ---
 
@@ -442,7 +442,8 @@ have each one reviewed, and check on a phone that the German and French texts fi
   legendary is 1%), about 100 levels. After that, capsules give only duplicates and coins have few sinks.
 - No events, missions, lives, leaderboards or local notifications. The free capsule and free coins
   exist only through rewarded ads. **Status:** a daily gift is in (`DailyReward`, `DailyCard`): a
-  7-day week of growing coins, with a Magnet on day 7.
+  7-day week of growing coins, with a Magnet on day 7. Local reminders are in too (`Reminders`):
+  the daily gift at 18:00 and a nudge after 3 days away.
 
 The levels themselves are fine. I verified: the generator never fails, the sawtooth curve holds, and
 the quick audit has 0 failures.
@@ -452,7 +453,7 @@ the quick audit has 0 failures.
 - 2–3 more crate/belt mechanics on a 10–20 level cadence (M each);
 - breed sets and seasonal breeds;
 - a coin sink at the end of the collection (cosmetic belts or backgrounds);
-- local notifications for the daily capsule (M).
+- local notifications for the daily gift (M; done).
 
 ### M14: Economy balance (MAJOR, Owner + Dev, S once decided)
 

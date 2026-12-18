@@ -136,6 +136,12 @@ has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. I
   coins, the seventh day with a Magnet too. Taking a gift the day after the last one moves to
   the next day of the week; a missed day or a finished week starts again at day 1. Back takes
   the gift too. In code: `DailyReward` in `Core`, `DailyCard` in `Game`.
+- **Reminders:** local phone notifications, left on the phone when the player puts the game
+  away and taken off when they come back, all at 18:00 local time: the daily gift (from level 3:
+  today if it still waits and 18:00 has not come, else tomorrow, with that day's coins) and a
+  nudge after 3 days away ("Level N is ready to play"). The game asks the phone to allow them
+  after the first daily gift, or when the player switches them on in Settings; never at first
+  launch. In code: `Reminders` in `Core`, `MobileReminders` (Unity Mobile Notifications).
 - No lives system in v0.1, to keep sessions long while retention is measured.
 
 ## Boosters

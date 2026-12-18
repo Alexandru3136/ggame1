@@ -7,7 +7,7 @@ using static CatConveyor.Game.HudStyle;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// Settings: the language, and sound, vibrations and analytics on or off, saved with the profile; links to the ad
+    /// Settings: the language, and sound, vibrations, reminders and analytics on or off, saved with the profile; links to the ad
     /// privacy choices where the ad SDK has them (the GDPR form in the EU), the privacy policy and
     /// support when the build has them (<see cref="AppLinks"/>); the credits and the version.
     /// </summary>
@@ -28,6 +28,9 @@ namespace CatConveyor.Game
         /// <summary>Raised after a setting changed.</summary>
         public event Action Changed;
 
+        /// <summary>Raised when the player switched reminders on, before <see cref="Changed"/>.</summary>
+        public event Action RemindersOn;
+
         /// <summary>Raised after the player picked another language; <see cref="Texts.Language"/> is already set.</summary>
         public event Action LanguageChanged;
 
@@ -41,6 +44,11 @@ namespace CatConveyor.Game
             body.Add(Row(Texts.Music, Texts.MusicWhat, () => profile.Music, on => profile.Music = on));
             body.Add(Row(Texts.Vibration, Texts.VibrationWhen, () => profile.Haptics, on => profile.Haptics = on));
             body.Add(Row(Texts.ColorMarks, Texts.ColorMarksWhat, () => profile.ColorMarks, on => profile.ColorMarks = on));
+            body.Add(Row(Texts.RemindersRow, Texts.RemindersWhat, () => profile.Reminders, on =>
+            {
+                profile.Reminders = on;
+                if (on) RemindersOn?.Invoke();
+            }));
             body.Add(Row(Texts.Statistics, Texts.StatisticsWhat,
                 () => profile.AnalyticsConsent == true, on => profile.AnalyticsConsent = on));
             var links = AppLinks.Current;

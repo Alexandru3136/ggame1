@@ -119,6 +119,16 @@ Buy each product: the three coin packs, No Ads and the starter pack.
       game. No new gift, free capsule or free coins until a real day has passed. After a phone restart
       the clock is believed again.
 
+### Notifications
+
+- [ ] **Ask:** a fresh install does not ask for notifications at launch. Taking the first daily gift
+      (level 3) asks once (Android 13+ and iOS); refusing it does not ask again.
+- [ ] **Daily gift:** with the gift taken, put the game away and set the clock to 18:00 the next day
+      (or wait). "Your daily gift is ready" shows with that day's coins. Opening the game clears it.
+- [ ] **Come back:** after 3 days away "Level N is ready to play" shows, with the level reached.
+- [ ] **Setting off:** switch Notifications off in Settings and put the game away. Nothing shows.
+- [ ] **Restart (Android):** restart the phone before 18:00. The reminder still shows.
+
 ### Save
 
 - [ ] **Updates:** progress, coins, cats and settings survive an update over an older build.
