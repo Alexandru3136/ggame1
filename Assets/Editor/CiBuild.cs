@@ -125,6 +125,9 @@ namespace CatConveyor.EditorTools
             CiLinks.Write(release);
             CiAds.SetUp(target);
             CiSentry.SetUp(release);
+#if UNITY_NOTIFICATIONS
+            CiNotifications.SetUp();
+#endif
             CiGraphics.UseUrp();
         }
 
