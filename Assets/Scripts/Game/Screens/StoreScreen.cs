@@ -124,7 +124,7 @@ namespace CatConveyor.Game
             ads.ShowRewarded(AdPlacement.FreeCoins, watched =>
             {
                 if (!watched || profile.FreeCoinsLeft == 0) return;
-                (profile.FreeCoinsDay, profile.FreeCoinsTaken) = Store.TakeFreeCoins(profile.FreeCoinsDay, profile.FreeCoinsTaken, DateTime.Now);
+                (profile.FreeCoinsDay, profile.FreeCoinsTaken) = Store.TakeFreeCoins(profile.FreeCoinsDay, profile.FreeCoinsTaken, profile.Now);
                 profile.Wallet.Add(Store.FreeCoins);
                 FreeCoins?.Invoke();
                 toast(Texts.GotCoins(Store.FreeCoins));

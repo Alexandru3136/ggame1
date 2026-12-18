@@ -39,9 +39,15 @@ namespace CatConveyor.Game
         public string DailyDay { get; set; }
         public int DailyWeekDay { get; set; }
 
-        public int FreeCoinsLeft => Store.FreeCoinsLeft(FreeCoinsDay, FreeCoinsTaken, DateTime.Now);
+        /// <summary>The last time the clock was checked; see <see cref="Now"/>.</summary>
+        public ClockMark Clock { get; private set; }
 
-        public bool FreeCapsuleToday => AdRules.FreeCapsuleAvailable(FreeCapsuleDay, DateTime.Now);
+        /// <summary>The local time the daily rewards go by: the phone's, unless it was set away from the real time (<see cref="TrustedClock"/>).</summary>
+        public DateTime Now => TrustedClock.Local(Clock, DateTime.Now, DateTime.UtcNow, BootClock.Ms());
+
+        public int FreeCoinsLeft => Store.FreeCoinsLeft(FreeCoinsDay, FreeCoinsTaken, Now);
+
+        public bool FreeCapsuleToday => AdRules.FreeCapsuleAvailable(FreeCapsuleDay, Now);
 
         /// <summary>Where the save came from; a backup or a lost save is told to the player.</summary>
         public SaveSource LoadedFrom { get; private set; }
@@ -74,11 +80,18 @@ namespace CatConveyor.Game
                 ReviewAskedIn = save.ReviewAskedIn,
                 DailyDay = save.DailyDay,
                 DailyWeekDay = save.DailyWeekDay,
+                Clock = save.Clock,
             };
         }
 
-        public void Save() => SaveStore.Save(SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials,
-            AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak, Language, Graphics, Music, ReviewAskedIn,
-            DailyDay, DailyWeekDay, ColorMarks));
+        public void Save()
+        {
+            Clock = TrustedClock.Mark(Clock, DateTime.UtcNow, BootClock.Ms());
+            var save = SaveData.Capture(Reached, Wallet, Collection, Sound, Haptics, FreeCapsuleDay, SeenTutorials,
+                AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak, Language, Graphics, Music, ReviewAskedIn,
+                DailyDay, DailyWeekDay, ColorMarks);
+            save.Clock = Clock;
+            SaveStore.Save(save);
+        }
     }
 }

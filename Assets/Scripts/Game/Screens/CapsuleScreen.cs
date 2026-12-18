@@ -99,7 +99,7 @@ namespace CatConveyor.Game
             ads.ShowRewarded(AdPlacement.FreeCapsule, watched =>
             {
                 if (!watched || !profile.FreeCapsuleToday) return;
-                profile.FreeCapsuleDay = AdRules.Day(DateTime.Now);
+                profile.FreeCapsuleDay = AdRules.Day(profile.Now);
                 Reveal(Capsule.OpenFree(profile.Wallet, profile.Collection, rng));
             });
         }

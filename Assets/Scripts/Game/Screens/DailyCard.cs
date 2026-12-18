@@ -24,7 +24,7 @@ namespace CatConveyor.Game
         }
 
         /// <summary>Whether today's gift waits to be taken.</summary>
-        public bool Waiting => DailyReward.Waiting(profile.Reached, profile.DailyDay, DateTime.Now);
+        public bool Waiting => DailyReward.Waiting(profile.Reached, profile.DailyDay, profile.Now);
 
         public override void Back() => Take();
 
@@ -47,7 +47,7 @@ namespace CatConveyor.Game
         // Today's day of the week, worked out again on each opening: the card may open on a later day.
         protected override void Refresh()
         {
-            day = DailyReward.Today(profile.DailyDay, profile.DailyWeekDay, DateTime.Now);
+            day = DailyReward.Today(profile.DailyDay, profile.DailyWeekDay, profile.Now);
             week.Clear();
             for (var d = 1; d <= DailyReward.Days; d++) week.Add(Tile(d));
             Debug.Log($"Daily gift: day {day} shown.");
@@ -82,7 +82,7 @@ namespace CatConveyor.Game
                 var gift = DailyReward.Gift(day);
                 profile.Wallet.Add(gift.Coins);
                 if (gift.Booster is Booster booster) profile.Boosters.Add(booster);
-                profile.DailyDay = AdRules.Day(DateTime.Now);
+                profile.DailyDay = AdRules.Day(profile.Now);
                 profile.DailyWeekDay = day;
                 Debug.Log($"Daily gift: day {day} taken.");
                 taken(gift);
