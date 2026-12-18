@@ -45,6 +45,8 @@ namespace CatConveyor.Core
                 Pair("color_marks", save.ColorMarks),
                 Pair("clock_utc_ticks", save.Clock.UtcTicks),
                 Pair("clock_boot_ms", save.Clock.BootMs),
+                Pair("reminders", save.Reminders),
+                Pair("reminders_asked", save.RemindersAsked),
             });
         }
 
@@ -85,6 +87,8 @@ namespace CatConveyor.Core
             if (root.TryGetValue("clock_utc_ticks", out var ticks) && ticks is long utc && utc > 0
                 && root.TryGetValue("clock_boot_ms", out var boot) && boot is long ms && ms >= 0)
                 save.Clock = new ClockMark(utc, ms);
+            if (root.TryGetValue("reminders", out var reminders) && reminders is bool r) save.Reminders = r;
+            if (root.TryGetValue("reminders_asked", out var remindersAsked) && remindersAsked is bool ra) save.RemindersAsked = ra;
             return save;
         }
 

@@ -68,6 +68,9 @@ namespace CatConveyor.Core
         public int DailyWeekDay { get; set; }
         /// <summary>The last time the game checked the clock (<see cref="TrustedClock"/>); none in older saves.</summary>
         public ClockMark Clock { get; set; }
+        /// <summary>Whether the phone may show reminders (<see cref="Reminders"/>), and whether the game asked to allow them yet.</summary>
+        public bool Reminders { get; set; } = true;
+        public bool RemindersAsked { get; set; }
 
         /// <summary>A snapshot of the live game state.</summary>
         public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics, string freeCapsuleDay = null,

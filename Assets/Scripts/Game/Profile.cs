@@ -38,6 +38,9 @@ namespace CatConveyor.Game
         /// <summary>The day the last daily gift was taken, null if never, and its day of the week.</summary>
         public string DailyDay { get; set; }
         public int DailyWeekDay { get; set; }
+        /// <summary>The Notifications setting, and whether the game asked the phone to allow them yet.</summary>
+        public bool Reminders { get; set; }
+        public bool RemindersAsked { get; set; }
 
         /// <summary>The last time the clock was checked; see <see cref="Now"/>.</summary>
         public ClockMark Clock { get; private set; }
@@ -81,6 +84,8 @@ namespace CatConveyor.Game
                 DailyDay = save.DailyDay,
                 DailyWeekDay = save.DailyWeekDay,
                 Clock = save.Clock,
+                Reminders = save.Reminders,
+                RemindersAsked = save.RemindersAsked,
             };
         }
 
@@ -91,6 +96,8 @@ namespace CatConveyor.Game
                 AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak, Language, Graphics, Music, ReviewAskedIn,
                 DailyDay, DailyWeekDay, ColorMarks);
             save.Clock = Clock;
+            save.Reminders = Reminders;
+            save.RemindersAsked = RemindersAsked;
             SaveStore.Save(save);
         }
     }
