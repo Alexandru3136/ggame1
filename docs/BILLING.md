@@ -25,7 +25,8 @@ store accounts and products below, which only the owner of the game can create.
   after the save was lost, No Ads and the starter pack come back. The game ignores the ones the
   save already has.
 - **Receipts are checked on the phone.** On Android an order is given only if its receipt is signed
-  by Google Play for this app (Unity IAP's `CrossPlatformValidator`, in `ReceiptCheck`), so a
+  by Google Play for this app (Unity IAP's `CrossPlatformValidator`, in `ReceiptCheck`, Android
+  builds only), so a
   patched billing app cannot hand out coins or No Ads. An order that fails is never confirmed, and
   Google Play refunds it after three days. On iOS StoreKit 2 checks every transaction itself. There
   is no server check yet: that needs a small backend (audit M11).

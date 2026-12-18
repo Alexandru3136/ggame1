@@ -22,8 +22,9 @@ namespace CatConveyor.Billing
     /// so one cut short by a crash comes back at the next launch. Unity IAP's own FakeStore never
     /// counts as ready: it would sell for nothing. A store that does not answer, or drops the
     /// connection, is asked again after 2, 4, 8 … seconds, up to a minute (<see cref="PurchaseText.RetrySeconds"/>),
-    /// and at once when the store screen opens. On Android an order is given only if its receipt passes
-    /// <see cref="ReceiptCheck"/>; one that fails is never confirmed, so Google Play refunds it.
+    /// and at once when the store screen opens. On Android a new order is given only if its receipt
+    /// passes <see cref="ReceiptCheck"/>; one that fails is never confirmed, so Google Play refunds it.
+    /// Confirmed orders carry no receipt; they passed the check before they were confirmed.
     /// </summary>
     public sealed class UnityPurchaseService : IPurchaseService
     {
@@ -126,7 +127,7 @@ namespace CatConveyor.Billing
         // One-time products the player owns, on every launch: given again only if the save lost them.
         private void Owned(Orders orders)
         {
-            foreach (var order in orders.ConfirmedOrders.Where(receipts.Genuine))
+            foreach (var order in orders.ConfirmedOrders)
                 foreach (var product in Products(order))
                     if (Store.OneTime(product)) Paid?.Invoke(product);
         }
