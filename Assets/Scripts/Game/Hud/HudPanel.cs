@@ -8,7 +8,8 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// The win and loss card over a dimmed board, as in the mockup: a title bar, one line of text,
-    /// a green button (next level, or Continue for a rewarded ad) and a plain retry link. A won card
+    /// a green button (next level, or Continue for coins), a purple Continue for a rewarded ad on a lost card,
+    /// and a plain retry link. A won card
     /// also shows the coins the level paid, which fly from there to the coins pill, and a win streak's booster.
     /// </summary>
     internal sealed class HudPanel
@@ -18,14 +19,14 @@ namespace CatConveyor.Game
         public readonly VisualElement RewardCoin;
         private readonly VisualElement reward;
         private readonly Label rewardText, bonusText;
-        private readonly Label title, text, mainText, mainSmall, link;
-        private readonly Button main;
+        private readonly Label title, text, mainText, mainSmall, adText, link;
+        private readonly Button main, ad;
         private readonly Action next, keepGoing;
         private GameStatus shown = GameStatus.Playing;
-        private bool? canContinue;
+        private (int Cost, bool WithCoins, bool WithAd)? offered;
         private Action onMain;
 
-        public HudPanel(Action next, Action keepGoing, Action retry)
+        public HudPanel(Action next, Action keepGoing, Action keepGoingWithAd, Action retry)
         {
             Root = new VisualElement();
             Place(Root, 0, 0, 0, 0);
@@ -73,6 +74,12 @@ namespace CatConveyor.Game
             main.Add(mainText);
             main.Add(mainSmall);
             body.Add(main);
+            ad = Pill(Button(keepGoingWithAd), Purple, 14, 4);
+            ad.style.height = 44;
+            ad.style.marginTop = 10;
+            adText = Text("", DisplayFont, 16);
+            ad.Add(adText);
+            body.Add(ad);
             var linkButton = Button(retry);
             linkButton.style.backgroundColor = Color.clear;
             linkButton.style.borderTopWidth = linkButton.style.borderBottomWidth = linkButton.style.borderLeftWidth = linkButton.style.borderRightWidth = 0;
@@ -97,11 +104,11 @@ namespace CatConveyor.Game
         }
 
         /// <summary>Shows the card for a won or lost level, hides it while playing.</summary>
-        public void Show(GameStatus status, int level, bool continueReady)
+        public void Show(GameStatus status, int level, (int Cost, bool WithCoins, bool WithAd) offer)
         {
-            if (status == shown && (status != GameStatus.Lost || canContinue == continueReady)) return;
+            if (status == shown && (status != GameStatus.Lost || offered == offer)) return;
             shown = status;
-            canContinue = continueReady;
+            offered = offer;
             Root.style.display = status == GameStatus.Playing ? DisplayStyle.None : DisplayStyle.Flex;
             if (status == GameStatus.Won)
             {
@@ -111,25 +118,33 @@ namespace CatConveyor.Game
                 mainSmall.style.display = DisplayStyle.None;
                 reward.style.display = DisplayStyle.Flex;
                 link.parent.style.display = DisplayStyle.None;
+                ad.style.display = DisplayStyle.None;
                 onMain = next;
-                main.SetEnabled(true);
-                main.style.opacity = 1;
+                Enable(main, true);
             }
             else if (status == GameStatus.Lost)
             {
                 title.text = Texts.BeltStuck;
                 text.text = Texts.BeltStuckWhy;
                 mainText.text = Texts.Continue;
-                mainSmall.text = Texts.ContinueWithAd;
+                mainSmall.text = Texts.ContinueForCoins(offer.Cost);
+                adText.text = Texts.ContinueWithAd;
                 link.text = Texts.RetryLevel;
                 mainSmall.style.display = DisplayStyle.Flex;
                 reward.style.display = DisplayStyle.None;
                 bonusText.style.display = DisplayStyle.None;
                 link.parent.style.display = DisplayStyle.Flex;
+                ad.style.display = DisplayStyle.Flex;
                 onMain = keepGoing;
-                main.SetEnabled(continueReady);
-                main.style.opacity = continueReady ? 1 : .5f;
+                Enable(main, offer.WithCoins); // Short of coins, the store stays a tap away on the top bar.
+                Enable(ad, offer.WithAd);
             }
+        }
+
+        private static void Enable(Button button, bool on)
+        {
+            button.SetEnabled(on);
+            button.style.opacity = on ? 1 : .5f;
         }
     }
 }

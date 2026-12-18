@@ -7,6 +7,15 @@ namespace CatConveyor.Core.Tests
     public class EconomyTests
     {
         [Test]
+        public void AContinueCostsMoreEachTimeInALevel()
+        {
+            Assert.That(Enumerable.Range(0, 5).Select(Economy.ContinueCost), Is.EqualTo(new[] { 250, 500, 1000, 1000, 1000 }));
+            Assert.That(Economy.ContinueCost(-1), Is.EqualTo(250));
+            Assert.That(Economy.ContinueCost(0), Is.GreaterThan(Economy.AddSlotsCost), "saving a lost level costs more than the same slots in play");
+            Assert.That(Economy.ContinueCost(0), Is.LessThanOrEqualTo(Economy.WinReward(LevelTier.Normal) * 3), "a normal level's pay comes close to the first one");
+        }
+
+        [Test]
         public void WalletNeverGoesNegative()
         {
             var wallet = new Wallet(100);

@@ -67,7 +67,7 @@ namespace CatConveyor.Game
             UiPanel.Column(root).Add(BoosterRow(112));
             root.Add(belt.Root);
             root.Add(tips.Root);
-            panel = new HudPanel(() => Next?.Invoke(), actions.KeepGoing, () => Retry?.Invoke());
+            panel = new HudPanel(() => Next?.Invoke(), actions.KeepGoingWithCoins, actions.KeepGoing, () => Retry?.Invoke());
             root.Add(panel.Root);
             floats = new HudFloats();
             root.Add(floats.Layer);
@@ -102,7 +102,7 @@ namespace CatConveyor.Game
             }
             tips.Step(session, level, profile, actions, boosters,
                 screen => screen == Tutorial.Collection ? collection : screen == Tutorial.Capsules ? capsules : top.Store, Time.deltaTime);
-            panel.Show(session.Status, level, actions.CanContinue);
+            panel.Show(session.Status, level, actions.Offer);
             if (session.Status == lastStatus) return;
             lastStatus = session.Status;
             if (session.Status == GameStatus.Playing) bars.SendToBack();

@@ -7,8 +7,8 @@ namespace CatConveyor.Game
     /// <summary>
     /// What the HUD's buttons do to the level: a booster's first use free, then boosters taken from the inventory when one is held,
     /// else paid with coins when they are there (taken or charged only if the booster acted),
-    /// otherwise with a rewarded ad, and Continue after a loss for a rewarded ad. An ad that ends
-    /// after the level changed does nothing.
+    /// otherwise with a rewarded ad, and Continue after a loss for coins (dearer each time in a level)
+    /// or a rewarded ad. An ad that ends after the level changed does nothing.
     /// </summary>
     internal sealed class HudActions
     {
@@ -17,12 +17,14 @@ namespace CatConveyor.Game
         private BoosterInventory held;
         private IAdService ads;
         private ICollection<Tutorial> learned;
+        private int continued; // Continues in this level, by coins or ad: each doubles the next coin price.
 
         public event Action BasketsMoved;
         public event Action<string> BoosterUsed;
 
         public void Bind(GameSession game, Wallet coins, BoosterInventory boosters, IAdService adService, ICollection<Tutorial> lessons)
         {
+            if (game != session) continued = 0;
             session = game;
             wallet = coins;
             held = boosters;
@@ -35,7 +37,16 @@ namespace CatConveyor.Game
 
         public bool CanUse(Booster booster) => session.CanUse(booster);
 
-        public bool CanContinue => ads.RewardedReady && session.Capacity < session.Belt.SlotCount;
+        /// <summary>The lost card's ways on: the coin price, whether the wallet holds it, and whether an ad is ready.</summary>
+        public (int Cost, bool WithCoins, bool WithAd) Offer
+        {
+            get
+            {
+                var cost = Economy.ContinueCost(continued);
+                var room = session.Capacity < session.Belt.SlotCount;
+                return (cost, room && wallet.CanAfford(cost), room && ads.RewardedReady);
+            }
+        }
 
         public void Buy(Booster booster)
         {
@@ -67,8 +78,20 @@ namespace CatConveyor.Game
             var game = session;
             ads.ShowRewarded(AdPlacement.Continue, watched =>
             {
-                if (watched && game == session && game.Continue()) BoosterUsed?.Invoke("continue");
+                if (watched && game == session && game.Continue()) Continued(false);
             });
+        }
+
+        public void KeepGoingWithCoins()
+        {
+            var cost = Economy.ContinueCost(continued);
+            if (wallet.CanAfford(cost) && session.Continue() && wallet.TrySpend(cost)) Continued(true);
+        }
+
+        private void Continued(bool withCoins)
+        {
+            continued++;
+            BoosterUsed?.Invoke(Economy.ContinueName(withCoins));
         }
 
         private bool Use(Booster booster)

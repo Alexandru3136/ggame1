@@ -78,7 +78,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M11 | MAJOR | IAP | No receipt validation, local or server | Dev | M |
 | M12 | MAJOR | Data | An unreadable save silently resets all progress (bought coins included); no backup fallback or cloud save | Dev | S (backup) / L (cloud) |
 | M13 | MAJOR | Retention | Thin long-term loop: 2 crate mechanics (last one at level 13), 17 breeds, no events or notifications (a daily gift is in: `DailyReward`) | Owner + Dev | L |
-| M14 | MAJOR | Economy | Coin earn rate is generous against sinks and packs; Continue is ad-only (no coin sink) | Owner + Dev | S |
+| M14 | MAJOR | Economy | Coin earn rate is generous against sinks and packs; Continue is ad-only (no coin sink; a coin Continue is in) | Owner + Dev | S |
 | M15 | MAJOR | Ads | MAX with AppLovin demand only (no adapters); no ad-revenue (ILRD) tracking | Owner + Dev | M |
 | M16 | MAJOR | Legal | Loot-box regional rule (BE/NL) claimed in the GDD is not implemented | Owner + Dev | M |
 | M17 | MAJOR | iOS | Not set or verified: iPad full-screen (upload error ITMS-90474), ATT usage text, SKAdNetwork ids, export compliance | Dev | S |
@@ -469,6 +469,11 @@ the quick audit has 0 failures.
 - Move the economy constants behind remote config (M3) and tune them with closed-test data.
 - Consider a coin-priced Continue, which escalates per use.
 - Consider pack sizes relative to the earn rate.
+
+**Status:** the coin-priced Continue is in: 250 coins, doubling with each Continue in the same level
+up to 1,000, next to the rewarded-ad Continue (`Economy.ContinueCost`, `HudActions`, `HudPanel`).
+Analytics tell the two apart (`continue` / `continue_coins`). Still open: remote config (M3) and
+pack sizes, to tune with closed-test data.
 
 ### Onboarding, juice, haptics and accessibility
 
