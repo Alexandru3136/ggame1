@@ -11,7 +11,7 @@ namespace CatConveyor.Notifications
     /// <summary>
     /// <see cref="IReminderService"/> through Unity's Mobile Notifications package (Android and iOS),
     /// compiled only when the package is installed (the UNITY_NOTIFICATIONS define). Android gets one
-    /// channel, "Reminders"; the build turns off iOS's own ask at launch (CiNotifications), so the
+    /// channel, "Reminders", and the white cat head as the small icon (<see cref="ReminderIconArt"/>); the build turns off iOS's own ask at launch (CiNotifications), so the
     /// game asks when it chooses to.
     /// </summary>
     public sealed class MobileReminders : IReminderService
@@ -58,6 +58,7 @@ namespace CatConveyor.Notifications
                 args.AndroidChannelId = "reminders";
                 args.AndroidChannelName = Texts.RemindersChannel;
                 args.AndroidChannelDescription = Texts.RemindersWhat;
+                args.AndroidSmallIcon = ReminderIconArt.AndroidName;
                 NotificationCenter.Initialize(args);
                 ready = true;
             }
