@@ -4,7 +4,8 @@
     "references": [
         "CatConveyor.Core",
         "CatConveyor.Game",
-        "Unity.Purchasing"
+        "Unity.Purchasing",
+        "Unity.Purchasing.Security"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
