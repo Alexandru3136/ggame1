@@ -95,7 +95,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | m7 | MINOR | Onboarding | Done: lessons for the loss rule, each booster (free first use) and the meta screens; `tutorial_done` analytics. Still to run: the first-minute test with real players | Dev + Owner | M |
 | m8 | MINOR | A11y | No text scaling or screen-reader labels (color symbols and reduce motion are in) | Dev | M |
 | m9 | MINOR | Tech | Crate taps go through IMGUI `OnGUI` (per-frame overhead, Input System risk); no ball pooling | Dev | S |
-| m10 | MINOR | Ops | No release docs, CHANGELOG, symbol upload, tagging or minify/stripping settings; company name and splash unset | Dev | S |
+| m10 | MINOR | Ops | Done: release docs and steps to a staged rollout (`docs/RELEASE.md`), `CHANGELOG.md`, `vX.Y` tags, Android symbols, company name, no splash, stripping pinned (R8 off on purpose) | Dev | S |
 | m11 | MINOR | Privacy | Ad privacy choices are offered in GDPR regions, with a US-state "do not sell" switch elsewhere (`SetDoNotSell`); a refunded No Ads is never revoked | Dev | S |
 | m12 | MINOR | Growth | No attribution SDK (local reminders are in: `Reminders`; no remote push). The in-app review prompt is in: after 3 wins in a row from level 12, never before an ad, once per version (`ReviewAsk`, `StoreReview`) | Dev + Owner | M |
 
@@ -206,6 +206,12 @@ it), enroll in Play App Signing, and add `ANDROID_UPLOAD_KEYSTORE_BASE64` / `_PA
 - Not set: `PlayerSettings.companyName`, splash background and logo (Unity 6 Personal can turn the Unity
   splash off), managed stripping level, R8 minify. Without a company name the default "DefaultCompany"
   shows in places.
+
+**Status:** done. `docs/RELEASE.md` covers both kinds of build, versions from `vX.Y` tags, the
+upload key, symbols, and the steps from the changelog to a staged rollout. `CHANGELOG.md` lists
+what players get. `CiBranding` sets the company name and turns the Unity splash off. `CiBuild`
+pins IL2CPP stripping at Minimal. R8 stays off on purpose (docs/RELEASE.md, *Code size*). Sentry
+symbol upload still needs an auth token (docs/CRASHES.md).
 
 ## 2. Store and compliance
 
