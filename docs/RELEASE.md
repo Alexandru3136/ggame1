@@ -96,6 +96,18 @@ registered.
 The build pins `targetSdkVersion` 36, which Play requires since 31 August 2026, and
 `minSdkVersion` 25 (Android 7.1), the lowest Unity 6.3 supports.
 
+## Countries: not Belgium
+
+Capsules open with any coins, bought ones too. Belgium's Gaming Commission treats loot boxes
+paid for with bought currency as illegal gambling, so the game is not offered there
+(docs/RELEASE_AUDIT.md, M16). The Netherlands stays in: since 2022 its highest administrative
+court has not treated such packs as gambling. This is not legal advice; check again before launch.
+
+- **Play Console:** *Production > Countries / regions*: add every country you want except
+  Belgium. Each testing track has its own list; leave Belgium out there too.
+- **App Store Connect:** *Pricing and Availability > Country or Region Availability*: untick
+  Belgium.
+
 ## iOS
 
 A release run makes `iOS-release`, an Xcode project for iPhones without `TEST_BUILD`. Signing

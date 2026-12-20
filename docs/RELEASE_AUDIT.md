@@ -80,7 +80,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M13 | MAJOR | Retention | Thin long-term loop: 2 crate mechanics (last one at level 13), 17 breeds, no weekly events (a daily gift, daily missions and local reminders are in: `DailyReward`, `Missions`, `Reminders`) | Owner + Dev | L |
 | M14 | MAJOR | Economy | Coin earn rate is generous against sinks and packs; Continue is ad-only (no coin sink; a coin Continue is in) | Owner + Dev | S |
 | M15 | MAJOR | Ads | MAX with AppLovin demand only (no adapters); ad-revenue (ILRD) tracking is in (`AdRevenue`, `ad_revenue`) | Owner + Dev | M |
-| M16 | MAJOR | Legal | Loot-box regional rule (BE/NL) claimed in the GDD is not implemented | Owner + Dev | M |
+| M16 | MAJOR | Legal | Paid loot boxes: decided to leave Belgium out of both stores (docs/RELEASE.md, *Countries*); the owner sets it in the consoles | Owner | S |
 | M17 | MAJOR | iOS | Set, to verify on a device and in App Store Connect: iPad full-screen (ITMS-90474), ATT text in 6 languages, SKAdNetwork ids, export compliance | Dev | S |
 | M18 | MAJOR | Android | Target API is auto-detected, not pinned (Play needs 36); 16 KB page size and Play Billing Library version unverified | Dev | S |
 | M19 | MAJOR | Compliance | Audience and age rating undecided: the cartoon-cat look may "appeal to children"; no age gate; personalized ads | Owner | S |
@@ -372,8 +372,9 @@ Bought coins and earned coins are not tracked separately (`Wallet` holds one num
 - and fix the GDD either way.
 
 **Status:** decided on 2026-12-17: capsules open with any coins, and the GDD no longer claims a
-regional rule. Whether to leave Belgium and the Netherlands out of the store countries is still the
-owner's call before launch.
+regional rule. Decided on 2026-12-20: Belgium is left out of both stores. The Netherlands stays in,
+since its Council of State ruled in 2022 that such packs are not gambling. docs/RELEASE.md
+(*Countries*) has the console steps; the owner sets them before the first release.
 
 ## 3. Game content and feel
 
@@ -753,7 +754,7 @@ Gaps:
 | Doc claim | Reality |
 |---|---|
 | "the game builds the next level in the background" (`GDD.md:223`) | Synchronous on the main thread (`GameRunner.cs:159`) |
-| Capsules in BE/NL open only with earned coins (`GDD.md:128`) | Not implemented |
+| Capsules in BE/NL open only with earned coins (`GDD.md:128`) | Dropped: the GDD now says Belgium is left out of the stores |
 | No Ads "removes interstitials only" (`GDD.md`, *Monetization*) | Also removes the banner (`AdRules.cs:19`), as `ADS.md` says |
 | Analytics go to GameAnalytics with consent (`GDD.md`, `PRIVACY.md:16`) | The SDK is in no build (M2) |
 | Sound setting covers "Muzica" (`SettingsScreen.cs:34`) | There is no music |
@@ -775,7 +776,7 @@ Gaps:
 10. Audio: SFX pack and music (M9).
 11. Store copy in RO and EN; an English review of the in-game copy (M7, B8).
 12. GameAnalytics and crash-reporter accounts (M1, M2).
-13. Belgium/Netherlands distribution decision (M16).
+13. Leave Belgium out of the store countries (M16, docs/RELEASE.md).
 
 ## Recommended order for the code work
 
@@ -813,7 +814,6 @@ Gaps:
 12. **Product depth, once data arrives:**
     - daily reward and notifications (M13, m12);
     - coin-priced Continue and economy tuning (M14);
-    - loot-box region handling if decided (M16);
     - new mechanics and collection sinks (M13);
     - tutorials for boosters and the lose rule (m7);
     - accessibility options (m8);
