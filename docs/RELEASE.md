@@ -84,6 +84,35 @@ makes `CatConveyor-TEST-KEY-not-for-upload.aab`, signed with the CI test key. It
 that a release bundle builds; Play would reject it as a wrong upload key once the real one is
 registered.
 
+## A release, step by step
+
+1. **Changelog:** in `CHANGELOG.md`, rename **Unreleased** to the version and date, e.g.
+   `## 1.0 (2027-01-15)`, and start a new empty **Unreleased** above it.
+2. **Tag:** `git tag v1.0` then `git push origin v1.0`. The tag starts a release run.
+3. **Builds:** when the run is green, download the artifacts (see below for each store).
+4. **Internal test:** upload to Play internal testing and TestFlight. Run the device checks in
+   [QA.md](QA.md) on those builds.
+5. **What's new:** paste the version's player lines from `CHANGELOG.md` into both stores, in
+   Romanian and English at least.
+6. **Roll out slowly:**
+   - **Play:** promote to production with a staged rollout: 10%, then 50% after two days, then
+     100%. Before each step, look at the crash-free rate in Sentry and the ANR and crash rates
+     in *Play Console > Android vitals*. *Halt rollout* stops it if they get worse.
+   - **App Store:** submit for review with *Phased Release for Automatic Updates*, which spreads
+     the update over 7 days and can be paused.
+7. **Hotfix:** fix on the default branch and add the line to **Unreleased**. Then either tag the
+   next version (`v1.1`), or run *Actions > Builds > Run workflow* with **release** ticked: the
+   version is then `1.0.<commits since v1.0>`, and its code is higher than the last upload's.
+
+### Code size
+
+- **IL2CPP stripping** is pinned at *Minimal* (`CiBuild`), so the store, ad and crash SDKs keep
+  the code they reach by reflection. A higher level needs a `link.xml` for each SDK and a full
+  device pass.
+- **R8 minify** (shrinking the Java and Kotlin code) is off, Unity's default. The game's own Java
+  code is tiny; most of it is the SDKs', and a wrongly shrunk SDK class fails only on a phone, at
+  the purchase or ad that uses it. Turn it on only with a full [QA.md](QA.md) device pass.
+
 ## Android: upload
 
 1. Download `CatConveyor-upload.aab` and `android-symbols` from the run.

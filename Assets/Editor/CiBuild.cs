@@ -121,6 +121,9 @@ namespace CatConveyor.EditorTools
             if (release && PlayerSettings.GetScriptingDefineSymbols(target).Split(';').Contains(TestDefine))
                 throw new Exception("CiBuild: a release build must not have TEST_BUILD.");
             Debug.Log($"CiBuild {target.TargetName}: {(release ? "release" : "test")} build {PlayerSettings.bundleVersion} ({code}).");
+            // Pinned like the SDK levels (Unity's default for IL2CPP): a higher level would strip code
+            // the store, ad and crash SDKs reach by reflection. Assets/link.xml keeps what it removed.
+            PlayerSettings.SetManagedStrippingLevel(target, ManagedStrippingLevel.Minimal);
             CiBranding.Apply(target);
             CiLinks.Write(release);
             CiAds.SetUp(target);

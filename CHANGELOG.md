@@ -1,0 +1,38 @@
+# Changelog
+
+What changed for players and for the release, newest first. Add a line under **Unreleased** with
+every pull request that players would notice. When tagging a release (docs/RELEASE.md), rename
+**Unreleased** to the version and date, and copy its player lines into the stores' "What's new".
+
+## Unreleased (first release, 1.0)
+
+### Game
+- Endless levels on a conveyor: tap crates, their cats pour into the funnel, roll onto the belt and
+  fill the matching baskets. Fog, sleeping cats, tight belts and big balls come in as levels go on.
+- 17 cat breeds with faces and moods, a collection, and capsules with the odds shown.
+- Coins for wins, a daily gift over a seven-day week, daily missions with a chest, and boosters
+  (from the starter pack and every third win in a row).
+- Continue for coins or a rewarded ad on the lost card.
+- Tutorials for the first tap and each crate kind.
+
+### Store and ads
+- In-app purchases (coin packs, starter pack, No Ads) through Google Play and the App Store, with
+  Android receipts checked against the Play license key; a refunded No Ads is taken back.
+- Ads through AppLovin MAX: rewarded, interstitial, and a bottom banner from level 10. No Ads
+  removes the interstitials and the banner.
+- Privacy: the GDPR consent form in the EU, Apple's tracking prompt on iPhone, and a "do not sell
+  my data" switch elsewhere. Statistics only with the player's consent.
+
+### Settings and comfort
+- Romanian, English, Spanish, Portuguese, German and French.
+- Sound, music, vibration, color symbols for color-blind players, reminders and statistics on or
+  off; privacy policy, contact, credits and version.
+- Local reminders for the daily gift, the missions and coming back.
+- A store rating prompt after a win streak.
+
+### Under the hood
+- Saves with a backup copy; daily rewards follow the real time, not the phone clock.
+- Crash reports through Sentry, when its key is set.
+- Android: target API 36, 16 KB memory pages and the Play Billing version checked on every build.
+- iOS: iPhone and iPad, full screen, tracking text and SKAdNetwork ids.
+- Not offered in Belgium (paid loot boxes).
