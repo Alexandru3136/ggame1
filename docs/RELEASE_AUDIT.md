@@ -82,7 +82,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M15 | MAJOR | Ads | MAX with AppLovin demand only (no adapters); ad-revenue (ILRD) tracking is in (`AdRevenue`, `ad_revenue`) | Owner + Dev | M |
 | M16 | MAJOR | Legal | Loot-box regional rule (BE/NL) claimed in the GDD is not implemented | Owner + Dev | M |
 | M17 | MAJOR | iOS | Set, to verify on a device and in App Store Connect: iPad full-screen (ITMS-90474), ATT text in 6 languages, SKAdNetwork ids, export compliance | Dev | S |
-| M18 | MAJOR | Android | Target API is auto-detected, not pinned (Play needs 36); 16 KB page size and Play Billing Library version unverified | Dev | S |
+| M18 | MAJOR | Android | Target API 36 and min 25 are pinned (`CiBuild`); CI checks 16 KB pages and the Play Billing version on every test APK (`ci/check-apk.sh`) | Dev | S |
 | M19 | MAJOR | Compliance | Audience and age rating undecided: the cartoon-cat look may "appeal to children"; no age gate; personalized ads | Owner | S |
 | M20 | MAJOR | Store | Final name and bundle id not decided (`com.catconveyor.game` is a placeholder; fixed for good after the first upload) | Owner | S |
 | M21 | MAJOR | QA | No automated tests for the Game, Billing and Ads layers; the compile check uses the Unity 2021.3 API and skips IAP/MAX code; no device QA plan | Dev | M |
@@ -322,15 +322,14 @@ Steps listed in `docs/ADS.md` and `docs/BILLING.md`, none done yet:
 
 ### M18: Android platform requirements to pin and verify (MAJOR, Dev, S)
 
-- **Target API:** no `targetSdkVersion` is set. The CI log says "Updating Android SDK with auto
-  detected target API version" with build-tools 36.0.0. New apps and updates must target API 36 since
-  31 Aug 2026. Pin `PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36` and an explicit
-  `minSdkVersion`, so an image change cannot silently lower them.
-- **16 KB page size:** required for apps targeting Android 15+. *Verify* with the Android Studio APK
-  Analyzer or `zipalign -c -P 16` that `libil2cpp.so`, `libunity.so` and any SDK `.so` are 16 KB
-  aligned.
-- **Play Billing Library:** *verify* that Unity IAP 5.6.2 bundles a PBL version Play still accepts.
-  Upgrade the package if not.
+- **Target API:** done. `CiBuild` pins `targetSdkVersion` 36 and `minSdkVersion` 25, so a new build
+  image cannot change them. New apps and updates must target API 36 since 31 Aug 2026.
+- **16 KB page size:** required for apps targeting Android 15+. Done: `ci/check-apk.sh` runs after
+  every Android test build. It fails when a native library (`libil2cpp.so`, `libunity.so`, any SDK
+  `.so`) has a LOAD segment aligned under 16 KB, or when `zipalign -c -P 16` rejects the APK.
+- **Play Billing Library:** Unity's IAP v5 guide says IAP 5.4 and later use PBL 9. Play takes updates
+  on PBL 7 only until 31 Aug 2026, on 8 until 31 Aug 2027 and on 9 until 31 Aug 2028. The same
+  script reads the version from the APK and fails below 8. Upgrade Unity IAP before 9 runs out.
 - **Edge-to-edge:** this is enforced when targeting 35+. See m1.
 - Permissions: the build gets `VIBRATE` (`HapticPlayer.cs`), `INTERNET`, `ACCESS_NETWORK_STATE` and
   `AD_ID` (MAX), and `BILLING` (IAP). Review the merged manifest once and declare `AD_ID` use in the

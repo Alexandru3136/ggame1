@@ -126,6 +126,9 @@ jobs:
             -maxInterstitial=${{ matrix.platform == 'Android' && vars.MAX_ANDROID_INTERSTITIAL || vars.MAX_IOS_INTERSTITIAL }}
             -maxBanner=${{ matrix.platform == 'Android' && vars.MAX_ANDROID_BANNER || vars.MAX_IOS_BANNER }}
           allowDirtyBuild: true # Making the project removes the tests and adds Packages/.
+      - name: Check the APK (16 KB pages, Play Billing version)
+        if: matrix.platform == 'Android' && env.RELEASE != 'true'
+        run: bash ci/check-apk.sh build/Android/CatConveyor.apk
       - if: github.ref_name == github.event.repository.default_branch && env.RELEASE != 'true'
         uses: actions/cache/save@v5
         with:
