@@ -126,9 +126,8 @@ has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. I
 - **Capsules:** 300 coins, or one free per day with a rewarded ad. Odds: common 60%,
   rare 28%, epic 10%, legendary 2%. A duplicate converts to coins (25 / 60 / 150 / 500).
   Odds are shown in the capsule screen (Google Play requirement for randomized items
-  tied to purchasable currency). Capsules open with any coins, bought ones too. Countries that
-  restrict paid loot boxes (e.g. Belgium, Netherlands) are a store distribution decision, made
-  before launch (docs/RELEASE_AUDIT.md, M16).
+  tied to purchasable currency). Capsules open with any coins, bought ones too, so the game is
+  not offered in Belgium, which bans paid loot boxes (docs/RELEASE.md, *Countries*; M16).
 - **Win streak:** every third level won in a row puts a booster, at random, in the inventory;
   the won card says which. Retrying a level ends the streak; a Continue that wins keeps it.
 - **Daily gift:** from level 3, the first start of each calendar day (or coming back to the
