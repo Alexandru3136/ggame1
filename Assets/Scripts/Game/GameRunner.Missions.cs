@@ -6,7 +6,7 @@ namespace CatConveyor.Game
     {
         private MissionsScreen missionsScreen;
 
-        // The daily missions: their screen, opened from the top bar, and what counts towards them.
+        // The daily missions and the paw week: their screen, opened from the top bar, and what counts towards them.
         private void SetUpMissions()
         {
             missionsScreen = new MissionsScreen(profile, screens.Toast);
@@ -14,6 +14,12 @@ namespace CatConveyor.Game
             missionsScreen.Claimed += booster =>
             {
                 if (booster is Booster b) analytics.Log(Analytics.MissionsChest(b));
+                feedback.Buzz(Haptic.Success, profile);
+                Persist();
+            };
+            missionsScreen.PrizeTaken += step =>
+            {
+                analytics.Log(Analytics.PawPrize(step, profile.PawWeek.Paws));
                 feedback.Buzz(Haptic.Success, profile);
                 Persist();
             };
@@ -33,7 +39,16 @@ namespace CatConveyor.Game
             {
                 Count(MissionKind.WinLevels);
                 if (level.Tier == LevelTier.Hard || level.Tier == LevelTier.SuperHard) Count(MissionKind.WinHard);
+                CountPaws(level.Tier);
             }
+        }
+
+        // Paws for a won level, once missions are open; a prize that became ready is told.
+        private void CountPaws(LevelTier tier)
+        {
+            if (!Missions.Open(profile.Reached)) return;
+            profile.PawWeek.Roll(profile.Now);
+            if (profile.PawWeek.Add(PawWeek.Paws(tier))) screens.Toast(Texts.PawPrizeReady);
         }
 
         // Counts towards today's missions, once they are open; a finished one is told and logged.

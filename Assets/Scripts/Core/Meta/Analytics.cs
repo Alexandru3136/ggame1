@@ -66,6 +66,9 @@ namespace CatConveyor.Core
 
         public static AnalyticsEvent MissionsChest(Booster booster) => Make("missions_chest", ("booster", Economy.Name(booster)));
 
+        /// <summary>A paw-week prize taken: its number, from 1, and the paws the player had.</summary>
+        public static AnalyticsEvent PawPrize(int step, int paws) => Make("paw_prize", ("step", step + 1), ("paws", paws));
+
         public static AnalyticsEvent Purchased(PurchaseResult result) =>
             Make("purchase", ("product", Store.Name(result.Product)), ("coins", result.Coins), ("breed", result.Breed?.Id ?? ""));
 

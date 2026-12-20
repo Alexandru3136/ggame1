@@ -17,6 +17,23 @@ namespace CatConveyor.Core
         public static string MissionDone(string mission) => L("Misiune gata: ", "Mission done: ", "Misión cumplida: ", "Missão cumprida: ",
             "Mission geschafft: ", "Mission réussie\u00a0: ") + mission;
 
+        public static string PawWeekTitle => L("Săptămâna lăbuțelor", "Paw week", "Semana de patitas", "Semana das patinhas",
+            "Pfotenwoche", "Semaine des pattes");
+        public static string PawPrize(int n, int of) => L($"Premiul {n} din {of}", $"Prize {n} of {of}", $"Premio {n} de {of}",
+            $"Prêmio {n} de {of}", $"Preis {n} von {of}", $"Prix {n} sur {of}");
+        /// <summary>What gives paws and how long the week still runs.</summary>
+        public static string PawWeekWhat(int daysLeft)
+        {
+            var days = Count(daysLeft, L("zi", "day", "día", "dia", "Tag", "jour"), L("zile", "days", "días", "dias", "Tage", "jours"));
+            return L($"Câștigă niveluri pentru lăbuțe (cele grele dau mai multe) · încă {days}",
+                $"Win levels for paws (hard ones give more) · {days} left", $"Gana niveles para conseguir patitas (los difíciles dan más) · quedan {days}",
+                $"Vença níveis para ganhar patinhas (os difíceis dão mais) · faltam {days}", $"Gewinne Level für Pfoten (schwere geben mehr) · noch {days}",
+                $"Gagne des niveaux pour des pattes (les difficiles en donnent plus) · encore {days}");
+        }
+        public static string PawPrizeReady => L("Premiu de lăbuțe gata! Ia-l din Misiuni", "Paw prize ready! Take it in Missions",
+            "¡Premio de patitas listo! Tómalo en Misiones", "Prêmio de patinhas pronto! Pegue em Missões",
+            "Pfotenpreis bereit! Hol ihn dir in Missionen", "Prix des pattes prêt\u00a0! Prends-le dans Missions");
+
         public static string Mission(MissionKind kind, int target)
         {
             switch (kind)

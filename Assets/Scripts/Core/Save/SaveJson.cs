@@ -49,6 +49,7 @@ namespace CatConveyor.Core
                 Pair("reminders", save.Reminders),
                 Pair("reminders_asked", save.RemindersAsked),
                 Pair("missions", save.Missions.Write()),
+                Pair("paw_week", save.PawWeek.Write()),
                 Pair("do_not_sell", save.DoNotSell),
             });
         }
@@ -95,6 +96,7 @@ namespace CatConveyor.Core
             if (root.TryGetValue("reminders_asked", out var remindersAsked) && remindersAsked is bool ra) save.RemindersAsked = ra;
             if (root.TryGetValue("do_not_sell", out var doNotSell) && doNotSell is bool dns) save.DoNotSell = dns;
             save.Missions = MissionLog.Read(root.TryGetValue("missions", out var missions) ? missions : null);
+            save.PawWeek = PawLog.Read(root.TryGetValue("paw_week", out var paws) ? paws : null);
             return save;
         }
 

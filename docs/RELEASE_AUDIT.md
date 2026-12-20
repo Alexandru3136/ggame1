@@ -77,7 +77,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M10 | MAJOR | IAP | The store connects once with no retries; a disconnect or offline launch leaves the store "Indisponibil" until restart | Dev | S |
 | M11 | MAJOR | IAP | No receipt validation, local or server (local is in) | Dev | M |
 | M12 | MAJOR | Data | An unreadable save silently resets all progress (bought coins included); no backup fallback or cloud save | Dev | S (backup) / L (cloud) |
-| M13 | MAJOR | Retention | Thin long-term loop: 2 crate mechanics (last one at level 13), 17 breeds, no weekly events (a daily gift, daily missions and local reminders are in: `DailyReward`, `Missions`, `Reminders`) | Owner + Dev | L |
+| M13 | MAJOR | Retention | Thin long-term loop: 2 crate mechanics (last one at level 13), 17 breeds (a daily gift, daily missions, a weekly paw event and local reminders are in: `DailyReward`, `Missions`, `PawWeek`, `Reminders`) | Owner + Dev | L |
 | M14 | MAJOR | Economy | Coin earn rate is generous against sinks and packs; Continue is ad-only (no coin sink; a coin Continue is in) | Owner + Dev | S |
 | M15 | MAJOR | Ads | MAX with AppLovin demand only (no adapters); ad-revenue (ILRD) tracking is in (`AdRevenue`, `ad_revenue`) | Owner + Dev | M |
 | M16 | MAJOR | Legal | Paid loot boxes: decided to leave Belgium out of both stores (docs/RELEASE.md, *Countries*); the owner sets it in the consoles | Owner | S |
@@ -448,11 +448,12 @@ have each one reviewed, and check on a phone that the German and French texts fi
   implementation.
 - The meta has 17 breeds (`Breeds.cs`). Collecting them all takes roughly 100+ capsules (each
   legendary is 1%), about 100 levels. After that, capsules give only duplicates and coins have few sinks.
-- No events, lives or leaderboards (daily missions and local reminders are in; see below). The free capsule and free coins
+- No lives or leaderboards (daily missions, a weekly event and local reminders are in; see below). The free capsule and free coins
   exist only through rewarded ads. **Status:** a daily gift is in (`DailyReward`, `DailyCard`): a
   7-day week of growing coins, with a Magnet on day 7. Local reminders are in too (`Reminders`):
   the daily gift at 18:00, today's unfinished missions at 18:00 and a nudge after 3 days away. Daily missions are in (`Missions`,
-  `MissionsScreen`): three a day from level 5, a chest for all three.
+  `MissionsScreen`): three a day from level 5, a chest for all three. A weekly event is in: the paw
+  week (`PawWeek`, `PawLog`), where won levels give paws towards five prizes from Monday to Sunday.
 
 The levels themselves are fine. I verified: the generator never fails, the sawtooth curve holds, and
 the quick audit has 0 failures.
