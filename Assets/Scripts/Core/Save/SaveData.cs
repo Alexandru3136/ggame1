@@ -75,6 +75,8 @@ namespace CatConveyor.Core
         public bool RemindersAsked { get; set; }
         /// <summary>Today's daily missions and how far they got.</summary>
         public MissionLog Missions { get; set; } = new MissionLog();
+        /// <summary>This week's paws and the prizes taken (<see cref="PawWeek"/>).</summary>
+        public PawLog PawWeek { get; set; } = new PawLog();
         /// <summary>The player's US-state "do not sell or share" choice for ads; null until they chose.</summary>
         public bool? DoNotSell { get; set; }
 

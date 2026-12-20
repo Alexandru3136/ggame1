@@ -138,6 +138,16 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 - [ ] **New day:** the next day brings three new missions, empty. Turning the clock back a day brings none.
 - [ ] **Save:** progress and claims stay after closing the game from the recent apps.
 
+### Paw week
+
+- [ ] **Paws:** under the chest, "Paw week" shows "Prize 1 of 5" with 0 / 5 paws and the days left
+      (7 on a Monday). A won level adds 1 paw, a hard one 2, a super hard one 3.
+- [ ] **Prize:** at 5 paws a toast says the prize is ready and the Missions button gets its dot. "Claim
+      +100" adds the coins; the row moves to prize 2 (12 paws) and names its booster. After prize 5
+      the row says "Claimed".
+- [ ] **New week:** set the clock to next Monday: prize 1 again, 0 paws. Turning the clock back brings
+      no new week. Paws and prizes stay after closing the game.
+
 ### Notifications
 
 - [ ] **Ask:** a fresh install does not ask for notifications at launch. Taking the first daily gift

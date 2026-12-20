@@ -88,7 +88,7 @@ namespace CatConveyor.Game
         {
             var (wallet, held) = (profile.Wallet, profile.Boosters);
             actions.Bind(session, wallet, held, ads, profile.SeenTutorials);
-            top.Refresh(level, tier, wallet.Coins, pending, Missions.Open(level), profile.Missions.AnythingToClaim);
+            top.Refresh(level, tier, wallet.Coins, pending, Missions.Open(level), profile.Missions.AnythingToClaim || profile.PawWeek.Ready);
             belt.Refresh(session, Time.deltaTime);
             PlaceBeltPill(view);
             var playing = session.Status == GameStatus.Playing;

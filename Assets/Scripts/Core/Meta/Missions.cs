@@ -67,7 +67,7 @@ namespace CatConveyor.Core
             BoosterInventory.All[new Rng(Seed(day) ^ 0xB0B0UL).Next(BoosterInventory.All.Count)];
 
         // FNV-1a over the date: the same on every phone and runtime (string.GetHashCode is not).
-        private static ulong Seed(string day)
+        internal static ulong Seed(string day)
         {
             var hash = 14695981039346656037UL;
             foreach (var c in day ?? "")

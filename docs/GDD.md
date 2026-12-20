@@ -148,6 +148,13 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   open the day's chest: 100 coins and a booster. Small next to a level's 250-300 coins, so they
   guide play more than they pay. In code: `Missions` and `MissionLog` in `Core`, `MissionsScreen`
   in `Game`.
+- **Paw week:** the weekly event, under the missions in the same screen, from Monday to Sunday.
+  Each won level gives paws: 1, 2 for a hard one, 3 for a super hard one. Five prizes in turn at
+  5, 12, 20, 30 and 40 paws: 100, 150 + a booster, 200, 250 + a booster, 400 + a booster (the
+  boosters picked from the week, the same on every phone). 1,100 coins in all, about four levels'
+  worth, for 4-6 levels a day. A prize ready shows a toast and the Missions dot; one not taken by
+  Sunday is lost, and turning the clock back brings no new week. In code: `PawWeek` and `PawLog`
+  in `Core`, `MissionsScreen.Paws.cs` in `Game`; `paw_prize` in analytics.
 - **Reminders:** local phone notifications, left on the phone when the player puts the game
   away and taken off when they come back, all at 18:00 local time: the daily gift (from level 3:
   today if it still waits and 18:00 has not come, else tomorrow, with that day's coins) and a

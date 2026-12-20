@@ -89,7 +89,7 @@ namespace CatConveyor.Core.Tests
             var root = (Dictionary<string, object>)MiniJson.Parse(json);
             Assert.That(root.Keys, Is.EqualTo(new[] { "version", "level", "coins", "owned", "equipped", "sound", "haptics", "free_capsule_day", "tutorials", "analytics_consent",
                 "no_ads", "starter_bought", "free_coins_day", "free_coins_taken", "boosters", "win_streak", "language", "graphics", "music", "review_asked_in", "daily_day", "daily_week_day", "color_marks", "calm_motion",
-                "clock_utc_ticks", "clock_boot_ms", "reminders", "reminders_asked", "missions", "do_not_sell" }));
+                "clock_utc_ticks", "clock_boot_ms", "reminders", "reminders_asked", "missions", "paw_week", "do_not_sell" }));
             StringAssert.Contains("\"magnet\": 2", json);
             Assert.That(root["tutorials"], Is.EqualTo(new List<object> { "first_tap", "sleepy_crate" }));
             Assert.That(root["version"], Is.EqualTo((long)SaveData.CurrentVersion));

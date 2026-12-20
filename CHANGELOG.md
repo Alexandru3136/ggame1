@@ -12,6 +12,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 - 17 cat breeds with faces and moods, a collection, and capsules with the odds shown.
 - Coins for wins, a daily gift over a seven-day week, daily missions with a chest, and boosters
   (from the starter pack and every third win in a row).
+- Paw week: a weekly event where won levels give paws (hard ones more) towards five prizes.
 - Continue for coins or a rewarded ad on the lost card.
 - Tutorials for the first tap and each crate kind.
 
@@ -25,7 +26,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 
 ### Settings and comfort
 - Romanian, English, Spanish, Portuguese, German and French.
-- Sound, music, vibration, color symbols for color-blind players, reminders and statistics on or
+- Sound, music, vibration, color symbols for color-blind players, reduce motion, reminders and statistics on or
   off; privacy policy, contact, credits and version.
 - Local reminders for the daily gift, the missions and coming back.
 - A store rating prompt after a win streak.

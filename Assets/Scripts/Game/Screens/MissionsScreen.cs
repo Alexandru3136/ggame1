@@ -9,9 +9,10 @@ namespace CatConveyor.Game
     /// <summary>
     /// The daily missions (<see cref="Missions"/>): a lavender row for each, with its progress bar
     /// and its coins, claimed with a tap once finished; then the day's chest, which opens when all
-    /// three are claimed. Rewards go straight into the profile.
+    /// three are claimed. Under them, the paw week (MissionsScreen.Paws.cs). Rewards go straight into
+    /// the profile.
     /// </summary>
-    public sealed class MissionsScreen : MetaScreen
+    public sealed partial class MissionsScreen : MetaScreen
     {
         private readonly Profile profile;
         private readonly Action<string> toast;
@@ -62,16 +63,22 @@ namespace CatConveyor.Game
             what.style.marginTop = 2;
             body.Add(chest);
             body.Add(what);
+            AddPawWeek();
         }
 
         private void Take(int coins, Booster? booster)
         {
             if (coins <= 0) return;
+            Give(coins, booster);
+            Claimed?.Invoke(booster);
+            Refresh();
+        }
+
+        private void Give(int coins, Booster? booster)
+        {
             profile.Wallet.Add(coins);
             if (booster is Booster b) profile.Boosters.Add(b);
             toast("+" + Texts.Coins(coins) + (booster is Booster gift ? " · " + Texts.BoosterName(gift) : ""));
-            Claimed?.Invoke(booster);
-            Refresh();
         }
 
         // A lavender row: the mission and its bar on the left, its coins and the claim button on the right.
