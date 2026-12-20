@@ -98,8 +98,13 @@ come from how the generator builds levels (see Level design).
 
 Each crate kind gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
 on the first crate to tap on level 1, then a short panel with an arrow the first time a level
-has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. In code:
-`Tutorials` in `Core`; `TutorialFlow` and `TutorialView` in `Game`.
+has a crate kind (hidden at level 8, sleepy at 13), whatever the level number. The loss rule
+gets a card the first time a full belt starts its last lap. Each booster gets an arrow the first
+time it would help, and that first use is free. The collection, capsules, missions and store
+get an arrow on their button when they first matter. Each lesson learned is logged once as
+`tutorial_done` (`tutorial:<name>` in GameAnalytics), so the dashboard shows where new players
+stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`,
+`TutorialView` and `HudTips` in `Game`.
 
 ## Meta
 
@@ -290,13 +295,14 @@ Designed on purpose, each must work as a 10-second clip:
   `IAdService`, `AdSwitch` and `AdRules` (when interstitials, the banner and the free capsule
   are allowed) in `Core`; `AdNetwork` and `FakeAdService` in `Game`; `MaxAdService` in
   `Scripts/AdsMax`, compiled only with the MAX package. Setup: [ADS.md](ADS.md).
-- Analytics: level start, win, lose, booster used, ad shown, capsule opened, behind
+- Analytics: level start, win, lose, booster used, ad shown, ad revenue, capsule opened,
+  purchase, mission done, missions chest and tutorial done, behind
   `IAnalytics`. `LocalAnalytics` always writes them to `analytics.jsonl` (rotated past 512 KB)
   and, in test builds, to the console;
   GameAnalytics gets them only with the player's consent (asked once on first launch,
   changed in Settings). Level events become progression events (`level_0012`, for level
   funnels and D1/D7 retention); the others become design events (`booster:magnet`,
-  `ad:continue`, `capsule:rare`). In code: `GaMapping` and `ConsentGate` in `Core`,
+  `ad:continue`, `capsule:rare`, `tutorial:first_tap`). In code: `GaMapping` and `ConsentGate` in `Core`,
   `AnalyticsConsent` in `Game`, and `GameAnalyticsService` in `Integrations`, compiled only
   when the SDK is installed.
 - Save: local JSON (level, coins, owned and equipped breeds, settings, tutorials shown). In code:

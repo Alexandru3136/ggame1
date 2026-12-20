@@ -60,6 +60,10 @@ namespace CatConveyor.Core
         public static AnalyticsEvent MissionDone(Mission mission) =>
             Make("mission_done", ("mission", Missions.Name(mission.Kind)), ("target", mission.Target));
 
+        /// <summary>A one-time lesson learned (by its short name, e.g. "first_tap") on level <paramref name="level"/>.</summary>
+        public static AnalyticsEvent TutorialDone(Tutorial lesson, int level) =>
+            Make("tutorial_done", ("tutorial", Tutorials.Name(lesson)), ("level", level));
+
         public static AnalyticsEvent MissionsChest(Booster booster) => Make("missions_chest", ("booster", Economy.Name(booster)));
 
         public static AnalyticsEvent Purchased(PurchaseResult result) =>

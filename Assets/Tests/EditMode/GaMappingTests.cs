@@ -74,6 +74,18 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void ATutorialBecomesADesignEventByItsSaveName()
+        {
+            var call = GaMapping.Map(Analytics.TutorialDone(Tutorial.SleepyCrate, 13));
+            Assert.That(call.Kind, Is.EqualTo(GaCallKind.Design));
+            Assert.That(call.Id, Is.EqualTo("tutorial:sleepy_crate"));
+            Assert.That(call.Fields, Is.EquivalentTo(new Dictionary<string, object> { ["level"] = 13 }));
+            Assert.That(GaMapping.Map(Analytics.TutorialDone(Tutorial.AddSlots, 4)).Id, Is.EqualTo("tutorial:add_slots"));
+            Assert.That(GaMapping.Map(Analytics.TutorialDone(Tutorial.Store, 9)).Id, Is.EqualTo("tutorial:store"));
+            Assert.That(Tutorials.All.Select(Tutorials.Name).Distinct().Count(), Is.EqualTo(Tutorials.All.Count), "every lesson keeps its own name");
+        }
+
+        [Test]
         public void LevelNamesSortInOrder()
         {
             var names = new[] { 1, 9, 10, 100, 1000 }.Select(GaMapping.LevelName).ToList();
@@ -104,6 +116,8 @@ namespace CatConveyor.Core.Tests
                 yield return Analytics.MissionDone(new Mission(kind, 40, 50));
             foreach (var booster in BoosterInventory.All)
                 yield return Analytics.MissionsChest(booster);
+            foreach (var lesson in Tutorials.All)
+                yield return Analytics.TutorialDone(lesson, 13);
             foreach (var product in (Product[])Enum.GetValues(typeof(Product)))
                 yield return Analytics.Purchased(Store.Grant(product, new Wallet(), new Collection(), new BoosterInventory(), rng));
         }
