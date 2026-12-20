@@ -23,6 +23,9 @@ jobs:
         with:
           name: CatConveyor.apk
           path: apk
+      # Here and not in the build job, which frees disk space by removing the runner's Android SDK.
+      - name: Check the APK (16 KB pages, Play Billing version)
+        run: bash ci/check-apk.sh "$(find apk -name '*.apk' | head -1)"
       # Hardware acceleration for the emulator, as the emulator action's README sets it up.
       - name: Enable KVM
         run: |

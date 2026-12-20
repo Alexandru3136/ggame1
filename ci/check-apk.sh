@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the Android test build for two Play requirements (builds.yml, docs/RELEASE_AUDIT.md M18):
+# Checks the Android test build for two Play requirements (smoke.yml, docs/RELEASE_AUDIT.md M18):
 # - 16 KB pages, for apps targeting Android 15+: every native library's LOAD segments are aligned to
 #   at least 16 KB, and zipalign -P 16 accepts the APK;
 # - a Play Billing Library that Play still takes for updates (8 or newer).
