@@ -6,7 +6,7 @@ namespace CatConveyor.Core.Tests
 {
     public class LevelPatternsTests
     {
-        private static readonly LevelPattern[] Shaped = { LevelPattern.Fog, LevelPattern.Sleepers, LevelPattern.TightBelt };
+        private static readonly LevelPattern[] Shaped = { LevelPattern.Fog, LevelPattern.Sleepers, LevelPattern.TightBelt, LevelPattern.Locks };
 
         [Test]
         public void OnlyGeneratedNormalLevelsTakeAPattern()
@@ -54,6 +54,9 @@ namespace CatConveyor.Core.Tests
                     case LevelPattern.TightBelt:
                         Assert.That(level.Data.Capacity, Is.EqualTo(plain.Capacity - DifficultyCurve.TightBeltSlots), $"level {n}");
                         Assert.That(back.Concat(fronts).Any(c => c.Hidden || c.Sleepy), Is.False, $"level {n}: nothing hidden or sleepy");
+                        break;
+                    case LevelPattern.Locks:
+                        Assert.That(fronts.Count(c => c.Lock > 0), Is.InRange(1, DifficultyCurve.PatternLocks), $"level {n}");
                         break;
                 }
             }

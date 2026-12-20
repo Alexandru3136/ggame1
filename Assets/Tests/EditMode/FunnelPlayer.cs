@@ -39,7 +39,7 @@ namespace CatConveyor.Core.Tests
         private static bool TapWanted(MachineDriver driver, Rng rng)
         {
             var s = driver.Session;
-            var open = Enumerable.Range(0, s.CrateColumnCount).Where(c => s.FrontCrate(c) != null && !s.FrontCrate(c).Sleepy).ToList();
+            var open = Enumerable.Range(0, s.CrateColumnCount).Where(c => s.FrontCrate(c) != null && !s.FrontCrate(c).Sleepy && s.FrontCrate(c).Lock == 0).ToList();
             if (open.Count == 0) return false;
             var wanted = new List<Coat>();
             for (var c = 0; c < s.BasketColumnCount; c++)

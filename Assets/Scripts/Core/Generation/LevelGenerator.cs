@@ -8,6 +8,8 @@ namespace CatConveyor.Core
     public static class LevelGenerator
     {
         public const int CrateColumns = 5, MaxDepth = 3, BasketColumns = 4;
+        /// <summary>The crates a padlock asks for, at least and at most.</summary>
+        public const int MinLock = 2, MaxLock = 4;
 
         public static LevelData Generate(LevelParams p, ulong seed)
         {
@@ -44,7 +46,7 @@ namespace CatConveyor.Core
             return columns;
         }
 
-        // Hidden only behind the front crate (the front is always readable). Sleepy only on front crates,
+        // Hidden only behind the front crate (the front is always readable). Sleepy and padlocked only on front crates,
         // never on two neighbors and never on every column, so a tap can always wake each one.
         private static IReadOnlyList<IReadOnlyList<CrateSpec>> AddModifiers(List<List<Coat>> columns, LevelParams p, Rng rng)
         {
@@ -60,11 +62,33 @@ namespace CatConveyor.Core
                 sleepy[c] = true;
                 sleepyCount++;
             }
+            var locks = new int[columns.Count];
+            if (p.Locks > 0) PickLocks(columns, sleepy, locks, p.Locks, rng); // No draw otherwise, so other levels stay the same.
             return columns.Select((col, c) => (IReadOnlyList<CrateSpec>)col.Select((coat, k) =>
             {
                 var front = k == col.Count - 1;
-                return new CrateSpec(coat, hidden: !front && rng.NextDouble() < p.HiddenRatio, sleepy: front && sleepy[c]);
+                return new CrateSpec(coat, hidden: !front && rng.NextDouble() < p.HiddenRatio, sleepy: front && sleepy[c], locked: front ? locks[c] : 0);
             }).ToList()).ToList();
+        }
+
+        // Padlocks only on front crates away from sleepy ones (whose waking needs an open neighbor), and
+        // never more than the crates of the columns without one: opening those opens every padlock, so a
+        // level can always go on.
+        private static void PickLocks(List<List<Coat>> columns, bool[] sleepy, int[] locks, int wanted, Rng rng)
+        {
+            var order = Enumerable.Range(0, columns.Count).ToList();
+            rng.Shuffle(order);
+            var picked = 0;
+            foreach (var c in order)
+            {
+                if (picked == wanted) return;
+                var value = MinLock + rng.Next(MaxLock - MinLock + 1);
+                if (columns[c].Count == 0 || sleepy[c] || (c > 0 && sleepy[c - 1]) || (c + 1 < columns.Count && sleepy[c + 1])) continue;
+                var free = Enumerable.Range(0, columns.Count).Where(i => i != c && locks[i] == 0).Sum(i => columns[i].Count);
+                if (value > free || locks.Max() > free) continue;
+                locks[c] = value;
+                picked++;
+            }
         }
 
         private static bool HasAwakeNeighbor(List<List<Coat>> columns, bool[] sleepy, int c) =>

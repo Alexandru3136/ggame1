@@ -59,6 +59,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 
 - [ ] **Crate taps:** tapping a crate opens it. Tapping the HUD (boosters, coins, Collection,
       Capsules) never opens the crate under it.
+- [ ] **Padlocked crate (level 23):** the crate shows its color, a gold padlock and dots under it, and a
+      card explains it once. Tapping it twists it. Each crate opened elsewhere takes a dot; with the
+      last one the padlock goes and the cats show, and then it opens. The padlock reads well on a phone.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

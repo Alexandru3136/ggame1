@@ -62,7 +62,7 @@ namespace CatConveyor.Core
 
         /// <summary>A tap on a crate that does not open (asleep, or no room in the funnel) says no.</summary>
         public static Haptic HapticFor(TapResult result) =>
-            result == TapResult.Sleeping || result == TapResult.FunnelFull ? Haptic.Nope : Haptic.None;
+            result == TapResult.Sleeping || result == TapResult.FunnelFull || result == TapResult.Locked ? Haptic.Nope : Haptic.None;
 
         /// <summary>
         /// Whether a full belt beats after <paramref name="ticks"/> ticks without a drop: every 4 ticks in the

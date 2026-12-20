@@ -13,17 +13,19 @@ namespace CatConveyor.Core
         /// <summary>As many sleepy front crates as the placement rules allow.</summary>
         Sleepers,
         /// <summary>A smaller belt, but nothing hidden or sleepy and baskets in the order crates are met.</summary>
-        TightBelt
+        TightBelt,
+        /// <summary>Padlocked front crates (<see cref="DifficultyCurve.PatternLocks"/>), first met on level 23.</summary>
+        Locks
     }
 
     public static class LevelPatterns
     {
-        private static readonly LevelPattern[] Rotating = { LevelPattern.Fog, LevelPattern.Sleepers, LevelPattern.TightBelt };
+        private static readonly LevelPattern[] Rotating = { LevelPattern.Fog, LevelPattern.Sleepers, LevelPattern.TightBelt, LevelPattern.Locks };
 
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
         /// an order that rotates every block; the other levels stay plain, so spikes and relief keep
-        /// their calibration and every block shows each pattern at least once.
+        /// their calibration and every block shows each of the four patterns once.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)
         {

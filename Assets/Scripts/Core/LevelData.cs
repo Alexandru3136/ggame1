@@ -6,27 +6,31 @@ namespace CatConveyor.Core
 {
     public readonly struct CrateSpec
     {
-        public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false)
+        public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, int locked = 0)
         {
             Coat = coat;
             Hidden = hidden;
             Sleepy = sleepy;
+            Lock = locked;
         }
 
         public Coat Coat { get; }
         public bool Hidden { get; }
         public bool Sleepy { get; }
+        /// <summary>A padlock that opens after this many crates are opened elsewhere; 0 for none.</summary>
+        public int Lock { get; }
 
-        /// <summary>Parses "R", "R?" (hidden) or "R*" (sleepy).</summary>
+        /// <summary>Parses "R", "R?" (hidden), "R*" (sleepy) or "R3" (locked for 3 crates).</summary>
         public static CrateSpec Parse(string token)
         {
             if (string.IsNullOrEmpty(token) || token.Length > 2)
                 throw new FormatException($"Invalid crate token '{token}'.");
             var coat = CoatCodes.Parse(token[0]);
             var modifier = token.Length == 2 ? token[1] : ' ';
-            if (modifier != ' ' && modifier != '?' && modifier != '*')
+            var locked = modifier >= '1' && modifier <= '9' ? modifier - '0' : 0;
+            if (modifier != ' ' && modifier != '?' && modifier != '*' && locked == 0)
                 throw new FormatException($"Invalid crate modifier in '{token}'.");
-            return new CrateSpec(coat, modifier == '?', modifier == '*');
+            return new CrateSpec(coat, modifier == '?', modifier == '*', locked);
         }
     }
 

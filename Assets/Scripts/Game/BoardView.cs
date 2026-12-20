@@ -17,7 +17,8 @@ namespace CatConveyor.Game
 
     /// <summary>
     /// The crate grid: rounded glossy crates on the tray, nine pockets each. Open crates show their
-    /// cats as <see cref="CatBall"/>s, asleep in a sleepy crate; a hidden crate shows a "?" instead.
+    /// cats as <see cref="CatBall"/>s, asleep in a sleepy crate; a hidden crate shows a "?" instead, and a
+    /// padlocked one, in its color, a padlock with a dot for each crate still to open.
     /// Each crate keeps its object while it stays: an opened crate empties (its cats jump out as
     /// <see cref="BallView"/> balls), then pops away while the ones behind slide forward; a crate whose
     /// look changed is rebuilt in place and a revealed one grows in.
@@ -35,7 +36,7 @@ namespace CatConveyor.Game
         {
             public GameObject Root;
             public int Column;
-            public (bool Front, bool Hidden, bool Sleepy) Look;
+            public (bool Front, bool Hidden, bool Sleepy, int Lock) Look;
         }
 
         private readonly Dictionary<Crate, Shown> shown = new Dictionary<Crate, Shown>();
@@ -82,7 +83,7 @@ namespace CatConveyor.Game
             }
         }
 
-        /// <summary>Rocks the front crate of a column: it is asleep and did not open.</summary>
+        /// <summary>Rocks the front crate of a column: it is asleep or padlocked, or the funnel is full, and it did not open.</summary>
         public void Wobble(GameSession session, int column)
         {
             var front = session.FrontCrate(column);
@@ -92,7 +93,7 @@ namespace CatConveyor.Game
         private void Show(Crate data, int column, bool front, Vector3 at, float delay)
         {
             var hidden = data.Hidden && !front;
-            var look = (front, hidden, data.Sleepy);
+            var look = (front, hidden, data.Sleepy, data.Lock);
             if (!shown.TryGetValue(data, out var s))
             {
                 shown[data] = new Shown { Root = Build(data, column, front, hidden, at), Column = column, Look = look };
@@ -101,7 +102,7 @@ namespace CatConveyor.Game
             if (s.Look != look)
             {
                 var was = s.Root.transform.localPosition;
-                var revealed = s.Look.Hidden && !hidden; // Was a "?", shows its cats now.
+                var revealed = (s.Look.Hidden && !hidden) || (s.Look.Lock > 0 && data.Lock == 0); // Was a "?" or a padlock, shows its cats now.
                 Destroy(s.Root);
                 s.Root = Build(data, column, front, hidden, was);
                 s.Look = look;
@@ -134,6 +135,11 @@ namespace CatConveyor.Game
             if (hidden)
             {
                 CrateMark.Question(box.transform, Height);
+                return root.gameObject;
+            }
+            if (data.Lock > 0)
+            {
+                CrateMark.Padlock(box.transform, Height, data.Lock);
                 return root.gameObject;
             }
             var cat = data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);

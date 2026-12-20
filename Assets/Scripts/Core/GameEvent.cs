@@ -5,6 +5,7 @@ namespace CatConveyor.Core
         CrateOpened,
         CrateRevealed,
         CrateWoke,
+        CrateUnlocked,
         CatSpawned,
         CatDropped,
         BasketCleared,

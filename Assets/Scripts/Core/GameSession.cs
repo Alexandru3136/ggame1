@@ -6,7 +6,7 @@ namespace CatConveyor.Core
 {
     public enum GameStatus { Playing, Won, Lost }
 
-    public enum TapResult { Opened, Sleeping, Empty, GameOver, FunnelFull }
+    public enum TapResult { Opened, Sleeping, Empty, GameOver, FunnelFull, Locked }
 
     /// <summary>
     /// Deterministic rules of one level. The presentation layer calls <see cref="TapCrate"/> on input,
@@ -71,11 +71,20 @@ namespace CatConveyor.Core
             var front = FrontCrate(column);
             if (front == null) return TapResult.Empty;
             if (front.Sleepy) return TapResult.Sleeping;
+            if (front.Lock > 0) return TapResult.Locked;
             if (pending.Count + Crate.CatCount > FunnelCapacity) return TapResult.FunnelFull;
 
             crates[column].RemoveAt(crates[column].Count - 1);
             for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.Coat));
             events.Add(new GameEvent(GameEventType.CrateOpened, column));
+
+            // Every crate opened counts down the padlocks on the other columns' front crates.
+            for (var c = 0; c < crates.Count; c++)
+            {
+                var locked = FrontCrate(c);
+                if (locked == null || locked.Lock == 0) continue;
+                if (--locked.Lock == 0) events.Add(new GameEvent(GameEventType.CrateUnlocked, c));
+            }
 
             foreach (var neighbor in new[] { column - 1, column + 1 })
             {

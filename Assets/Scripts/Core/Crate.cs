@@ -10,10 +10,13 @@ namespace CatConveyor.Core
             Coat = spec.Coat;
             Hidden = spec.Hidden;
             Sleepy = spec.Sleepy;
+            Lock = spec.Lock;
         }
 
         public Coat Coat { get; }
         public bool Hidden { get; internal set; }
         public bool Sleepy { get; internal set; }
+        /// <summary>Crates still to open elsewhere before this one opens; 0 when it is not locked.</summary>
+        public int Lock { get; internal set; }
     }
 }
