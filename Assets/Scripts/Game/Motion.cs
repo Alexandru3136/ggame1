@@ -12,6 +12,12 @@ namespace CatConveyor.Game
     {
         public const float SlideTime = .28f, PopTime = .3f, GrowTime = .35f, WobbleTime = .4f;
 
+        /// <summary>
+        /// "Reduce motion" (Settings, or the phone's own setting): no wobbles, bounces, squashes or shakes, and
+        /// floating texts fade where they are. Moves that show where a cat goes stay.
+        /// </summary>
+        public static bool Calm { get; set; }
+
         private const float Idle = float.MinValue;
         private Vector3 slideFrom, slideTo;
         private float slideAt = Idle, popAt = Idle, growAt = Idle, wobbleAt = Idle, growFrom;
@@ -63,6 +69,7 @@ namespace CatConveyor.Game
         /// <summary>Rocks <paramref name="t"/> from side to side for a moment.</summary>
         public static void Wobble(Transform t)
         {
+            if (Calm) return;
             var m = Of(t);
             if (m.wobbleAt == Idle) m.rest = t.localRotation;
             m.wobbleAt = 0;

@@ -97,6 +97,7 @@ namespace CatConveyor.Game
                 if (!landed.TryGetValue(b.Id, out var touched)) landed[b.Id] = touched = Time.time;
                 var age = Time.time - touched;
                 y = Floor;
+                if (Motion.Calm) age = BounceTime; // Lands still.
                 if (age < BounceTime) y += BounceHeight * Mathf.Abs(Mathf.Sin(age / BounceTime * 2 * Mathf.PI)) * (1 - age / BounceTime);
                 if (age < SquashTime) squash = Squash * (1 - age / SquashTime);
             }

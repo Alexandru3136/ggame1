@@ -318,6 +318,10 @@ Designed on purpose, each must work as a 10-second clip:
   and, on iOS, the system's light, medium and heavy taps and its success feedback through a
   small native plugin (`Assets/Plugins/iOS/CatHaptics.mm`); both follow the Sound and
   Vibrations settings.
+- Reduce motion ("Mai puține animații" in Settings): no crate wobble, no bounce or squash
+  when a cat lands, no capsule shake, and floating texts fade where they are. Moves that show
+  where a cat goes stay. On by default when Android's "Remove animations" is on; the player's
+  own choice is saved. In code: `Motion.Calm`, `SystemMotion`.
 
 ## v0.1 scope (vertical slice)
 

@@ -42,6 +42,8 @@ namespace CatConveyor.Core
         public bool Haptics { get; set; } = true;
         /// <summary>The color-blind option: a symbol on each color (<see cref="CoatMarks"/>).</summary>
         public bool ColorMarks { get; set; }
+        /// <summary>Fewer animations (no bounces, squashes or shakes); null follows the phone's setting.</summary>
+        public bool? CalmMotion { get; set; }
         /// <summary>The day the last free capsule was taken (<see cref="AdRules.Day"/>); null if never.</summary>
         public string FreeCapsuleDay { get; set; }
         /// <summary>The tutorials already shown, by <see cref="Tutorials.Key"/>.</summary>

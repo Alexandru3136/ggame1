@@ -14,6 +14,11 @@ namespace CatConveyor.Core
         public static string Vibration => L("Vibrații", "Vibration", "Vibración", "Vibração", "Vibration", "Vibrations");
         public static string VibrationWhen => L("La deschideri, combo și câștig", "On openings, combos and wins",
             "Al abrir, en combos y al ganar", "Ao abrir, em combos e vitórias", "Beim Öffnen, bei Combos und Siegen", "Aux ouvertures, combos et victoires");
+        /// <summary>Reduce motion: no bounces, squashes or shakes; on by default when the phone asks for less motion.</summary>
+        public static string CalmMotion => L("Mai puține animații", "Reduce motion", "Reducir movimiento",
+            "Reduzir movimento", "Bewegung reduzieren", "Réduire les animations");
+        public static string CalmMotionWhat => L("Fără sărituri și tremurături", "No bouncing or shaking",
+            "Sin rebotes ni sacudidas", "Sem pulos nem tremores", "Kein Hüpfen oder Wackeln", "Sans rebonds ni secousses");
         public static string ColorMarks => L("Simboluri pe culori", "Color symbols",
             "Símbolos de colores", "Símbolos nas cores", "Farbsymbole", "Symboles des couleurs");
         public static string ColorMarksWhat => L("O formă pe fiecare culoare, pentru daltoniști", "A shape on each color, for color blindness",

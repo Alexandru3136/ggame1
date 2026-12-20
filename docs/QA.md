@@ -111,6 +111,10 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 - [ ] **Rotation:** turning the phone does nothing. The game is locked to portrait.
 - [ ] **Text size:** the largest system font size does not break the layout.
 - [ ] **Dark mode:** the system's dark mode does not change the game's colors.
+- [ ] **Reduce motion:** switch "Mai puține animații" on in Settings. Tapping a sleeping crate
+      does not wobble it, cats land without bouncing or squashing, the capsule globe does not shake
+      and "+3" texts fade without rising. With Android's *Remove animations* on, a fresh install
+      starts with the switch on.
 - [ ] **Color symbols:** switch "Color symbols" on in Settings during a level. Every ball (in the crates,
       the funnel, on the belt and in the baskets) and every empty basket hole shows its shape at once;
       switching it off removes them. The choice stays after a restart.

@@ -93,7 +93,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | m5 | MINOR | Perf | `analytics.jsonl` grows without limit; a `Debug.Log` per event in release; full stack traces | Dev | S |
 | m6 | MINOR | Economy | Daily resets use the device clock (clock-change exploit); killing the app keeps the win streak | Dev | S |
 | m7 | MINOR | Onboarding | Done: lessons for the loss rule, each booster (free first use) and the meta screens; `tutorial_done` analytics. Still to run: the first-minute test with real players | Dev + Owner | M |
-| m8 | MINOR | A11y | No text scaling, reduced-motion option or screen-reader labels (color symbols are in) | Dev | M |
+| m8 | MINOR | A11y | No text scaling or screen-reader labels (color symbols and reduce motion are in) | Dev | M |
 | m9 | MINOR | Tech | Crate taps go through IMGUI `OnGUI` (per-frame overhead, Input System risk); no ball pooling | Dev | S |
 | m10 | MINOR | Ops | No release docs, CHANGELOG, symbol upload, tagging or minify/stripping settings; company name and splash unset | Dev | S |
 | m11 | MINOR | Privacy | Ad privacy choices are offered in GDPR regions, with a US-state "do not sell" switch elsewhere (`SetDoNotSell`); a refunded No Ads is never revoked | Dev | S |
@@ -500,7 +500,11 @@ pack sizes, to tune with closed-test data.
   - Good: the palette is color-blind-tested (`ColorBlindnessTests`).
   - Missing: there is no reduced-motion or vibration-only option, no dynamic text size, and no
     screen-reader labels on UI Toolkit buttons.
-  - **Status:** the optional symbol per color is in. "Color symbols" in Settings puts a shape on every
+  - **Status:** reduce motion is in: "Mai puține animații" in Settings, on by default when
+    Android's *Remove animations* is on (`Motion.Calm`, `SystemMotion`). Text scaling and
+    screen-reader labels wait for device testing: a larger text needs every screen checked on a
+    phone, and Unity 6's screen-reader API (`AccessibilityHierarchy`) works only on a device.
+  - The optional symbol per color is in. "Color symbols" in Settings puts a shape on every
     ball and in every empty basket hole (`CoatMarks`, `CoatMarksTests`).
 - **Text quality:** the Romanian copy is consistent and friendly. It mixes in English ("Combo x2!",
   "boostere", "Popular"). Have a native speaker do one pass.
