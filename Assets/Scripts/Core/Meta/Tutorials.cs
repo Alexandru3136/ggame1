@@ -7,7 +7,7 @@ namespace CatConveyor.Core
     /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
     /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
     /// </summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate }
 
     /// <summary>A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column.</summary>
     public readonly struct TutorialHint
@@ -43,9 +43,11 @@ namespace CatConveyor.Core
             if (!seen.Contains(Tutorial.SleepyCrate))
             {
                 // A sleepy crate at the front shows the rule best: the player can tap its neighbor now.
-                return Find(session, Tutorial.SleepyCrate, (crate, front) => crate.Sleepy && front)
+                var sleepy = Find(session, Tutorial.SleepyCrate, (crate, front) => crate.Sleepy && front)
                     ?? Find(session, Tutorial.SleepyCrate, (crate, front) => crate.Sleepy);
+                if (sleepy != null) return sleepy;
             }
+            if (!seen.Contains(Tutorial.LockedCrate)) return Find(session, Tutorial.LockedCrate, (crate, front) => crate.Lock > 0);
             return null;
         }
 
@@ -84,6 +86,7 @@ namespace CatConveyor.Core
                 case Tutorial.FirstTap: return "first_tap";
                 case Tutorial.HiddenCrate: return "hidden_crate";
                 case Tutorial.SleepyCrate: return "sleepy_crate";
+                case Tutorial.LockedCrate: return "locked_crate";
                 case Tutorial.FullBelt: return "full_belt";
                 case Tutorial.AddSlots: return "booster_add_slots";
                 case Tutorial.Magnet: return "booster_magnet";
@@ -115,7 +118,7 @@ namespace CatConveyor.Core
             var wanted = Enumerable.Range(0, session.BasketColumnCount).Select(session.ActiveBasket)
                 .Where(b => b != null).Select(b => b.Coat).ToList();
             var columns = Enumerable.Range(0, session.CrateColumnCount)
-                .Where(c => session.FrontCrate(c) != null && !session.FrontCrate(c).Sleepy).ToList();
+                .Where(c => session.FrontCrate(c) != null && !session.FrontCrate(c).Sleepy && session.FrontCrate(c).Lock == 0).ToList();
             if (columns.Count == 0) return null;
             var column = columns.Where(c => wanted.Contains(session.FrontCrate(c).Coat)).DefaultIfEmpty(columns[0]).First();
             return new TutorialHint(Tutorial.FirstTap, column, session.CrateColumn(column).Count - 1);

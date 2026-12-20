@@ -25,6 +25,7 @@ namespace CatConveyor.Game
             {
                 case GameEventType.CrateOpened:
                 case GameEventType.CrateRevealed:
+                case GameEventType.CrateUnlocked:
                     board.Rebuild(session);
                     break;
                 case GameEventType.CrateWoke:
@@ -64,12 +65,12 @@ namespace CatConveyor.Game
             if (hud.Blocks(new Vector2(at.x, Screen.height - at.y))) return; // HUD taps are not crate taps.
             if (Physics.Raycast(view.ScreenPointToRay(at), out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate)) TapCrate(crate.Column);
         }
-        // A crate that does not open (asleep, or the funnel has no room for its cats) twists and says no.
+        // A crate that does not open (asleep, padlocked, or the funnel has no room for its cats) twists and says no.
         private void TapCrate(int column)
         {
             var result = driver.Tap(column);
             feedback.Tapped(result, profile);
-            if (result == TapResult.Sleeping || result == TapResult.FunnelFull) board.Wobble(driver.Session, column);
+            if (result == TapResult.Sleeping || result == TapResult.FunnelFull || result == TapResult.Locked) board.Wobble(driver.Session, column);
         }
 
         // Counts the win; every third in a row puts a booster in the inventory. Returns the won card's line for it.

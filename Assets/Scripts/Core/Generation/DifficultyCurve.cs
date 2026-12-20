@@ -8,7 +8,7 @@ namespace CatConveyor.Core
     public readonly struct LevelParams
     {
         public LevelParams(LevelTier tier, int colors, int crates, int capacity, double hiddenRatio, double sleepyRatio, double spread, double minWin, double maxWin,
-            LevelPattern pattern = LevelPattern.Plain)
+            LevelPattern pattern = LevelPattern.Plain, int locks = 0)
         {
             Tier = tier;
             Colors = colors;
@@ -20,6 +20,7 @@ namespace CatConveyor.Core
             MinWin = minWin;
             MaxWin = maxWin;
             Pattern = pattern;
+            Locks = locks;
         }
 
         public LevelTier Tier { get; }
@@ -35,6 +36,8 @@ namespace CatConveyor.Core
         public double MinWin { get; }
         public double MaxWin { get; }
         public LevelPattern Pattern { get; }
+        /// <summary>Front crates to padlock, as many as the placement rules allow up to this.</summary>
+        public int Locks { get; }
     }
 
     /// <summary>
@@ -46,6 +49,8 @@ namespace CatConveyor.Core
         public const int MaxColors = 5, MaxCrates = 15, MinCapacity = 12, MaxCapacity = 22;
         /// <summary>Belt places a <see cref="LevelPattern.TightBelt"/> level gives up.</summary>
         public const int TightBeltSlots = 1;
+        /// <summary>Padlocked front crates a <see cref="LevelPattern.Locks"/> level asks for.</summary>
+        public const int PatternLocks = 2;
 
         public static LevelTier TierOf(int level)
         {
@@ -89,6 +94,7 @@ namespace CatConveyor.Core
             var spread = 0.2;
             var hidden = 0.15 + 0.2 * ramp;
             var sleepy = 0.05 + 0.1 * ramp;
+            var locks = 0;
             switch (tier)
             {
                 case LevelTier.Hard: crates = MaxCrates; capacity = 16; spread = 0.35; hidden += 0.1; sleepy += 0.05; break;
@@ -101,6 +107,7 @@ namespace CatConveyor.Core
                 case LevelPattern.Fog: hidden = 1; sleepy = 0; break;
                 case LevelPattern.Sleepers: hidden *= 0.5; sleepy = 1; break;
                 case LevelPattern.TightBelt: capacity -= TightBeltSlots; hidden = 0; sleepy = 0; spread = 0; break;
+                case LevelPattern.Locks: locks = PatternLocks; hidden *= 0.5; sleepy = 0; break;
             }
             colors = Clamp(colors, 2, MaxColors);
             crates = Clamp(crates, colors, MaxCrates);
@@ -108,10 +115,10 @@ namespace CatConveyor.Core
 
             switch (tier)
             {
-                case LevelTier.SuperHard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.15, 0.30, pattern);
-                case LevelTier.Hard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.40, 0.60, pattern);
-                case LevelTier.Relief: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.90, 1.00, pattern);
-                default: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.80, 1.00, pattern);
+                case LevelTier.SuperHard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.15, 0.30, pattern, locks);
+                case LevelTier.Hard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.40, 0.60, pattern, locks);
+                case LevelTier.Relief: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.90, 1.00, pattern, locks);
+                default: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.80, 1.00, pattern, locks);
             }
         }
 

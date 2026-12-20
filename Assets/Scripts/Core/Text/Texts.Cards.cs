@@ -15,6 +15,7 @@ namespace CatConveyor.Core
             {
                 case Tutorial.HiddenCrate: return L("Cutie ascunsă", "Hidden crate", "Caja oculta", "Caixa oculta", "Versteckte Kiste", "Caisse cachée");
                 case Tutorial.SleepyCrate: return L("Cutie adormită", "Sleepy crate", "Caja dormida", "Caixa dormindo", "Schlafende Kiste", "Caisse endormie");
+                case Tutorial.LockedCrate: return L("Cutie cu lacăt", "Padlocked crate", "Caja con candado", "Caixa com cadeado", "Kiste mit Schloss", "Caisse cadenassée");
                 default: return L("Banda e plină!", "The belt is full!", "¡La cinta está llena!", "A esteira está cheia!", "Das Band ist voll!", "Le tapis est plein !");
             }
         }
@@ -38,6 +39,13 @@ namespace CatConveyor.Core
                         "Ela ainda não abre. Ela acorda quando você abre uma caixa da coluna ao lado.",
                         "Sie öffnet sich noch nicht. Sie wacht auf, wenn du eine Kiste in der Spalte daneben öffnest.",
                         "Elle ne s'ouvre pas encore. Elle se réveille quand tu ouvres une caisse de la colonne d'à côté.");
+                case Tutorial.LockedCrate:
+                    return L("Fiecare buliniță e o cutie de deschis în altă parte. Când se termină bulinițele, lacătul cade.",
+                        "Each dot is a crate to open somewhere else. When the dots run out, the padlock falls off.",
+                        "Cada punto es una caja que abrir en otro sitio. Cuando se acaban los puntos, el candado cae.",
+                        "Cada bolinha é uma caixa para abrir em outro lugar. Quando as bolinhas acabam, o cadeado cai.",
+                        "Jeder Punkt ist eine Kiste, die du woanders öffnest. Sind die Punkte weg, fällt das Schloss ab.",
+                        "Chaque point est une caisse à ouvrir ailleurs. Quand il n'y a plus de points, le cadenas tombe.");
                 default:
                     return L("Dacă nicio pisică nu intră într-un coș cât banda face un tur întreg, pierzi nivelul. " +
                         "Eticheta benzii se înroșește, iar bara de sub ea arată cât timp mai ai.",

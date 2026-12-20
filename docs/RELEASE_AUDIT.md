@@ -77,7 +77,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M10 | MAJOR | IAP | The store connects once with no retries; a disconnect or offline launch leaves the store "Indisponibil" until restart | Dev | S |
 | M11 | MAJOR | IAP | No receipt validation, local or server (local is in) | Dev | M |
 | M12 | MAJOR | Data | An unreadable save silently resets all progress (bought coins included); no backup fallback or cloud save | Dev | S (backup) / L (cloud) |
-| M13 | MAJOR | Retention | Thin long-term loop: 2 crate mechanics (last one at level 13), 17 breeds (a daily gift, daily missions, a weekly paw event and local reminders are in: `DailyReward`, `Missions`, `PawWeek`, `Reminders`) | Owner + Dev | L |
+| M13 | MAJOR | Retention | Thin long-term loop: 3 crate mechanics (the padlock at level 23), 17 breeds (a daily gift, daily missions, a weekly paw event and local reminders are in: `DailyReward`, `Missions`, `PawWeek`, `Reminders`) | Owner + Dev | L |
 | M14 | MAJOR | Economy | Coin earn rate is generous against sinks and packs; Continue is ad-only (no coin sink; a coin Continue is in) | Owner + Dev | S |
 | M15 | MAJOR | Ads | MAX with AppLovin demand only (no adapters); ad-revenue (ILRD) tracking is in (`AdRevenue`, `ad_revenue`) | Owner + Dev | M |
 | M16 | MAJOR | Legal | Paid loot boxes: decided to leave Belgium out of both stores (docs/RELEASE.md, *Countries*); the owner sets it in the consoles | Owner | S |
@@ -442,8 +442,9 @@ have each one reviewed, and check on a phone that the German and French texts fi
 
 **Evidence**
 - Only two crate mechanics, both introduced by level 13 (`Tutorials.cs:6`:
-  `FirstTap, HiddenCrate, SleepyCrate`).
-- From level 21 on, variety comes from seeds and three patterns (`LevelPatterns`).
+  `FirstTap, HiddenCrate, SleepyCrate`). **Status:** a third is in, the padlocked crate on
+  level 23 (`Crate.Lock`, the `Locks` pattern), with its tutorial.
+- From level 21 on, variety comes from seeds and four patterns (`LevelPatterns`).
 - The GDD's own plan of "a new mechanic every ~10 levels" (`GDD.md`, *Level design*) has no
   implementation.
 - The meta has 17 breeds (`Breeds.cs`). Collecting them all takes roughly 100+ capsules (each

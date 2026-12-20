@@ -4,7 +4,7 @@ using static CatConveyor.Game.Shapes;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Raised marks printed on top of a crate.</summary>
+    /// <summary>Raised marks printed on top of a crate: a "?" and a padlock.</summary>
     public static class CrateMark
     {
         private const float Radius = .13f, Tube = .05f, CentreZ = -.1f;
@@ -25,6 +25,27 @@ namespace CatConveyor.Game
             var stem = Make(PrimitiveType.Capsule, crate, World(new P2(0, stemTop + .05f), y), new Vector3(2 * Tube, .1f, 2 * Tube), Color.white);
             stem.transform.localRotation = Quaternion.Euler(90, 0, 0);
             Dot(crate, new P2(0, stemTop + .22f), y, Tube * 1.35f);
+        }
+
+        /// <summary>
+        /// A gold padlock on a padlocked crate, with a white dot under it for each crate still to open
+        /// elsewhere: a body, a shackle of three capsules over it and a dark keyhole.
+        /// </summary>
+        public static void Padlock(Transform crate, float top, int left)
+        {
+            var gold = new Color(1f, .8f, .28f);
+            var y = top + .03f;
+            Make(PrimitiveType.Cube, crate, World(new P2(0, -.02f), y), new Vector3(.34f, .06f, .26f), gold);
+            Make(PrimitiveType.Sphere, crate, World(new P2(0, -.02f), y + .03f), new Vector3(.07f, .02f, .07f), new Color(.25f, .2f, .15f));
+            foreach (var x in new[] { -.11f, .11f })
+            {
+                var leg = Make(PrimitiveType.Capsule, crate, World(new P2(x, -.2f), y), new Vector3(Tube, .06f, Tube), gold);
+                leg.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            }
+            var bar = Make(PrimitiveType.Capsule, crate, World(new P2(0, -.26f), y), new Vector3(Tube, .13f, Tube), gold);
+            bar.transform.localRotation = Quaternion.Euler(0, 0, 90);
+            const float gap = .12f;
+            for (var i = 0; i < left; i++) Dot(crate, new P2((i - (left - 1) / 2f) * gap, .26f), top + Tube * .6f, Tube * .9f);
         }
 
         private static void Dot(Transform crate, P2 at, float y, float radius) =>
