@@ -60,7 +60,7 @@ namespace CatConveyor.Game
             var lift = Arc * Tween.Hop(t, Apex);
             f.Ball.transform.localPosition = Vector3.Lerp(f.From, f.To, t) + Vector3.up * lift;
             var since = f.Time - FlyTime; // Since it landed.
-            Squash3(f.Ball, since < 0 ? Tween.Stretch(t, StretchFrom, Stretch) : Tween.Land(since / LandTime, LandSquash));
+            Squash3(f.Ball, Motion.Calm ? 1 : since < 0 ? Tween.Stretch(t, StretchFrom, Stretch) : Tween.Land(since / LandTime, LandSquash));
             if (!f.Vanish || f.Time < f.PopAt) return; // A landed ball stays in the list, for its basket's clear.
             Squash3(f.Ball, 1); // The last one pops at its touch: the pop's swell stands in for the squash.
             faces.Remove(Face(f.Ball));

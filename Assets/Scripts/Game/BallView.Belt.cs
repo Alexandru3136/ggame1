@@ -48,7 +48,7 @@ namespace CatConveyor.Game
                     at = Vector3.Lerp(entry.From, at, Tween.EaseOut(t)) + Vector3.up * (EnterArc * 4 * t * (1 - t));
                     face = t < FaceFrom ? 0 : Tween.PopIn((t - FaceFrom) / (1 - FaceFrom), .3f);
                     var seated = entry.Time - EnterTime;
-                    if (seated >= 0) height = Tween.Land(seated / SeatTime, Seat);
+                    if (seated >= 0 && !Motion.Calm) height = Tween.Land(seated / SeatTime, Seat);
                     if (seated >= SeatTime) entering.Remove(cat.Id);
                 }
                 ball.transform.localPosition = at;

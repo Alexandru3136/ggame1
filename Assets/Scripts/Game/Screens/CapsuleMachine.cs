@@ -102,14 +102,14 @@ namespace CatConveyor.Game
             reveal.style.display = DisplayStyle.None;
         }
 
-        /// <summary>Shakes the globe for .7 s, then calls <paramref name="done"/>.</summary>
+        /// <summary>Shakes the globe for .7 s (keeps it still with reduce motion), then calls <paramref name="done"/>.</summary>
         public void Shake(System.Action done)
         {
             var start = Time.realtimeSinceStartup;
             globe.schedule.Execute(() =>
             {
                 var t = (Time.realtimeSinceStartup - start) / .7f;
-                var wobble = t >= 1 ? 0 : Mathf.Sin(t * Mathf.PI * 6) * (1 - t); // A round globe only looks shaken when it moves too.
+                var wobble = t >= 1 || Motion.Calm ? 0 : Mathf.Sin(t * Mathf.PI * 6) * (1 - t); // A round globe only looks shaken when it moves too.
                 globe.style.rotate = new Rotate(wobble * 10);
                 globe.style.translate = new Translate(wobble * 9, 0, 0);
             }).Every(16).ForDuration(720);

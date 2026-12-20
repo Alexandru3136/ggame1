@@ -23,6 +23,8 @@ namespace CatConveyor.Game
         public bool Haptics { get; set; }
         /// <summary>The color-blind option: a symbol on each color.</summary>
         public bool ColorMarks { get; set; }
+        /// <summary>The "Reduce motion" setting; null until the player changed it, so the phone's setting counts.</summary>
+        public bool? CalmMotion { get; set; }
         public string FreeCapsuleDay { get; set; }
         public LessonSet SeenTutorials { get; private set; }
         /// <summary>Whether the player agreed to send analytics; null until asked.</summary>
@@ -77,6 +79,7 @@ namespace CatConveyor.Game
                 Music = save.Music,
                 Haptics = save.Haptics,
                 ColorMarks = save.ColorMarks,
+                CalmMotion = save.CalmMotion,
                 FreeCapsuleDay = save.FreeCapsuleDay,
                 SeenTutorials = new LessonSet(Tutorials.Parse(save.Tutorials)),
                 AnalyticsConsent = save.AnalyticsConsent,

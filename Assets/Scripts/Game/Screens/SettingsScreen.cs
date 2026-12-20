@@ -46,6 +46,7 @@ namespace CatConveyor.Game
             body.Add(Row(Texts.Music, Texts.MusicWhat, () => profile.Music, on => profile.Music = on));
             body.Add(Row(Texts.Vibration, Texts.VibrationWhen, () => profile.Haptics, on => profile.Haptics = on));
             body.Add(Row(Texts.ColorMarks, Texts.ColorMarksWhat, () => profile.ColorMarks, on => profile.ColorMarks = on));
+            body.Add(Row(Texts.CalmMotion, Texts.CalmMotionWhat, () => profile.CalmMotion ?? SystemMotion.Reduced(), on => profile.CalmMotion = on));
             body.Add(Row(Texts.RemindersRow, Texts.RemindersWhat, () => profile.Reminders, on =>
             {
                 profile.Reminders = on;

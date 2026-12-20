@@ -35,12 +35,14 @@ namespace CatConveyor.Game
 
         public HudFloats() => Place(Layer, 0, 0, 0, 0);
 
+        private static float Rise => Motion.Calm ? 0 : RiseBy; // With reduce motion texts fade where they are.
+
         /// <summary>A text that rises from <paramref name="at"/> and fades, after <paramref name="delay"/> seconds.</summary>
         public void Text(string text, Vector2 at, bool combo, float delay = 0)
         {
             var label = HudStyle.Text(text, DisplayFont, combo ? 30 : 22, combo ? ComboGold : Color.white);
             Outlined(label);
-            var item = Add(Box(label), at, at + Vector2.down * RiseBy, FloatTime, delay, false, null);
+            var item = Add(Box(label), at, at + Vector2.down * Rise, FloatTime, delay, false, null);
             if (!combo) return;
             item.Replaces = lastCombo; // Quick clears would stack their combos into an unreadable pile.
             lastCombo = item;
@@ -62,7 +64,7 @@ namespace CatConveyor.Game
             label.style.marginLeft = 4;
             Outlined(label);
             row.Add(label);
-            Add(row, at, at + Vector2.down * RiseBy, FloatTime, delay, false, null);
+            Add(row, at, at + Vector2.down * Rise, FloatTime, delay, false, null);
         }
 
         /// <summary>
