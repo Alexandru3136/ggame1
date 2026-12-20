@@ -56,6 +56,10 @@ No Unity Editor is needed on your PC, only the free Unity Hub to activate the li
 - When it finishes, the run page lists the artifacts: **CatConveyor.apk**, downloaded as the APK
   itself, to install as in `ANDROID.md`, and **iOS** (the Xcode project, zipped).
   Artifacts are kept 14 days.
+- Before the smoke test (below), `ci/check-apk.sh` checks the APK for two Play rules and fails the
+  job if one breaks: every native library is aligned to 16 KB pages (Android 15+), and the Play
+  Billing Library is version 8 or newer. To run it on a downloaded APK (with the Android SDK):
+  `bash ci/check-apk.sh CatConveyor.apk`.
 
 ## Smoke test
 
