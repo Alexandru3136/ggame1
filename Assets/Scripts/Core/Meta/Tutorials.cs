@@ -95,6 +95,14 @@ namespace CatConveyor.Core
             }
         }
 
+        /// <summary>A tutorial's short name for analytics ("add_slots", "store"): its save name without the
+        /// "booster_" or "screen_" part, so it fits GameAnalytics' 16 characters.</summary>
+        public static string Name(Tutorial tutorial)
+        {
+            var key = Key(tutorial);
+            return key.StartsWith("booster_") || key.StartsWith("screen_") ? key.Substring(key.IndexOf('_') + 1) : key;
+        }
+
         /// <summary>The tutorials named in a save; unknown names are skipped.</summary>
         public static HashSet<Tutorial> Parse(IEnumerable<string> keys) =>
             new HashSet<Tutorial>(All.Where(t => keys.Contains(Key(t))));

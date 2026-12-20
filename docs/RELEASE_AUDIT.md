@@ -92,7 +92,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | m4 | MINOR | Text | No Ads copy says "between levels" only, but it also removes the banner; GDD and ADS.md disagree | Dev | S |
 | m5 | MINOR | Perf | `analytics.jsonl` grows without limit; a `Debug.Log` per event in release; full stack traces | Dev | S |
 | m6 | MINOR | Economy | Daily resets use the device clock (clock-change exploit); killing the app keeps the win streak | Dev | S |
-| m7 | MINOR | Onboarding | No tutorial for boosters, belt capacity or the lose rule, nor for the meta screens | Dev | M |
+| m7 | MINOR | Onboarding | Done: lessons for the loss rule, each booster (free first use) and the meta screens; `tutorial_done` analytics. Still to run: the first-minute test with real players | Dev + Owner | M |
 | m8 | MINOR | A11y | No text scaling, reduced-motion option or screen-reader labels (color symbols are in) | Dev | M |
 | m9 | MINOR | Tech | Crate taps go through IMGUI `OnGUI` (per-frame overhead, Input System risk); no ball pooling | Dev | S |
 | m10 | MINOR | Ops | No release docs, CHANGELOG, symbol upload, tagging or minify/stripping settings; company name and splash unset | Dev | S |
@@ -487,6 +487,10 @@ pack sizes, to tune with closed-test data.
   - the boosters (first-use hint, perhaps a free first use);
   - the collection, capsules or store.
   The GDD's quality check "First minute: nobody asks what to do" has not been run with real players.
+  **Status:** done in code. The full-belt card explains the loss rule; each booster gets an arrow
+  the first time it would help, and that use is free; the collection, capsules, missions and store
+  get an arrow on their button (`MetaTips`). Each lesson is logged once as `tutorial_done`, so the
+  closed test shows where new players stop. Still open: watch a few new players' first minute.
 - **Haptics:** implemented well. Android waveforms with a fallback (`HapticPlayer.cs`) and an iOS
   native plugin with prepared generators (`CatHaptics.mm`), both under a toggle. Nothing missing.
 - **Juice:** floating coins and combo text (`GameRunner.Events.cs:64-70`), the capsule globe

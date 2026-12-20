@@ -65,6 +65,7 @@ namespace CatConveyor.Game
             analytics = new AnalyticsConsent(profile);
             ads.Shown += placement => analytics.Log(Analytics.AdShown(Ads.Name(placement)));
             ads.Paid += paid => analytics.Log(Analytics.AdRevenue(paid));
+            profile.SeenTutorials.Learned += lesson => analytics.Log(Analytics.TutorialDone(lesson, level.Number));
             hud.BoosterUsed += booster =>
             {
                 if (booster.StartsWith("continue")) { continues++; profile.WinStreak = streakAtLoss; }

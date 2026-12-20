@@ -24,7 +24,7 @@ namespace CatConveyor.Game
         /// <summary>The color-blind option: a symbol on each color.</summary>
         public bool ColorMarks { get; set; }
         public string FreeCapsuleDay { get; set; }
-        public HashSet<Tutorial> SeenTutorials { get; private set; }
+        public LessonSet SeenTutorials { get; private set; }
         /// <summary>Whether the player agreed to send analytics; null until asked.</summary>
         public bool? AnalyticsConsent { get; set; }
         /// <summary>Bought in the store: No Ads removes interstitials and the banner.</summary>
@@ -78,7 +78,7 @@ namespace CatConveyor.Game
                 Haptics = save.Haptics,
                 ColorMarks = save.ColorMarks,
                 FreeCapsuleDay = save.FreeCapsuleDay,
-                SeenTutorials = Tutorials.Parse(save.Tutorials),
+                SeenTutorials = new LessonSet(Tutorials.Parse(save.Tutorials)),
                 AnalyticsConsent = save.AnalyticsConsent,
                 NoAds = store.NoAds,
                 StarterBought = store.StarterBought,
