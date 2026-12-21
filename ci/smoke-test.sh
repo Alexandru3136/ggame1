@@ -112,14 +112,15 @@ for _ in 1 2 3 4 5 6; do
 done
 check "Crate taps"
 # Android 13+ may keep the back button from the game (predictive back). The game logs each press it
-# gets ("Back button…"), so press N must make the Nth such line.
+# gets ("Back button…"), so press N must make the Nth such line. A slow
+# emulator has taken 4 s to answer (and over 10 s once, with the larger text), so it waits up to 20 s.
 back() {
   adb shell input keyevent KEYCODE_BACK
-  for _ in $(seq 10); do
+  for _ in $(seq 20); do
     [ "$(adb logcat -d -s Unity | grep -c "Back button")" -ge "$1" ] && { sleep 2; return 0; }
     sleep 1
   done
-  fail "Back press $1 did not reach the game (predictive back?)."
+  fail "Back press $1 did not reach the game within 20 s (predictive back?)."
 }
 adb logcat -c
 back 1
