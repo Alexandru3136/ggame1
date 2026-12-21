@@ -39,12 +39,14 @@ namespace CatConveyor.Game
             var settings = Pill(Button(openSettings), Purple, 12, 4);
             settings.style.width = settings.style.height = 44;
             settings.Add(Icon(HudIcon.Gear, 26));
+            Speech.Name(settings, () => Texts.Settings);
             var left = Row(FlexDirection.Column);
             left.Add(settings);
             Missions = Pill(Button(openMissions), Purple, 12, 4);
             Missions.style.width = Missions.style.height = 44;
             Missions.style.marginTop = 8;
             Missions.Add(Icon(HudIcon.Missions, 28));
+            Speech.Name(Missions, () => Texts.MissionsTitle);
             missionsDot = new VisualElement { pickingMode = PickingMode.Ignore };
             missionsDot.style.position = Position.Absolute;
             missionsDot.style.right = missionsDot.style.top = -3;
@@ -85,6 +87,7 @@ namespace CatConveyor.Game
             plus.style.width = plus.style.height = 30;
             plus.style.justifyContent = Justify.Center;
             plus.Add(Text("+", DisplayFont, 26));
+            Speech.Name(plus, () => Texts.StoreTitle);
             pill.Add(Store = plus);
             coins.Add(pill);
             pendingText = Text("", BodyFont, 12, grows: false);

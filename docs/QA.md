@@ -117,6 +117,12 @@ Buy each product: the three coin packs, No Ads and the starter pack.
       (Settings, store, collection, capsules, missions, the win and lost cards, tips, toasts). The
       switch off brings the designed sizes back at once, and the choice survives a restart. The
       smoke test's `large-daily.png` and `large-pause.png` show two cards at 1.3.
+- [ ] **Screen reader:** with TalkBack (Android) and VoiceOver (iPhone) on, swipe through the HUD,
+      Settings, the store, the collection, missions, the daily gift and the win and lost cards.
+      Each button says its name (the gear "Setări", "+" "Magazin", "×" "Închide", boosters with
+      their count), each Settings row says "Pornit" or "Oprit", and a double tap does what a tap
+      does. The focus box sits on the button it reads. With a card open, nothing under it is read;
+      a toast is said aloud; landing on a row below the fold scrolls the list to it.
 - [ ] **Reduce motion is kept:** switch "Mai puține animații" and restart; it stays as set.
 - [ ] **Dark mode:** the system's dark mode does not change the game's colors.
 - [ ] **Reduce motion:** switch "Mai puține animații" on in Settings. Tapping a sleeping crate

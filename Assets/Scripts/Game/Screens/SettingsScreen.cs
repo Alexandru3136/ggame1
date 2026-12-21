@@ -107,7 +107,7 @@ namespace CatConveyor.Game
         // A lavender row: a name and a line under it on the left, a switch on the right.
         private VisualElement Row(string name, string detail, Func<bool> get, Action<bool> set)
         {
-            var row = RowPill(name, detail);
+            var row = Speech.Switch(RowPill(name, detail), get);
             var track = new VisualElement { pickingMode = PickingMode.Ignore };
             track.style.width = 54;
             track.style.height = 32;

@@ -58,6 +58,7 @@ namespace CatConveyor.Game
             SetUpStage();
             hud = HudView.Create(gameObject);
             screens = ScreenHost.Create(gameObject);
+            ScreenReader.Create(gameObject, screens.GetComponent<UnityEngine.UIElements.UIDocument>());
             ads = AdNetwork.Create(simulatedAds, profile.DoNotSell);
             hud.Next += NextLevel;
             hud.Retry += () => Load(level.Number); // Losing already ended the win streak.

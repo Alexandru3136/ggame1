@@ -11,7 +11,7 @@ Most of the code work below is done; the table says what is left of each finding
 keep the original evidence. What still blocks a release is mostly the owner's: accounts, the upload
 key, the icon and art, the privacy policy, store listings and declarations, the monetization
 back-ends, and the secrets (`SENTRY_*`, `GA_*`, the Apple signing ones). Dev work still open:
-screen-reader labels (m8), more mechanics and content (M13), and profiling on a
+a TalkBack/VoiceOver pass on phones (m8), more mechanics and content (M13), and profiling on a
 low-end phone (M5).
 
 ## Verdict
@@ -102,7 +102,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | m5 | MINOR | Perf | Done: `analytics.jsonl` rotates past 512 KB; console logging only in test builds | Dev | S |
 | m6 | MINOR | Economy | Done: daily resets follow a trusted clock (`TrustedClock`); a win streak is saved as ended on a loss, so killing the app does not keep it | Dev | S |
 | m7 | MINOR | Onboarding | Done: lessons for the loss rule, each booster (free first use) and the meta screens; `tutorial_done` analytics. Still to run: the first-minute test with real players | Dev + Owner | M |
-| m8 | MINOR | A11y | Partly: color symbols, reduce motion and larger text (following the phone's font size) are in. Open: screen-reader labels, which need an `AccessibilityHierarchy` built by hand for UI Toolkit and a TalkBack/VoiceOver check on a phone | Dev | M |
+| m8 | MINOR | A11y | Done in code: color symbols, reduce motion, larger text (following the phone's font size) and screen-reader support for the screens and HUD (`ScreenReader`). Left: a TalkBack and VoiceOver pass on phones (`docs/QA.md`); the board is not read | Dev | M |
 | m9 | MINOR | Tech | Done: crate taps are read in `Update`, and balls are pooled (`BallView.Pool`) | Dev | S |
 | m10 | MINOR | Ops | Done: release docs and steps to a staged rollout (`docs/RELEASE.md`), `CHANGELOG.md`, `vX.Y` tags, Android symbols, company name, no splash, stripping pinned (R8 off on purpose) | Dev | S |
 | m11 | MINOR | Privacy | Done: GDPR choices in the EU, a US-state "do not sell" switch elsewhere (`SetDoNotSell`), and a refunded No Ads is taken back (`Purchases`, `Revoked`) | Dev | S |
@@ -522,9 +522,11 @@ closed-test data.
     Android's *Remove animations* is on (`Motion.Calm`, `SystemMotion`); the choice is now saved.
     Larger text is in: "Text mai mare" in Settings, following the phone's font size until touched,
     up to 1.3 times (`TextSize`, `BodyLabel`); the smoke test photographs two cards at 1.3, and
-    `docs/QA.md` has the full check. Screen-reader labels are still open: UI Toolkit is not read
-    by itself, so each screen's buttons need nodes in Unity 6's `AccessibilityHierarchy`, checked
-    with TalkBack and VoiceOver on a phone.
+    `docs/QA.md` has the full check. Screen readers are in: while TalkBack or VoiceOver is on,
+    `ScreenReader` mirrors the UI Toolkit panel into Unity 6's `AccessibilityHierarchy` (buttons,
+    switches and texts in drawing order, icon-only buttons named through `Speech`, what a card
+    covers left out, toasts announced). It was compiled against Unity 6.6's assemblies but not yet
+    heard on a phone; the board's crates are not read.
   - The optional symbol per color is in. "Color symbols" in Settings puts a shape on every
     ball and in every empty basket hole (`CoatMarks`, `CoatMarksTests`).
 - **Text quality:** the Romanian copy is consistent and friendly. It mixes in English ("Combo x2!",

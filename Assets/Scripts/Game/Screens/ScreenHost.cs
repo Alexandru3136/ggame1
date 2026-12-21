@@ -106,6 +106,7 @@ namespace CatConveyor.Game
         {
             toast.text = text;
             toast.style.display = DisplayStyle.Flex;
+            ScreenReader.Announce(text);
             toastLeft = seconds;
         }
 
