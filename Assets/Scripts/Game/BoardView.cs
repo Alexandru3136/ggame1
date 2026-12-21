@@ -42,6 +42,7 @@ namespace CatConveyor.Game
 
         private readonly Dictionary<Crate, Shown> shown = new Dictionary<Crate, Shown>();
         private BoardPiles piles;
+        private GameSession current; // The session being drawn, for the ties between columns.
         private BoardPiles Piles => piles ?? (piles = new BoardPiles(transform));
 
         /// <summary>The face sprite printed on balls of a color, in a mood; no faces while unset.</summary>
@@ -64,6 +65,7 @@ namespace CatConveyor.Game
         {
             if (crate == null) crate = ToyMesh.Slab(Outline.RoundedRect(Width, Depth, .22f), Height, .08f);
             if (pocket == null) pocket = ToyMesh.Slab(Outline.RoundedRect(.26f, .26f, .13f), .01f, .004f);
+            current = session;
             var present = new HashSet<Crate>();
             for (var c = 0; c < session.CrateColumnCount; c++)
                 foreach (var crate in session.CrateColumn(c)) present.Add(crate);
@@ -134,6 +136,7 @@ namespace CatConveyor.Game
                 pocketColor = Palette.Dim(pocketColor, .35f);
             }
             var box = Place(crate, root, Vector3.zero, Palette.Toy(color, .75f), "Box");
+            if (front && data.Tie != null && current.TiedColumn(column) == column + 1) CrateMark.Rope(box.transform, Height, Width / 2, CratePitch);
             if (front)
             {
                 var hit = box.AddComponent<BoxCollider>();

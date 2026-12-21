@@ -22,6 +22,8 @@ namespace CatConveyor.LevelAudit
                 if (cols[c].Count - piled + (piled > 0 ? 1 : 0) > LevelGenerator.MaxDepth) e.Add($"column {c} deeper than the board");
                 if (piled > LevelGenerator.MaxPile) e.Add($"pile of {piled} in column {c}");
             }
+            var ties = cols.Count(col => col.Count > 0 && col[col.Count - 1].Tied);
+            if (generated && ties != p.Ties) e.Add($"ties {ties} != {p.Ties}");
             for (var c = 0; c < cols.Count; c++)
                 for (var k = 0; k < cols[c].Count; k++)
                 {

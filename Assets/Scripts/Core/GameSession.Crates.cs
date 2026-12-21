@@ -1,0 +1,87 @@
+namespace CatConveyor.Core
+{
+    /// <summary>Opening crates: a tap, and what each opened crate does to the board.</summary>
+    public sealed partial class GameSession
+    {
+        /// <summary>
+        /// The column whose front crate is tied to this column's front crate (<see cref="Crate.Tie"/>), or -1.
+        /// A tap on either opens both, so it needs room for both crates' cats in the funnel.
+        /// </summary>
+        public int TiedColumn(int column)
+        {
+            var tie = FrontCrate(column)?.Tie;
+            if (tie == null) return -1;
+            return column > 0 && FrontCrate(column - 1) == tie ? column - 1 : column + 1;
+        }
+
+        /// <summary>Opens the front crate of a column, and the crate tied to it; returns why not otherwise.</summary>
+        public TapResult TapCrate(int column)
+        {
+            if (Status != GameStatus.Playing) return TapResult.GameOver;
+            var front = FrontCrate(column);
+            if (front == null) return TapResult.Empty;
+            if (front.Sleepy) return TapResult.Sleeping;
+            if (front.Lock > 0) return TapResult.Locked;
+            var tied = TiedColumn(column);
+            if (pending.Count + (tied < 0 ? 1 : 2) * Crate.CatCount > FunnelCapacity) return TapResult.FunnelFull;
+
+            if (tied >= 0) FrontCrate(tied).Tie = front.Tie = null;
+            Open(column, front);
+            if (tied >= 0) Open(tied, FrontCrate(tied));
+            TrySpawn(); // With auto spawn, cats fall at once into the free slots under the neck; the rest wait.
+            return TapResult.Opened;
+        }
+
+        private void Open(int column, Crate front)
+        {
+            crates[column].RemoveAt(crates[column].Count - 1);
+            for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.Coat));
+            events.Add(new GameEvent(GameEventType.CrateOpened, column));
+            var pile = piles[column];
+            if (pile.Count > 0)
+            {
+                crates[column].Insert(0, pile[pile.Count - 1]);
+                pile.RemoveAt(pile.Count - 1);
+                events.Add(new GameEvent(GameEventType.CrateReleased, column));
+            }
+
+            // Every crate opened counts down the padlocks on the other columns' front crates.
+            for (var c = 0; c < crates.Count; c++)
+            {
+                var locked = FrontCrate(c);
+                if (locked == null || locked.Lock == 0) continue;
+                if (--locked.Lock == 0) events.Add(new GameEvent(GameEventType.CrateUnlocked, c));
+            }
+
+            foreach (var neighbor in new[] { column - 1, column + 1 })
+            {
+                if (neighbor < 0 || neighbor >= crates.Count) continue;
+                var crate = FrontCrate(neighbor);
+                if (crate == null || !crate.Sleepy) continue;
+                crate.Sleepy = false;
+                events.Add(new GameEvent(GameEventType.CrateWoke, neighbor));
+            }
+
+            var next = FrontCrate(column);
+            if (next != null && next.Hidden)
+            {
+                next.Hidden = false;
+                events.Add(new GameEvent(GameEventType.CrateRevealed, column));
+            }
+        }
+
+        // Ties each front crate marked tied to the front crate of the next column.
+        private void Tie(LevelData level)
+        {
+            for (var c = 0; c + 1 < crates.Count; c++)
+            {
+                var specs = level.Crates[c];
+                if (specs.Count == 0 || !specs[specs.Count - 1].Tied) continue;
+                var left = FrontCrate(c);
+                var right = FrontCrate(c + 1);
+                left.Tie = right;
+                right.Tie = left;
+            }
+        }
+    }
+}

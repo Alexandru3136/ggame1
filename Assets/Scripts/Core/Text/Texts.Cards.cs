@@ -17,6 +17,7 @@ namespace CatConveyor.Core
                 case Tutorial.SleepyCrate: return L("Cutie adormită", "Sleepy crate", "Caja dormida", "Caixa dormindo", "Schlafende Kiste", "Caisse endormie");
                 case Tutorial.LockedCrate: return L("Cutie cu lacăt", "Padlocked crate", "Caja con candado", "Caixa com cadeado", "Kiste mit Schloss", "Caisse cadenassée");
                 case Tutorial.CratePile: return L("Teanc de cutii", "Crate pile", "Pila de cajas", "Pilha de caixas", "Kistenstapel", "Pile de caisses");
+                case Tutorial.TiedCrates: return L("Cutii legate", "Tied crates", "Cajas atadas", "Caixas amarradas", "Verbundene Kisten", "Caisses liées");
                 default: return L("Banda e plină!", "The belt is full!", "¡La cinta está llena!", "A esteira está cheia!", "Das Band ist voll!", "Le tapis est plein !");
             }
         }
@@ -54,6 +55,13 @@ namespace CatConveyor.Core
                         "Cada camada é mais uma caixa. Quando você abre uma caixa da coluna dela, a próxima sai da pilha.",
                         "Jede Schicht ist eine Kiste mehr. Öffnest du eine Kiste in seiner Spalte, kommt die nächste aus dem Stapel.",
                         "Chaque couche est une caisse de plus. Quand tu ouvres une caisse de sa colonne, la suivante sort de la pile.");
+                case Tutorial.TiedCrates:
+                    return L("Cutiile legate cu sfoară se deschid împreună: 18 pisici deodată. Merge doar când pâlnia e goală.",
+                        "Tied crates open together: 18 cats at once. It only works when the funnel is empty.",
+                        "Las cajas atadas se abren juntas: 18 gatos a la vez. Solo funciona con el embudo vacío.",
+                        "Caixas amarradas abrem juntas: 18 gatos de uma vez. Só funciona com o funil vazio.",
+                        "Verbundene Kisten öffnen sich zusammen: 18 Katzen auf einmal. Das geht nur, wenn der Trichter leer ist.",
+                        "Les caisses liées s'ouvrent ensemble : 18 chats d'un coup. Ça ne marche que si l'entonnoir est vide.");
                 default:
                     return L("Dacă nicio pisică nu intră într-un coș cât banda face un tur întreg, pierzi nivelul. " +
                         "Eticheta benzii se înroșește, iar bara de sub ea arată cât timp mai ai.",

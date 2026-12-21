@@ -36,23 +36,31 @@ namespace CatConveyor.Machine
 
         /// <summary>
         /// Taps a crate; its cats jump out of the crate's 3 x 3 grid one by one, the row nearest the
-        /// funnel first.
+        /// funnel first. A crate tied to another opens with it, and both pour at once.
         /// </summary>
         public TapResult Tap(int column)
         {
-            var count = Session.CrateColumn(column).Count;
-            if (count == 0) return Session.TapCrate(column);
-            var crate = CratePoint(column, count - 1, count);
+            if (Session.CrateColumn(column).Count == 0) return Session.TapCrate(column);
+            var tied = Session.TiedColumn(column);
+            var crates = tied < 0 ? new[] { Front(column) } : new[] { Front(column), Front(tied) };
             var result = Session.TapCrate(column);
             if (result != TapResult.Opened) return result;
-            var poured = Session.Waiting.Skip(Session.Waiting.Count - Crate.CatCount).ToList();
+            var poured = Session.Waiting.Skip(Session.Waiting.Count - crates.Length * Crate.CatCount).ToList();
             for (var i = 0; i < poured.Count; i++)
             {
-                var spread = new P2((i % 3 - 1) * CrateGrid, (i / 3 - 1) * CrateGrid);
-                var turn = (2 - i / 3) * 3 + i % 3; // Row 2 is nearest the funnel.
+                var crate = crates[i / Crate.CatCount];
+                var k = i % Crate.CatCount;
+                var spread = new P2((k % 3 - 1) * CrateGrid, (k / 3 - 1) * CrateGrid);
+                var turn = (2 - k / 3) * 3 + k % 3; // Row 2 is nearest the funnel.
                 Funnel.Pour(poured[i].Id, new P2(crate.X + spread.X, crate.Z + spread.Z), turn * PourStagger, spread);
             }
             return result;
+        }
+
+        private P2 Front(int column)
+        {
+            var count = Session.CrateColumn(column).Count;
+            return CratePoint(column, count - 1, count);
         }
 
         public void Advance(float seconds)

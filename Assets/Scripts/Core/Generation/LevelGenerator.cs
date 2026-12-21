@@ -67,11 +67,14 @@ namespace CatConveyor.Core
             }
             var locks = new int[columns.Count];
             if (p.Locks > 0) PickLocks(columns, sleepy, locks, p.Locks, rng); // No draw otherwise, so other levels stay the same.
+            var tied = new bool[columns.Count];
+            if (p.Ties > 0) PickTies(columns, piled, sleepy, locks, tied, p.Ties, rng); // Nor here.
             return columns.Select((col, c) => (IReadOnlyList<CrateSpec>)col.Select((coat, k) =>
             {
                 if (k < piled[c]) return new CrateSpec(coat, piled: true);
                 var front = k == col.Count - 1;
-                return new CrateSpec(coat, hidden: !front && rng.NextDouble() < p.HiddenRatio, sleepy: front && sleepy[c], locked: front ? locks[c] : 0);
+                return new CrateSpec(coat, hidden: !front && rng.NextDouble() < p.HiddenRatio, sleepy: front && sleepy[c], locked: front ? locks[c] : 0,
+                    tied: front && tied[c]);
             }).ToList()).ToList();
         }
 
@@ -91,6 +94,22 @@ namespace CatConveyor.Core
                 var free = Enumerable.Range(0, columns.Count).Where(i => i != c && locks[i] == 0).Sum(i => columns[i].Count);
                 if (value > free || locks.Max() > free) continue;
                 locks[c] = value;
+                picked++;
+            }
+        }
+
+        // Ties a front crate to the next column's (tied[c]: column c to c + 1), both awake and unlocked, each in one pair at most.
+        private static void PickTies(List<List<Coat>> columns, int[] piled, bool[] sleepy, int[] locks, bool[] tied, int wanted, Rng rng)
+        {
+            bool Free(int c) => columns[c].Count > piled[c] && !sleepy[c] && locks[c] == 0 && !tied[c] && (c == 0 || !tied[c - 1]);
+            var order = Enumerable.Range(0, columns.Count - 1).ToList();
+            rng.Shuffle(order);
+            var picked = 0;
+            foreach (var c in order)
+            {
+                if (picked == wanted) return;
+                if (!Free(c) || !Free(c + 1)) continue;
+                tied[c] = true;
                 picked++;
             }
         }

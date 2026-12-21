@@ -86,7 +86,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M10 | MAJOR | IAP | Done: the store reconnects after 2, 4, 8 … seconds, up to a minute, and when the store screen opens (`UnityPurchaseService`) | Dev | S |
 | M11 | MAJOR | IAP | Done locally: Play receipts are checked against the license key (`ReceiptCheck`, `docs/BILLING.md`). No server validation | Dev | M |
 | M12 | MAJOR | Data | Done for the backup: a load tries the save, then `save.bak`, then the temporary file, and keeps an unreadable save aside (`SaveFiles`). No cloud save | Dev | S (backup) / L (cloud) |
-| M13 | MAJOR | Retention | Thin long-term loop: 4 crate mechanics (the padlock at level 23, the crate pile at 27), 17 breeds (a daily gift, daily missions, a weekly paw event and local reminders are in: `DailyReward`, `Missions`, `PawWeek`, `Reminders`) | Owner + Dev | L |
+| M13 | MAJOR | Retention | Thin long-term loop: 5 crate mechanics (the padlock at level 23, the crate pile at 27, tied crates at 34), 17 breeds (a daily gift, daily missions, a weekly paw event and local reminders are in: `DailyReward`, `Missions`, `PawWeek`, `Reminders`) | Owner + Dev | L |
 | M14 | MAJOR | Economy | A coin-priced Continue is in, and the economy values are remote configs (M3). Open: tune them with closed-test data | Owner + Dev | S |
 | M15 | MAJOR | Ads | Ad-revenue (ILRD) tracking is in (`AdRevenue`, `ad_revenue`). Open: MAX has AppLovin demand only; adding networks and their adapters needs the owner's accounts | Owner + Dev | M |
 | M16 | MAJOR | Legal | Paid loot boxes: decided to leave Belgium out of both stores (docs/RELEASE.md, *Countries*); the owner sets it in the consoles | Owner | S |
@@ -453,7 +453,8 @@ have each one reviewed, and check on a phone that the German and French texts fi
 - Only two crate mechanics, both introduced by level 13 (`Tutorials.cs:6`:
   `FirstTap, HiddenCrate, SleepyCrate`). **Status:** a third is in, the padlocked crate on
   level 23 (`Crate.Lock`, the `Locks` pattern), with its tutorial. A fourth too: the crate pile on
-  level 27 and every x7 level after it (`CrateSpec.Piled`, `LevelPiles`, the `Piles` pattern), with its tutorial.
+  level 27 and every x7 level after it (`CrateSpec.Piled`, `LevelPiles`, the `Piles` pattern), with its tutorial. A fifth:
+  tied crates on level 34 and every x4 level after it (`Crate.Tie`, the `Ties` pattern), with its tutorial.
 - From level 21 on, variety comes from seeds and four patterns (`LevelPatterns`).
 - The GDD's own plan of "a new mechanic every ~10 levels" (`GDD.md`, *Level design*) has no
   implementation.

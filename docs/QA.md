@@ -65,6 +65,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Crate pile (level 27):** two columns have a stack of grey lids behind them, and a card points
       at one once. Opening a crate in that column takes a lid off and a crate slides out of the pile to
       the back of the column; opening one elsewhere leaves the pile. The last crate out takes the pile away.
+- [ ] **Tied crates (level 34):** two pairs of neighboring front crates have a rope between them, and a
+      card explains it once. A tap on either opens both and both pour; with cats still in the funnel
+      the tap only wobbles the crate. The rope reads well on a phone.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with
