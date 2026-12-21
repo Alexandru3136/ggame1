@@ -21,18 +21,24 @@ namespace CatConveyor.Core
         /// <summary>Tied pairs of front crates (<see cref="DifficultyCurve.PatternTies"/>), on every x4 level from 34 on.</summary>
         Ties,
         /// <summary>Baskets under a lid (<see cref="DifficultyCurve.CoveredShare"/>), on every x1 level from 41 on.</summary>
-        Covered
+        Covered,
+        /// <summary>Crates under ice (<see cref="DifficultyCurve.FrozenShare"/>), a fifth pattern in the rotation from level 52 on.</summary>
+        Frozen
     }
 
     public static class LevelPatterns
     {
         private static readonly LevelPattern[] Rotating = { LevelPattern.Fog, LevelPattern.Sleepers, LevelPattern.TightBelt, LevelPattern.Locks };
+        private static readonly LevelPattern[] RotatingWithIce =
+            { LevelPattern.Fog, LevelPattern.Sleepers, LevelPattern.TightBelt, LevelPattern.Locks, LevelPattern.Frozen };
         /// <summary>The first level with piles.</summary>
         public const int FirstPiles = 27;
         /// <summary>The first level with tied crates.</summary>
         public const int FirstTies = 34;
         /// <summary>The first level with covered baskets.</summary>
         public const int FirstCovered = 41;
+        /// <summary>The first level with frozen crates: the first rotating slot of its block.</summary>
+        public const int FirstFrozen = 52;
 
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
@@ -40,6 +46,8 @@ namespace CatConveyor.Core
         /// their calibration and every block shows each of the four patterns once. Every x7 level from
         /// <see cref="FirstPiles"/> on has piles, every x4 level from <see cref="FirstTies"/> on tied crates and every
         /// x1 level from <see cref="FirstCovered"/> on covered baskets, outside the rotation, so the other levels stayed as they were.
+        /// From <see cref="FirstFrozen"/> on, frozen crates join the rotation as a fifth pattern: each block then shows four of
+        /// the five, and the levels before it keep theirs.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)
         {
@@ -56,7 +64,9 @@ namespace CatConveyor.Core
                 case 1: return level >= FirstCovered ? LevelPattern.Covered : LevelPattern.Plain;
                 default: return LevelPattern.Plain;
             }
-            return Rotating[(slot + level / 10) % Rotating.Length];
+            if (level < FirstFrozen) return Rotating[(slot + level / 10) % Rotating.Length];
+            // Shifted so the first block with ice opens with it, on FirstFrozen.
+            return RotatingWithIce[(slot + RotatingWithIce.Length - 1 + level / 10 - FirstFrozen / 10) % RotatingWithIce.Length];
         }
     }
 }

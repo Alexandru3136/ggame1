@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace CatConveyor.Core
 {
     /// <summary>A sound the game plays; the combo cue climbs a scale with <see cref="SoundCue.Step"/>.</summary>
-    public enum Cue { Click, CrateOpen, Drop, Lid, Combo, Win, Lose }
+    public enum Cue { Click, CrateOpen, Drop, Lid, Combo, Win, Lose, Crack }
 
     /// <summary>
     /// A vibration, from a light tick to the win pattern: <see cref="Nope"/> is a refused tap, <see cref="Burst"/>
@@ -38,6 +38,7 @@ namespace CatConveyor.Core
             switch (e.Type)
             {
                 case GameEventType.CrateOpened: return new[] { new SoundCue(Cue.CrateOpen) };
+                case GameEventType.CrateThawed: return new[] { new SoundCue(Cue.Crack) };
                 case GameEventType.CatSpawned: return new[] { new SoundCue(Cue.Click) };
                 case GameEventType.CatDropped: return new[] { new SoundCue(Cue.Drop) };
                 case GameEventType.BasketCleared:
@@ -53,6 +54,7 @@ namespace CatConveyor.Core
             switch (e.Type)
             {
                 case GameEventType.CrateOpened: return Haptic.Light;
+                case GameEventType.CrateThawed: return Haptic.Light;
                 case GameEventType.BasketCleared: return Combo(e.Combo);
                 case GameEventType.Won: return Haptic.Success;
                 case GameEventType.Lost: return Haptic.Heavy;

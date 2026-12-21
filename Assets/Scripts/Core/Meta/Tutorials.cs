@@ -7,7 +7,7 @@ namespace CatConveyor.Core
     /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
     /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
     /// </summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate }
 
     /// <summary>
     /// A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column,
@@ -69,6 +69,13 @@ namespace CatConveyor.Core
             if (!seen.Contains(Tutorial.CoveredBasket))
                 for (var c = 0; c < session.BasketColumnCount; c++)
                     if (session.BasketColumn(c).Any(b => b.Covered)) return new TutorialHint(Tutorial.CoveredBasket, c, TutorialHint.Basket);
+            if (!seen.Contains(Tutorial.FrozenCrate))
+            {
+                // A frozen crate at the front shows the rule best: the player can crack it now.
+                var frozen = Find(session, Tutorial.FrozenCrate, (crate, front) => crate.Frozen && front)
+                    ?? Find(session, Tutorial.FrozenCrate, (crate, front) => crate.Frozen);
+                if (frozen != null) return frozen;
+            }
             return null;
         }
 
@@ -111,6 +118,7 @@ namespace CatConveyor.Core
                 case Tutorial.CratePile: return "crate_pile";
                 case Tutorial.TiedCrates: return "tied_crates";
                 case Tutorial.CoveredBasket: return "covered_basket";
+                case Tutorial.FrozenCrate: return "frozen_crate";
                 case Tutorial.FullBelt: return "full_belt";
                 case Tutorial.AddSlots: return "booster_add_slots";
                 case Tutorial.Magnet: return "booster_magnet";

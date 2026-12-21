@@ -96,13 +96,14 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 | Crate pile | A stack of plain lids in a column's back place, one layer per crate in it. Each crate opened in that column brings the next crate out of the pile, at the back of the column; the colors stay unseen until then. 1-3 crates a pile. | 27 |
 | Tied crates | Two front crates in neighboring columns, tied with a rope. A tap on either opens both: 18 cats, so only with the funnel empty. | 34 |
 | Covered basket | A basket waiting in its column under a plain lid with a "?": its color shows only when it becomes the active basket (or a shuffle brings it forward). | 41 |
+| Frozen crate | A block of ice over the pockets; the crate's color shows around it. The first tap at the front cracks the ice, the next opens the crate. Cracking needs no room in the funnel, so a player can crack it ahead while waiting. | 52 |
 
 Every ball follows the same rules: there are no special ball shapes. Difficulty and variety
 come from how the generator builds levels (see Level design).
 
 Each crate kind gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
 on the first crate to tap on level 1, then a short panel with an arrow the first time a level
-has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41), whatever the level number. The loss rule
+has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41, a frozen crate at 52), whatever the level number. The loss rule
 gets a card the first time a full belt starts its last lap. Each booster gets an arrow the first
 time it would help, and that first use is free. The collection, capsules, missions and store
 get an arrow on their button when they first matter. Each lesson learned is logged once as
@@ -255,7 +256,11 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   neighboring front crates (half the hidden ones, no sleepy ones or padlocks); the audit stayed as it was. Covered baskets,
   outside the rotation too: every x1 level from 41 puts a lid on 40% of the baskets behind the active
   ones and is otherwise a plain level. The bot sees only the active baskets, so it plays these levels
-  exactly as before and the audit did not move; for a player who looks ahead they are a little harder. Spikes and relief stay plain, so their calibration holds, and a
+  exactly as before and the audit did not move; for a player who looks ahead they are a little harder. Frozen
+  crates join the rotation as a fifth pattern from level 52 (the levels before keep theirs): ice on 35% of the
+  plain, visible crates (at least one), half the hidden ones and no sleepy ones. With five patterns on four
+  slots, each block shows four of them and two blocks in a row show all five. The bot cracks the ice
+  with one tap more, so these levels play almost as plain ones: every level still lands in its band. Spikes and relief stay plain, so their calibration holds, and a
   patterned level is picked into its tier's band like any other. A buried color (one crate
   at the back of a column, its baskets early) was tried and dropped: the casual bot does not
   dig for it, so its win rate stayed at 0.4–0.75 even with a bigger belt.

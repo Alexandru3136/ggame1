@@ -19,6 +19,7 @@ namespace CatConveyor.Core
                 case Tutorial.CratePile: return L("Teanc de cutii", "Crate pile", "Pila de cajas", "Pilha de caixas", "Kistenstapel", "Pile de caisses");
                 case Tutorial.TiedCrates: return L("Cutii legate", "Tied crates", "Cajas atadas", "Caixas amarradas", "Verbundene Kisten", "Caisses liées");
                 case Tutorial.CoveredBasket: return L("Coș acoperit", "Covered basket", "Cesta tapada", "Cesta tampada", "Abgedeckter Korb", "Panier couvert");
+                case Tutorial.FrozenCrate: return L("Cutie înghețată", "Frozen crate", "Caja congelada", "Caixa congelada", "Gefrorene Kiste", "Caisse gelée");
                 default: return L("Banda e plină!", "The belt is full!", "¡La cinta está llena!", "A esteira está cheia!", "Das Band ist voll!", "Le tapis est plein !");
             }
         }
@@ -70,6 +71,13 @@ namespace CatConveyor.Core
                         "Uma cesta tampada só mostra a cor quando chega à frente. Até lá, você não sabe quais gatos ela quer.",
                         "Ein abgedeckter Korb zeigt seine Farbe erst, wenn er nach vorn kommt. Bis dahin weißt du nicht, welche Katzen er will.",
                         "Un panier couvert ne montre sa couleur qu'en arrivant devant. D'ici là, tu ne sais pas quels chats il veut.");
+                case Tutorial.FrozenCrate:
+                    return L("O atingere sparge gheața, a doua deschide cutia. Poți sparge gheața și când pâlnia e plină.",
+                        "One tap cracks the ice, the next opens the crate. You can crack the ice even when the funnel is full.",
+                        "Un toque rompe el hielo y el siguiente abre la caja. Puedes romper el hielo aunque el embudo esté lleno.",
+                        "Um toque quebra o gelo e o próximo abre a caixa. Você pode quebrar o gelo mesmo com o funil cheio.",
+                        "Ein Tippen bricht das Eis, das nächste öffnet die Kiste. Das Eis kannst du auch brechen, wenn der Trichter voll ist.",
+                        "Un toucher brise la glace, le suivant ouvre la caisse. Tu peux briser la glace même si l'entonnoir est plein.");
                 default:
                     return L("Dacă nicio pisică nu intră într-un coș cât banda face un tur întreg, pierzi nivelul. " +
                         "Eticheta benzii se înroșește, iar bara de sub ea arată cât timp mai ai.",

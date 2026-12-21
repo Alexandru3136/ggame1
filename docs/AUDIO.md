@@ -14,6 +14,7 @@ All under `Assets/Resources/Audio/`, as `.ogg` or `.wav`:
 | `CrateOpen/` | a crate opening |
 | `Drop/` | a ball dropping into its basket |
 | `Lid/` | a full basket closing |
+| `Crack/` | a frozen crate's ice cracking |
 | `Combo/` | a combo; it climbs a semitone per step |
 | `Win/`, `Lose/` | the end of a level |
 | `Music.ogg` | the background tune, looped |

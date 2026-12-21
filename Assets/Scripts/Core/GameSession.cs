@@ -6,7 +6,8 @@ namespace CatConveyor.Core
 {
     public enum GameStatus { Playing, Won, Lost }
 
-    public enum TapResult { Opened, Sleeping, Empty, GameOver, FunnelFull, Locked }
+    /// <summary>What a tap on a crate did: <see cref="Cracked"/> broke a frozen crate's ice, and the next tap opens it.</summary>
+    public enum TapResult { Opened, Sleeping, Empty, GameOver, FunnelFull, Locked, Cracked }
 
     /// <summary>
     /// Deterministic rules of one level. The presentation layer calls <see cref="TapCrate"/> on input,

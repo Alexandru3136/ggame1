@@ -71,6 +71,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Covered baskets (level 41):** some baskets waiting under the belt are grey lids with a "?", and a
       card points at one once. When the basket in front of a lid fills, the lid comes off and its color
       shows as it moves up; a shuffle that brings a lid forward shows its color too. The "?" reads well on a phone.
+- [ ] **Frozen crates (level 52):** some crates carry a pale block of ice, their color still showing around it,
+      and a card points at one once. The first tap cracks the ice with a snap and the crate pops back with its
+      cats; the next tap opens it. With the funnel full the ice still cracks. The ice reads well on a phone.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with
