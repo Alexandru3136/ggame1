@@ -11,6 +11,7 @@ namespace CatConveyor.Core
             Hidden = spec.Hidden;
             Sleepy = spec.Sleepy;
             Lock = spec.Lock;
+            Frozen = spec.Frozen;
         }
 
         public Coat Coat { get; }
@@ -20,5 +21,7 @@ namespace CatConveyor.Core
         public int Lock { get; internal set; }
         /// <summary>The front crate in the next column this one is tied to: a tap opens both. Null when not tied.</summary>
         public Crate Tie { get; internal set; }
+        /// <summary>Under ice: a tap at the front cracks it (<see cref="TapResult.Cracked"/>) and the next one opens the crate.</summary>
+        public bool Frozen { get; internal set; }
     }
 }

@@ -30,6 +30,7 @@ namespace CatConveyor.Core
             var crates = AddModifiers(columns, piled, p, rng);
             var baskets = BuildBaskets(columns, p.Spread, rng);
             var covered = p.Covered > 0 ? Cover(baskets, p.Covered, rng) : null; // No draw otherwise, so other levels stay the same.
+            if (p.Frozen > 0) crates = Freeze(crates, p.Frozen, rng); // Nor here.
             return new LevelData(p.Capacity, crates, baskets, covered);
         }
 
@@ -123,6 +124,18 @@ namespace CatConveyor.Core
             rng.Shuffle(waiting);
             foreach (var (c, k) in waiting.Take((int)Math.Round(share * waiting.Count))) covered[c][k] = true;
             return covered.Select(col => (IReadOnlyList<bool>)col).ToList();
+        }
+
+        // Puts ice on that share of the plain crates a player can see (at least one): any crate not hidden, piled or
+        // carrying another mark, at the front or behind it.
+        private static IReadOnlyList<IReadOnlyList<CrateSpec>> Freeze(IReadOnlyList<IReadOnlyList<CrateSpec>> crates, double share, Rng rng)
+        {
+            var plain = crates.SelectMany((col, c) => col.Select((s, k) => (s, c, k)))
+                .Where(x => !x.s.Hidden && !x.s.Sleepy && x.s.Lock == 0 && !x.s.Piled && !x.s.Tied).Select(x => (x.c, x.k)).ToList();
+            rng.Shuffle(plain);
+            var frozen = new HashSet<(int, int)>(plain.Take(Math.Max(1, (int)Math.Round(share * plain.Count))));
+            return crates.Select((col, c) => (IReadOnlyList<CrateSpec>)col.Select((s, k) =>
+                frozen.Contains((c, k)) ? new CrateSpec(s.Coat, frozen: true) : s).ToList()).ToList();
         }
 
         private static bool HasAwakeNeighbor(List<List<Coat>> columns, bool[] sleepy, int c) =>

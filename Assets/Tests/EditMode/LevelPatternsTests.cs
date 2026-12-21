@@ -25,11 +25,18 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void EveryBlockOfTenShowsEachPattern()
         {
-            for (var block = 2; block < 100; block++)
+            LevelPattern[] Block(int block) => Enumerable.Range(block * 10 + 1, 10).Select(n => DifficultyCurve.For(n).Pattern).ToArray();
+            for (var block = 2; block < LevelPatterns.FirstFrozen / 10; block++)
+                Assert.That(Block(block).Distinct(), Is.SupersetOf(Shaped), $"levels {block}1-{block + 1}0");
+            // With ice in the rotation, a block shows four of the five rotating patterns and two blocks in a row show all five.
+            var rotating = Shaped.Append(LevelPattern.Frozen).ToList();
+            for (var block = LevelPatterns.FirstFrozen / 10; block < 100; block++)
             {
-                var patterns = Enumerable.Range(block * 10 + 1, 10).Select(n => DifficultyCurve.For(n).Pattern);
-                Assert.That(patterns.Distinct(), Is.SupersetOf(Shaped), $"levels {block}1-{block + 1}0");
+                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
+                Assert.That(Block(block).Concat(Block(block + 1)).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 2}0");
             }
+            Assert.That(DifficultyCurve.For(LevelPatterns.FirstFrozen).Pattern, Is.EqualTo(LevelPattern.Frozen));
+            Assert.That(Enumerable.Range(1, LevelPatterns.FirstFrozen - 1).Any(n => DifficultyCurve.For(n).Pattern == LevelPattern.Frozen), Is.False);
         }
 
         // Real catalog levels, as players get them.
@@ -60,9 +67,12 @@ namespace CatConveyor.Core.Tests
                     case LevelPattern.Locks:
                         Assert.That(fronts.Count(c => c.Lock > 0), Is.InRange(1, DifficultyCurve.PatternLocks), $"level {n}");
                         break;
+                    case LevelPattern.Frozen:
+                        Assert.That(back.Concat(fronts).Count(c => c.Frozen), Is.GreaterThanOrEqualTo(2), $"level {n}");
+                        break;
                 }
             }
-            Assert.That(seen, Is.SupersetOf(Shaped));
+            Assert.That(seen, Is.SupersetOf(Shaped.Append(LevelPattern.Frozen)));
         }
     }
 }

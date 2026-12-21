@@ -8,7 +8,7 @@ namespace CatConveyor.Core
     public readonly struct LevelParams
     {
         public LevelParams(LevelTier tier, int colors, int crates, int capacity, double hiddenRatio, double sleepyRatio, double spread, double minWin, double maxWin,
-            LevelPattern pattern = LevelPattern.Plain, int locks = 0, int piles = 0, int ties = 0, double covered = 0)
+            LevelPattern pattern = LevelPattern.Plain, int locks = 0, int piles = 0, int ties = 0, double covered = 0, double frozen = 0)
         {
             Tier = tier;
             Colors = colors;
@@ -24,6 +24,7 @@ namespace CatConveyor.Core
             Piles = piles;
             Ties = ties;
             Covered = covered;
+            Frozen = frozen;
         }
 
         public LevelTier Tier { get; }
@@ -47,6 +48,8 @@ namespace CatConveyor.Core
         public int Ties { get; }
         /// <summary>Share of the baskets behind the active ones that start under a lid.</summary>
         public double Covered { get; }
+        /// <summary>Share of the plain, visible crates that start under ice.</summary>
+        public double Frozen { get; }
     }
 
     /// <summary>
@@ -66,6 +69,8 @@ namespace CatConveyor.Core
         public const int PatternTies = 2;
         /// <summary>Share of the waiting baskets a <see cref="LevelPattern.Covered"/> level puts under a lid.</summary>
         public const double CoveredShare = 0.4;
+        /// <summary>Share of the plain, visible crates a <see cref="LevelPattern.Frozen"/> level puts under ice.</summary>
+        public const double FrozenShare = 0.35;
 
         public static LevelTier TierOf(int level)
         {
@@ -113,6 +118,7 @@ namespace CatConveyor.Core
             var piles = 0;
             var ties = 0;
             var covered = 0.0;
+            var frozen = 0.0;
             switch (tier)
             {
                 case LevelTier.Hard: crates = MaxCrates; capacity = 16; spread = 0.35; hidden += 0.1; sleepy += 0.05; break;
@@ -129,6 +135,7 @@ namespace CatConveyor.Core
                 case LevelPattern.Piles: piles = PatternPiles; crates += PileCrates; hidden *= 0.5; sleepy = 0; break;
                 case LevelPattern.Ties: ties = PatternTies; hidden *= 0.5; sleepy = 0; break;
                 case LevelPattern.Covered: covered = CoveredShare; break; // The bot sees only active baskets: the rest stays as calibrated.
+                case LevelPattern.Frozen: frozen = FrozenShare; hidden *= 0.5; sleepy = 0; break;
             }
             colors = Clamp(colors, 2, MaxColors);
             crates = Clamp(crates, colors, MaxCrates + piles * (LevelGenerator.MaxPile - 1)); // A pile takes one board place.
@@ -136,10 +143,10 @@ namespace CatConveyor.Core
 
             switch (tier)
             {
-                case LevelTier.SuperHard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.15, 0.30, pattern, locks, piles, ties, covered);
-                case LevelTier.Hard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.40, 0.60, pattern, locks, piles, ties, covered);
-                case LevelTier.Relief: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.90, 1.00, pattern, locks, piles, ties, covered);
-                default: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.80, 1.00, pattern, locks, piles, ties, covered);
+                case LevelTier.SuperHard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.15, 0.30, pattern, locks, piles, ties, covered, frozen);
+                case LevelTier.Hard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.40, 0.60, pattern, locks, piles, ties, covered, frozen);
+                case LevelTier.Relief: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.90, 1.00, pattern, locks, piles, ties, covered, frozen);
+                default: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.80, 1.00, pattern, locks, piles, ties, covered, frozen);
             }
         }
 

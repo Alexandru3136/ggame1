@@ -43,6 +43,11 @@ namespace CatConveyor.Core
                     for (var i = 0; i < notes.Length; i++)
                         s.Tone(i * .11, i == notes.Length - 1 ? .4 : .14, Note(notes[i]), Note(notes[i]), Wave.Triangle, .45);
                     break;
+                case Cue.Crack: // Ice breaking: a bright snap and a falling glassy ring.
+                    s.Noise(0, .04, .5);
+                    s.Tone(0, .05, 3400, 2100, Wave.Square, .18);
+                    s.Tone(.02, .14, 2600, 1700, Wave.Sine, .35);
+                    break;
                 case Cue.Lose:
                     s.Tone(0, .22, Note(-5), Note(-5), Wave.Triangle, .45);
                     s.Tone(.22, .45, Note(-9), Note(-10), Wave.Triangle, .45);

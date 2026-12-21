@@ -37,7 +37,7 @@ namespace CatConveyor.Game
         {
             public GameObject Root;
             public int Column;
-            public (bool Front, bool Hidden, bool Sleepy, int Lock) Look;
+            public (bool Front, bool Hidden, bool Sleepy, int Lock, bool Frozen) Look;
         }
 
         private readonly Dictionary<Crate, Shown> shown = new Dictionary<Crate, Shown>();
@@ -102,7 +102,7 @@ namespace CatConveyor.Game
         private void Show(Crate data, int column, bool front, Vector3 at, float delay, Vector3? from = null)
         {
             var hidden = data.Hidden && !front;
-            var look = (front, hidden, data.Sleepy, data.Lock);
+            var look = (front, hidden, data.Sleepy, data.Lock, data.Frozen);
             if (!shown.TryGetValue(data, out var s))
             {
                 var root = Build(data, column, front, hidden, from ?? at);
@@ -113,7 +113,8 @@ namespace CatConveyor.Game
             if (s.Look != look)
             {
                 var was = s.Root.transform.localPosition;
-                var revealed = (s.Look.Hidden && !hidden) || (s.Look.Lock > 0 && data.Lock == 0); // Was a "?" or a padlock, shows its cats now.
+                // Was a "?", a padlock or ice, and shows its cats now.
+                var revealed = (s.Look.Hidden && !hidden) || (s.Look.Lock > 0 && data.Lock == 0) || (s.Look.Frozen && !data.Frozen);
                 Destroy(s.Root);
                 s.Root = Build(data, column, front, hidden, was);
                 s.Look = look;
@@ -152,6 +153,11 @@ namespace CatConveyor.Game
             if (data.Lock > 0)
             {
                 CrateMark.Padlock(box.transform, Height, data.Lock);
+                return root.gameObject;
+            }
+            if (data.Frozen)
+            {
+                CrateMark.Ice(box.transform, Height, Width, Depth);
                 return root.gameObject;
             }
             var cat = data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);

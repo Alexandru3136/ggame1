@@ -22,6 +22,12 @@ namespace CatConveyor.Core
             if (front == null) return TapResult.Empty;
             if (front.Sleepy) return TapResult.Sleeping;
             if (front.Lock > 0) return TapResult.Locked;
+            if (front.Frozen) // The ice cracks even with the funnel full: a player can crack it ahead, while waiting.
+            {
+                front.Frozen = false;
+                events.Add(new GameEvent(GameEventType.CrateThawed, column));
+                return TapResult.Cracked;
+            }
             var tied = TiedColumn(column);
             if (pending.Count + (tied < 0 ? 1 : 2) * Crate.CatCount > FunnelCapacity) return TapResult.FunnelFull;
 

@@ -4,11 +4,11 @@ using static CatConveyor.Game.Shapes;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Raised marks printed on top of a crate: a "?" and a padlock, and the rope of a tied crate.</summary>
+    /// <summary>Raised marks printed on top of a crate: a "?", a padlock and ice, and the rope of a tied crate.</summary>
     public static class CrateMark
     {
         private const float Radius = .13f, Tube = .05f, CentreZ = -.1f;
-        private static Mesh hook;
+        private static Mesh hook, ice;
 
         /// <summary>
         /// A white "?" on a hidden crate: the hook is three quarters of a torus, then a short stem
@@ -61,6 +61,23 @@ namespace CatConveyor.Game
                 var band = Make(PrimitiveType.Capsule, crate, World(new P2((from + to) / 2, z), top), new Vector3(.07f, (to - from) / 2, .07f), rope);
                 band.transform.localRotation = Quaternion.Euler(0, 0, 90);
                 Make(PrimitiveType.Sphere, crate, World(new P2(pitch / 2, z), top + .02f), Vector3.one * .13f, Palette.Dim(rope, .15f));
+            }
+        }
+
+        /// <summary>
+        /// A pale block of ice over a frozen crate's pockets, with a few white glints on it: the crate's own color
+        /// still shows around it, so the player knows which cats wait inside.
+        /// </summary>
+        public static void Ice(Transform crate, float top, float width, float depth)
+        {
+            const float thick = .12f;
+            if (ice == null) ice = ToyMesh.Slab(Outline.RoundedRect(width * .86f, depth * .84f, .16f), thick, .05f);
+            Place(ice, crate, Vector3.up * top, Palette.Toy(new Color(.8f, .93f, 1f), .9f), "Ice");
+            var y = top + thick;
+            foreach (var (x, z, length, angle) in new[] { (-.2f, -.1f, .16f, 35f), (.05f, .12f, .12f, 35f), (.24f, -.16f, .07f, 35f) })
+            {
+                var glint = Make(PrimitiveType.Capsule, crate, World(new P2(x, z), y), new Vector3(.045f, length, .02f), Color.white);
+                glint.transform.localRotation = Quaternion.Euler(90, angle, 0);
             }
         }
 
