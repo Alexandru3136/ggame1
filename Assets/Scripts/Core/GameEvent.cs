@@ -11,6 +11,8 @@ namespace CatConveyor.Core
         CatSpawned,
         CatDropped,
         BasketCleared,
+        /// <summary>A covered basket became the active one and shows its color.</summary>
+        BasketUncovered,
         Won,
         Lost
     }

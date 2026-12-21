@@ -18,6 +18,7 @@ namespace CatConveyor.Core
                 case Tutorial.LockedCrate: return L("Cutie cu lacăt", "Padlocked crate", "Caja con candado", "Caixa com cadeado", "Kiste mit Schloss", "Caisse cadenassée");
                 case Tutorial.CratePile: return L("Teanc de cutii", "Crate pile", "Pila de cajas", "Pilha de caixas", "Kistenstapel", "Pile de caisses");
                 case Tutorial.TiedCrates: return L("Cutii legate", "Tied crates", "Cajas atadas", "Caixas amarradas", "Verbundene Kisten", "Caisses liées");
+                case Tutorial.CoveredBasket: return L("Coș acoperit", "Covered basket", "Cesta tapada", "Cesta tampada", "Abgedeckter Korb", "Panier couvert");
                 default: return L("Banda e plină!", "The belt is full!", "¡La cinta está llena!", "A esteira está cheia!", "Das Band ist voll!", "Le tapis est plein !");
             }
         }
@@ -62,6 +63,13 @@ namespace CatConveyor.Core
                         "Caixas amarradas abrem juntas: 18 gatos de uma vez. Só funciona com o funil vazio.",
                         "Verbundene Kisten öffnen sich zusammen: 18 Katzen auf einmal. Das geht nur, wenn der Trichter leer ist.",
                         "Les caisses liées s'ouvrent ensemble : 18 chats d'un coup. Ça ne marche que si l'entonnoir est vide.");
+                case Tutorial.CoveredBasket:
+                    return L("Un coș cu capac își arată culoarea abia când ajunge în față. Până atunci nu știi ce pisici vrea.",
+                        "A covered basket shows its color only when it reaches the front. Until then, you can't tell which cats it wants.",
+                        "Una cesta tapada muestra su color solo cuando llega al frente. Hasta entonces no sabes qué gatos quiere.",
+                        "Uma cesta tampada só mostra a cor quando chega à frente. Até lá, você não sabe quais gatos ela quer.",
+                        "Ein abgedeckter Korb zeigt seine Farbe erst, wenn er nach vorn kommt. Bis dahin weißt du nicht, welche Katzen er will.",
+                        "Un panier couvert ne montre sa couleur qu'en arrivant devant. D'ici là, tu ne sais pas quels chats il veut.");
                 default:
                     return L("Dacă nicio pisică nu intră într-un coș cât banda face un tur întreg, pierzi nivelul. " +
                         "Eticheta benzii se înroșește, iar bara de sub ea arată cât timp mai ai.",

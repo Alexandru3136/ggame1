@@ -33,7 +33,7 @@ namespace CatConveyor.Core.Tests
         {
             var seen = new HashSet<Tutorial>();
             var shown = new Dictionary<Tutorial, int>();
-            for (var number = 1; number <= 40; number++)
+            for (var number = 1; number <= 45; number++)
             {
                 var session = Start(number);
                 var hint = Tutorials.Due(session, number, seen);
@@ -50,10 +50,13 @@ namespace CatConveyor.Core.Tests
                 if (Enumerable.Range(0, session.CrateColumnCount).Any(c => session.PileCount(c) > 0))
                     Assert.That(seen, Does.Contain(Tutorial.CratePile), $"level {number}");
                 if (crates.Any(x => x.crate.Tie != null)) Assert.That(seen, Does.Contain(Tutorial.TiedCrates), $"level {number}");
+                if (Enumerable.Range(0, session.BasketColumnCount).Any(c => session.BasketColumn(c).Any(b => b.Covered)))
+                    Assert.That(seen, Does.Contain(Tutorial.CoveredBasket), $"level {number}");
             }
             Assert.That(shown, Is.EqualTo(new Dictionary<Tutorial, int>
                 { [Tutorial.FirstTap] = 1, [Tutorial.HiddenCrate] = 8, [Tutorial.SleepyCrate] = 13, [Tutorial.LockedCrate] = 23,
-                    [Tutorial.CratePile] = LevelPatterns.FirstPiles, [Tutorial.TiedCrates] = LevelPatterns.FirstTies }));
+                    [Tutorial.CratePile] = LevelPatterns.FirstPiles, [Tutorial.TiedCrates] = LevelPatterns.FirstTies,
+                    [Tutorial.CoveredBasket] = LevelPatterns.FirstCovered }));
         }
 
         [Test]
@@ -73,7 +76,7 @@ namespace CatConveyor.Core.Tests
         public void NothingIsDueOnceEveryTutorialWasSeen()
         {
             var all = new HashSet<Tutorial>(Tutorials.All);
-            for (var number = 1; number <= 40; number++) Assert.That(Tutorials.Due(Start(number), number, all), Is.Null);
+            for (var number = 1; number <= 45; number++) Assert.That(Tutorials.Due(Start(number), number, all), Is.Null);
         }
 
         [Test]
@@ -102,7 +105,7 @@ namespace CatConveyor.Core.Tests
         public void SaveNamesRoundTrip()
         {
             Assert.That(Tutorials.All.Select(Tutorials.Key), Is.EqualTo(new[] { "first_tap", "hidden_crate", "sleepy_crate", "full_belt",
-                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store", "screen_missions", "locked_crate", "crate_pile", "tied_crates" }));
+                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store", "screen_missions", "locked_crate", "crate_pile", "tied_crates", "covered_basket" }));
             Assert.That(Tutorials.Parse(Tutorials.All.Select(Tutorials.Key)), Is.EquivalentTo(Tutorials.All));
         }
     }

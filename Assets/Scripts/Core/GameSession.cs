@@ -36,7 +36,7 @@ namespace CatConveyor.Core
             Capacity = Math.Min(level.Capacity, layout.SlotCount);
             crates = level.Crates.Select(col => col.Where(spec => !spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
             piles = level.Crates.Select(col => col.Where(spec => spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
-            baskets = level.Baskets.Select(col => col.Select(coat => new Basket(coat)).ToList()).ToList();
+            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat) { Covered = level.Covered[c][k] }).ToList()).ToList();
             Tie(level);
         }
 
@@ -129,7 +129,17 @@ namespace CatConveyor.Core
                 Combo = TickCount - lastClearTick <= ComboWindowTicks ? Combo + 1 : 1;
                 lastClearTick = TickCount;
                 events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo));
+                Uncover(column);
             }
+        }
+
+        // The active basket is never under a lid: one that comes to the front shows its color.
+        private void Uncover(int column)
+        {
+            var basket = ActiveBasket(column);
+            if (basket == null || !basket.Covered) return;
+            basket.Covered = false;
+            events.Add(new GameEvent(GameEventType.BasketUncovered, column));
         }
 
         // Lost when the belt is at capacity and a full rotation passed without any cat dropping.
