@@ -67,7 +67,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | B10 | BLOCKER | Ads | The real-ads branch has never produced a green build (last Builds run failed; fix uncommitted); real ads untested on a device | Dev | S |
 | M1 | MAJOR | Ops | No crash or exception reporting | Dev + Owner | M |
 | M2 | MAJOR | Ops | Done in code: GameAnalytics is in every build, keys from CI secrets, sales as business events (`docs/ANALYTICS.md`). Still to do: the owner's GameAnalytics games and the four `GA_*` secrets | Owner | S |
-| M3 | MAJOR | Ops | No remote config or A/B: economy, ad cadence and difficulty bands are compile-time constants | Dev | M |
+| M3 | MAJOR | Ops | Done for the economy, ad cadence and store values: GameAnalytics Remote Configs with today's values as defaults (`docs/ANALYTICS.md`). Difficulty bands stay fixed per version | Dev | M |
 | M4 | MAJOR | Perf | Level generation runs synchronously on the main thread at every level load (the GDD says background) | Dev | S |
 | M5 | MAJOR | Perf | No `targetFrameRate` (30 fps on mobile); MSAA 4x + high soft shadows; no quality tiers; never profiled on a low-end device | Dev | M |
 | M6 | MAJOR | Android | Back button not handled anywhere | Dev | S |
@@ -484,8 +484,9 @@ the quick audit has 0 failures.
 
 **Status:** the coin-priced Continue is in: 250 coins, doubling with each Continue in the same level
 up to 1,000, next to the rewarded-ad Continue (`Economy.ContinueCost`, `HudActions`, `HudPanel`).
-Analytics tell the two apart (`continue` / `continue_coins`). Still open: remote config (M3) and
-pack sizes, to tune with closed-test data.
+Analytics tell the two apart (`continue` / `continue_coins`). The economy values are now remote
+configs (M3); pack sizes stay fixed (they are store products). Still open: tuning them with
+closed-test data.
 
 ### Onboarding, juice, haptics and accessibility
 
@@ -588,6 +589,13 @@ owner's GameAnalytics account and keys.
 - **Owner:** a GameAnalytics account and the game keys for both platforms.
 
 ### M3: Remote config (MAJOR, Dev, M)
+
+**Status:** `Tuning` holds 15 values (coins per basket and win, booster and Continue prices, the
+interstitial and banner rules, the free coins and the starter pack), with today's constants as
+defaults and a range each; GameAnalytics Remote Configs set them, and A/B tests through them
+(`docs/ANALYTICS.md`). Values are saved and used from the next launch, so a session never changes
+prices mid-way. Only players who accepted statistics receive them; the rest play with the
+defaults. Not tuned: the difficulty bands, which stay fixed per version, and the start coins.
 
 **Evidence:** these are compile-time constants:
 - `Economy.cs:16-17` (coin rewards and booster prices);

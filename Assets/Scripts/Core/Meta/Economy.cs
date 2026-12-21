@@ -8,15 +8,20 @@ namespace CatConveyor.Core
     /// Coin prices and rewards. A cleared basket pays 3 coins, plus 1 per combo step up to 6 (combos
     /// chain long, 7-9 on average, so an uncapped multiplier would pay thousands per level), and a
     /// win pays 100, doubled on hard and tripled on super hard levels. A normal level pays about
-    /// 250-300 coins, all paid on the win (<see cref="LevelPurse"/>). Tune here once closed-test
-    /// data is in.
+    /// 250-300 coins, all paid on the win (<see cref="LevelPurse"/>). These are the defaults: all but
+    /// the start coins can be tuned remotely (<see cref="Tuning"/>).
     /// </summary>
     public static class Economy
     {
-        public const int StartCoins = 300, BasketCoins = 3, MaxBasketCoins = 6, WinCoins = 100;
-        public const int AddSlotsCost = 150, MagnetCost = 200, ShuffleCost = 100;
+        public const int StartCoins = 300;
+        public static int BasketCoins => Tuning.Current.BasketCoins;
+        public static int MaxBasketCoins => Tuning.Current.MaxBasketCoins;
+        public static int WinCoins => Tuning.Current.WinCoins;
+        public static int AddSlotsCost => Tuning.Current.AddSlotsCost;
+        public static int MagnetCost => Tuning.Current.MagnetCost;
+        public static int ShuffleCost => Tuning.Current.ShuffleCost;
         /// <summary>The first Continue's price in coins; each later one in the same level doubles it, up to four times the first.</summary>
-        public const int ContinueCoins = 250;
+        public static int ContinueCoins => Tuning.Current.ContinueCoins;
 
         /// <summary>A Continue's price in coins after <paramref name="used"/> Continues in this level, paid either way: 250, 500, 1,000.</summary>
         public static int ContinueCost(int used) => ContinueCoins << Math.Min(Math.Max(0, used), 2);

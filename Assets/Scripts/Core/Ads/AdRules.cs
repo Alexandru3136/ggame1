@@ -3,10 +3,12 @@ using System.Globalization;
 
 namespace CatConveyor.Core
 {
-    /// <summary>When ads may be shown, per the GDD's monetization rules.</summary>
+    /// <summary>When ads may be shown, per the GDD's monetization rules; the numbers are defaults, tuned remotely (<see cref="Tuning"/>).</summary>
     public static class AdRules
     {
-        public const int InterstitialEvery = 3, NoInterstitialsUpTo = 5, BannerFrom = 10;
+        public static int InterstitialEvery => Tuning.Current.InterstitialEvery;
+        public static int NoInterstitialsUpTo => Tuning.Current.NoInterstitialsUpTo;
+        public static int BannerFrom => Tuning.Current.BannerFrom;
 
         /// <summary>
         /// An interstitial after every 3rd level won, never in the first 5 levels, and never for a
