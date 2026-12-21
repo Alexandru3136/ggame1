@@ -1,8 +1,17 @@
 using System;
-using CatConveyor.Core;
 
-namespace CatConveyor.Game
+namespace CatConveyor.Core
 {
+    /// <summary>What the player owns that purchases change: the profile.</summary>
+    public interface IBuyer
+    {
+        Wallet Wallet { get; }
+        Collection Collection { get; }
+        BoosterInventory Boosters { get; }
+        bool NoAds { get; set; }
+        bool StarterBought { get; set; }
+    }
+
     /// <summary>
     /// Gives what each paid product holds, whenever the store says it was paid: coins, the starter
     /// pack's breed and boosters, the No Ads flag. A one-time product already owned gives nothing
@@ -11,12 +20,14 @@ namespace CatConveyor.Game
     /// </summary>
     public sealed class Purchases
     {
-        private readonly Rng rng = new Rng((ulong)DateTime.Now.Ticks);
-        private readonly Profile profile;
+        private readonly Rng rng;
+        private readonly IBuyer profile;
 
-        public Purchases(Profile profile, IPurchaseService store)
+        /// <param name="rng">Picks the starter pack's breed; by default seeded from the clock.</param>
+        public Purchases(IBuyer profile, IPurchaseService store, Rng rng = null)
         {
             this.profile = profile;
+            this.rng = rng ?? new Rng((ulong)DateTime.Now.Ticks);
             store.Paid += Deliver;
             store.Revoked += TakeBack;
         }
@@ -46,7 +57,6 @@ namespace CatConveyor.Game
         {
             if (product != Product.NoAds || !profile.NoAds) return;
             profile.NoAds = false;
-            UnityEngine.Debug.Log("Purchases: No Ads was refunded; ads are back.");
             TookBack?.Invoke();
         }
 

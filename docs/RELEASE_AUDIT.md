@@ -11,8 +11,8 @@ Most of the code work below is done; the table says what is left of each finding
 keep the original evidence. What still blocks a release is mostly the owner's: accounts, the upload
 key, the icon and art, the privacy policy, store listings and declarations, the monetization
 back-ends, and the secrets (`SENTRY_*`, `GA_*`, the Apple signing ones). Dev work still open:
-tests for the Game, Billing and Ads layers (M21), text scaling and screen-reader labels (m8), more
-mechanics and content (M13), and profiling on a low-end phone (M5).
+text scaling and screen-reader labels (m8), more mechanics and content (M13), and profiling on a
+low-end phone (M5).
 
 ## Verdict
 
@@ -94,7 +94,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M18 | MAJOR | Android | Target API 36 and min 25 are pinned (`CiBuild`); CI checks 16 KB pages and the Play Billing version on every test APK (`ci/check-apk.sh`) | Dev | S |
 | M19 | MAJOR | Compliance | Audience and age rating undecided: the cartoon-cat look may "appeal to children"; no age gate; personalized ads | Owner | S |
 | M20 | MAJOR | Store | Final name and bundle id not decided (`com.catconveyor.game` is a placeholder; fixed for good after the first upload) | Owner | S |
-| M21 | MAJOR | QA | Partly: Core and Machine have EditMode tests, CI runs a smoke test on an emulator, and `docs/QA.md` is the device plan. Open: automated tests for the Game, Billing and Ads layers | Dev | M |
+| M21 | MAJOR | QA | Done for the logic: Core and Machine have EditMode tests; the store's and the ad SDK's logic (`BillingFlow`, `AdFlow`) and what a purchase gives (`Purchases`) moved to Core and are tested without the SDKs; CI runs a smoke test on an emulator, and `docs/QA.md` is the device plan. Left to the smoke test and device QA: the Unity views and the SDK adapters | Dev | M |
 | m1 | MINOR | UI | Done: the top bar stays below the notch and the board above the bottom inset (`UiPanel.SafeBottom`, `CameraRig`) | Dev | S |
 | m2 | MINOR | UI | Done: Settings has the language, the policy and contact links, the credits and the version | Dev | S |
 | m3 | MINOR | IAP | Done: a toast says when a purchase failed, was cancelled or is pending (`PurchaseOutcome`) | Dev | S |
