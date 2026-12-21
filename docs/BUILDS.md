@@ -75,11 +75,14 @@ without Google's services, which froze it) with
 3. It taps the front crates 30 times, and opens and closes the pause card with Back. The game
    logs each Back press, so the test sees whether Android still passes the button to it (on
    Android 13 and newer, the predictive back gesture can keep it from the game).
+4. It sets the phone's font size to 1.3 (put back to normal at the end) and starts once more from
+   the same save, waits for the game to log `Text size x1.3`, and photographs the daily gift card
+   and the pause card, to check that larger text still fits (`large-daily.png`, `large-pause.png`).
 
 It fails when the game stops, misses a Back press, or its log shows a crash, a freeze (ANR) or a
 Unity exception.
 The **smoke** artifact keeps the logs (`start-N.txt` for starts tried again, `logcat-1.txt` for the
-first start, `logcat-2.txt` for the rest) and a screenshot of the end.
+first start, `logcat-2.txt` for the rest), a screenshot of the end and the two larger-text ones.
 
 To run it on your own emulator or phone, with adb on the path (in Git Bash, set
 `MSYS_NO_PATHCONV=1` first):

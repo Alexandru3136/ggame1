@@ -64,6 +64,9 @@ namespace CatConveyor.Core.Tests
             Assert.That(SaveJson.Read(SaveJson.Write(new SaveData())).CalmMotion, Is.Null, "reduce motion follows the phone until changed");
             Assert.That(SaveJson.Read(SaveJson.Write(new SaveData { CalmMotion = false })).CalmMotion, Is.False, "switched off over the phone's setting");
             Assert.That(SaveJson.Read(SaveJson.Write(new SaveData { CalmMotion = true })).CalmMotion, Is.True);
+            Assert.That(SaveJson.Read(SaveJson.Write(new SaveData())).LargeText, Is.Null, "larger text follows the phone until changed");
+            Assert.That(SaveJson.Read(SaveJson.Write(new SaveData { LargeText = false })).LargeText, Is.False);
+            Assert.That(SaveJson.Read(SaveJson.Write(new SaveData { LargeText = true })).LargeText, Is.True);
             Assert.That(SaveJson.Read(SaveJson.Write(new SaveData { DoNotSell = true })).DoNotSell, Is.True);
             Assert.That(SaveJson.Read(SaveJson.Write(new SaveData { DoNotSell = false })).DoNotSell, Is.False, "switching it back off is kept too");
             var store = back.ToStore();
@@ -88,7 +91,7 @@ namespace CatConveyor.Core.Tests
             StringAssert.Contains("\"sound\": false", json);
             var root = (Dictionary<string, object>)MiniJson.Parse(json);
             Assert.That(root.Keys, Is.EqualTo(new[] { "version", "level", "coins", "owned", "equipped", "sound", "haptics", "free_capsule_day", "tutorials", "analytics_consent",
-                "no_ads", "starter_bought", "free_coins_day", "free_coins_taken", "boosters", "win_streak", "language", "graphics", "music", "review_asked_in", "daily_day", "daily_week_day", "color_marks", "calm_motion",
+                "no_ads", "starter_bought", "free_coins_day", "free_coins_taken", "boosters", "win_streak", "language", "graphics", "music", "review_asked_in", "daily_day", "daily_week_day", "color_marks", "calm_motion", "large_text",
                 "clock_utc_ticks", "clock_boot_ms", "reminders", "reminders_asked", "missions", "paw_week", "do_not_sell", "tuning" }));
             StringAssert.Contains("\"magnet\": 2", json);
             Assert.That(root["tutorials"], Is.EqualTo(new List<object> { "first_tap", "sleepy_crate" }));

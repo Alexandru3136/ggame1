@@ -25,6 +25,8 @@ namespace CatConveyor.Game
         public bool ColorMarks { get; set; }
         /// <summary>The "Reduce motion" setting; null until the player changed it, so the phone's setting counts.</summary>
         public bool? CalmMotion { get; set; }
+        /// <summary>The "Larger text" setting; null until the player changed it, so the phone's font size counts.</summary>
+        public bool? LargeText { get; set; }
         public string FreeCapsuleDay { get; set; }
         public LessonSet SeenTutorials { get; private set; }
         /// <summary>Whether the player agreed to send analytics; null until asked.</summary>
@@ -84,6 +86,7 @@ namespace CatConveyor.Game
                 Haptics = save.Haptics,
                 ColorMarks = save.ColorMarks,
                 CalmMotion = save.CalmMotion,
+                LargeText = save.LargeText,
                 FreeCapsuleDay = save.FreeCapsuleDay,
                 SeenTutorials = new LessonSet(Tutorials.Parse(save.Tutorials)),
                 AnalyticsConsent = save.AnalyticsConsent,
@@ -111,6 +114,8 @@ namespace CatConveyor.Game
                 AnalyticsConsent, new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken), Boosters, WinStreak, Language, Graphics, Music, ReviewAskedIn,
                 DailyDay, DailyWeekDay, ColorMarks);
             save.Clock = Clock;
+            save.CalmMotion = CalmMotion;
+            save.LargeText = LargeText;
             save.Reminders = Reminders;
             save.RemindersAsked = RemindersAsked;
             save.Missions = Missions;

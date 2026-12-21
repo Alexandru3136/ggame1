@@ -64,7 +64,7 @@ namespace CatConveyor.Game
             tile.style.alignItems = Align.Center;
             tile.style.justifyContent = Justify.SpaceAround;
             tile.style.opacity = d < day ? .5f : 1;
-            tile.Add(Text(Texts.Day(d), BodyFont, 12, d == day ? Ink : Color.white));
+            tile.Add(Text(Texts.Day(d), BodyFont, 12, d == day ? Ink : Color.white, grows: false));
             var icons = new VisualElement { pickingMode = PickingMode.Ignore };
             icons.style.flexDirection = FlexDirection.Row;
             icons.Add(Icon(HudIcon.Coin, 22));

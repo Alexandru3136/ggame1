@@ -44,6 +44,7 @@ namespace CatConveyor.Core
                 Pair("daily_week_day", save.DailyWeekDay),
                 Pair("color_marks", save.ColorMarks),
                 Pair("calm_motion", save.CalmMotion),
+                Pair("large_text", save.LargeText),
                 Pair("clock_utc_ticks", save.Clock.UtcTicks),
                 Pair("clock_boot_ms", save.Clock.BootMs),
                 Pair("reminders", save.Reminders),
@@ -90,6 +91,7 @@ namespace CatConveyor.Core
             if (Int(root, "daily_week_day") is int weekDay) save.DailyWeekDay = Math.Max(0, Math.Min(DailyReward.Days, weekDay));
             if (root.TryGetValue("color_marks", out var marks) && marks is bool cm) save.ColorMarks = cm;
             if (root.TryGetValue("calm_motion", out var calm) && calm is bool calmOn) save.CalmMotion = calmOn;
+            if (root.TryGetValue("large_text", out var large) && large is bool largeOn) save.LargeText = largeOn;
             if (root.TryGetValue("clock_utc_ticks", out var ticks) && ticks is long utc && utc > 0
                 && root.TryGetValue("clock_boot_ms", out var boot) && boot is long ms && ms >= 0)
                 save.Clock = new ClockMark(utc, ms);

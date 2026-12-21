@@ -3,6 +3,7 @@
     "com.applovin.mediation.ads": "8.7.1",
     "com.gameanalytics.sdk": "https://github.com/GameAnalytics/GA-SDK-UNITY.git#8.4.0",
     "com.unity.mobile.notifications": "2.5.0",
+    "com.unity.modules.accessibility": "1.0.0",
     "com.unity.modules.androidjni": "1.0.0",
     "com.unity.modules.audio": "1.0.0",
     "com.unity.modules.imgui": "1.0.0",

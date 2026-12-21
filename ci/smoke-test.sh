@@ -2,8 +2,9 @@
 # Smoke test of the Android test build on an emulator (builds.yml, docs/BUILDS.md). It installs the
 # APK and starts the game twice: fresh, then from ci/smoke-save.json at level 30, where it takes the
 # daily gift with the back button, taps the front crates and opens and closes the pause card with the
-# back button. It fails when the game stops, crashes, freezes (ANR), logs a Unity exception or misses a back press. The logs and a
-# screenshot go to the output folder.
+# back button. A third start, with the phone's font size at 1.3, photographs the daily gift and pause
+# cards in larger text. It fails when the game stops, crashes, freezes (ANR), logs a Unity exception
+# or misses a back press. The logs and the screenshots go to the output folder.
 # Usage: ci/smoke-test.sh <apk> [output folder]; with several devices, set ANDROID_SERIAL.
 set -uo pipefail
 apk=$1
@@ -11,9 +12,11 @@ out=${2:-smoke}
 pkg=com.catconveyor.game
 mkdir -p "$out"
 
+large_font=
 finish() {
   adb logcat -d > "$out/logcat-2.txt" 2>/dev/null
   adb exec-out screencap -p > "$out/screen.png" 2>/dev/null
+  [ -z "$large_font" ] || adb shell settings put system font_scale 1.0 > /dev/null 2>&1
 }
 trap finish EXIT
 fail() { echo "::error::$1"; exit 1; }
@@ -118,3 +121,26 @@ adb logcat -c
 back 1
 back 2
 check "Pause card"
+
+# Larger text: the phone's font size at 1.3, which the game follows (body text x1.3), from the same
+# save. The daily gift card and the pause card are photographed at that size to look over
+# (large-daily.png, large-pause.png); the font size goes back to normal after.
+adb shell am force-stop $pkg
+adb shell settings put system font_scale 1.3
+large_font=1
+adb push "$(dirname "$0")/smoke-save.json" /sdcard/Android/data/$pkg/files/save.json > /dev/null \
+  || fail "The save did not copy for the larger text."
+adb logcat -c
+start || fail "The game did not start with larger text within 30 s."
+wait_for "Daily gift: day 1 shown" 180
+wait_for "Text size x1.3" 10
+sleep 2
+adb exec-out screencap -p > "$out/large-daily.png"
+adb shell input keyevent KEYCODE_BACK
+wait_for "Daily gift: day 1 taken" 10
+sleep 3
+adb logcat -c
+back 1
+adb exec-out screencap -p > "$out/large-pause.png"
+back 2
+check "Larger text"
