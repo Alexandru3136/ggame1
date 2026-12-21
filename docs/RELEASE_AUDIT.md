@@ -10,9 +10,9 @@ they are on this branch.
 Most of the code work below is done; the table says what is left of each finding, and the sections
 keep the original evidence. What still blocks a release is mostly the owner's: accounts, the upload
 key, the icon and art, the privacy policy, store listings and declarations, the monetization
-back-ends, and the secrets (`SENTRY_DSN`, `GA_*`). Dev work still open: the iOS signing and TestFlight
-lane (B5), native symbol upload (M1), tests for the Game, Billing and Ads layers (M21), text scaling
-and screen-reader labels (m8), more mechanics and content (M13), and profiling on a low-end phone (M5).
+back-ends, and the secrets (`SENTRY_DSN`, `GA_*`, the Apple signing ones). Dev work still open:
+native symbol upload (M1), tests for the Game, Billing and Ads layers (M21), text scaling and
+screen-reader labels (m8), more mechanics and content (M13), and profiling on a low-end phone (M5).
 
 ## Verdict
 
@@ -68,7 +68,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | B2 | BLOCKER | Android | Done: release builds make `CatConveyor-upload.aab` with native symbols | Dev | S |
 | B3 | BLOCKER | Android | Done in code: release builds sign with the upload key and fail without it. Owner: make the key, add its secrets, accept Play App Signing (`docs/RELEASE.md`) | Owner | S |
 | B4 | BLOCKER | Build | Done: `bundleVersion` from the `vX.Y` tag, `versionCode` and iOS `buildNumber` from the run (`CiBuild`) | Dev | S |
-| B5 | BLOCKER | iOS | Partly: release runs make `iOS-release`, an Xcode project for iPhones. Signing and TestFlight are manual in Xcode until the owner's Apple account exists; no CI lane yet | Owner + Dev | M |
+| B5 | BLOCKER | iOS | Done in code: a release run signs the iPhone build with the Apple Distribution certificate and uploads it to TestFlight (`CiIosSigning`, `ci/ios-profile.py`, `docs/RELEASE.md`). Owner: the Apple Developer account, the certificate, profile and App Store Connect key, and their six secrets | Owner + Dev | M |
 | B6 | BLOCKER | Art | Done in code: `CiBranding` sets the icons, adaptive included, and draws a placeholder until `Assets/Branding/` has the art. Owner: the icon art | Owner | S |
 | B7 | BLOCKER | Legal | Done in code: Settings and the consent card link the policy and support from `PRIVACY_POLICY_URL` / `SUPPORT_EMAIL` (`CiLinks`). Owner: finish `docs/PRIVACY.md` (date, contact, GDPR check), publish it, set the variables | Owner | S |
 | B8 | BLOCKER | Store | Open: no store listings, console declarations, content rating or data-safety/privacy labels; new Play personal accounts need a 14-day closed test with 12 testers | Owner | L |

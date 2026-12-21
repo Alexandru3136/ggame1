@@ -90,11 +90,14 @@ namespace CatConveyor.EditorTools
             Build(BuildTarget.iOS);
         }
 
-        /// <summary>An Xcode project for iPhones without TEST_BUILD, to sign and upload in Xcode.</summary>
+        /// <summary>An Xcode project for iPhones without TEST_BUILD, set up for CI's TestFlight upload when the signing secrets are there.</summary>
         public static void IosRelease()
         {
             Common(NamedBuildTarget.iOS, release: true);
             PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
+#if UNITY_IOS
+            CiIosSigning.SetUp();
+#endif
             Build(BuildTarget.iOS);
         }
 
