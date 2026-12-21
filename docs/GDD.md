@@ -195,9 +195,10 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   and one-time products the store says are owned come back on a new install. Test builds fall
   back to a simulated store sheet (prices in lei) while the real store is not ready; a release
   build shows the prices as unavailable instead. iOS has a "Restaurează cumpărăturile" link.
-  In code: `Store`, `IPurchaseService` and `PurchaseSwitch` in `Core`; `StoreScreen`,
-  `Purchases`, `Billing` and `FakePurchaseService` in `Game`; `UnityPurchaseService` in
-  `Billing`, compiled only with the package. Setup: [BILLING.md](BILLING.md).
+  In code: `Store`, `IPurchaseService`, `PurchaseSwitch`, `Purchases` (what a paid product gives)
+  and `BillingFlow` (the real store's logic, tested without the SDK) in `Core`; `StoreScreen`,
+  `Billing` and `FakePurchaseService` in `Game`; `UnityPurchaseService`, which joins `BillingFlow`
+  to Unity IAP, in `Billing`, compiled only with the package. Setup: [BILLING.md](BILLING.md).
 - Rewarded: boosters, Continue, the daily free capsule and the store's free coins.
 - Interstitial: after every 3rd won level, never during the first 5 levels (counted by
   level number: after levels 6, 9, 12 and so on, so a retried level never adds one).
@@ -304,9 +305,10 @@ Designed on purpose, each must work as a 10-second clip:
   to change the choice. Test builds fall back to simulated ads (`FakeAdService`, a countdown
   that can be watched to the end or closed early, and a grey banner strip) while MAX has none
   loaded; a release build without ads greys out the offers that pay with one. In code:
-  `IAdService`, `AdSwitch` and `AdRules` (when interstitials, the banner and the free capsule
-  are allowed) in `Core`; `AdNetwork` and `FakeAdService` in `Game`; `MaxAdService` in
-  `Scripts/AdsMax`, compiled only with the MAX package. Setup: [ADS.md](ADS.md).
+  `IAdService`, `AdSwitch`, `AdRules` (when interstitials, the banner and the free capsule
+  are allowed) and `AdFlow` (the ad SDK's logic, tested without it) in `Core`; `AdNetwork` and
+  `FakeAdService` in `Game`; `MaxAdService`, which joins `AdFlow` to MAX, in `Scripts/AdsMax`,
+  compiled only with the MAX package. Setup: [ADS.md](ADS.md).
 - Analytics: level start, win, lose, booster used, ad shown, ad revenue, capsule opened,
   purchase, sale (real money, with price and currency), mission done, missions chest and tutorial done, behind
   `IAnalytics`. `LocalAnalytics` always writes them to `analytics.jsonl` (rotated past 512 KB)

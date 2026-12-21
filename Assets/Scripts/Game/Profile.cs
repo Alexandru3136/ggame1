@@ -5,7 +5,7 @@ using CatConveyor.Core;
 namespace CatConveyor.Game
 {
     /// <summary>The player's live progress: what <see cref="SaveStore"/> keeps between sessions.</summary>
-    public sealed class Profile
+    public sealed class Profile : IBuyer
     {
         public Wallet Wallet { get; private set; }
         public Collection Collection { get; private set; }

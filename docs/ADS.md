@@ -32,7 +32,7 @@ owner of the game can create.
   network, the US dollars and how exact the figure is; figures MAX does not have (-1) are left out.
   With analytics consent it goes to GameAnalytics as the design event `ad_revenue:<format>`, with
   the dollars as the event's value, so the dashboard sums revenue per format, day or cohort.
-  Simulated ads earn nothing. In code: `AdRevenue`, `MaxAdService.Revenue`, `GaMapping`.
+  Simulated ads earn nothing. In code: `AdRevenue`, `AdFlow.Revenue`, `GaMapping`.
 - **Do not sell or share (US states):** outside the GDPR regions, Settings has a "Nu vinde datele
   mele" switch, for the opt-out that US-state laws such as California's CCPA/CPRA give. It goes to
   MAX at once (`MaxSdk.SetDoNotSell`), MAX passes it to the networks, and the saved choice
@@ -74,4 +74,5 @@ owner of the game can create.
   the AppLovin SDK's Android libraries.
 - On iOS, the SDK comes as a CocoaPod: the Xcode job runs `pod install` and builds the workspace.
 - `MaxAdService` sits in `Assets/Scripts/AdsMax`, outside the assembly definitions, so it sees
-  the package's scripts whatever their assembly is called.
+  the package's scripts whatever their assembly is called. It only passes MAX's callbacks to
+  `AdFlow` (in Core) and its requests to MAX; `AdFlow` decides, and `AdFlowTests` covers it.
