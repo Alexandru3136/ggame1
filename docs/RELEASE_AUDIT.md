@@ -1,9 +1,18 @@
 # Release readiness audit: Cat Conveyor
 
-Audit date: 2026-12-11. Branch: `claude/real-ads` (HEAD `ca34003`, plus an uncommitted 4-line fix in
+Audit date: 2026-12-11, table brought up to date on 2026-12-21. Branch: `claude/real-ads` (HEAD `ca34003`, plus an uncommitted 4-line fix in
 `Assets/Editor/CiAds.cs`). Scope: everything the game still lacks before a public release on Google
 Play and the App Store. I checked the docs' claims against the code. Line numbers refer to the files as
 they are on this branch.
+
+## Where it stands (2026-12-21)
+
+Most of the code work below is done; the table says what is left of each finding, and the sections
+keep the original evidence. What still blocks a release is mostly the owner's: accounts, the upload
+key, the icon and art, the privacy policy, store listings and declarations, the monetization
+back-ends, and the secrets (`SENTRY_DSN`, `GA_*`). Dev work still open: the iOS signing and TestFlight
+lane (B5), native symbol upload (M1), tests for the Game, Billing and Ads layers (M21), text scaling
+and screen-reader labels (m8), more mechanics and content (M13), and profiling on a low-end phone (M5).
 
 ## Verdict
 
@@ -55,49 +64,49 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 
 | ID | Sev | Area | Finding | Who | Size |
 |---|---|---|---|---|---|
-| B1 | BLOCKER | Build | No release build: every CI build has `TEST_BUILD`, which turns on a **free** simulated store and simulated ads | Dev | M |
-| B2 | BLOCKER | Android | Builds an APK, not an AAB (Play requires AAB for new apps) | Dev | S |
-| B3 | BLOCKER | Android | Signed with the CI debug key `ci-debug` (or a new random key); no upload key or Play App Signing | Owner + Dev | S |
-| B4 | BLOCKER | Build | No version scheme: `bundleVersion`, `versionCode` and iOS `buildNumber` are never set; GameCI's computed values are ignored | Dev | S |
-| B5 | BLOCKER | iOS | Only an unsigned simulator build; no device build, signing, provisioning or TestFlight upload | Owner + Dev | M |
-| B6 | BLOCKER | Art | No app icon (launcher, adaptive, iOS 1024, Play 512) and no icons set in PlayerSettings | Owner + Dev | S (code) |
-| B7 | BLOCKER | Legal | Privacy policy unpublished (RO draft with placeholders, inaccurate) and no in-app link | Owner + Dev | S (code) |
-| B8 | BLOCKER | Store | No store listings, console declarations, content rating or data-safety/privacy labels; new Play personal accounts need a 14-day closed test with 12 testers | Owner | L |
-| B9 | BLOCKER | Monetization | Production ad and IAP back-ends not set up (MAX key/units, AdMob UMP message, app-ads.txt, products, payment/tax agreements) | Owner | M |
-| B10 | BLOCKER | Ads | The real-ads branch has never produced a green build (last Builds run failed; fix uncommitted); real ads untested on a device | Dev | S |
-| M1 | MAJOR | Ops | No crash or exception reporting | Dev + Owner | M |
+| B1 | BLOCKER | Build | Done: a `v*` tag (or *release* in *Run workflow*) makes release builds without `TEST_BUILD`; the build fails if the define is there (`CiBuild`, `docs/RELEASE.md`) | Dev | M |
+| B2 | BLOCKER | Android | Done: release builds make `CatConveyor-upload.aab` with native symbols | Dev | S |
+| B3 | BLOCKER | Android | Done in code: release builds sign with the upload key and fail without it. Owner: make the key, add its secrets, accept Play App Signing (`docs/RELEASE.md`) | Owner | S |
+| B4 | BLOCKER | Build | Done: `bundleVersion` from the `vX.Y` tag, `versionCode` and iOS `buildNumber` from the run (`CiBuild`) | Dev | S |
+| B5 | BLOCKER | iOS | Partly: release runs make `iOS-release`, an Xcode project for iPhones. Signing and TestFlight are manual in Xcode until the owner's Apple account exists; no CI lane yet | Owner + Dev | M |
+| B6 | BLOCKER | Art | Done in code: `CiBranding` sets the icons, adaptive included, and draws a placeholder until `Assets/Branding/` has the art. Owner: the icon art | Owner | S |
+| B7 | BLOCKER | Legal | Done in code: Settings and the consent card link the policy and support from `PRIVACY_POLICY_URL` / `SUPPORT_EMAIL` (`CiLinks`). Owner: finish `docs/PRIVACY.md` (date, contact, GDPR check), publish it, set the variables | Owner | S |
+| B8 | BLOCKER | Store | Open: no store listings, console declarations, content rating or data-safety/privacy labels; new Play personal accounts need a 14-day closed test with 12 testers | Owner | L |
+| B9 | BLOCKER | Monetization | Open: production ad and IAP back-ends (MAX key and units, AdMob UMP message, app-ads.txt, products, payment and tax agreements, `GOOGLE_PLAY_PUBLIC_KEY`) | Owner | M |
+| B10 | BLOCKER | Ads | Done: MAX 8.7.1 is in every build, and Builds on the default branch are green; real ads still to try on a device with the owner's MAX key | Dev | S |
+| M1 | MAJOR | Ops | Done in code: Sentry in every build (`docs/CRASHES.md`). Owner: `SENTRY_DSN`. Dev: native symbol upload from release builds | Dev + Owner | M |
 | M2 | MAJOR | Ops | Done in code: GameAnalytics is in every build, keys from CI secrets, sales as business events (`docs/ANALYTICS.md`). Still to do: the owner's GameAnalytics games and the four `GA_*` secrets | Owner | S |
 | M3 | MAJOR | Ops | Done for the economy, ad cadence and store values: GameAnalytics Remote Configs with today's values as defaults (`docs/ANALYTICS.md`). Difficulty bands stay fixed per version | Dev | M |
-| M4 | MAJOR | Perf | Level generation runs synchronously on the main thread at every level load (the GDD says background) | Dev | S |
-| M5 | MAJOR | Perf | No `targetFrameRate` (30 fps on mobile); MSAA 4x + high soft shadows; no quality tiers; never profiled on a low-end device | Dev | M |
-| M6 | MAJOR | Android | Back button not handled anywhere | Dev | S |
-| M7 | MAJOR | Content | Romanian only: about 150 hard-coded UI strings, no localization layer, fixed number format | Dev + Owner | M |
-| M8 | MAJOR | Art | Placeholder art: breed faces drawn by code "until the real art exists", machine from primitives, no splash or branding | Owner | L |
-| M9 | MAJOR | Audio | Placeholder synthesized SFX and no music, yet Settings says "Muzica și efectele" | Owner + Dev | M |
-| M10 | MAJOR | IAP | The store connects once with no retries; a disconnect or offline launch leaves the store "Indisponibil" until restart | Dev | S |
-| M11 | MAJOR | IAP | No receipt validation, local or server (local is in) | Dev | M |
-| M12 | MAJOR | Data | An unreadable save silently resets all progress (bought coins included); no backup fallback or cloud save | Dev | S (backup) / L (cloud) |
+| M4 | MAJOR | Perf | Done: the next level builds in the background (`LevelPrefetch`) | Dev | S |
+| M5 | MAJOR | Perf | Done in code: 60 fps, three graphics tiers (`GraphicsTiers`, `CiGraphics`). Open: profiling on a low-end phone (`docs/QA.md`, *Speed*) | Dev | M |
+| M6 | MAJOR | Android | Done: the back button closes the open screen, pauses in play, and waits during an ad (`GameRunner.Back`); the smoke test presses it | Dev | S |
+| M7 | MAJOR | Content | Done in code: six languages (RO, EN, ES, PT-BR, DE, FR), picked from the phone and in Settings, with each language's number format. Owner: a native check of the new languages | Dev + Owner | M |
+| M8 | MAJOR | Art | Open: breed faces drawn by code "until the real art exists", the machine from primitives. The Unity splash is off and the company name set (`CiBranding`) | Owner | L |
+| M9 | MAJOR | Audio | Done in code: clips in `Resources/Audio` replace the synthesized sounds, music has its own setting, the text says "Efectele sonore" (`docs/AUDIO.md`). Open: the chosen CC0 files are not in the project yet | Owner + Dev | M |
+| M10 | MAJOR | IAP | Done: the store reconnects after 2, 4, 8 … seconds, up to a minute, and when the store screen opens (`UnityPurchaseService`) | Dev | S |
+| M11 | MAJOR | IAP | Done locally: Play receipts are checked against the license key (`ReceiptCheck`, `docs/BILLING.md`). No server validation | Dev | M |
+| M12 | MAJOR | Data | Done for the backup: a load tries the save, then `save.bak`, then the temporary file, and keeps an unreadable save aside (`SaveFiles`). No cloud save | Dev | S (backup) / L (cloud) |
 | M13 | MAJOR | Retention | Thin long-term loop: 3 crate mechanics (the padlock at level 23), 17 breeds (a daily gift, daily missions, a weekly paw event and local reminders are in: `DailyReward`, `Missions`, `PawWeek`, `Reminders`) | Owner + Dev | L |
-| M14 | MAJOR | Economy | Coin earn rate is generous against sinks and packs; Continue is ad-only (no coin sink; a coin Continue is in) | Owner + Dev | S |
-| M15 | MAJOR | Ads | MAX with AppLovin demand only (no adapters); ad-revenue (ILRD) tracking is in (`AdRevenue`, `ad_revenue`) | Owner + Dev | M |
+| M14 | MAJOR | Economy | A coin-priced Continue is in, and the economy values are remote configs (M3). Open: tune them with closed-test data | Owner + Dev | S |
+| M15 | MAJOR | Ads | Ad-revenue (ILRD) tracking is in (`AdRevenue`, `ad_revenue`). Open: MAX has AppLovin demand only; adding networks and their adapters needs the owner's accounts | Owner + Dev | M |
 | M16 | MAJOR | Legal | Paid loot boxes: decided to leave Belgium out of both stores (docs/RELEASE.md, *Countries*); the owner sets it in the consoles | Owner | S |
-| M17 | MAJOR | iOS | Set, to verify on a device and in App Store Connect: iPad full-screen (ITMS-90474), ATT text in 6 languages, SKAdNetwork ids, export compliance | Dev | S |
+| M17 | MAJOR | iOS | Set in code: iPad full screen, ATT text in 6 languages, SKAdNetwork ids, export compliance (`CiBuild`, `CiIosPlist`). Open: verify on a device and in App Store Connect | Dev | S |
 | M18 | MAJOR | Android | Target API 36 and min 25 are pinned (`CiBuild`); CI checks 16 KB pages and the Play Billing version on every test APK (`ci/check-apk.sh`) | Dev | S |
 | M19 | MAJOR | Compliance | Audience and age rating undecided: the cartoon-cat look may "appeal to children"; no age gate; personalized ads | Owner | S |
 | M20 | MAJOR | Store | Final name and bundle id not decided (`com.catconveyor.game` is a placeholder; fixed for good after the first upload) | Owner | S |
-| M21 | MAJOR | QA | No automated tests for the Game, Billing and Ads layers; the compile check uses the Unity 2021.3 API and skips IAP/MAX code; no device QA plan | Dev | M |
-| m1 | MINOR | UI | Bottom safe area and edge-to-edge insets not handled (top only) | Dev | S |
-| m2 | MINOR | UI | Settings lack version, support contact, credits/licenses and language | Dev | S |
-| m3 | MINOR | IAP | No message when a purchase fails, is cancelled or is deferred | Dev | S |
-| m4 | MINOR | Text | No Ads copy says "between levels" only, but it also removes the banner; GDD and ADS.md disagree | Dev | S |
-| m5 | MINOR | Perf | `analytics.jsonl` grows without limit; a `Debug.Log` per event in release; full stack traces | Dev | S |
-| m6 | MINOR | Economy | Daily resets use the device clock (clock-change exploit); killing the app keeps the win streak | Dev | S |
+| M21 | MAJOR | QA | Partly: Core and Machine have EditMode tests, CI runs a smoke test on an emulator, and `docs/QA.md` is the device plan. Open: automated tests for the Game, Billing and Ads layers | Dev | M |
+| m1 | MINOR | UI | Done: the top bar stays below the notch and the board above the bottom inset (`UiPanel.SafeBottom`, `CameraRig`) | Dev | S |
+| m2 | MINOR | UI | Done: Settings has the language, the policy and contact links, the credits and the version | Dev | S |
+| m3 | MINOR | IAP | Done: a toast says when a purchase failed, was cancelled or is pending (`PurchaseOutcome`) | Dev | S |
+| m4 | MINOR | Text | Done: the No Ads text says it removes the ads between levels and the banner; rewarded ads stay | Dev | S |
+| m5 | MINOR | Perf | Done: `analytics.jsonl` rotates past 512 KB; console logging only in test builds | Dev | S |
+| m6 | MINOR | Economy | Done: daily resets follow a trusted clock (`TrustedClock`); a win streak is saved as ended on a loss, so killing the app does not keep it | Dev | S |
 | m7 | MINOR | Onboarding | Done: lessons for the loss rule, each booster (free first use) and the meta screens; `tutorial_done` analytics. Still to run: the first-minute test with real players | Dev + Owner | M |
-| m8 | MINOR | A11y | No text scaling or screen-reader labels (color symbols and reduce motion are in) | Dev | M |
-| m9 | MINOR | Tech | Crate taps go through IMGUI `OnGUI` (per-frame overhead, Input System risk); no ball pooling | Dev | S |
+| m8 | MINOR | A11y | Open: no text scaling or screen-reader labels (color symbols and calm motion are in) | Dev | M |
+| m9 | MINOR | Tech | Done: crate taps are read in `Update`, and balls are pooled (`BallView.Pool`) | Dev | S |
 | m10 | MINOR | Ops | Done: release docs and steps to a staged rollout (`docs/RELEASE.md`), `CHANGELOG.md`, `vX.Y` tags, Android symbols, company name, no splash, stripping pinned (R8 off on purpose) | Dev | S |
-| m11 | MINOR | Privacy | Ad privacy choices are offered in GDPR regions, with a US-state "do not sell" switch elsewhere (`SetDoNotSell`); a refunded No Ads is never revoked | Dev | S |
-| m12 | MINOR | Growth | No attribution SDK (local reminders are in: `Reminders`; no remote push). The in-app review prompt is in: after 3 wins in a row from level 12, never before an ad, once per version (`ReviewAsk`, `StoreReview`) | Dev + Owner | M |
+| m11 | MINOR | Privacy | Done: GDPR choices in the EU, a US-state "do not sell" switch elsewhere (`SetDoNotSell`), and a refunded No Ads is taken back (`Purchases`, `Revoked`) | Dev | S |
+| m12 | MINOR | Growth | Local reminders and the in-app review prompt are in (`Reminders`, `ReviewAsk`). Open: no attribution SDK or remote push, an owner decision | Dev + Owner | M |
 
 ---
 
