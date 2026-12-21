@@ -47,6 +47,7 @@ namespace CatConveyor.Game
             body.Add(Row(Texts.Vibration, Texts.VibrationWhen, () => profile.Haptics, on => profile.Haptics = on));
             body.Add(Row(Texts.ColorMarks, Texts.ColorMarksWhat, () => profile.ColorMarks, on => profile.ColorMarks = on));
             body.Add(Row(Texts.CalmMotion, Texts.CalmMotionWhat, () => profile.CalmMotion ?? SystemMotion.Reduced(), on => profile.CalmMotion = on));
+            body.Add(Row(Texts.LargeText, Texts.LargeTextWhat, () => TextSize.On(profile.LargeText, SystemText.Scale()), on => profile.LargeText = on));
             body.Add(Row(Texts.RemindersRow, Texts.RemindersWhat, () => profile.Reminders, on =>
             {
                 profile.Reminders = on;
@@ -65,8 +66,7 @@ namespace CatConveyor.Game
             if (links.HasSupport) body.Add(LinkRow(Texts.Contact, links.supportEmail, links.EmailSupport));
             body.Add(LinkRow(Texts.CreditsRow, Texts.CreditsWhat, () =>
                 credits.style.display = credits.resolvedStyle.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None));
-            credits = ScreenKit.Paragraph(Texts.Credits);
-            credits.style.fontSize = 13;
+            credits = ScreenKit.Paragraph(Texts.Credits, 13);
             credits.style.display = DisplayStyle.None;
             body.Add(credits);
             privacy = ScreenKit.Link(Texts.AdPrivacy, () => ads.ShowPrivacyChoices(() => { }));
@@ -99,6 +99,7 @@ namespace CatConveyor.Game
             row.clicked += open;
             var arrow = Text("›", DisplayFont, 30, Ink);
             arrow.style.marginRight = 6;
+            arrow.style.flexShrink = 0;
             row.Add(arrow);
             return row;
         }
@@ -145,13 +146,17 @@ namespace CatConveyor.Game
             row.style.alignItems = Align.Center;
             row.style.paddingLeft = 16;
             row.style.paddingRight = 12;
-            row.style.height = 66;
+            row.style.minHeight = 66; // Grows when larger text wraps the line under the name.
+            row.style.paddingTop = row.style.paddingBottom = 6;
             row.style.marginBottom = 12;
             var words = new VisualElement { pickingMode = PickingMode.Ignore };
+            words.style.flexShrink = 1;
+            words.style.marginRight = 10;
             var title = Text(name, DisplayFont, 20, Ink);
             title.style.unityTextAlign = TextAnchor.MiddleLeft;
             var line = Text(detail, BodyBoldFont, 12, new Color(Ink.r, Ink.g, Ink.b, .7f));
             line.style.unityTextAlign = TextAnchor.MiddleLeft;
+            line.style.whiteSpace = WhiteSpace.Normal;
             words.Add(title);
             words.Add(line);
             row.Add(words);

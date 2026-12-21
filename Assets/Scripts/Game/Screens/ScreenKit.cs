@@ -108,9 +108,9 @@ namespace CatConveyor.Game
         }
 
         /// <summary>A wrapped paragraph for a card.</summary>
-        public static Label Paragraph(string text)
+        public static Label Paragraph(string text, float size = 15)
         {
-            var label = Text(text, BodyBoldFont, 15);
+            var label = Text(text, BodyBoldFont, size);
             label.style.whiteSpace = WhiteSpace.Normal;
             label.style.marginBottom = 14;
             return label;

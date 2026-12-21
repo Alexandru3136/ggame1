@@ -34,7 +34,7 @@ namespace CatConveyor.Game
             pill.style.paddingTop = pill.style.paddingBottom = 3;
             Radius(pill, 99);
             Root.Add(pill);
-            text = Text("", BodyFont, 13);
+            text = Text("", BodyFont, 13, grows: false);
             pill.Add(text);
             // The bar runs along the pill's lower edge, inside it: the gap between the belt's rows has no room under it.
             bar = new VisualElement { pickingMode = PickingMode.Ignore };

@@ -336,6 +336,12 @@ Designed on purpose, each must work as a 10-second clip:
   when a cat lands, no capsule shake, and floating texts fade where they are. Moves that show
   where a cat goes stay. On by default when Android's "Remove animations" is on; the player's
   own choice is saved. In code: `Motion.Calm`, `SystemMotion`.
+- Larger text ("Text mai mare" in Settings): body text (descriptions, tips, cards, toasts, links,
+  from 12 units up) is drawn at least a fifth larger, and at once on every screen shown. Until the
+  player touches the switch it follows the phone's font size (Android's font size, iOS's Dynamic
+  Type), up to 1.3 times. Titles, numbers and buttons in the display font, and the labels in fixed
+  boxes over the board (the belt pill, the pending coins) and in the daily gift's tiles, keep their
+  size. In code: `TextSize`, `BodyLabel`, `SystemText`.
 
 ## v0.1 scope (vertical slice)
 

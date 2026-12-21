@@ -32,13 +32,19 @@ namespace CatConveyor.Game
         public static Font BodyFont => body != null ? body : body = Resources.Load<Font>("Fonts/Nunito-ExtraBold");
         public static Font BodyBoldFont => bodyBold != null ? bodyBold : bodyBold = Resources.Load<Font>("Fonts/Nunito-Bold");
 
-        /// <summary>A label in a font and size, white unless given a color; it never takes taps.</summary>
-        public static Label Text(string text, Font font, float size, Color? color = null)
+        /// <summary>
+        /// A label in a font and size, white unless given a color; it never takes taps. Body text grows with
+        /// the text size (<see cref="BodyLabel"/>) unless <paramref name="grows"/> is false, for a label in a
+        /// box of fixed size over the board or in a row of tiles.
+        /// </summary>
+        public static Label Text(string text, Font font, float size, Color? color = null, bool grows = true)
         {
-            var label = new Label(text) { pickingMode = PickingMode.Ignore };
+            var body = grows && font != null && (font == BodyFont || font == BodyBoldFont);
+            var label = body ? new BodyLabel(text, size) : new Label(text);
+            label.pickingMode = PickingMode.Ignore;
             var s = label.style;
             if (font != null) s.unityFontDefinition = new StyleFontDefinition(font);
-            s.fontSize = size;
+            if (!body) s.fontSize = size;
             s.color = color ?? Color.white;
             s.unityTextAlign = TextAnchor.MiddleCenter;
             s.marginLeft = s.marginRight = s.marginTop = s.marginBottom = 0;

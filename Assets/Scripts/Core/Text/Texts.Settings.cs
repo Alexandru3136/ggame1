@@ -19,6 +19,12 @@ namespace CatConveyor.Core
             "Reduzir movimento", "Bewegung reduzieren", "Réduire les animations");
         public static string CalmMotionWhat => L("Fără sărituri și tremurături", "No bouncing or shaking",
             "Sin rebotes ni sacudidas", "Sem pulos nem tremores", "Kein Hüpfen oder Wackeln", "Sans rebonds ni secousses");
+        /// <summary>Larger text: body text at least a fifth larger; on by default when the phone's font is large.</summary>
+        public static string LargeText => L("Text mai mare", "Larger text", "Texto más grande",
+            "Texto maior", "Größere Schrift", "Texte plus grand");
+        public static string LargeTextWhat => L("Textele mici, mai ușor de citit", "Small text, easier to read",
+            "Textos pequeños, más fáciles de leer", "Textos pequenos, mais fáceis de ler",
+            "Kleine Texte, leichter zu lesen", "Petits textes, plus faciles à lire");
         public static string ColorMarks => L("Simboluri pe culori", "Color symbols",
             "Símbolos de colores", "Símbolos nas cores", "Farbsymbole", "Symboles des couleurs");
         public static string ColorMarksWhat => L("O formă pe fiecare culoare, pentru daltoniști", "A shape on each color, for color blindness",

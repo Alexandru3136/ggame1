@@ -112,7 +112,12 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 ### Phone settings
 
 - [ ] **Rotation:** turning the phone does nothing. The game is locked to portrait.
-- [ ] **Text size:** the largest system font size does not break the layout.
+- [ ] **Text size:** with the phone's largest font size, Settings shows "Text mai mare" on and every
+      screen's small text larger (1.3 times at most); nothing is cut off or runs out of its card
+      (Settings, store, collection, capsules, missions, the win and lost cards, tips, toasts). The
+      switch off brings the designed sizes back at once, and the choice survives a restart. The
+      smoke test's `large-daily.png` and `large-pause.png` show two cards at 1.3.
+- [ ] **Reduce motion is kept:** switch "Mai puține animații" and restart; it stays as set.
 - [ ] **Dark mode:** the system's dark mode does not change the game's colors.
 - [ ] **Reduce motion:** switch "Mai puține animații" on in Settings. Tapping a sleeping crate
       does not wobble it, cats land without bouncing or squashing, the capsule globe does not shake

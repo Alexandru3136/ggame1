@@ -11,7 +11,7 @@ Most of the code work below is done; the table says what is left of each finding
 keep the original evidence. What still blocks a release is mostly the owner's: accounts, the upload
 key, the icon and art, the privacy policy, store listings and declarations, the monetization
 back-ends, and the secrets (`SENTRY_*`, `GA_*`, the Apple signing ones). Dev work still open:
-text scaling and screen-reader labels (m8), more mechanics and content (M13), and profiling on a
+screen-reader labels (m8), more mechanics and content (M13), and profiling on a
 low-end phone (M5).
 
 ## Verdict
@@ -102,7 +102,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | m5 | MINOR | Perf | Done: `analytics.jsonl` rotates past 512 KB; console logging only in test builds | Dev | S |
 | m6 | MINOR | Economy | Done: daily resets follow a trusted clock (`TrustedClock`); a win streak is saved as ended on a loss, so killing the app does not keep it | Dev | S |
 | m7 | MINOR | Onboarding | Done: lessons for the loss rule, each booster (free first use) and the meta screens; `tutorial_done` analytics. Still to run: the first-minute test with real players | Dev + Owner | M |
-| m8 | MINOR | A11y | Open: no text scaling or screen-reader labels (color symbols and calm motion are in) | Dev | M |
+| m8 | MINOR | A11y | Partly: color symbols, reduce motion and larger text (following the phone's font size) are in. Open: screen-reader labels, which need an `AccessibilityHierarchy` built by hand for UI Toolkit and a TalkBack/VoiceOver check on a phone | Dev | M |
 | m9 | MINOR | Tech | Done: crate taps are read in `Update`, and balls are pooled (`BallView.Pool`) | Dev | S |
 | m10 | MINOR | Ops | Done: release docs and steps to a staged rollout (`docs/RELEASE.md`), `CHANGELOG.md`, `vX.Y` tags, Android symbols, company name, no splash, stripping pinned (R8 off on purpose) | Dev | S |
 | m11 | MINOR | Privacy | Done: GDPR choices in the EU, a US-state "do not sell" switch elsewhere (`SetDoNotSell`), and a refunded No Ads is taken back (`Purchases`, `Revoked`) | Dev | S |
@@ -519,9 +519,12 @@ closed-test data.
   - Missing: there is no reduced-motion or vibration-only option, no dynamic text size, and no
     screen-reader labels on UI Toolkit buttons.
   - **Status:** reduce motion is in: "Mai puține animații" in Settings, on by default when
-    Android's *Remove animations* is on (`Motion.Calm`, `SystemMotion`). Text scaling and
-    screen-reader labels wait for device testing: a larger text needs every screen checked on a
-    phone, and Unity 6's screen-reader API (`AccessibilityHierarchy`) works only on a device.
+    Android's *Remove animations* is on (`Motion.Calm`, `SystemMotion`); the choice is now saved.
+    Larger text is in: "Text mai mare" in Settings, following the phone's font size until touched,
+    up to 1.3 times (`TextSize`, `BodyLabel`); the smoke test photographs two cards at 1.3, and
+    `docs/QA.md` has the full check. Screen-reader labels are still open: UI Toolkit is not read
+    by itself, so each screen's buttons need nodes in Unity 6's `AccessibilityHierarchy`, checked
+    with TalkBack and VoiceOver on a phone.
   - The optional symbol per color is in. "Color symbols" in Settings puts a shape on every
     ball and in every empty basket hole (`CoatMarks`, `CoatMarksTests`).
 - **Text quality:** the Romanian copy is consistent and friendly. It mixes in English ("Combo x2!",
