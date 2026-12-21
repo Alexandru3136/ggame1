@@ -12,9 +12,11 @@ Cat Conveyor („jocul”) este un joc pentru telefon. Această pagină spune ce
 
 - **Progresul în joc** (nivelul, monedele, pisicile, setările) rămâne pe telefonul tău. Nu îl
   trimitem nicăieri.
-- **Statistici de joc** (de exemplu nivelurile începute, câștigate sau pierdute): se trimit la
-  GameAnalytics doar dacă ești de acord, și poți opri asta oricând din Setări. Nu conțin nume
-  sau date de contact.
+- **Statistici de joc** (de exemplu nivelurile începute, câștigate sau pierdute, și ce ai cumpărat
+  din magazin, cu prețul), împreună cu modelul telefonului, țara și un identificator al
+  instalării: se trimit la GameAnalytics doar dacă ești de acord, și poți opri asta oricând din
+  Setări. Nu conțin nume sau date de contact. Politica GameAnalytics:
+  https://gameanalytics.com/privacy
 - **Reclame:** jocul arată reclame prin AppLovin MAX. AppLovin și partenerii lui pot folosi
   identificatorul de publicitate al telefonului, adresa IP aproximativă și date despre telefon,
   ca să aleagă și să măsoare reclamele. În Uniunea Europeană îți cerem acordul la prima pornire,

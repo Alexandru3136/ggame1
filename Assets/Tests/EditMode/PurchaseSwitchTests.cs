@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 
 namespace CatConveyor.Core.Tests
@@ -16,7 +17,9 @@ namespace CatConveyor.Core.Tests
             public bool CanRestore { get; set; }
             public event Action<Product> Paid;
             public event Action<Product> Revoked;
+            public event Action<Sale> Sold;
             public void Revoke(Product product) => Revoked?.Invoke(product);
+            public void Sell(Sale sale) => Sold?.Invoke(sale);
             public string Price(Product product) => Name;
             public int Reconnects;
             public void Buy(Product product, Action<PurchaseOutcome> done) { Bought.Add(product); Paid?.Invoke(product); done(PurchaseOutcome.Paid); }
@@ -35,6 +38,19 @@ namespace CatConveyor.Core.Tests
             real.Revoke(Product.NoAds);
             simulated.Revoke(Product.Starter);
             Assert.That(revoked, Is.EqualTo(new[] { Product.NoAds }));
+        }
+
+        [Test]
+        public void OnlyTheRealStoresSalesArePassedOn()
+        {
+            var real = new StubStore("real", true);
+            var simulated = new StubStore("simulated", true);
+            var store = new PurchaseSwitch(real, simulated);
+            var sold = new List<Sale>();
+            store.Sold += sold.Add;
+            real.Sell(new Sale(Product.NoAds, 4.99m, "EUR"));
+            simulated.Sell(new Sale(Product.Starter, 9.99m, "EUR"));
+            Assert.That(sold.Select(s => s.Product), Is.EqualTo(new[] { Product.NoAds }));
         }
 
         [Test]

@@ -60,6 +60,7 @@ namespace CatConveyor.Billing
         public event Action<Product> Paid;
 
         public event Action<Product> Revoked;
+        public event Action<Sale> Sold;
 
         public bool Ready { get; private set; }
 
@@ -151,6 +152,9 @@ namespace CatConveyor.Billing
                 if (wanted) Finish(PurchaseOutcome.Failed, "the order's receipt failed the check");
                 return;
             }
+            foreach (var item in order.CartOrdered.Items()) // Only new orders are sold; owned ones listed at launch are not.
+                if (Store.FromName(item.Product.definition.id) is Product sold)
+                    Sold?.Invoke(new Sale(sold, item.Product.metadata.localizedPrice, item.Product.metadata.isoCurrencyCode));
             foreach (var product in products) Paid?.Invoke(product);
             store.ConfirmPurchase(order);
             if (wanted) Finish(PurchaseOutcome.Paid, null);

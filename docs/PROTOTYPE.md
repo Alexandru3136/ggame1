@@ -60,8 +60,9 @@ sound and vibrations on or off; both are saved. Vibrations do nothing in the Edi
 
 ## GameAnalytics (optional)
 
-Without the SDK the game runs as before and keeps analytics only in the local log. To send
-them to GameAnalytics:
+CI builds carry the SDK and get their keys from secrets: see [ANALYTICS.md](ANALYTICS.md). Without
+the SDK the game runs as before and keeps analytics only in the local log. To send them to
+GameAnalytics from your own Editor:
 
 1. Create a free account at gameanalytics.com and add a game for Android.
 2. Install the SDK as a package, package name `com.gameanalytics.sdk`, from OpenUPM

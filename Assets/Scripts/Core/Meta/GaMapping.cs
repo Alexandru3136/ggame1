@@ -4,15 +4,16 @@ using System.Linq;
 
 namespace CatConveyor.Core
 {
-    public enum GaCallKind { Progression, Design }
+    public enum GaCallKind { Progression, Design, Business }
 
     public enum GaProgression { Start, Complete, Fail }
 
-    /// <summary>One GameAnalytics call, engine- and SDK-free: a progression or a design event with custom fields.</summary>
+    /// <summary>One GameAnalytics call, engine- and SDK-free: a progression, design or business event with custom fields.</summary>
     public readonly struct GaCall
     {
-        public GaCall(GaCallKind kind, GaProgression progression, string id, IReadOnlyDictionary<string, object> fields, float? value = null)
+        public GaCall(GaCallKind kind, GaProgression progression, string id, IReadOnlyDictionary<string, object> fields, float? value = null, string currency = null)
         {
+            Currency = currency;
             Value = value;
             Kind = kind;
             Progression = progression;
@@ -23,19 +24,25 @@ namespace CatConveyor.Core
         public GaCallKind Kind { get; }
         /// <summary>Start, complete or fail; only for progression calls.</summary>
         public GaProgression Progression { get; }
-        /// <summary>The progression name ("level_0012") or the design event id ("booster:magnet").</summary>
+        /// <summary>The progression name ("level_0012"), the design event id ("booster:magnet") or the product sold ("no_ads").</summary>
         public string Id { get; }
         /// <summary>The other parameters; whole numbers as ints, the rest as strings.</summary>
         public IReadOnlyDictionary<string, object> Fields { get; }
-        /// <summary>A design event's value, which the dashboard sums: an ad's revenue in US dollars; null for none.</summary>
+        /// <summary>
+        /// The value the dashboard sums: a design event's (an ad's revenue in US dollars) or a business
+        /// event's amount in cents of <see cref="Currency"/>; null for none.
+        /// </summary>
         public float? Value { get; }
+        /// <summary>A business event's currency (ISO 4217, "EUR"); null for the other kinds.</summary>
+        public string Currency { get; }
     }
 
     /// <summary>
     /// Turns our <see cref="AnalyticsEvent"/>s into GameAnalytics calls: level start, win and lose
     /// become progression events, which GameAnalytics turns into level funnels; the others become
     /// design events named "kind:value" so the dashboard splits them by booster, placement or rarity.
-    /// An ad's revenue becomes "ad_revenue:format" with the dollars as the event's value.
+    /// An ad's revenue becomes "ad_revenue:format" with the dollars as the event's value. A real-money
+    /// sale becomes a business event, which GameAnalytics converts to dollars for its revenue figures.
     /// </summary>
     public static class GaMapping
     {
@@ -58,6 +65,7 @@ namespace CatConveyor.Core
                 case "level_win": return Progress(GaProgression.Complete, e);
                 case "level_lose": return Progress(GaProgression.Fail, e);
                 case "ad_revenue": return Revenue(e);
+                case "sale": return Sale(e);
             }
             if (!Design.TryGetValue(e.Name, out var design) || !e.Parameters.TryGetValue(design.Key, out var value))
                 return new GaCall(GaCallKind.Design, default, e.Name, Fields(e));
@@ -74,6 +82,16 @@ namespace CatConveyor.Core
         {
             double.TryParse(e.Parameters["revenue"], NumberStyles.Float, CultureInfo.InvariantCulture, out var usd);
             return new GaCall(GaCallKind.Design, default, "ad_revenue:" + e.Parameters["format"], Fields(e, "format", "revenue"), (float)usd);
+        }
+
+        // Without a price or currency GameAnalytics would refuse the business event; a design event keeps the count.
+        private static GaCall Sale(AnalyticsEvent e)
+        {
+            var product = e.Parameters["product"];
+            int.TryParse(e.Parameters["cents"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var cents);
+            var currency = e.Parameters["currency"].ToUpperInvariant();
+            if (cents <= 0 || currency.Length != 3) return new GaCall(GaCallKind.Design, default, "sale:" + product, Fields(e, "product"));
+            return new GaCall(GaCallKind.Business, default, product, Fields(e, "product", "cents", "currency"), cents, currency);
         }
 
         private static IReadOnlyDictionary<string, object> Fields(AnalyticsEvent e, params string[] skip) =>

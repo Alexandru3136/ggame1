@@ -306,13 +306,13 @@ Designed on purpose, each must work as a 10-second clip:
   are allowed) in `Core`; `AdNetwork` and `FakeAdService` in `Game`; `MaxAdService` in
   `Scripts/AdsMax`, compiled only with the MAX package. Setup: [ADS.md](ADS.md).
 - Analytics: level start, win, lose, booster used, ad shown, ad revenue, capsule opened,
-  purchase, mission done, missions chest and tutorial done, behind
+  purchase, sale (real money, with price and currency), mission done, missions chest and tutorial done, behind
   `IAnalytics`. `LocalAnalytics` always writes them to `analytics.jsonl` (rotated past 512 KB)
   and, in test builds, to the console;
   GameAnalytics gets them only with the player's consent (asked once on first launch,
   changed in Settings). Level events become progression events (`level_0012`, for level
   funnels and D1/D7 retention); the others become design events (`booster:magnet`,
-  `ad:continue`, `capsule:rare`, `tutorial:first_tap`). In code: `GaMapping` and `ConsentGate` in `Core`,
+  `ad:continue`, `capsule:rare`, `tutorial:first_tap`); a sale becomes a business event. In code: `GaMapping` and `ConsentGate` in `Core`,
   `AnalyticsConsent` in `Game`, and `GameAnalyticsService` in `Integrations`, compiled only
   when the SDK is installed.
 - Save: local JSON (level, coins, owned and equipped breeds, settings, tutorials shown). In code:

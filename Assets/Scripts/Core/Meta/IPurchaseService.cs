@@ -33,6 +33,12 @@ namespace CatConveyor.Core
         /// </summary>
         event Action<Product> Paid;
 
+        /// <summary>
+        /// A new order was paid with real money, at the store's price: once per order, never for a
+        /// product the store only lists as owned. Comes before <see cref="Paid"/>.
+        /// </summary>
+        event Action<Sale> Sold;
+
         /// <summary>The store took back a one-time product (refunded or revoked); handlers remove it and save.</summary>
         event Action<Product> Revoked;
 

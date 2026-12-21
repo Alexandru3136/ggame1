@@ -114,11 +114,14 @@ jobs:
           androidKeystorePass: ${{ env.UPLOAD == 'true' && secrets.ANDROID_UPLOAD_KEYSTORE_PASS || secrets.ANDROID_KEYSTORE_PASS }}
           androidKeyaliasName: ${{ env.UPLOAD == 'true' && secrets.ANDROID_UPLOAD_KEY_ALIAS || 'ci-debug' }}
           androidKeyaliasPass: ${{ env.UPLOAD == 'true' && secrets.ANDROID_UPLOAD_KEYSTORE_PASS || secrets.ANDROID_KEYSTORE_PASS }}
-          # Ads (docs/ADS.md) and crash reports (docs/CRASHES.md) stay off until their keys are set.
+          # Ads (docs/ADS.md), crash reports (docs/CRASHES.md) and analytics (docs/ANALYTICS.md) stay off
+          # until their keys are set.
           customParameters: >-
             -signing=${{ needs.license.outputs.signing }}
             -sentryDsn=${{ vars.SENTRY_DSN }}
             -maxSdkKey=${{ secrets.MAX_SDK_KEY }}
+            -gaGameKey=${{ matrix.platform == 'Android' && secrets.GA_ANDROID_GAME_KEY || secrets.GA_IOS_GAME_KEY }}
+            -gaSecretKey=${{ matrix.platform == 'Android' && secrets.GA_ANDROID_SECRET_KEY || secrets.GA_IOS_SECRET_KEY }}
             -privacyPolicyUrl=${{ vars.PRIVACY_POLICY_URL }}
             -supportEmail=${{ vars.SUPPORT_EMAIL }}
             -googlePlayKey=${{ vars.GOOGLE_PLAY_PUBLIC_KEY }}

@@ -66,7 +66,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | B9 | BLOCKER | Monetization | Production ad and IAP back-ends not set up (MAX key/units, AdMob UMP message, app-ads.txt, products, payment/tax agreements) | Owner | M |
 | B10 | BLOCKER | Ads | The real-ads branch has never produced a green build (last Builds run failed; fix uncommitted); real ads untested on a device | Dev | S |
 | M1 | MAJOR | Ops | No crash or exception reporting | Dev + Owner | M |
-| M2 | MAJOR | Ops | No remote analytics in any build (GameAnalytics not in the manifest, keys cannot reach CI); D1/D7 and the level funnel cannot be measured | Dev + Owner | M |
+| M2 | MAJOR | Ops | Done in code: GameAnalytics is in every build, keys from CI secrets, sales as business events (`docs/ANALYTICS.md`). Still to do: the owner's GameAnalytics games and the four `GA_*` secrets | Owner | S |
 | M3 | MAJOR | Ops | No remote config or A/B: economy, ad cadence and difficulty bands are compile-time constants | Dev | M |
 | M4 | MAJOR | Perf | Level generation runs synchronously on the main thread at every level load (the GDD says background) | Dev | S |
 | M5 | MAJOR | Perf | No `targetFrameRate` (30 fps on mobile); MSAA 4x + high soft shadows; no quality tiers; never profiled on a low-end device | Dev | M |
@@ -235,7 +235,7 @@ symbol upload still needs an auth token (docs/CRASHES.md).
 
 **Evidence**
 - `docs/PRIVACY.md:6,33` has placeholders (`[data]`, `[adresa de contact]`). It is in Romanian only.
-- It names GameAnalytics (`PRIVACY.md:16`), which no build includes (see M2).
+- It names GameAnalytics (`PRIVACY.md:16`), which every build now carries (M2, `docs/ANALYTICS.md`).
 - It lacks:
   - the data controller's identity and address;
   - the legal basis for each use;
@@ -284,7 +284,7 @@ None of these exist:
 |---|---|---|---|
 | Advertising ID (AAID) / IDFA, device ids | AppLovin MAX (`AD_ID` permission added by the SDK) | Collected and shared with ad partners | Advertising, analytics, fraud prevention |
 | Approximate location (from IP) | AppLovin MAX | Collected and shared | Advertising |
-| App interactions (levels, boosters, ads, capsules) | GameAnalytics, *only once M2 ships*, with consent (`AnalyticsConsent.cs`) | Collected | Analytics |
+| App interactions (levels, boosters, ads, capsules), purchase history, device ids | GameAnalytics, once the `GA_*` secrets are set, with consent (`AnalyticsConsent.cs`, `docs/ANALYTICS.md`) | Collected | Analytics |
 | Crash logs and diagnostics | Sentry, once `SENTRY_DSN` is set (`docs/CRASHES.md`), not linked to the player | Collected | App functionality (crash and error fixing) |
 | Purchase history | Google Play / App Store billing (the app keeps flags in `save.json` only) | Not sent to the developer | — |
 | Game progress | `save.json` on the device only (`SaveStore.cs`) | Not collected | — |
@@ -565,6 +565,12 @@ release builds, and the store forms.
 
 ### M2: Remote analytics never ship (MAJOR, Dev + Owner, M)
 
+**Status:** `com.gameanalytics.sdk` 8.4.0 is in `ci/unity-manifest.json`; `CiAnalytics` writes its
+settings from the `GA_ANDROID_*` / `GA_IOS_*` secrets (test builds report as `<version>-test`), and
+real-money sales go out as business events in the player's currency (`docs/ANALYTICS.md`). Ad
+impressions were already design events (`ad:<placement>`, `ad_revenue:<format>`). Still open: the
+owner's GameAnalytics account and keys.
+
 **Evidence**
 - `CatConveyor.Integrations` compiles only with `com.gameanalytics.sdk`
   (`CatConveyor.Integrations.asmdef`). That package is not in `ci/unity-manifest.json`.
@@ -771,7 +777,7 @@ Gaps:
 | "the game builds the next level in the background" (`GDD.md:223`) | Synchronous on the main thread (`GameRunner.cs:159`) |
 | Capsules in BE/NL open only with earned coins (`GDD.md:128`) | Dropped: the GDD now says Belgium is left out of the stores |
 | No Ads "removes interstitials only" (`GDD.md`, *Monetization*) | Also removes the banner (`AdRules.cs:19`), as `ADS.md` says |
-| Analytics go to GameAnalytics with consent (`GDD.md`, `PRIVACY.md:16`) | The SDK is in no build (M2) |
+| Analytics go to GameAnalytics with consent (`GDD.md`, `PRIVACY.md:16`) | Fixed: the SDK is in every build (M2); it sends once the `GA_*` secrets are set |
 | Sound setting covers "Muzica" (`SettingsScreen.cs:34`) | There is no music |
 | v0.1 scope "40 levels" (`GDD.md`) | Levels never end (20 handcrafted + generated); fine, but update the doc |
 
