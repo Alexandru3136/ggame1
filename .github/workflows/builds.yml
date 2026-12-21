@@ -131,6 +131,9 @@ jobs:
           customParameters: >-
             -signing=${{ needs.license.outputs.signing }}
             -sentryDsn=${{ vars.SENTRY_DSN }}
+            -sentryAuthToken=${{ env.RELEASE == 'true' && secrets.SENTRY_AUTH_TOKEN || '' }}
+            -sentryOrg=${{ vars.SENTRY_ORG }}
+            -sentryProject=${{ vars.SENTRY_PROJECT }}
             -maxSdkKey=${{ secrets.MAX_SDK_KEY }}
             -gaGameKey=${{ matrix.platform == 'Android' && secrets.GA_ANDROID_GAME_KEY || secrets.GA_IOS_GAME_KEY }}
             -gaSecretKey=${{ matrix.platform == 'Android' && secrets.GA_ANDROID_SECRET_KEY || secrets.GA_IOS_SECRET_KEY }}
@@ -143,6 +146,10 @@ jobs:
             -appleTeamId=${{ env.IOS_TEAM }}
             -iosProfileId=${{ env.IOS_PROFILE }}
           allowDirtyBuild: true # Making the project removes the tests and adds Packages/.
+      # A failed Sentry symbol upload does not fail the build (docs/CRASHES.md); its log says how it went.
+      - name: Show the Sentry symbol upload
+        if: matrix.platform == 'Android' && env.RELEASE == 'true'
+        run: bash ci/sentry-upload-log.sh Logs/sentry-symbols-upload.log
       - if: github.ref_name == github.event.repository.default_branch && env.RELEASE != 'true'
         uses: actions/cache/save@v5
         with:
@@ -151,7 +158,10 @@ jobs:
       # The Xcode project keeps executable scripts, which an artifact alone would lose.
       - name: Pack the Xcode project
         if: matrix.platform == 'iOS'
-        run: sudo tar -czf iOS.tgz -C build/iOS .
+        run: |
+          # The symbol upload's Sentry token stays out of the artifact; the TestFlight job passes it again.
+          if [ -f build/iOS/sentry.properties ]; then sudo sed -i '/^auth\.token=/d' build/iOS/sentry.properties; fi
+          sudo tar -czf iOS.tgz -C build/iOS .
       - if: matrix.platform == 'iOS'
         uses: actions/upload-artifact@v7
         with:
@@ -268,8 +278,11 @@ jobs:
           for dir in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
             mkdir -p "$dir" && cp "$RUNNER_TEMP/profile.mobileprovision" "$dir/$uuid.mobileprovision"
           done
+      # Archiving also uploads the native symbols to Sentry, when the release build was set up for it.
       - name: Archive
         if: steps.check.outputs.ready == 'true'
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: |
           if [ -d xcode/CatConveyor/Unity-iPhone.xcworkspace ]; then
             project="-workspace xcode/CatConveyor/Unity-iPhone.xcworkspace"
@@ -278,6 +291,9 @@ jobs:
           fi
           xcodebuild $project -scheme Unity-iPhone -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/CatConveyor.xcarchive" archive
+      - name: Show the Sentry symbol upload
+        if: steps.check.outputs.ready == 'true'
+        run: bash ci/sentry-upload-log.sh xcode/CatConveyor/sentry-symbols-upload.log
       - name: Export the IPA
         if: steps.check.outputs.ready == 'true'
         run: |

@@ -31,6 +31,33 @@ while building (for its native crash handlers) and in the game:
   test and testers' phones stay apart from players in Sentry's filters;
 - no personal data, screenshots or view hierarchy; nothing from the editor.
 
+## Native symbols (release builds)
+
+Release builds upload their native symbols to Sentry, so native crashes and IL2CPP stack traces
+show function names and C# line numbers instead of addresses. Test builds upload none.
+
+1. In Sentry, *Settings > Developer Settings > Organization Tokens*, make a token (it has the
+   rights to upload symbols and nothing more). Store it as a repository **secret**
+   `SENTRY_AUTH_TOKEN`: unlike the DSN, it lets whoever has it write to your Sentry.
+2. Add the repository **variables** `SENTRY_PROJECT` (the project's slug, as in its URL) and
+   `SENTRY_ORG` (the organization's slug; an organization token already names it, so it may stay
+   empty).
+
+How a release run uses them:
+
+- `CiSentry` writes `Assets/Plugins/Sentry/SentryCliOptions.asset` with the token, the project and
+  the organization, and turns IL2CPP line numbers on; without the token or the project it turns
+  the upload and the line numbers off, and the build log says `native symbols are not uploaded`.
+- **Android:** the Unity build uploads the symbols after making the AAB. The step *Show the Sentry
+  symbol upload* prints the log (`ci/sentry-upload-log.sh`).
+- **iOS:** the symbols are uploaded when the iPhone project is archived, in the *Sign and upload to
+  TestFlight* job (`docs/RELEASE.md`), which passes the token again and prints the log. The token
+  is taken out of the `iOS-release` artifact; to archive it by hand with the upload, add a line
+  `auth.token=<token>` to its `sentry.properties`, or the archive goes on without the upload.
+- A failed upload does not fail the build, so a Sentry outage cannot hold up a release; the log
+  step then leaves a warning on the run. In Sentry, the files show under *Settings > Projects >
+  (project) > Debug Files*.
+
 ## Checking it
 
 With `SENTRY_DSN` set, the build log says `CiSentry: crash reports on, environment test.`, and the
@@ -39,7 +66,5 @@ emulator smoke test of that build (`docs/BUILDS.md`) shows up in Sentry as a ses
 
 ## Not done yet
 
-- Uploading native symbols from release builds, so native crashes show function names. It needs a
-  Sentry auth token as a secret.
 - The stores' forms: declare "Crash logs" and "Diagnostics" in Play's Data safety and App Store
   Connect's App Privacy, for app functionality, not linked to the player (`docs/RELEASE_AUDIT.md`).

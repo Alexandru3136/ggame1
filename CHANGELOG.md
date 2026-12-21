@@ -33,10 +33,12 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 
 ### Under the hood
 - Saves with a backup copy; daily rewards follow the real time, not the phone clock.
-- Crash reports through Sentry, when its key is set.
+- Crash reports through Sentry, when its key is set; release builds upload their native symbols,
+  so native crashes show function names.
 - Statistics through GameAnalytics, only with the player's consent and when its keys are set,
   sales included.
 - Coin rewards, prices and ad cadence can be tuned from GameAnalytics without a store update.
 - Android: target API 36, 16 KB memory pages and the Play Billing version checked on every build.
-- iOS: iPhone and iPad, full screen, tracking text and SKAdNetwork ids.
+- iOS: iPhone and iPad, full screen, tracking text and SKAdNetwork ids; release builds are signed
+  and uploaded to TestFlight once the Apple secrets are set.
 - Not offered in Belgium (paid loot boxes).

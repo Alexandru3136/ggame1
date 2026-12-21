@@ -10,9 +10,9 @@ they are on this branch.
 Most of the code work below is done; the table says what is left of each finding, and the sections
 keep the original evidence. What still blocks a release is mostly the owner's: accounts, the upload
 key, the icon and art, the privacy policy, store listings and declarations, the monetization
-back-ends, and the secrets (`SENTRY_DSN`, `GA_*`, the Apple signing ones). Dev work still open:
-native symbol upload (M1), tests for the Game, Billing and Ads layers (M21), text scaling and
-screen-reader labels (m8), more mechanics and content (M13), and profiling on a low-end phone (M5).
+back-ends, and the secrets (`SENTRY_*`, `GA_*`, the Apple signing ones). Dev work still open:
+tests for the Game, Billing and Ads layers (M21), text scaling and screen-reader labels (m8), more
+mechanics and content (M13), and profiling on a low-end phone (M5).
 
 ## Verdict
 
@@ -74,7 +74,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | B8 | BLOCKER | Store | Open: no store listings, console declarations, content rating or data-safety/privacy labels; new Play personal accounts need a 14-day closed test with 12 testers | Owner | L |
 | B9 | BLOCKER | Monetization | Open: production ad and IAP back-ends (MAX key and units, AdMob UMP message, app-ads.txt, products, payment and tax agreements, `GOOGLE_PLAY_PUBLIC_KEY`) | Owner | M |
 | B10 | BLOCKER | Ads | Done: MAX 8.7.1 is in every build, and Builds on the default branch are green; real ads still to try on a device with the owner's MAX key | Dev | S |
-| M1 | MAJOR | Ops | Done in code: Sentry in every build (`docs/CRASHES.md`). Owner: `SENTRY_DSN`. Dev: native symbol upload from release builds | Dev + Owner | M |
+| M1 | MAJOR | Ops | Done in code: Sentry in every build, and release builds upload their native symbols (`docs/CRASHES.md`). Owner: `SENTRY_DSN`, and `SENTRY_AUTH_TOKEN` with `SENTRY_PROJECT` for the symbols | Dev + Owner | M |
 | M2 | MAJOR | Ops | Done in code: GameAnalytics is in every build, keys from CI secrets, sales as business events (`docs/ANALYTICS.md`). Still to do: the owner's GameAnalytics games and the four `GA_*` secrets | Owner | S |
 | M3 | MAJOR | Ops | Done for the economy, ad cadence and store values: GameAnalytics Remote Configs with today's values as defaults (`docs/ANALYTICS.md`). Difficulty bands stay fixed per version | Dev | M |
 | M4 | MAJOR | Perf | Done: the next level builds in the background (`LevelPrefetch`) | Dev | S |
