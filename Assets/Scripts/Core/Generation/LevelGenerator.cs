@@ -10,10 +10,12 @@ namespace CatConveyor.Core
         public const int CrateColumns = 5, MaxDepth = 3, BasketColumns = 4;
         /// <summary>The crates a padlock asks for, at least and at most.</summary>
         public const int MinLock = 2, MaxLock = 4;
+        /// <summary>The crates a pile holds, at least and at most.</summary>
+        public const int MinPile = 2, MaxPile = 3;
 
         public static LevelData Generate(LevelParams p, ulong seed)
         {
-            if (p.Crates > CrateColumns * MaxDepth) throw new ArgumentException("Too many crates for the board.");
+            if (p.Crates > CrateColumns * MaxDepth + p.Piles * (MaxPile - 1)) throw new ArgumentException("Too many crates for the board.");
             if (p.Colors < 1 || p.Colors > p.Crates) throw new ArgumentException("Colors must be between 1 and the crate count.");
             var rng = new Rng(seed);
 
@@ -23,8 +25,9 @@ namespace CatConveyor.Core
             for (var i = 0; i < p.Crates; i++) crateCoats.Add(coats[i % p.Colors]); // Balanced: counts differ by at most one.
             rng.Shuffle(crateCoats);
 
-            var columns = DealColumns(crateCoats, rng);
-            var crates = AddModifiers(columns, p, rng);
+            var piled = new int[CrateColumns];
+            var columns = p.Piles > 0 ? LevelPiles.Deal(crateCoats, p.Piles, piled, rng) : DealColumns(crateCoats, rng); // No draw without piles.
+            var crates = AddModifiers(columns, piled, p, rng);
             var baskets = BuildBaskets(columns, p.Spread, rng);
             return new LevelData(p.Capacity, crates, baskets);
         }
@@ -48,7 +51,7 @@ namespace CatConveyor.Core
 
         // Hidden only behind the front crate (the front is always readable). Sleepy and padlocked only on front crates,
         // never on two neighbors and never on every column, so a tap can always wake each one.
-        private static IReadOnlyList<IReadOnlyList<CrateSpec>> AddModifiers(List<List<Coat>> columns, LevelParams p, Rng rng)
+        private static IReadOnlyList<IReadOnlyList<CrateSpec>> AddModifiers(List<List<Coat>> columns, int[] piled, LevelParams p, Rng rng)
         {
             var sleepy = new bool[columns.Count];
             var sleepyCount = 0;
@@ -66,6 +69,7 @@ namespace CatConveyor.Core
             if (p.Locks > 0) PickLocks(columns, sleepy, locks, p.Locks, rng); // No draw otherwise, so other levels stay the same.
             return columns.Select((col, c) => (IReadOnlyList<CrateSpec>)col.Select((coat, k) =>
             {
+                if (k < piled[c]) return new CrateSpec(coat, piled: true);
                 var front = k == col.Count - 1;
                 return new CrateSpec(coat, hidden: !front && rng.NextDouble() < p.HiddenRatio, sleepy: front && sleepy[c], locked: front ? locks[c] : 0);
             }).ToList()).ToList();

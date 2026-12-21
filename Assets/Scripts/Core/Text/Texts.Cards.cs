@@ -16,6 +16,7 @@ namespace CatConveyor.Core
                 case Tutorial.HiddenCrate: return L("Cutie ascunsă", "Hidden crate", "Caja oculta", "Caixa oculta", "Versteckte Kiste", "Caisse cachée");
                 case Tutorial.SleepyCrate: return L("Cutie adormită", "Sleepy crate", "Caja dormida", "Caixa dormindo", "Schlafende Kiste", "Caisse endormie");
                 case Tutorial.LockedCrate: return L("Cutie cu lacăt", "Padlocked crate", "Caja con candado", "Caixa com cadeado", "Kiste mit Schloss", "Caisse cadenassée");
+                case Tutorial.CratePile: return L("Teanc de cutii", "Crate pile", "Pila de cajas", "Pilha de caixas", "Kistenstapel", "Pile de caisses");
                 default: return L("Banda e plină!", "The belt is full!", "¡La cinta está llena!", "A esteira está cheia!", "Das Band ist voll!", "Le tapis est plein !");
             }
         }
@@ -46,6 +47,13 @@ namespace CatConveyor.Core
                         "Cada bolinha é uma caixa para abrir em outro lugar. Quando as bolinhas acabam, o cadeado cai.",
                         "Jeder Punkt ist eine Kiste, die du woanders öffnest. Sind die Punkte weg, fällt das Schloss ab.",
                         "Chaque point est une caisse à ouvrir ailleurs. Quand il n'y a plus de points, le cadenas tombe.");
+                case Tutorial.CratePile:
+                    return L("Fiecare strat e o cutie în plus. Când deschizi o cutie din coloana lui, următoarea iese din teanc.",
+                        "Each layer is one more crate. When you open a crate in its column, the next one comes out of the pile.",
+                        "Cada capa es una caja más. Cuando abres una caja de su columna, sale la siguiente de la pila.",
+                        "Cada camada é mais uma caixa. Quando você abre uma caixa da coluna dela, a próxima sai da pilha.",
+                        "Jede Schicht ist eine Kiste mehr. Öffnest du eine Kiste in seiner Spalte, kommt die nächste aus dem Stapel.",
+                        "Chaque couche est une caisse de plus. Quand tu ouvres une caisse de sa colonne, la suivante sort de la pile.");
                 default:
                     return L("Dacă nicio pisică nu intră într-un coș cât banda face un tur întreg, pierzi nivelul. " +
                         "Eticheta benzii se înroșește, iar bara de sub ea arată cât timp mai ai.",

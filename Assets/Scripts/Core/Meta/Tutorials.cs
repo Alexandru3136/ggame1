@@ -7,11 +7,16 @@ namespace CatConveyor.Core
     /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
     /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
     /// </summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile }
 
-    /// <summary>A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column.</summary>
+    /// <summary>
+    /// A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column, and
+    /// <see cref="Pile"/> (-1) points at the pile behind it.
+    /// </summary>
     public readonly struct TutorialHint
     {
+        public const int Pile = -1;
+
         public TutorialHint(Tutorial tutorial, int column, int index)
         {
             Tutorial = tutorial;
@@ -47,7 +52,14 @@ namespace CatConveyor.Core
                     ?? Find(session, Tutorial.SleepyCrate, (crate, front) => crate.Sleepy);
                 if (sleepy != null) return sleepy;
             }
-            if (!seen.Contains(Tutorial.LockedCrate)) return Find(session, Tutorial.LockedCrate, (crate, front) => crate.Lock > 0);
+            if (!seen.Contains(Tutorial.LockedCrate))
+            {
+                var locked = Find(session, Tutorial.LockedCrate, (crate, front) => crate.Lock > 0);
+                if (locked != null) return locked;
+            }
+            if (!seen.Contains(Tutorial.CratePile))
+                for (var c = 0; c < session.CrateColumnCount; c++)
+                    if (session.PileCount(c) > 0) return new TutorialHint(Tutorial.CratePile, c, TutorialHint.Pile);
             return null;
         }
 
@@ -87,6 +99,7 @@ namespace CatConveyor.Core
                 case Tutorial.HiddenCrate: return "hidden_crate";
                 case Tutorial.SleepyCrate: return "sleepy_crate";
                 case Tutorial.LockedCrate: return "locked_crate";
+                case Tutorial.CratePile: return "crate_pile";
                 case Tutorial.FullBelt: return "full_belt";
                 case Tutorial.AddSlots: return "booster_add_slots";
                 case Tutorial.Magnet: return "booster_magnet";

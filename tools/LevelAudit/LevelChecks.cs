@@ -15,7 +15,13 @@ namespace CatConveyor.LevelAudit
         {
             var e = new List<string>();
             var cols = d.Crates;
-            if (cols.Sum(c => c.Count) > DifficultyCurve.MaxCrates) e.Add("too many crates");
+            // A pile takes the back place of its column, so a column with one shows one crate less.
+            for (var c = 0; c < cols.Count; c++)
+            {
+                var piled = cols[c].Count(s => s.Piled);
+                if (cols[c].Count - piled + (piled > 0 ? 1 : 0) > LevelGenerator.MaxDepth) e.Add($"column {c} deeper than the board");
+                if (piled > LevelGenerator.MaxPile) e.Add($"pile of {piled} in column {c}");
+            }
             for (var c = 0; c < cols.Count; c++)
                 for (var k = 0; k < cols[c].Count; k++)
                 {

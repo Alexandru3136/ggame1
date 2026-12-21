@@ -26,6 +26,7 @@ namespace CatConveyor.Game
                 case GameEventType.CrateOpened:
                 case GameEventType.CrateRevealed:
                 case GameEventType.CrateUnlocked:
+                case GameEventType.CrateReleased:
                     board.Rebuild(session);
                     break;
                 case GameEventType.CrateWoke:

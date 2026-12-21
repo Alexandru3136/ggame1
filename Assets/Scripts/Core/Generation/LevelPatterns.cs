@@ -15,17 +15,22 @@ namespace CatConveyor.Core
         /// <summary>A smaller belt, but nothing hidden or sleepy and baskets in the order crates are met.</summary>
         TightBelt,
         /// <summary>Padlocked front crates (<see cref="DifficultyCurve.PatternLocks"/>), first met on level 23.</summary>
-        Locks
+        Locks,
+        /// <summary>Piles of crates behind some columns (<see cref="DifficultyCurve.PatternPiles"/>), on every x7 level from 27 on.</summary>
+        Piles
     }
 
     public static class LevelPatterns
     {
         private static readonly LevelPattern[] Rotating = { LevelPattern.Fog, LevelPattern.Sleepers, LevelPattern.TightBelt, LevelPattern.Locks };
+        /// <summary>The first level with piles.</summary>
+        public const int FirstPiles = 27;
 
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
         /// an order that rotates every block; the other levels stay plain, so spikes and relief keep
-        /// their calibration and every block shows each of the four patterns once.
+        /// their calibration and every block shows each of the four patterns once. Every x7 level from
+        /// <see cref="FirstPiles"/> on has piles, outside the rotation, so the other levels stayed as they were.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)
         {
@@ -37,6 +42,7 @@ namespace CatConveyor.Core
                 case 3: slot = 1; break;
                 case 8: slot = 2; break;
                 case 9: slot = 3; break;
+                case 7: return level >= FirstPiles ? LevelPattern.Piles : LevelPattern.Plain;
                 default: return LevelPattern.Plain;
             }
             return Rotating[(slot + level / 10) % Rotating.Length];

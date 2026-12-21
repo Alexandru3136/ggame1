@@ -76,13 +76,15 @@ namespace CatConveyor.Game
                 return;
             }
             var hint = explained ?? (free ? firstTap : null);
-            if (hint == null || hint.Value.Index >= session.CrateColumn(hint.Value.Column).Count) // Its crate is gone.
+            var pile = hint?.Index == TutorialHint.Pile;
+            if (hint == null || (pile ? session.PileCount(hint.Value.Column) == 0 : hint.Value.Index >= session.CrateColumn(hint.Value.Column).Count))
             {
-                host.Hint(null, default, camera);
+                host.Hint(null, default, camera); // Its crate or pile is gone.
                 return;
             }
             var text = hint.Value.Tutorial == Tutorial.FirstTap ? Texts.TapTheCrate : "";
-            host.Hint(text, BoardView.CrateTop(session, hint.Value.Column, hint.Value.Index), camera);
+            var at = pile ? BoardPiles.Top(session, hint.Value.Column) : BoardView.CrateTop(session, hint.Value.Column, hint.Value.Index);
+            host.Hint(text, at, camera);
         }
 
         private void Seen(Tutorial tutorial)
