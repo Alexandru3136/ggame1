@@ -29,7 +29,7 @@ namespace CatConveyor.Core
             if (Sq(dx / .19) + Sq(dy / (.2 * open)) >= 1) return null;
             var ex = x - (x < 0 ? -Apart : Apart); // The highlight sits top left on both eyes.
             if (Sq((ex + .06) / .05) + Sq((dy - .08 * open) / .05) < 1) return Rgb.White;
-            return Sq(dx / .07) + Sq(dy / (.17 * open)) < 1 ? Rgb.Ink : look.Eyes;
+            return Sq(dx / .07) + Sq(dy / (.17 * open)) < 1 ? Rgb.Ink : x > 0 && look.RightEye.HasValue ? look.RightEye.Value : look.Eyes;
         }
 
         // Closed eyes as two arcs: the top half (^ ^, happy) or the bottom half (sleepy).

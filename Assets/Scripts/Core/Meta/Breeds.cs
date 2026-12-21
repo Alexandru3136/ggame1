@@ -19,7 +19,7 @@ namespace CatConveyor.Core
         public Rarity Rarity { get; }
     }
 
-    /// <summary>The launch roster of 17 breeds and the per-rarity capsule numbers.</summary>
+    /// <summary>The roster of 24 breeds and the per-rarity capsule numbers.</summary>
     public static class Breeds
     {
         public static readonly IReadOnlyList<Breed> All = new[]
@@ -29,7 +29,10 @@ namespace CatConveyor.Core
             new Breed("siamese", Rarity.Rare), new Breed("bengal", Rarity.Rare),
             new Breed("calico", Rarity.Epic), new Breed("scottish", Rarity.Epic), new Breed("bombay", Rarity.Epic),
             new Breed("ragdoll", Rarity.Epic), new Breed("abyssinian", Rarity.Epic),
-            new Breed("maneki", Rarity.Legendary), new Breed("galaxy", Rarity.Legendary)
+            new Breed("maneki", Rarity.Legendary), new Breed("galaxy", Rarity.Legendary),
+            // Added after the launch 17: always at the end, so the saved collection and the faces' order stay.
+            C("silver"), C("cream"), new Breed("mainecoon", Rarity.Rare), new Breed("sphynx", Rarity.Rare),
+            new Breed("tortie", Rarity.Epic), new Breed("turkishvan", Rarity.Epic), new Breed("rainbow", Rarity.Legendary)
         };
 
         /// <summary>Capsule odds in percent, by rarity; they sum to 100 and are shown to players.</summary>

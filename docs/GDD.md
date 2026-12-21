@@ -120,17 +120,22 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   150, Magnet 200, Shuffle 100, Continue 250 then 500 and 1,000 in the same level; a new player
   starts with 300. In code: `Economy`,
   `LevelPurse` and `Wallet` in `Core`.
-- **Collection:** 17 breeds at launch. The player equips one breed per gameplay color, and
+- **Collection:** 24 breeds (17 in the first plan, 7 added: Silver Tabby, Cream, Maine Coon, Sphynx,
+  Tortoiseshell, Turkish Van, Rainbow Cat). A new player owns the first five commons; the later
+  ones come from capsules like the rest. The player equips one breed per gameplay color, and
   any breed can go on any color, even on several at once. Cosmetic only; it never changes
   difficulty. In code: `Breeds`, `Collection` and `Capsule` in `Core`; until the real art
   exists, `FaceArt` draws a placeholder face per breed from code (fur, markings, eyes).
 
   | Rarity | Breeds |
   |---|---|
-  | Common | Ginger, British, Black, Snow, Chocolate |
-  | Rare | Red Persian, Russian Blue, Tuxedo, Siamese, Bengal |
-  | Epic | Calico, Scottish Fold, Bombay, Ragdoll, Abyssinian |
-  | Legendary | Golden Maneki, Cosmic cat |
+  | Common | Ginger, British, Black, Snow, Chocolate, Silver Tabby, Cream |
+  | Rare | Red Persian, Russian Blue, Tuxedo, Siamese, Bengal, Maine Coon, Sphynx |
+  | Epic | Calico, Scottish Fold, Bombay, Ragdoll, Abyssinian, Tortoiseshell, Turkish Van (odd eyes) |
+  | Legendary | Golden Maneki, Cosmic cat, Rainbow Cat |
+
+  The odds are per rarity, so a breed is rarer when its rarity has more of them. A full collection takes
+  about 307 capsules on average (it took 180 with 17 breeds).
 
 - **Capsules:** 300 coins, or one free per day with a rewarded ad. Odds: common 60%,
   rare 28%, epic 10%, legendary 2%. A duplicate converts to coins (25 / 60 / 150 / 500).

@@ -13,9 +13,8 @@ namespace CatConveyor.Core
         private readonly HashSet<string> owned;
         private readonly Dictionary<Coat, string> equipped;
 
-        /// <summary>A new player: the five commons, one on each color.</summary>
-        public Collection() : this(Breeds.OfRarity(Rarity.Common).Select(b => b.Id),
-            Breeds.OfRarity(Rarity.Common).Zip(AllCoats, (b, c) => (c, b.Id)).ToDictionary(p => p.c, p => p.Id))
+        /// <summary>A new player: the first five commons, one on each color; the later commons come from capsules.</summary>
+        public Collection() : this(Starters.Select(b => b.Id), Starters.Zip(AllCoats, (b, c) => (c, b.Id)).ToDictionary(p => p.c, p => p.Id))
         {
         }
 
@@ -29,6 +28,8 @@ namespace CatConveyor.Core
         }
 
         public static IReadOnlyList<Coat> AllCoats { get; } = (Coat[])Enum.GetValues(typeof(Coat));
+
+        private static IReadOnlyList<Breed> Starters { get; } = Breeds.OfRarity(Rarity.Common).Take(AllCoats.Count).ToList();
 
         public IReadOnlyCollection<string> Owned => owned;
         public bool Owns(string breedId) => owned.Contains(breedId);

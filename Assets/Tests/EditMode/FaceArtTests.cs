@@ -24,7 +24,7 @@ namespace CatConveyor.Core.Tests
         public void FacesAreStableAndTellBreedsApart()
         {
             var faces = Breeds.All.Select(b => FaceArt.Pixels(b, Size)).ToList();
-            Assert.That(FaceArt.Pixels(Breeds.Get("galaxy"), Size), Is.EqualTo(faces[Breeds.All.Count - 1]));
+            Assert.That(FaceArt.Pixels(Breeds.Get("rainbow"), Size), Is.EqualTo(faces[Breeds.All.Count - 1]));
             for (var i = 0; i < faces.Count; i++)
             for (var j = i + 1; j < faces.Count; j++)
             {

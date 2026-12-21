@@ -9,9 +9,9 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void RosterMatchesTheGdd()
         {
-            Assert.That(Breeds.All.Count, Is.EqualTo(17));
-            Assert.That(Breeds.All.Select(b => b.Id).Distinct().Count(), Is.EqualTo(17));
-            var perRarity = new[] { 5, 5, 5, 2 };
+            Assert.That(Breeds.All.Count, Is.EqualTo(24));
+            Assert.That(Breeds.All.Select(b => b.Id).Distinct().Count(), Is.EqualTo(24));
+            var perRarity = new[] { 7, 7, 7, 3 };
             for (var r = Rarity.Common; r <= Rarity.Legendary; r++)
                 Assert.That(Breeds.OfRarity(r).Count(), Is.EqualTo(perRarity[(int)r]), r.ToString());
             Assert.That(Enumerable.Range(0, 4).Sum(r => Breeds.OddsPercent((Rarity)r)), Is.EqualTo(100));
@@ -73,7 +73,7 @@ namespace CatConveyor.Core.Tests
             }
             for (var r = 0; r < 4; r++)
                 Assert.That(counts[r] * 100.0 / opens, Is.EqualTo(Breeds.OddsPercent((Rarity)r)).Within(1.0), ((Rarity)r).ToString());
-            Assert.That(collection.Owned.Count, Is.EqualTo(17), "20000 capsules find every breed");
+            Assert.That(collection.Owned.Count, Is.EqualTo(Breeds.All.Count), "20000 capsules find every breed");
         }
 
         [Test]

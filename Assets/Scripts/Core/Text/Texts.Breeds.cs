@@ -24,6 +24,13 @@ namespace CatConveyor.Core
                 case "abyssinian": return L("Abisiniană", "Abyssinian", "Abisinia", "Abissínia", "Abessinier", "Abyssine");
                 case "maneki": return L("Maneki de aur", "Golden Maneki", "Maneki dorada", "Maneki dourada", "Goldene Maneki", "Maneki dorée");
                 case "galaxy": return L("Pisica cosmică", "Cosmic Cat", "Gato cósmico", "Gato cósmico", "Kosmische Katze", "Chat cosmique");
+                case "silver": return L("Tigrată argintie", "Silver Tabby", "Atigrada plateada", "Tigrada prateada", "Silber-Tabby", "Tigrée argentée");
+                case "cream": return L("Crem", "Cream", "Crema", "Creme", "Creme", "Crème");
+                case "mainecoon": return "Maine Coon";
+                case "sphynx": return "Sphynx";
+                case "tortie": return L("Șildpat", "Tortoiseshell", "Carey", "Escaminha", "Schildpatt", "Écaille de tortue");
+                case "turkishvan": return L("Van turcească", "Turkish Van", "Van turco", "Van turco", "Türkisch Van", "Van turc");
+                case "rainbow": return L("Pisica curcubeu", "Rainbow Cat", "Gato arcoíris", "Gato arco-íris", "Regenbogenkatze", "Chat arc-en-ciel");
                 default: return breedId;
             }
         }
