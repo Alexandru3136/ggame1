@@ -27,6 +27,8 @@ namespace CatConveyor.Core
     {
         public Func<double, double, Rgb> Fur { get; set; }
         public Rgb Eyes { get; set; } = new Rgb(0x8bd450);
+        /// <summary>An odd-eyed breed's other eye (the one on the right, x &gt; 0); null when both match.</summary>
+        public Rgb? RightEye { get; set; }
         public Rgb Nose { get; set; } = new Rgb(0xff8fa3);
         public Rgb Whiskers { get; set; } = new Rgb(0x6b6f7d);
 
@@ -40,7 +42,7 @@ namespace CatConveyor.Core
         public double EyeOpen { get; set; } = 1;
     }
 
-    /// <summary>The 17 launch breeds as code-drawn looks, told apart by fur, markings and eyes.</summary>
+    /// <summary>The 24 breeds as code-drawn looks, told apart by fur, markings and eyes.</summary>
     internal static class FaceLooks
     {
         private static readonly Rgb Snow = new Rgb(0xf7f4ef), Coal = new Rgb(0x2a2a33), Blue = new Rgb(0x8d9bb0);
@@ -67,6 +69,16 @@ namespace CatConveyor.Core
                 case "abyssinian": return Look(Ticked(new Rgb(0xc8763a), new Rgb(0x8f4a22)), new Rgb(0xf2c14e));
                 case "maneki": return Look(Maneki(new Rgb(0xf5c542), new Rgb(0xe8423a)), Copper, eyeOpen: 0);
                 case "galaxy": return Dark(Galaxy(new Rgb(0x2b1d5c), new Rgb(0x7a3ce0)), new Rgb(0x5ff2ff), pinkNose: true);
+                case "silver": return Look(Tabby(new Rgb(0xdde1e8), new Rgb(0x3a3f4a)), new Rgb(0x6fd36a));
+                case "cream": return Look(Muzzle(new Rgb(0xf1d39c), new Rgb(0xfbeed5)), new Rgb(0xe0a33a));
+                case "mainecoon": return Look(Ruff(Tabby(new Rgb(0x96643c), new Rgb(0x4a2c18)), Snow), new Rgb(0xf2c14e), DarkNose);
+                case "sphynx": return Look(Wrinkles(new Rgb(0xebc6b4), new Rgb(0xc99682)), new Rgb(0x6fe0c4), eyeOpen: 1.25);
+                case "tortie": return Dark(Mottle(new Rgb(0x2e2a2c), new Rgb(0xd9772b)), new Rgb(0xf2c14e));
+                case "turkishvan":
+                    var van = Look(VanCap(Snow, new Rgb(0xc8642a)), Sky);
+                    van.RightEye = new Rgb(0xf0a02a);
+                    return van;
+                case "rainbow": return Look(Rainbow(), new Rgb(0xff5fae), eyeOpen: 1.1);
                 default: throw new ArgumentException($"No face for breed '{breedId}'.", nameof(breedId));
             }
         }
@@ -135,6 +147,40 @@ namespace CatConveyor.Core
             var star = Hash(gx, gy, 5) > .72 && Sq((x + 1) * 9 - gx - .5) + Sq((y + 1) * 9 - gy - .5) < .03;
             return star ? Rgb.White : Mix(glow, deep, Math.Min(1, Math.Sqrt(Sq(x - .3) + Sq(y + .3))));
         };
+
+        // A white ruff under the chin.
+        private static Func<double, double, Rgb> Ruff(Func<double, double, Rgb> fur, Rgb ruff) =>
+            (x, y) => y < -.5 + Math.Abs(x) * .3 ? ruff : fur(x, y);
+
+        // Bare skin with three soft folds across the forehead.
+        private static Func<double, double, Rgb> Wrinkles(Rgb skin, Rgb fold) => (x, y) =>
+            y > .38 && y < .78 && Math.Abs(x) < .45 && Math.Abs((y - .38) % .13 - .03) < .018 ? fold : skin;
+
+        // Rounded black and orange patches: each point takes the color of the nearest of a few scattered centers.
+        private static Func<double, double, Rgb> Mottle(Rgb dark, Rgb orange) => (x, y) =>
+        {
+            const double cells = 3;
+            int gx = (int)Math.Floor((x + 1) * cells), gy = (int)Math.Floor((y + 1) * cells), bx = 0, by = 0;
+            var best = double.MaxValue;
+            for (var i = gx - 1; i <= gx + 1; i++)
+            for (var j = gy - 1; j <= gy + 1; j++)
+            {
+                var d = Sq((i + Hash(i, j, 7)) / cells - 1 - x) + Sq((j + Hash(i, j, 8)) / cells - 1 - y);
+                if (d < best) (best, bx, by) = (d, i, j);
+            }
+            return Hash(bx, by, 6) > .5 ? orange : dark;
+        };
+
+        // White all over with a colored cap on each ear side, split by a white blaze.
+        private static Func<double, double, Rgb> VanCap(Rgb white, Rgb cap) =>
+            (x, y) => y > .42 - Math.Abs(x) * .15 && Math.Abs(x) > .1 ? cap : white;
+
+        // Soft pastel bands from top to bottom, a white muzzle.
+        private static Func<double, double, Rgb> Rainbow()
+        {
+            var bands = new[] { new Rgb(0xff9aa8), new Rgb(0xffc48a), new Rgb(0xfff08f), new Rgb(0xa6eda0), new Rgb(0x9cc8ff), new Rgb(0xc9a8ff) };
+            return (x, y) => InMuzzle(x, y) ? Rgb.White : bands[Math.Min(bands.Length - 1, Math.Max(0, (int)((1 - y) / 2 * bands.Length)))];
+        }
 
         private static bool InMuzzle(double x, double y) => Sq(x / .36) + Sq((y + .3) / .24) < 1;
 
