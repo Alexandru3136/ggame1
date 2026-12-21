@@ -20,6 +20,7 @@ namespace CatConveyor.Core
         public const int FunnelCapacity = 2 * Crate.CatCount;
 
         private readonly List<List<Crate>> crates;
+        private readonly List<List<Crate>> piles; // Each column's pile, next out last.
         private readonly List<List<Basket>> baskets;
         private readonly List<Cat> pending = new List<Cat>();
         private readonly List<GameEvent> events = new List<GameEvent>();
@@ -33,7 +34,8 @@ namespace CatConveyor.Core
             Layout = layout;
             Belt = new Belt(layout.SlotCount);
             Capacity = Math.Min(level.Capacity, layout.SlotCount);
-            crates = level.Crates.Select(col => col.Select(spec => new Crate(spec)).ToList()).ToList();
+            crates = level.Crates.Select(col => col.Where(spec => !spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
+            piles = level.Crates.Select(col => col.Where(spec => spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
             baskets = level.Baskets.Select(col => col.Select(coat => new Basket(coat)).ToList()).ToList();
         }
 
@@ -53,7 +55,10 @@ namespace CatConveyor.Core
         /// <summary>Whether the pocket now at <paramref name="slot"/> is open; a locked one takes no cat.</summary>
         public bool IsOpen(int slot) => Belt.PocketAt(slot) < Capacity;
 
+        /// <summary>The crates on the board in a column, back to front; its pile is not in it.</summary>
         public IReadOnlyList<Crate> CrateColumn(int column) => crates[column];
+        /// <summary>The crates still in the pile behind a column; the player sees how many, not their colors.</summary>
+        public int PileCount(int column) => piles[column].Count;
         public IReadOnlyList<Basket> BasketColumn(int column) => baskets[column];
         public Crate FrontCrate(int column) => crates[column].Count > 0 ? crates[column][crates[column].Count - 1] : null;
         public Basket ActiveBasket(int column) => baskets[column].Count > 0 ? baskets[column][0] : null;
@@ -77,6 +82,13 @@ namespace CatConveyor.Core
             crates[column].RemoveAt(crates[column].Count - 1);
             for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.Coat));
             events.Add(new GameEvent(GameEventType.CrateOpened, column));
+            var pile = piles[column];
+            if (pile.Count > 0)
+            {
+                crates[column].Insert(0, pile[pile.Count - 1]);
+                pile.RemoveAt(pile.Count - 1);
+                events.Add(new GameEvent(GameEventType.CrateReleased, column));
+            }
 
             // Every crate opened counts down the padlocks on the other columns' front crates.
             for (var c = 0; c < crates.Count; c++)

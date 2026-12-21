@@ -93,13 +93,14 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 | Hidden crate | Color is revealed when the crate reaches the front. | 6 |
 | Sleepy crate | Not tappable until an adjacent front crate is opened. | 12 |
 | Padlocked crate | Shows its color, a padlock and a dot per crate still to open elsewhere; each crate opened anywhere takes a dot, and the last one drops the padlock. Never more dots than the other columns' crates, so it always opens. | 23 |
+| Crate pile | A stack of plain lids in a column's back place, one layer per crate in it. Each crate opened in that column brings the next crate out of the pile, at the back of the column; the colors stay unseen until then. 1-3 crates a pile. | 27 |
 
 Every ball follows the same rules: there are no special ball shapes. Difficulty and variety
 come from how the generator builds levels (see Level design).
 
 Each crate kind gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
 on the first crate to tap on level 1, then a short panel with an arrow the first time a level
-has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23), whatever the level number. The loss rule
+has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27), whatever the level number. The loss rule
 gets a card the first time a full belt starts its last lap. Each booster gets an arrow the first
 time it would help, and that first use is free. The collection, capsules, missions and store
 get an arrow on their button when they first matter. Each lesson learned is logged once as
@@ -239,7 +240,11 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   every crate behind the front is hidden. Sleepers: as many sleepy front crates as the rules
   allow. Tight belt: one belt place less, but nothing hidden or sleepy and the baskets in the
   order crates are met. Locks: two padlocked front crates, half the hidden ones and no sleepy
-  ones (first on level 23). With four patterns, each block of ten shows each once. Spikes and relief stay plain, so their calibration holds, and a
+  ones (first on level 23). With four patterns, each block of ten shows each once. Piles, outside
+  the rotation: every x7 level from 27 has two piles of 1-3 crates (2 crates more than a plain level,
+  half the hidden ones, no sleepy ones); a pile column shows two crates in front of its pile, and
+  piles shrink so the other columns show two too. With 4 crates more, 3 of 18 such levels in 21-200
+  fell below the normal band. Spikes and relief stay plain, so their calibration holds, and a
   patterned level is picked into its tier's band like any other. A buried color (one crate
   at the back of a column, its baskets early) was tried and dropped: the casual bot does not
   dig for it, so its win rate stayed at 0.4–0.75 even with a bigger belt.
@@ -277,7 +282,7 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 }
 ```
 Color codes: R red, B blue, G green, Y yellow, P purple. `?` = hidden crate,
-`*` = sleepy crate, a digit = padlocked for that many crates (`R3`). Each crate column is listed back to front; each basket column is
+`*` = sleepy crate, a digit = padlocked for that many crates (`R3`), `+` = in the column's pile (these come first, the next one out last). Each crate column is listed back to front; each basket column is
 listed top (active) first, one token per basket.
 
 ## Video moments (marketing)

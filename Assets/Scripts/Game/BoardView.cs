@@ -21,7 +21,8 @@ namespace CatConveyor.Game
     /// padlocked one, in its color, a padlock with a dot for each crate still to open.
     /// Each crate keeps its object while it stays: an opened crate empties (its cats jump out as
     /// <see cref="BallView"/> balls), then pops away while the ones behind slide forward; a crate whose
-    /// look changed is rebuilt in place and a revealed one grows in.
+    /// look changed is rebuilt in place and a revealed one grows in. A crate out of a pile
+    /// (<see cref="BoardPiles"/>) slides from the pile to its place.
     /// </summary>
     public sealed class BoardView : MonoBehaviour
     {
@@ -40,6 +41,8 @@ namespace CatConveyor.Game
         }
 
         private readonly Dictionary<Crate, Shown> shown = new Dictionary<Crate, Shown>();
+        private BoardPiles piles;
+        private BoardPiles Piles => piles ?? (piles = new BoardPiles(transform));
 
         /// <summary>The face sprite printed on balls of a color, in a mood; no faces while unset.</summary>
         public Func<Coat, Mood, Sprite> FaceOf { get; set; }
@@ -53,6 +56,7 @@ namespace CatConveyor.Game
         {
             Clear(transform);
             shown.Clear();
+            Piles.Reset();
         }
 
         /// <summary>Brings the board in line with the session's crates.</summary>
@@ -74,12 +78,14 @@ namespace CatConveyor.Game
                 emptied.Add(shown[gone].Column);
                 shown.Remove(gone);
             }
+            var gave = Piles.Rebuild(session);
             for (var c = 0; c < session.CrateColumnCount; c++)
             {
                 var column = session.CrateColumn(c);
                 var delay = emptied.Contains(c) ? EmptyDelay : 0;
                 for (var k = 0; k < column.Count; k++)
-                    Show(column[k], c, k == column.Count - 1, World(CratePoint(c, k, column.Count), MachineView.FloorTop), delay);
+                    Show(column[k], c, k == column.Count - 1, World(CratePoint(c, k, column.Count), MachineView.FloorTop), delay,
+                        gave[c] && k == 0 ? BoardPiles.Place(c) : (Vector3?)null);
             }
         }
 
@@ -90,13 +96,16 @@ namespace CatConveyor.Game
             if (front != null && shown.TryGetValue(front, out var s)) Motion.Wobble(s.Root.transform);
         }
 
-        private void Show(Crate data, int column, bool front, Vector3 at, float delay)
+        // A new crate is built in its place, or at from (its pile) and slid there.
+        private void Show(Crate data, int column, bool front, Vector3 at, float delay, Vector3? from = null)
         {
             var hidden = data.Hidden && !front;
             var look = (front, hidden, data.Sleepy, data.Lock);
             if (!shown.TryGetValue(data, out var s))
             {
-                shown[data] = new Shown { Root = Build(data, column, front, hidden, at), Column = column, Look = look };
+                var root = Build(data, column, front, hidden, from ?? at);
+                shown[data] = new Shown { Root = root, Column = column, Look = look };
+                if (from != null) Motion.Slide(root.transform, at, delay);
                 return;
             }
             if (s.Look != look)

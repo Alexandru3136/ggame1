@@ -29,7 +29,8 @@ namespace CatConveyor.Core.Tests
                 Assert.That(data.Capacity, Is.EqualTo(p.Capacity));
                 Assert.That(data.Crates.Count, Is.EqualTo(LevelGenerator.CrateColumns));
                 Assert.That(data.Baskets.Count, Is.EqualTo(BeltLayout.Default.DropSlots.Count));
-                Assert.That(data.Crates.Max(c => c.Count) - data.Crates.Min(c => c.Count), Is.LessThanOrEqualTo(1));
+                var places = data.Crates.Select(c => c.Count(s => !s.Piled) + (c.Any(s => s.Piled) ? 1 : 0)).ToList(); // A pile takes one.
+                Assert.That(places.Max() - places.Min(), Is.LessThanOrEqualTo(1), $"level {level}");
                 var counts = specs.GroupBy(s => s.Coat).Select(g => g.Count()).ToList();
                 Assert.That(counts.Max() - counts.Min(), Is.LessThanOrEqualTo(1), $"level {level} colors unbalanced");
             }

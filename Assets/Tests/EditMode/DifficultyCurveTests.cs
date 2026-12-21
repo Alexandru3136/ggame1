@@ -47,7 +47,7 @@ namespace CatConveyor.Core.Tests
             foreach (var p in Enumerable.Range(1, 2000).Select(DifficultyCurve.For))
             {
                 Assert.That(p.Colors, Is.InRange(2, DifficultyCurve.MaxColors));
-                Assert.That(p.Crates, Is.InRange(p.Colors, DifficultyCurve.MaxCrates));
+                Assert.That(p.Crates, Is.InRange(p.Colors, DifficultyCurve.MaxCrates + p.Piles * (LevelGenerator.MaxPile - 1)));
                 Assert.That(p.Capacity, Is.InRange(DifficultyCurve.MinCapacity, DifficultyCurve.MaxCapacity));
                 Assert.That(p.MinWin, Is.GreaterThan(0).And.LessThanOrEqualTo(p.MaxWin));
             }

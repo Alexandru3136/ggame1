@@ -6,6 +6,8 @@ namespace CatConveyor.Core
         CrateRevealed,
         CrateWoke,
         CrateUnlocked,
+        /// <summary>A crate came out of its column's pile, at the back.</summary>
+        CrateReleased,
         CatSpawned,
         CatDropped,
         BasketCleared,
