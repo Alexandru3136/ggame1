@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace CatConveyor.Core
 {
     /// <summary>An analytics service that sends data off the device, so it runs only with the player's consent.</summary>
@@ -5,6 +7,13 @@ namespace CatConveyor.Core
     {
         /// <summary>Starts sending (the first time, this starts the service) or stops it, automatic session events included.</summary>
         void SetEnabled(bool enabled);
+    }
+
+    /// <summary>A remote service that also sends tuning values (GameAnalytics Remote Configs).</summary>
+    public interface IRemoteTuning
+    {
+        /// <summary>The tuning keys the service has values for, as text; raised again when they change.</summary>
+        event System.Action<IReadOnlyDictionary<string, string>> Received;
     }
 
     /// <summary>

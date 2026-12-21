@@ -79,6 +79,8 @@ namespace CatConveyor.Core
         public PawLog PawWeek { get; set; } = new PawLog();
         /// <summary>The player's US-state "do not sell or share" choice for ads; null until they chose.</summary>
         public bool? DoNotSell { get; set; }
+        /// <summary>The remote tuning last received, played with from the next launch.</summary>
+        public Tuning Tuning { get; set; } = Tuning.Defaults;
 
         /// <summary>A snapshot of the live game state.</summary>
         public static SaveData Capture(int level, Wallet wallet, Collection collection, bool sound, bool haptics, string freeCapsuleDay = null,

@@ -33,10 +33,12 @@ namespace CatConveyor.Core
     /// </summary>
     public static class Store
     {
-        public const int FreeCoins = 100, FreeCoinsPerDay = 3;
+        public static int FreeCoins => Tuning.Current.FreeCoins;
+        public static int FreeCoinsPerDay => Tuning.Current.FreeCoinsPerDay;
         /// <summary>The starter pack is offered once the player has passed this level.</summary>
-        public const int StarterAfterLevel = 5;
-        public const int StarterCoins = 1500, StarterBoosters = 2;
+        public static int StarterAfterLevel => Tuning.Current.StarterAfterLevel;
+        public static int StarterCoins => Tuning.Current.StarterCoins;
+        public static int StarterBoosters => Tuning.Current.StarterBoosters;
 
         /// <summary>The coin packs, smallest first.</summary>
         public static IReadOnlyList<Product> CoinPacks { get; } = new[] { Product.CoinsSmall, Product.CoinsMedium, Product.CoinsLarge };

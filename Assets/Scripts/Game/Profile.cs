@@ -49,6 +49,8 @@ namespace CatConveyor.Game
         public PawLog PawWeek { get; private set; }
         /// <summary>The US-state "do not sell or share" setting for ads; null until the player chose.</summary>
         public bool? DoNotSell { get; set; }
+        /// <summary>The remote tuning last received; this session plays with <see cref="Core.Tuning.Current"/>.</summary>
+        public Tuning Tuning { get; set; }
 
         /// <summary>The last time the clock was checked; see <see cref="Now"/>.</summary>
         public ClockMark Clock { get; private set; }
@@ -98,6 +100,7 @@ namespace CatConveyor.Game
                 Missions = save.Missions,
                 PawWeek = save.PawWeek,
                 DoNotSell = save.DoNotSell,
+                Tuning = save.Tuning,
             };
         }
 
@@ -113,6 +116,7 @@ namespace CatConveyor.Game
             save.Missions = Missions;
             save.PawWeek = PawWeek;
             save.DoNotSell = DoNotSell;
+            save.Tuning = Tuning;
             SaveStore.Save(save);
         }
     }

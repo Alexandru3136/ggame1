@@ -22,6 +22,36 @@ The SDK adds its own session events and the device model, OS and country. Unity 
 sent (Sentry reports them, `docs/CRASHES.md`). Receipts are checked on the phone
 (`docs/BILLING.md`), so the business events carry none.
 
+## Remote configs (tuning without an update)
+
+GameAnalytics' *Remote Configs* (and its A/B tests, which run through them) set the values below.
+Each key is a whole number; a value outside its range, or not a number, is ignored and the default
+stays. The game saves what it receives and plays with it from the next launch, so a price never
+changes in the middle of a session. Players who did not accept statistics never start the SDK and
+keep the defaults. In code: `Tuning` (keys, defaults, ranges), `AnalyticsConsent` (saving) and
+`GameAnalyticsService` (reading).
+
+| Key | Default | Range | What it sets |
+|---|---|---|---|
+| `basket_coins` | 3 | 0–20 | coins for a cleared basket |
+| `max_basket_coins` | 6 | 0–50 | most coins for one basket, with combos |
+| `win_coins` | 100 | 0–1000 | coins for a win (×2 hard, ×3 super hard) |
+| `add_slots_cost` | 150 | 1–5000 | Add slots booster, in coins |
+| `magnet_cost` | 200 | 1–5000 | Magnet booster |
+| `shuffle_cost` | 100 | 1–5000 | Shuffle booster |
+| `continue_coins` | 250 | 1–5000 | first coin Continue (doubles, up to ×4) |
+| `interstitial_every` | 3 | 1–50 | an interstitial after every n-th level |
+| `no_interstitials_up_to` | 5 | 0–200 | no interstitials up to this level |
+| `banner_from` | 10 | 1–1000 | the banner shows from this level |
+| `free_coins` | 100 | 0–1000 | coins for a free-coins ad |
+| `free_coins_per_day` | 3 | 0–10 | free-coins ads a day |
+| `starter_after_level` | 5 | 0–200 | starter pack offered after this level |
+| `starter_coins` | 1500 | 0–20000 | coins in the starter pack |
+| `starter_boosters` | 2 | 0–10 | each booster in the starter pack |
+
+Not remote: the start coins, the coin packs (store products) and the levels. Level generation stays
+the same for every player on a version, so difficulty changes ship in an update.
+
 ## Turning it on
 
 1. Make a free account on [gameanalytics.com](https://gameanalytics.com), a studio, and two games:

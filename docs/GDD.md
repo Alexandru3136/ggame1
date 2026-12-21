@@ -261,7 +261,9 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   `tools/LevelAudit` (`quick` for levels 1–200, `full` for 1–1000) re-runs this audit
   and exits with 1 when a hard check fails; drift from the bands is only reported.
 - Tuning comes from real players: the band per tier is the knob to move once closed-test
-  win rates per level are known.
+  win rates per level are known (in a game update: bands are not remote, so every player on a
+  version gets the same levels). Coin rewards, prices, ad cadence and the starter pack can change
+  without an update, through GameAnalytics Remote Configs (`Tuning`, docs/ANALYTICS.md).
 - A new mechanic every ~10 levels keeps the content fresh (the reference game added a
   rocket booster, ordered boxes and an elevator after launch).
 

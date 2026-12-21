@@ -36,6 +36,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 - Crash reports through Sentry, when its key is set.
 - Statistics through GameAnalytics, only with the player's consent and when its keys are set,
   sales included.
+- Coin rewards, prices and ad cadence can be tuned from GameAnalytics without a store update.
 - Android: target API 36, 16 KB memory pages and the Play Billing version checked on every build.
 - iOS: iPhone and iPad, full screen, tracking text and SKAdNetwork ids.
 - Not offered in Belgium (paid loot boxes).

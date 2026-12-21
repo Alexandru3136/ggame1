@@ -9,11 +9,12 @@ namespace CatConveyor.Game
     {
         private readonly LevelPrefetch levels = new LevelPrefetch();
 
-        // The saved progress: its language is picked before any text is built, and its level starts
-        // building in the background while the rest of the game sets up.
+        // The saved progress: its language is picked before any text is built, its tuning before any
+        // price is shown, and its level starts building in the background while the rest of the game sets up.
         private void LoadProfile()
         {
             profile = Profile.Load();
+            Tuning.Use(profile.Tuning);
             ApplyMarks();
             Texts.Language = Texts.Pick(profile.Language, Application.systemLanguage.ToString());
             levels.Warm(profile.Reached);
