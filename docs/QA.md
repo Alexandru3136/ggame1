@@ -68,6 +68,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Tied crates (level 34):** two pairs of neighboring front crates have a rope between them, and a
       card explains it once. A tap on either opens both and both pour; with cats still in the funnel
       the tap only wobbles the crate. The rope reads well on a phone.
+- [ ] **Covered baskets (level 41):** some baskets waiting under the belt are grey lids with a "?", and a
+      card points at one once. When the basket in front of a lid fills, the lid comes off and its color
+      shows as it moves up; a shuffle that brings a lid forward shows its color too. The "?" reads well on a phone.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

@@ -76,15 +76,26 @@ namespace CatConveyor.Game
                 return;
             }
             var hint = explained ?? (free ? firstTap : null);
-            var pile = hint?.Index == TutorialHint.Pile;
-            if (hint == null || (pile ? session.PileCount(hint.Value.Column) == 0 : hint.Value.Index >= session.CrateColumn(hint.Value.Column).Count))
+            var at = hint == null ? (Vector3?)null : Target(session, hint.Value);
+            if (at == null)
             {
-                host.Hint(null, default, camera); // Its crate or pile is gone.
+                host.Hint(null, default, camera); // Its crate, pile or covered basket is gone.
                 return;
             }
-            var text = hint.Value.Tutorial == Tutorial.FirstTap ? Texts.TapTheCrate : "";
-            var at = pile ? BoardPiles.Top(session, hint.Value.Column) : BoardView.CrateTop(session, hint.Value.Column, hint.Value.Index);
-            host.Hint(text, at, camera);
+            host.Hint(hint.Value.Tutorial == Tutorial.FirstTap ? Texts.TapTheCrate : "", at.Value, camera);
+        }
+
+        // Where the arrow points: the hint's crate, the top of its pile or its column's first covered basket in sight; null once gone.
+        private static Vector3? Target(GameSession session, TutorialHint hint)
+        {
+            var column = hint.Column;
+            if (hint.Index == TutorialHint.Pile) return session.PileCount(column) > 0 ? BoardPiles.Top(session, column) : (Vector3?)null;
+            if (hint.Index != TutorialHint.Basket)
+                return hint.Index < session.CrateColumn(column).Count ? BoardView.CrateTop(session, column, hint.Index) : (Vector3?)null;
+            var baskets = session.BasketColumn(column);
+            for (var k = 0; k < baskets.Count && k < MachineGeometry.BasketRowZ.Length; k++)
+                if (baskets[k].Covered) return Shapes.World(MachineGeometry.BasketPoint(column, k), BasketView.Height);
+            return null;
         }
 
         private void Seen(Tutorial tutorial)

@@ -45,34 +45,40 @@ namespace CatConveyor.Core
 
     /// <summary>
     /// Immutable level definition. Crate columns are back to front, a column's piled crates first; basket
-    /// columns are active first.
+    /// columns are active first, and <see cref="Covered"/> marks the baskets under a lid.
     /// </summary>
     public sealed class LevelData
     {
-        public LevelData(int capacity, IReadOnlyList<IReadOnlyList<CrateSpec>> crates, IReadOnlyList<IReadOnlyList<Coat>> baskets)
+        public LevelData(int capacity, IReadOnlyList<IReadOnlyList<CrateSpec>> crates, IReadOnlyList<IReadOnlyList<Coat>> baskets,
+            IReadOnlyList<IReadOnlyList<bool>> covered = null)
         {
             Capacity = capacity;
             Crates = crates;
             Baskets = baskets;
+            Covered = covered ?? baskets.Select(col => (IReadOnlyList<bool>)new bool[col.Count]).ToList();
             Validate();
         }
 
         public int Capacity { get; }
         public IReadOnlyList<IReadOnlyList<CrateSpec>> Crates { get; }
         public IReadOnlyList<IReadOnlyList<Coat>> Baskets { get; }
+        /// <summary>Per basket, as <see cref="Baskets"/>: under a lid until it becomes the active one. Never the active basket.</summary>
+        public IReadOnlyList<IReadOnlyList<bool>> Covered { get; }
 
         public static LevelData Parse(int capacity, string[][] crates, string[][] baskets)
         {
             var crateColumns = crates.Select(col => (IReadOnlyList<CrateSpec>)col.Select(CrateSpec.Parse).ToList()).ToList();
-            var basketColumns = baskets.Select(col => (IReadOnlyList<Coat>)col.Select(t => ParseBasket(t)).ToList()).ToList();
-            return new LevelData(capacity, crateColumns, basketColumns);
+            var basketColumns = baskets.Select(col => (IReadOnlyList<Coat>)col.Select(ParseBasket).ToList()).ToList();
+            var covered = baskets.Select(col => (IReadOnlyList<bool>)col.Select(t => t.Length == 2).ToList()).ToList();
+            return new LevelData(capacity, crateColumns, basketColumns, covered);
         }
 
         private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled;
 
+        // "R", or "R?" for a covered basket.
         private static Coat ParseBasket(string token)
         {
-            if (string.IsNullOrEmpty(token) || token.Length != 1)
+            if (string.IsNullOrEmpty(token) || token.Length > 2 || (token.Length == 2 && token[1] != '?'))
                 throw new FormatException($"Invalid basket token '{token}'.");
             return CoatCodes.Parse(token[0]);
         }
@@ -81,6 +87,9 @@ namespace CatConveyor.Core
         private void Validate()
         {
             if (Capacity <= 0) throw new ArgumentException("Capacity must be positive.");
+            if (Covered.Count != Baskets.Count || Covered.Where((col, c) => col.Count != Baskets[c].Count).Any())
+                throw new ArgumentException("Covered must match the baskets.");
+            if (Covered.Any(col => col.Count > 0 && col[0])) throw new ArgumentException("The active basket is never covered.");
             foreach (var column in Crates)
             {
                 var piled = column.TakeWhile(c => c.Piled).Count();

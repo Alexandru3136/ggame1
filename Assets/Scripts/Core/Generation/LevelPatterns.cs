@@ -19,7 +19,9 @@ namespace CatConveyor.Core
         /// <summary>Piles of crates behind some columns (<see cref="DifficultyCurve.PatternPiles"/>), on every x7 level from 27 on.</summary>
         Piles,
         /// <summary>Tied pairs of front crates (<see cref="DifficultyCurve.PatternTies"/>), on every x4 level from 34 on.</summary>
-        Ties
+        Ties,
+        /// <summary>Baskets under a lid (<see cref="DifficultyCurve.CoveredShare"/>), on every x1 level from 41 on.</summary>
+        Covered
     }
 
     public static class LevelPatterns
@@ -29,13 +31,15 @@ namespace CatConveyor.Core
         public const int FirstPiles = 27;
         /// <summary>The first level with tied crates.</summary>
         public const int FirstTies = 34;
+        /// <summary>The first level with covered baskets.</summary>
+        public const int FirstCovered = 41;
 
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
         /// an order that rotates every block; the other levels stay plain, so spikes and relief keep
         /// their calibration and every block shows each of the four patterns once. Every x7 level from
-        /// <see cref="FirstPiles"/> on has piles and every x4 level from <see cref="FirstTies"/> on tied crates, outside
-        /// the rotation, so the other levels stayed as they were.
+        /// <see cref="FirstPiles"/> on has piles, every x4 level from <see cref="FirstTies"/> on tied crates and every
+        /// x1 level from <see cref="FirstCovered"/> on covered baskets, outside the rotation, so the other levels stayed as they were.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)
         {
@@ -49,6 +53,7 @@ namespace CatConveyor.Core
                 case 9: slot = 3; break;
                 case 7: return level >= FirstPiles ? LevelPattern.Piles : LevelPattern.Plain;
                 case 4: return level >= FirstTies ? LevelPattern.Ties : LevelPattern.Plain;
+                case 1: return level >= FirstCovered ? LevelPattern.Covered : LevelPattern.Plain;
                 default: return LevelPattern.Plain;
             }
             return Rotating[(slot + level / 10) % Rotating.Length];

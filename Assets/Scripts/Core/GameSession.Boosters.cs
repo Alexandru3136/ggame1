@@ -93,19 +93,22 @@ namespace CatConveyor.Core
 
         /// <summary>
         /// In each column whose active basket is still empty, brings forward the basket whose coat
-        /// is most common among cats on the belt and cats waiting to enter. Returns true if anything moved.
+        /// is most common among cats on the belt and cats waiting to enter; a covered one brought forward
+        /// shows its color. Returns true if anything moved.
         /// </summary>
         public bool Shuffle()
         {
             if (Status != GameStatus.Playing) return false;
             var counts = CoatCounts();
             var changed = false;
-            foreach (var column in baskets)
+            for (var c = 0; c < baskets.Count; c++)
             {
+                var column = baskets[c];
                 if (!Shufflable(column)) continue;
                 var best = BestBasket(column, counts);
                 if (best == 0) continue;
                 (column[0], column[best]) = (column[best], column[0]);
+                Uncover(c);
                 changed = true;
             }
             return changed;

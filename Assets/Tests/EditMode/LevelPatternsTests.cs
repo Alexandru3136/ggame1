@@ -15,7 +15,8 @@ namespace CatConveyor.Core.Tests
             {
                 var pattern = DifficultyCurve.For(level).Pattern;
                 var shaped = level > HandcraftedLevels.Count && new[] { 2, 3, 8, 9 }.Contains(level % 10)
-                    || level >= LevelPatterns.FirstPiles && level % 10 == 7 || level >= LevelPatterns.FirstTies && level % 10 == 4;
+                    || level >= LevelPatterns.FirstPiles && level % 10 == 7 || level >= LevelPatterns.FirstTies && level % 10 == 4
+                    || level >= LevelPatterns.FirstCovered && level % 10 == 1;
                 Assert.That(pattern != LevelPattern.Plain, Is.EqualTo(shaped), $"level {level}");
             }
             Assert.That(DifficultyCurve.For(32, LevelTier.Hard).Pattern, Is.EqualTo(LevelPattern.Plain), "a fallback tier is plain");

@@ -8,7 +8,7 @@ namespace CatConveyor.Core
     public readonly struct LevelParams
     {
         public LevelParams(LevelTier tier, int colors, int crates, int capacity, double hiddenRatio, double sleepyRatio, double spread, double minWin, double maxWin,
-            LevelPattern pattern = LevelPattern.Plain, int locks = 0, int piles = 0, int ties = 0)
+            LevelPattern pattern = LevelPattern.Plain, int locks = 0, int piles = 0, int ties = 0, double covered = 0)
         {
             Tier = tier;
             Colors = colors;
@@ -23,6 +23,7 @@ namespace CatConveyor.Core
             Locks = locks;
             Piles = piles;
             Ties = ties;
+            Covered = covered;
         }
 
         public LevelTier Tier { get; }
@@ -44,6 +45,8 @@ namespace CatConveyor.Core
         public int Piles { get; }
         /// <summary>Pairs of neighboring front crates to tie together, as many as the placement rules allow up to this.</summary>
         public int Ties { get; }
+        /// <summary>Share of the baskets behind the active ones that start under a lid.</summary>
+        public double Covered { get; }
     }
 
     /// <summary>
@@ -61,6 +64,8 @@ namespace CatConveyor.Core
         public const int PatternPiles = 2, PileCrates = 2;
         /// <summary>Pairs of tied crates a <see cref="LevelPattern.Ties"/> level asks for.</summary>
         public const int PatternTies = 2;
+        /// <summary>Share of the waiting baskets a <see cref="LevelPattern.Covered"/> level puts under a lid.</summary>
+        public const double CoveredShare = 0.4;
 
         public static LevelTier TierOf(int level)
         {
@@ -107,6 +112,7 @@ namespace CatConveyor.Core
             var locks = 0;
             var piles = 0;
             var ties = 0;
+            var covered = 0.0;
             switch (tier)
             {
                 case LevelTier.Hard: crates = MaxCrates; capacity = 16; spread = 0.35; hidden += 0.1; sleepy += 0.05; break;
@@ -122,6 +128,7 @@ namespace CatConveyor.Core
                 case LevelPattern.Locks: locks = PatternLocks; hidden *= 0.5; sleepy = 0; break;
                 case LevelPattern.Piles: piles = PatternPiles; crates += PileCrates; hidden *= 0.5; sleepy = 0; break;
                 case LevelPattern.Ties: ties = PatternTies; hidden *= 0.5; sleepy = 0; break;
+                case LevelPattern.Covered: covered = CoveredShare; break; // The bot sees only active baskets: the rest stays as calibrated.
             }
             colors = Clamp(colors, 2, MaxColors);
             crates = Clamp(crates, colors, MaxCrates + piles * (LevelGenerator.MaxPile - 1)); // A pile takes one board place.
@@ -129,10 +136,10 @@ namespace CatConveyor.Core
 
             switch (tier)
             {
-                case LevelTier.SuperHard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.15, 0.30, pattern, locks, piles, ties);
-                case LevelTier.Hard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.40, 0.60, pattern, locks, piles, ties);
-                case LevelTier.Relief: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.90, 1.00, pattern, locks, piles, ties);
-                default: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.80, 1.00, pattern, locks, piles, ties);
+                case LevelTier.SuperHard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.15, 0.30, pattern, locks, piles, ties, covered);
+                case LevelTier.Hard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.40, 0.60, pattern, locks, piles, ties, covered);
+                case LevelTier.Relief: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.90, 1.00, pattern, locks, piles, ties, covered);
+                default: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.80, 1.00, pattern, locks, piles, ties, covered);
             }
         }
 

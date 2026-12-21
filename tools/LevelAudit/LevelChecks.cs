@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CatConveyor.Core;
@@ -45,6 +46,9 @@ namespace CatConveyor.LevelAudit
                 if (!Awake(c - 1) && !Awake(c + 1)) e.Add("sleepy crate without an awake neighbor");
             }
             if (d.Baskets.Count != 4) e.Add("basket columns != 4");
+            var waiting = d.Baskets.Sum(col => Math.Max(0, col.Count - 1));
+            var covered = d.Covered.Sum(col => col.Count(x => x));
+            if (generated && covered != (int)Math.Round(p.Covered * waiting)) e.Add($"covered baskets {covered} != {p.Covered:P0} of {waiting}");
 
             if (generated)
             {

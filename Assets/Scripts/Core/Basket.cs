@@ -13,6 +13,8 @@ namespace CatConveyor.Core
         }
 
         public Coat Coat { get; }
+        /// <summary>Under a lid: its color stays unseen until it becomes the active basket.</summary>
+        public bool Covered { get; internal set; }
         public int Count { get; internal set; }
         public bool IsFull => Count >= Size;
     }

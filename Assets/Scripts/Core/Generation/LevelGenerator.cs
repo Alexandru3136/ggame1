@@ -29,7 +29,8 @@ namespace CatConveyor.Core
             var columns = p.Piles > 0 ? LevelPiles.Deal(crateCoats, p.Piles, piled, rng) : DealColumns(crateCoats, rng); // No draw without piles.
             var crates = AddModifiers(columns, piled, p, rng);
             var baskets = BuildBaskets(columns, p.Spread, rng);
-            return new LevelData(p.Capacity, crates, baskets);
+            var covered = p.Covered > 0 ? Cover(baskets, p.Covered, rng) : null; // No draw otherwise, so other levels stay the same.
+            return new LevelData(p.Capacity, crates, baskets, covered);
         }
 
         // Spreads crates over the columns as evenly as possible; deeper columns go to random positions.
@@ -112,6 +113,16 @@ namespace CatConveyor.Core
                 tied[c] = true;
                 picked++;
             }
+        }
+
+        // Puts a lid on that share of the baskets behind the active ones, anywhere in their columns.
+        private static IReadOnlyList<IReadOnlyList<bool>> Cover(IReadOnlyList<IReadOnlyList<Coat>> baskets, double share, Rng rng)
+        {
+            var covered = baskets.Select(col => new bool[col.Count]).ToList();
+            var waiting = baskets.SelectMany((col, c) => Enumerable.Range(1, Math.Max(0, col.Count - 1)).Select(k => (c, k))).ToList();
+            rng.Shuffle(waiting);
+            foreach (var (c, k) in waiting.Take((int)Math.Round(share * waiting.Count))) covered[c][k] = true;
+            return covered.Select(col => (IReadOnlyList<bool>)col).ToList();
         }
 
         private static bool HasAwakeNeighbor(List<List<Coat>> columns, bool[] sleepy, int c) =>
