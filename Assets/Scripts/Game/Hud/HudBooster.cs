@@ -33,8 +33,9 @@ namespace CatConveyor.Game
             button = Pill(Button(() => clicked(this)), Green, 16, 6);
             button.style.flexGrow = 1;
             button.Add(Icon(icon, 34));
+            Speech.Name(button, () => Spoken.Join(new[] { Texts.BoosterName(Booster), lastBadge }));
             Root.Add(button);
-            badge = new VisualElement { pickingMode = PickingMode.Ignore };
+            badge = Speech.Hide(new VisualElement { pickingMode = PickingMode.Ignore }); // Read with the button.
             Place(badge, right: -8, bottom: -8);
             badge.style.height = 28;
             badge.style.minWidth = 28;

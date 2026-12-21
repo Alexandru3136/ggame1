@@ -342,6 +342,13 @@ Designed on purpose, each must work as a 10-second clip:
   Type), up to 1.3 times. Titles, numbers and buttons in the display font, and the labels in fixed
   boxes over the board (the belt pill, the pending coins) and in the daily gift's tiles, keep their
   size. In code: `TextSize`, `BodyLabel`, `SystemText`.
+- Screen readers (TalkBack, VoiceOver): every screen, card and HUD button is read, in drawing
+  order, with its words; buttons that show only an icon (settings, missions, the store's "+",
+  close, boosters with their count, the coat swatches) have names, and the Settings rows read as
+  switches, on or off. A double tap presses; a card or screen over the rest hides what is under
+  it; toasts are said aloud. The board's crates are sprites and are not read. In code:
+  `ScreenReader` (Unity 6's `AccessibilityHierarchy`, mirrored from UI Toolkit while a reader is
+  on), `Speech` (names and switches), `Spoken`.
 
 ## v0.1 scope (vertical slice)
 

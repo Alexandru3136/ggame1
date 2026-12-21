@@ -140,7 +140,7 @@ namespace CatConveyor.Game
             row.style.marginTop = 6;
             foreach (var coat in Collection.AllCoats)
             {
-                var swatch = Button(() => Put(coat));
+                var swatch = Speech.Name(Button(() => Put(coat)), () => Texts.ColorName(coat));
                 swatch.style.width = swatch.style.height = 32;
                 swatch.style.marginRight = 8;
                 swatch.style.backgroundColor = Palette.Of(coat);

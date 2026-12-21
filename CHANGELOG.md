@@ -27,7 +27,8 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 ### Settings and comfort
 - Romanian, English, Spanish, Portuguese, German and French.
 - Sound, music, vibration, color symbols for color-blind players, reduce motion, larger text (which
-  follows the phone's font size until changed), reminders and statistics on or off; privacy policy, contact, credits and version.
+  follows the phone's font size until changed), reminders and statistics on or off; screens and
+  buttons read by TalkBack and VoiceOver; privacy policy, contact, credits and version.
 - Local reminders for the daily gift, the missions and coming back.
 - A store rating prompt after a win streak.
 

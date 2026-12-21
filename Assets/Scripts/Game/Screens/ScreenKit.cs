@@ -50,6 +50,7 @@ namespace CatConveyor.Game
             x.style.width = x.style.height = 40;
             x.style.flexShrink = 0;
             x.Add(Text("×", DisplayFont, 30));
+            Speech.Name(x, () => Texts.Close);
             head.Add(x);
             root.Add(head);
             body = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden, verticalScrollerVisibility = ScrollerVisibility.Hidden };
