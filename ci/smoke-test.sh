@@ -57,6 +57,10 @@ check() {
   echo "$1: ok"
 }
 
+# Photographs the screen as $out/$1.png. The emulator draws seconds behind the game's log (the first
+# larger-text photos were taken 2 s after it and showed an empty screen and no pause card), so it waits.
+shot() { sleep 6; adb exec-out screencap -p > "$out/$1.png"; }
+
 # Taps at a point given on a 1080 x 2400 screen, scaled to this one.
 read -r w h < <(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1 | tr x ' ')
 tap() { adb shell input tap $(($1 * w / 1080)) $(($2 * h / 2400)); }
@@ -132,15 +136,15 @@ adb push "$(dirname "$0")/smoke-save.json" /sdcard/Android/data/$pkg/files/save.
   || fail "The save did not copy for the larger text."
 adb logcat -c
 start || fail "The game did not start with larger text within 30 s."
-wait_for "Daily gift: day 1 shown" 180
+wait_for "Level 30 (was ready|waited)" 180
+wait_for "Daily gift: day 1 shown" 10
 wait_for "Text size x1.3" 10
-sleep 2
-adb exec-out screencap -p > "$out/large-daily.png"
+shot large-daily
 adb shell input keyevent KEYCODE_BACK
 wait_for "Daily gift: day 1 taken" 10
 sleep 3
 adb logcat -c
 back 1
-adb exec-out screencap -p > "$out/large-pause.png"
+shot large-pause
 back 2
 check "Larger text"
