@@ -74,6 +74,33 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void ASaleBecomesABusinessEventInCentsOfItsCurrency()
+        {
+            var call = GaMapping.Map(Analytics.Sold(new Sale(Product.CoinsMedium, 24.99m, "ron")));
+            Assert.That((call.Kind, call.Id, call.Currency, call.Value), Is.EqualTo((GaCallKind.Business, "coins_medium", "RON", 2499f)));
+            Assert.That(call.Fields, Is.Empty);
+            Assert.That(GaMapping.Map(Analytics.AdShown("continue")).Currency, Is.Null, "other events have no currency");
+        }
+
+        [Test]
+        public void ASaleWithoutAPriceIsCountedAsADesignEvent()
+        {
+            foreach (var sale in new[] { new Sale(Product.NoAds, 0, "EUR"), new Sale(Product.NoAds, 4.99m, ""), new Sale(Product.NoAds, 4.99m, null) })
+            {
+                var call = GaMapping.Map(Analytics.Sold(sale));
+                Assert.That((call.Kind, call.Id), Is.EqualTo((GaCallKind.Design, "sale:no_ads")));
+            }
+        }
+
+        [Test]
+        public void SalesRoundToWholeCents()
+        {
+            Assert.That(new Sale(Product.CoinsSmall, 0.99m, "USD").Cents, Is.EqualTo(99));
+            Assert.That(new Sale(Product.CoinsSmall, 4.995m, "USD").Cents, Is.EqualTo(500));
+            Assert.That(new Sale(Product.CoinsSmall, 129m, "JPY").Cents, Is.EqualTo(12900));
+        }
+
+        [Test]
         public void ATutorialBecomesADesignEventByItsSaveName()
         {
             var call = GaMapping.Map(Analytics.TutorialDone(Tutorial.SleepyCrate, 13));
@@ -121,7 +148,10 @@ namespace CatConveyor.Core.Tests
             foreach (var lesson in Tutorials.All)
                 yield return Analytics.TutorialDone(lesson, 13);
             foreach (var product in (Product[])Enum.GetValues(typeof(Product)))
+            {
                 yield return Analytics.Purchased(Store.Grant(product, new Wallet(), new Collection(), new BoosterInventory(), rng));
+                yield return Analytics.Sold(new Sale(product, 9.99m, "EUR"));
+            }
         }
 
         private static GameSession PlayedSession()

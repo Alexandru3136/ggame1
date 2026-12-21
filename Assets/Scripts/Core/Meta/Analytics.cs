@@ -72,6 +72,9 @@ namespace CatConveyor.Core
         public static AnalyticsEvent Purchased(PurchaseResult result) =>
             Make("purchase", ("product", Store.Name(result.Product)), ("coins", result.Coins), ("breed", result.Breed?.Id ?? ""));
 
+        /// <summary>A real-money sale: the product, and its price in cents of the currency the store charged.</summary>
+        public static AnalyticsEvent Sold(Sale sale) => Make("sale", ("product", Store.Name(sale.Product)), ("cents", sale.Cents), ("currency", sale.Currency));
+
         private static AnalyticsEvent Make(string name, params (string Key, object Value)[] parameters) =>
             new AnalyticsEvent(name, parameters.ToDictionary(p => p.Key,
                 p => p.Value is bool b ? (b ? "true" : "false") : p.Value is LevelTier || p.Value is Rarity ? p.Value.ToString().ToLowerInvariant() : p.Value.ToString()));

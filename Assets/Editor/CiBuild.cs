@@ -128,6 +128,7 @@ namespace CatConveyor.EditorTools
             CiLinks.Write(release);
             CiAds.SetUp(target);
             CiSentry.SetUp(release);
+            CiAnalytics.SetUp(target, release);
 #if UNITY_NOTIFICATIONS
             CiNotifications.SetUp();
 #endif

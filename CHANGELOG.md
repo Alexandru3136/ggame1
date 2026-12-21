@@ -34,6 +34,8 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 ### Under the hood
 - Saves with a backup copy; daily rewards follow the real time, not the phone clock.
 - Crash reports through Sentry, when its key is set.
+- Statistics through GameAnalytics, only with the player's consent and when its keys are set,
+  sales included.
 - Android: target API 36, 16 KB memory pages and the Play Billing version checked on every build.
 - iOS: iPhone and iPad, full screen, tracking text and SKAdNetwork ids.
 - Not offered in Belgium (paid loot boxes).

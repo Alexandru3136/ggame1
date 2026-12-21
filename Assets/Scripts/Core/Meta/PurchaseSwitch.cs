@@ -5,7 +5,7 @@ namespace CatConveyor.Core
     /// <summary>
     /// The store the game talks to: the real one while it is ready, else the simulated one in test
     /// builds, else none, which makes the store screen say it is unavailable. Purchases paid on
-    /// either come out of <see cref="Paid"/>.
+    /// either come out of <see cref="Paid"/>; only the real store's are <see cref="Sold"/>.
     /// </summary>
     public sealed class PurchaseSwitch : IPurchaseService
     {
@@ -19,10 +19,14 @@ namespace CatConveyor.Core
             this.simulated = simulated;
             if (real != null) real.Paid += product => Paid?.Invoke(product);
             if (real != null) real.Revoked += product => Revoked?.Invoke(product);
+            if (real != null) real.Sold += sale => Sold?.Invoke(sale);
             if (simulated != null) simulated.Paid += product => Paid?.Invoke(product);
         }
 
         public event Action<Product> Paid;
+
+        /// <summary>Only the real store takes money; the simulated one gives products away.</summary>
+        public event Action<Sale> Sold;
 
         /// <summary>Only the real store takes products back; the simulated one never does.</summary>
         public event Action<Product> Revoked;
