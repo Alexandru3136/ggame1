@@ -85,16 +85,22 @@ namespace CatConveyor.Game
             host.Hint(hint.Value.Tutorial == Tutorial.FirstTap ? Texts.TapTheCrate : "", at.Value, camera);
         }
 
-        // Where the arrow points: the hint's crate, the top of its pile or its column's first covered basket in sight; null once gone.
+        // Where the arrow points: the hint's crate, the top of its pile or its column's first covered or double basket in sight; null once gone.
         private static Vector3? Target(GameSession session, TutorialHint hint)
         {
             var column = hint.Column;
             if (hint.Index == TutorialHint.Pile) return session.PileCount(column) > 0 ? BoardPiles.Top(session, column) : (Vector3?)null;
-            if (hint.Index != TutorialHint.Basket)
+            if (hint.Index >= 0)
                 return hint.Index < session.CrateColumn(column).Count ? BoardView.CrateTop(session, column, hint.Index) : (Vector3?)null;
-            var baskets = session.BasketColumn(column);
-            for (var k = 0; k < baskets.Count && k < MachineGeometry.BasketRowZ.Length; k++)
-                if (baskets[k].Covered) return Shapes.World(MachineGeometry.BasketPoint(column, k), BasketView.Height);
+            var row = 0;
+            foreach (var basket in session.BasketColumn(column))
+            {
+                var rows = BasketView.Rows(basket);
+                if (row + rows > MachineGeometry.BasketRowZ.Length) break;
+                if (hint.Index == TutorialHint.Basket ? basket.Covered : basket.Double)
+                    return Shapes.World(MachineGeometry.BasketPoint(column, row, rows), BasketView.Height);
+                row += rows;
+            }
             return null;
         }
 

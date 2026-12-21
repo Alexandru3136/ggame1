@@ -10,7 +10,8 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// The basket columns in front of the belt: glossy pills in the mockup's basket colors with three
-    /// dimples (with the color-blind option, the color's symbol in each); a covered one is a plain lid with a "?". Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
+    /// dimples (with the color-blind option, the color's symbol in each), a double one two rows long with six;
+    /// a covered one is a plain lid with a "?". Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
     /// shuffled one slides to its new place, one that comes into view grows in and a lid that comes off shows the basket under it.
     /// </summary>
     public sealed class BasketView : MonoBehaviour
@@ -19,7 +20,8 @@ namespace CatConveyor.Game
         /// <summary>When a cleared basket pops: once its last cat has landed (<see cref="BallView"/>).</summary>
         public const float ClearPop = BallView.FlyTime;
         private const float Width = 1.5f, Depth = .62f, Dimple = .36f, MarkSize = .28f, MoveUp = ClearPop + .15f;
-        private static Mesh pill, dimple;
+        private static Mesh pill, longPill, dimple;
+        private static float RowPitch => BasketRowZ[1] - BasketRowZ[0];
 
         private readonly Dictionary<Basket, GameObject> shown = new Dictionary<Basket, GameObject>();
         private readonly HashSet<Basket> lidded = new HashSet<Basket>(); // Built under a lid.
@@ -36,6 +38,7 @@ namespace CatConveyor.Game
         public void Rebuild(GameSession session, int cleared = -1)
         {
             if (pill == null) pill = ToyMesh.Slab(Outline.RoundedRect(Width - .04f, Depth - .04f, (Depth - .04f) / 2), Height, .09f);
+            if (longPill == null) longPill = ToyMesh.Slab(Outline.RoundedRect(Width - .04f, RowPitch + Depth - .04f, (Depth - .04f) / 2), Height, .09f);
             if (dimple == null) dimple = ToyMesh.Slab(Outline.RoundedRect(Dimple, Dimple, Dimple / 2), .012f, .005f);
             var animate = shown.Count > 0; // A new level just lays them out.
             var present = new HashSet<Basket>();
@@ -43,11 +46,14 @@ namespace CatConveyor.Game
             {
                 var column = session.BasketColumn(c);
                 var delay = c == cleared ? MoveUp : 0;
-                for (var k = 0; k < column.Count && k < BasketRowZ.Length; k++)
+                var row = 0;
+                foreach (var basket in column)
                 {
-                    var basket = column[k];
+                    var rows = Rows(basket);
+                    if (row + rows > BasketRowZ.Length) break;
                     present.Add(basket);
-                    var at = World(BasketPoint(c, k), 0);
+                    var at = World(BasketPoint(c, row, rows), 0);
+                    row += rows;
                     if (!shown.TryGetValue(basket, out var body))
                     {
                         body = shown[basket] = Build(basket, at);
@@ -73,17 +79,20 @@ namespace CatConveyor.Game
             }
         }
 
+        /// <summary>The rows a basket takes in its column: two for a double one.</summary>
+        public static int Rows(Basket basket) => basket.Double ? 2 : 1;
+
         private GameObject Build(Basket basket, Vector3 at)
         {
             if (basket.Covered) return Lid(basket, at);
             lidded.Remove(basket);
             var look = Palette.Basket(basket.Coat);
-            var body = Place(pill, transform, at, Palette.Toy(look.Body, .8f), "Basket");
+            var body = Place(basket.Double ? longPill : pill, transform, at, Palette.Toy(look.Body, .8f), basket.Double ? "Double basket" : "Basket");
             var hole = Palette.Toy(look.Dimple, .3f);
             var symbol = CoatMarkSprites.Of(basket.Coat);
-            for (var i = 0; i < Basket.PerCrate; i++)
+            for (var i = 0; i < basket.Holes; i++)
             {
-                var spot = new P2((i - 1) * BasketHole, 0);
+                var spot = new P2((i % 3 - 1) * BasketHole, basket.Double ? (i / 3 - .5f) * RowPitch : 0);
                 Place(dimple, body.transform, World(spot, Height - .004f), hole, "Dimple");
                 if (symbol == null) continue;
                 var mark = new GameObject("Symbol", typeof(SpriteRenderer)).transform; // Flat in the hole, its top away from the camera.

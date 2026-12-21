@@ -62,7 +62,7 @@ namespace CatConveyor.Core
         {
             switch (e.Type)
             {
-                case GameEventType.BasketCleared: return BasketReward(e.Combo);
+                case GameEventType.BasketCleared: return BasketReward(e.Combo) * Math.Max(1, e.Holes / Basket.Size); // A double pays for two.
                 case GameEventType.Won: return WinReward(tier);
                 default: return 0;
             }

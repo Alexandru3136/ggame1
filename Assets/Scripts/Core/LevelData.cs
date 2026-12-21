@@ -53,12 +53,13 @@ namespace CatConveyor.Core
     public sealed class LevelData
     {
         public LevelData(int capacity, IReadOnlyList<IReadOnlyList<CrateSpec>> crates, IReadOnlyList<IReadOnlyList<Coat>> baskets,
-            IReadOnlyList<IReadOnlyList<bool>> covered = null)
+            IReadOnlyList<IReadOnlyList<bool>> covered = null, IReadOnlyList<IReadOnlyList<bool>> doubled = null)
         {
             Capacity = capacity;
             Crates = crates;
             Baskets = baskets;
             Covered = covered ?? baskets.Select(col => (IReadOnlyList<bool>)new bool[col.Count]).ToList();
+            Doubled = doubled ?? baskets.Select(col => (IReadOnlyList<bool>)new bool[col.Count]).ToList();
             Validate();
         }
 
@@ -67,32 +68,38 @@ namespace CatConveyor.Core
         public IReadOnlyList<IReadOnlyList<Coat>> Baskets { get; }
         /// <summary>Per basket, as <see cref="Baskets"/>: under a lid until it becomes the active one. Never the active basket.</summary>
         public IReadOnlyList<IReadOnlyList<bool>> Covered { get; }
+        /// <summary>Per basket, as <see cref="Baskets"/>: a double basket, which takes the cats of two. Never covered.</summary>
+        public IReadOnlyList<IReadOnlyList<bool>> Doubled { get; }
 
         public static LevelData Parse(int capacity, string[][] crates, string[][] baskets)
         {
             var crateColumns = crates.Select(col => (IReadOnlyList<CrateSpec>)col.Select(CrateSpec.Parse).ToList()).ToList();
             var basketColumns = baskets.Select(col => (IReadOnlyList<Coat>)col.Select(ParseBasket).ToList()).ToList();
-            var covered = baskets.Select(col => (IReadOnlyList<bool>)col.Select(t => t.Length == 2).ToList()).ToList();
-            return new LevelData(capacity, crateColumns, basketColumns, covered);
+            var covered = baskets.Select(col => (IReadOnlyList<bool>)col.Select(t => t.EndsWith("?")).ToList()).ToList();
+            var doubled = baskets.Select(col => (IReadOnlyList<bool>)col.Select(t => t.EndsWith("2")).ToList()).ToList();
+            return new LevelData(capacity, crateColumns, basketColumns, covered, doubled);
         }
 
         private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen;
 
-        // "R", or "R?" for a covered basket.
+        // "R", "R?" for a covered basket or "R2" for a double one.
         private static Coat ParseBasket(string token)
         {
-            if (string.IsNullOrEmpty(token) || token.Length > 2 || (token.Length == 2 && token[1] != '?'))
+            if (string.IsNullOrEmpty(token) || token.Length > 2 || (token.Length == 2 && token[1] != '?' && token[1] != '2'))
                 throw new FormatException($"Invalid basket token '{token}'.");
             return CoatCodes.Parse(token[0]);
         }
 
-        // Every crate fills exactly Basket.PerCrate baskets of its coat.
+        // Every crate fills exactly Basket.PerCrate baskets of its coat; a double basket counts as two.
         private void Validate()
         {
             if (Capacity <= 0) throw new ArgumentException("Capacity must be positive.");
             if (Covered.Count != Baskets.Count || Covered.Where((col, c) => col.Count != Baskets[c].Count).Any())
                 throw new ArgumentException("Covered must match the baskets.");
             if (Covered.Any(col => col.Count > 0 && col[0])) throw new ArgumentException("The active basket is never covered.");
+            if (Doubled.Count != Baskets.Count || Doubled.Where((col, c) => col.Count != Baskets[c].Count).Any())
+                throw new ArgumentException("Doubled must match the baskets.");
+            if (Doubled.Where((col, c) => col.Where((d, k) => d && Covered[c][k]).Any()).Any()) throw new ArgumentException("A double basket is never covered.");
             foreach (var column in Crates)
             {
                 var piled = column.TakeWhile(c => c.Piled).Count();
@@ -112,7 +119,9 @@ namespace CatConveyor.Core
                 if (!Plain(tied[0].spec) || !Plain(right) || right.Tied) throw new ArgumentException("Tied crates are plain, two at most.");
             }
             var crateCounts = Crates.SelectMany(c => c).GroupBy(c => c.Coat).ToDictionary(g => g.Key, g => g.Count());
-            var basketCounts = Baskets.SelectMany(c => c).GroupBy(c => c).ToDictionary(g => g.Key, g => g.Count());
+            // A double basket counts as two.
+            var basketCounts = Baskets.SelectMany((col, c) => col.SelectMany((coat, k) => Enumerable.Repeat(coat, Doubled[c][k] ? 2 : 1)))
+                .GroupBy(c => c).ToDictionary(g => g.Key, g => g.Count());
             foreach (Coat coat in Enum.GetValues(typeof(Coat)))
             {
                 crateCounts.TryGetValue(coat, out var crateCount);

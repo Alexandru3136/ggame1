@@ -25,6 +25,8 @@ namespace CatConveyor.LevelAudit
             }
             var ties = cols.Count(col => col.Count > 0 && col[col.Count - 1].Tied);
             if (generated && ties != p.Ties) e.Add($"ties {ties} != {p.Ties}");
+            var doubles = d.Doubled.Sum(col => col.Count(x => x));
+            if (generated && (doubles > p.Doubles || doubles == 0 && p.Doubles > 0)) e.Add($"{doubles} double baskets for {p.Doubles} asked");
             var frozen = cols.Sum(col => col.Count(s => s.Frozen));
             if (generated && frozen > 0 != p.Frozen > 0) e.Add($"{frozen} frozen crates for a share of {p.Frozen}");
             for (var c = 0; c < cols.Count; c++)

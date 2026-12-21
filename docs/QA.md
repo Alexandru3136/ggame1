@@ -74,6 +74,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Frozen crates (level 52):** some crates carry a pale block of ice, their color still showing around it,
       and a card points at one once. The first tap cracks the ice with a snap and the crate pops back with its
       cats; the next tap opens it. With the funnel full the ice still cracks. The ice reads well on a phone.
+- [ ] **Double baskets (level 75):** on the hard levels, a few baskets are two rows long with six holes, and
+      a card points at one once. Six cats land in it, three to a row, before all six pop and it goes; the
+      baskets behind slide up two rows. The long basket reads well on a phone.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

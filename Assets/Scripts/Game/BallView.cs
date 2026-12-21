@@ -62,7 +62,6 @@ namespace CatConveyor.Game
             lean.Clear();
             onBelt.Clear();
             foreach (var column in flights) column.Clear();
-            for (var i = 0; i < filled.Length; i++) filled[i] = 0;
         }
 
         // Drops a cat's ball from every per-ball record but the face's: it is leaving for a basket.

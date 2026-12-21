@@ -37,7 +37,7 @@ namespace CatConveyor.Core
             Capacity = Math.Min(level.Capacity, layout.SlotCount);
             crates = level.Crates.Select(col => col.Where(spec => !spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
             piles = level.Crates.Select(col => col.Where(spec => spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
-            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat) { Covered = level.Covered[c][k] }).ToList()).ToList();
+            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k]) { Covered = level.Covered[c][k] }).ToList()).ToList();
             Tie(level);
         }
 
@@ -116,8 +116,8 @@ namespace CatConveyor.Core
         private void DropIntoBasket(int slot, int column)
         {
             var cat = Belt.Take(slot);
-            baskets[column][0].Count++;
-            events.Add(new GameEvent(GameEventType.CatDropped, column, slot, cat));
+            var hole = baskets[column][0].Count++;
+            events.Add(new GameEvent(GameEventType.CatDropped, column, slot, cat, hole: hole));
         }
 
         private void ClearFullBaskets()
@@ -129,7 +129,7 @@ namespace CatConveyor.Core
                 baskets[column].RemoveAt(0);
                 Combo = TickCount - lastClearTick <= ComboWindowTicks ? Combo + 1 : 1;
                 lastClearTick = TickCount;
-                events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo));
+                events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo, holes: basket.Holes));
                 Uncover(column);
             }
         }
