@@ -6,7 +6,7 @@
 |---|---|---|
 | When | every push to the default branch, or *Run workflow* | a `v*` tag, or *Run workflow* with **release** ticked |
 | Android | `CatConveyor.apk`, for the emulator and phones | `CatConveyor-upload.aab`, for the Play Console, and `android-symbols` |
-| iOS | Xcode project for the simulator, compiled on a Mac runner | `iOS-release`: Xcode project for iPhones, to sign in Xcode |
+| iOS | Xcode project for the simulator, compiled on a Mac runner | `iOS-release`: Xcode project for iPhones; with the Apple secrets, also `CatConveyor.ipa`, uploaded to TestFlight |
 | `TEST_BUILD` | yes: simulated store and ads stand in when the real ones do not answer | **never**: the build fails if the define is there |
 | Android key | the CI test key (`ci-debug`) | the **upload key**; the build fails without it |
 
@@ -139,8 +139,65 @@ court has not treated such packs as gambling. This is not legal advice; check ag
 
 ## iOS
 
-A release run makes `iOS-release`, an Xcode project for iPhones without `TEST_BUILD`. Signing
-and the TestFlight upload need an Apple Developer account. Until a CI lane exists for them
-(certificates and an App Store Connect key in secrets), open the project in Xcode on a Mac:
-run `pod install`, open `Unity-iPhone.xcworkspace`, pick your team, then *Product > Archive*
-and *Distribute App*.
+A release run makes `iOS-release`, an Xcode project for iPhones without `TEST_BUILD`. With the
+Apple secrets below, the run also signs it, keeps `CatConveyor.ipa` as an artifact and uploads it
+to TestFlight (the *Sign and upload to TestFlight* job). Without them that job only leaves a notice.
+
+### Setting up the TestFlight upload (once)
+
+You need a paid Apple Developer account; no Mac. The commands run in Git Bash, which has `openssl`.
+
+1. **App ID and app record:** in *Certificates, Identifiers & Profiles > Identifiers*, register
+   the bundle id `com.catconveyor.game` (or the final one, M20 in the audit). In App Store Connect,
+   *Apps > +*, create the app with that bundle id.
+2. **Distribution certificate:** make a private key and a request, in a folder outside the
+   repository (`MSYS_NO_PATHCONV=1` keeps Git Bash from reading the subject as a path):
+
+   ```sh
+   MSYS_NO_PATHCONV=1 openssl req -new -newkey rsa:2048 -nodes -keyout dist.key -out dist.csr -subj "/CN=Cat Conveyor/emailAddress=you@example.com"
+   ```
+
+   In *Certificates > +*, pick **Apple Distribution**, upload `dist.csr` and download
+   `distribution.cer`. Then join the two in a `.p12` with a password of your choice (the 3DES
+   options are what the Mac keychain reads):
+
+   ```sh
+   openssl x509 -inform der -in distribution.cer -out dist.pem
+   openssl pkcs12 -export -inkey dist.key -in dist.pem -out cert.p12 -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
+   ```
+
+   Keep `dist.key` and `cert.p12` safe and out of git; whoever has them can sign as you.
+3. **Profile:** in *Profiles > +*, pick **App Store Connect** (distribution), the App ID and the
+   certificate, and download the `.mobileprovision`.
+4. **App Store Connect key:** in App Store Connect, *Users and Access > Integrations > App Store
+   Connect API*, generate a **Team key** with the **App Manager** role. Note its Key ID and the
+   Issuer ID above the list, and download the `.p8` (only once).
+5. **Secrets** (*Settings > Secrets and variables > Actions > Secrets*):
+
+   | Secret | Value |
+   |---|---|
+   | `IOS_DIST_CERT_P12_BASE64` | `base64 -i cert.p12` (on Windows: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("cert.p12"))`) |
+   | `IOS_DIST_CERT_PASSWORD` | the `.p12` password |
+   | `IOS_PROVISIONING_PROFILE_BASE64` | the `.mobileprovision`, in base64 the same way |
+   | `APP_STORE_CONNECT_KEY_ID` | the key's Key ID |
+   | `APP_STORE_CONNECT_ISSUER_ID` | the Issuer ID |
+   | `APP_STORE_CONNECT_KEY_P8` | the whole `.p8` file, as text |
+
+### How a run signs it
+
+- The Unity build reads the team and the profile's id from the profile (`ci/ios-profile.py`) and
+  `CiIosSigning` sets the project to manual signing with **Apple Distribution** and that profile.
+  The run fails if the profile is not an App Store one or has expired.
+- On macOS the job installs the certificate in a keychain of its own and the profile, archives,
+  exports the IPA with the build's symbols, and uploads it with `xcrun altool` and the key. The
+  keychain and the key are removed at the end.
+- The build number is the run's version code, so each upload is higher than the last. The build
+  shows in TestFlight after Apple's processing (usually 10–30 minutes); the export compliance
+  question is already answered in the build.
+- Each year: the certificate and the profile expire. Make new ones and replace the three `IOS_*`
+  secrets.
+
+### By hand, without the secrets
+
+Open `iOS-release` on a Mac: run `pod install`, open `Unity-iPhone.xcworkspace`, pick your team,
+then *Product > Archive* and *Distribute App*.
