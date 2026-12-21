@@ -18,5 +18,7 @@ namespace CatConveyor.Core
         public bool Sleepy { get; internal set; }
         /// <summary>Crates still to open elsewhere before this one opens; 0 when it is not locked.</summary>
         public int Lock { get; internal set; }
+        /// <summary>The front crate in the next column this one is tied to: a tap opens both. Null when not tied.</summary>
+        public Crate Tie { get; internal set; }
     }
 }

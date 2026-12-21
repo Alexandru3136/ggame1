@@ -4,7 +4,7 @@ using static CatConveyor.Game.Shapes;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Raised marks printed on top of a crate: a "?" and a padlock.</summary>
+    /// <summary>Raised marks printed on top of a crate: a "?" and a padlock, and the rope of a tied crate.</summary>
     public static class CrateMark
     {
         private const float Radius = .13f, Tube = .05f, CentreZ = -.1f;
@@ -46,6 +46,22 @@ namespace CatConveyor.Game
             bar.transform.localRotation = Quaternion.Euler(0, 0, 90);
             const float gap = .12f;
             for (var i = 0; i < left; i++) Dot(crate, new P2((i - (left - 1) / 2f) * gap, .26f), top + Tube * .6f, Tube * .9f);
+        }
+
+        /// <summary>
+        /// The rope from a tied crate across the gap to the crate on its right: two bands along the top
+        /// edges, each with a knot in the gap, so it reads from the camera above.
+        /// </summary>
+        public static void Rope(Transform crate, float top, float halfWidth, float pitch)
+        {
+            var rope = new Color(.82f, .6f, .36f);
+            float from = halfWidth - .12f, to = pitch - halfWidth + .12f;
+            foreach (var z in new[] { -.25f, .25f })
+            {
+                var band = Make(PrimitiveType.Capsule, crate, World(new P2((from + to) / 2, z), top), new Vector3(.07f, (to - from) / 2, .07f), rope);
+                band.transform.localRotation = Quaternion.Euler(0, 0, 90);
+                Make(PrimitiveType.Sphere, crate, World(new P2(pitch / 2, z), top + .02f), Vector3.one * .13f, Palette.Dim(rope, .15f));
+            }
         }
 
         private static void Dot(Transform crate, P2 at, float y, float radius) =>

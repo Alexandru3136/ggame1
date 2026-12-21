@@ -37,6 +37,7 @@ namespace CatConveyor.Core
             crates = level.Crates.Select(col => col.Where(spec => !spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
             piles = level.Crates.Select(col => col.Where(spec => spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
             baskets = level.Baskets.Select(col => col.Select(coat => new Basket(coat)).ToList()).ToList();
+            Tie(level);
         }
 
         public BeltLayout Layout { get; }
@@ -68,53 +69,6 @@ namespace CatConveyor.Core
             var drained = events.ToArray();
             events.Clear();
             return drained;
-        }
-
-        public TapResult TapCrate(int column)
-        {
-            if (Status != GameStatus.Playing) return TapResult.GameOver;
-            var front = FrontCrate(column);
-            if (front == null) return TapResult.Empty;
-            if (front.Sleepy) return TapResult.Sleeping;
-            if (front.Lock > 0) return TapResult.Locked;
-            if (pending.Count + Crate.CatCount > FunnelCapacity) return TapResult.FunnelFull;
-
-            crates[column].RemoveAt(crates[column].Count - 1);
-            for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.Coat));
-            events.Add(new GameEvent(GameEventType.CrateOpened, column));
-            var pile = piles[column];
-            if (pile.Count > 0)
-            {
-                crates[column].Insert(0, pile[pile.Count - 1]);
-                pile.RemoveAt(pile.Count - 1);
-                events.Add(new GameEvent(GameEventType.CrateReleased, column));
-            }
-
-            // Every crate opened counts down the padlocks on the other columns' front crates.
-            for (var c = 0; c < crates.Count; c++)
-            {
-                var locked = FrontCrate(c);
-                if (locked == null || locked.Lock == 0) continue;
-                if (--locked.Lock == 0) events.Add(new GameEvent(GameEventType.CrateUnlocked, c));
-            }
-
-            foreach (var neighbor in new[] { column - 1, column + 1 })
-            {
-                if (neighbor < 0 || neighbor >= crates.Count) continue;
-                var crate = FrontCrate(neighbor);
-                if (crate == null || !crate.Sleepy) continue;
-                crate.Sleepy = false;
-                events.Add(new GameEvent(GameEventType.CrateWoke, neighbor));
-            }
-
-            var next = FrontCrate(column);
-            if (next != null && next.Hidden)
-            {
-                next.Hidden = false;
-                events.Add(new GameEvent(GameEventType.CrateRevealed, column));
-            }
-            TrySpawn(); // With auto spawn, cats fall at once into the free slots under the neck; the rest wait.
-            return TapResult.Opened;
         }
 
         public void Tick()

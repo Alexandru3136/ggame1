@@ -49,10 +49,11 @@ namespace CatConveyor.Core.Tests
                 if (crates.Any(x => x.crate.Lock > 0)) Assert.That(seen, Does.Contain(Tutorial.LockedCrate), $"level {number}");
                 if (Enumerable.Range(0, session.CrateColumnCount).Any(c => session.PileCount(c) > 0))
                     Assert.That(seen, Does.Contain(Tutorial.CratePile), $"level {number}");
+                if (crates.Any(x => x.crate.Tie != null)) Assert.That(seen, Does.Contain(Tutorial.TiedCrates), $"level {number}");
             }
             Assert.That(shown, Is.EqualTo(new Dictionary<Tutorial, int>
                 { [Tutorial.FirstTap] = 1, [Tutorial.HiddenCrate] = 8, [Tutorial.SleepyCrate] = 13, [Tutorial.LockedCrate] = 23,
-                    [Tutorial.CratePile] = LevelPatterns.FirstPiles }));
+                    [Tutorial.CratePile] = LevelPatterns.FirstPiles, [Tutorial.TiedCrates] = LevelPatterns.FirstTies }));
         }
 
         [Test]
@@ -101,7 +102,7 @@ namespace CatConveyor.Core.Tests
         public void SaveNamesRoundTrip()
         {
             Assert.That(Tutorials.All.Select(Tutorials.Key), Is.EqualTo(new[] { "first_tap", "hidden_crate", "sleepy_crate", "full_belt",
-                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store", "screen_missions", "locked_crate", "crate_pile" }));
+                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store", "screen_missions", "locked_crate", "crate_pile", "tied_crates" }));
             Assert.That(Tutorials.Parse(Tutorials.All.Select(Tutorials.Key)), Is.EquivalentTo(Tutorials.All));
         }
     }
