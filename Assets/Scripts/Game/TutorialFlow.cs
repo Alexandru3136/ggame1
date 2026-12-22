@@ -17,6 +17,9 @@ namespace CatConveyor.Game
         private readonly ScreenHost host;
         // The arrow of the loss-rule card points at the middle of the belt's run under the gate.
         private static readonly Vector3 BeltTop = Shapes.World(new P2(0, MachineGeometry.BeltZ - MachineGeometry.BeltRadius), MachineView.BeltTop);
+        // The arrow's point stops above the spot it is given (ScreenHost.Hint), about a basket row on the screen. Aimed this
+        // far below the middle of a basket's first row, it stops on that basket's top edge, not on the basket above.
+        private const float BasketArrowDrop = .2f;
         private TutorialHint? firstTap, explained;
         private bool beltCard;
 
@@ -98,7 +101,10 @@ namespace CatConveyor.Game
                 var rows = BasketView.Rows(basket);
                 if (row + rows > MachineGeometry.BasketRowZ.Length) break;
                 if (hint.Index == TutorialHint.Basket ? basket.Covered : basket.Double)
-                    return Shapes.World(MachineGeometry.BasketPoint(column, row, rows), BasketView.Height);
+                {
+                    var first = MachineGeometry.BasketPoint(column, row, 1);
+                    return Shapes.World(new P2(first.X, first.Z + BasketArrowDrop), BasketView.Height);
+                }
                 row += rows;
             }
             return null;
