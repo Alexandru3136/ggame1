@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.ColorBasket: return L("Coș care își schimbă culoarea", "Color-changing basket", "Cesta que cambia de color", "Cesta que muda de cor", "Farbwechselkorb", "Panier caméléon");
                 case Tutorial.TurnCrate: return L("Bandă care se întoarce", "Turning belt", "Cinta que gira al revés", "Esteira que inverte", "Wendeband", "Tapis qui fait demi-tour");
                 case Tutorial.BlinkingBasket: return L("Coș care clipește", "Blinking basket", "Cesta que parpadea", "Cesta que pisca", "Blinzelnder Korb", "Panier qui cligne");
                 case Tutorial.TwinCrates: return L("Cutii gemene", "Twin crates", "Cajas gemelas", "Caixas gêmeas", "Zwillingskisten", "Caisses jumelles");
@@ -48,6 +49,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.ColorBasket:
+                    return L("Coșul cu vârtejuri își schimbă culoarea cât e gol: la fiecare cutie deschisă trece la culoarea următoare. Prima pisică primită îi fixează culoarea.",
+                        "The basket with swirls changes color while empty: each crate you open moves it to the next color. The first cat it takes fixes its color.",
+                        "La cesta con remolinos cambia de color mientras está vacía: cada caja que abres la pasa al color siguiente. El primer gato que recibe fija su color.",
+                        "A cesta com redemoinhos muda de cor enquanto está vazia: cada caixa aberta a passa para a próxima cor. O primeiro gato que recebe fixa a cor.",
+                        "Der Korb mit Wirbeln wechselt die Farbe, solange er leer ist: Jede geöffnete Kiste gibt ihm die nächste Farbe. Die erste Katze legt seine Farbe fest.",
+                        "Le panier aux tourbillons change de couleur tant qu'il est vide : chaque caisse ouverte lui donne la couleur suivante. Le premier chat fixe sa couleur.");
                 case Tutorial.TurnCrate:
                     return L("Cutia cu săgeată rotundă întoarce banda: după ce o deschizi, pisicile merg în sens invers până la următoarea astfel de cutie.",
                         "The crate with a round arrow turns the belt: once you open it, the cats ride the other way until the next such crate.",

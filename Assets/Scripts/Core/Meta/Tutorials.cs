@@ -8,7 +8,7 @@ namespace CatConveyor.Core
     /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
     /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
     /// </summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate, ChameleonCrate, ChainedBasket, MovingBasket, RainbowBasket, KeyCrate, TwinCrates, BlinkingBasket, TurnCrate }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate, ChameleonCrate, ChainedBasket, MovingBasket, RainbowBasket, KeyCrate, TwinCrates, BlinkingBasket, TurnCrate, ColorBasket }
 
     /// <summary>
     /// A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column,
@@ -84,47 +84,28 @@ namespace CatConveyor.Core
                 var doubled = Nearest(session, Tutorial.DoubleBasket, TutorialHint.Double, b => b.Double && !b.Rainbow);
                 if (doubled != null) return doubled;
             }
-            if (!seen.Contains(Tutorial.FuseCrate))
+            return Later(session, seen);
+        }
+
+        // The mechanics from the fuse crate on, in the order they come, each with the hint that points at it.
+        private static TutorialHint? Later(GameSession session, ICollection<Tutorial> seen)
+        {
+            var hints = new (Tutorial Tutorial, Func<TutorialHint?> Hint)[]
             {
-                var lit = Find(session, Tutorial.FuseCrate, (crate, front) => crate.Fuse > 0 && front);
-                if (lit != null) return lit;
-            }
-            if (!seen.Contains(Tutorial.ChameleonCrate))
-            {
-                var chameleon = Find(session, Tutorial.ChameleonCrate, (crate, front) => crate.Chameleon && front);
-                if (chameleon != null) return chameleon;
-            }
-            if (!seen.Contains(Tutorial.ChainedBasket))
-            {
-                var chained = Nearest(session, Tutorial.ChainedBasket, TutorialHint.Basket, b => b.Chain > 0);
-                if (chained != null) return chained;
-            }
-            if (!seen.Contains(Tutorial.MovingBasket))
-            {
-                var moving = Nearest(session, Tutorial.MovingBasket, TutorialHint.Basket, b => b.Way != 0);
-                if (moving != null) return moving;
-            }
-            if (!seen.Contains(Tutorial.RainbowBasket))
-            {
-                var rainbow = Nearest(session, Tutorial.RainbowBasket, TutorialHint.Basket, b => b.Rainbow);
-                if (rainbow != null) return rainbow;
-            }
-            if (!seen.Contains(Tutorial.KeyCrate))
-            {
-                var key = Find(session, Tutorial.KeyCrate, (crate, front) => crate.Key);
-                if (key != null) return key;
-            }
-            if (!seen.Contains(Tutorial.TwinCrates))
-            {
-                var twin = Find(session, Tutorial.TwinCrates, (crate, front) => crate.Twin > 0 && front);
-                if (twin != null) return twin;
-            }
-            if (!seen.Contains(Tutorial.BlinkingBasket))
-            {
-                var blink = Nearest(session, Tutorial.BlinkingBasket, TutorialHint.Basket, b => b.Blink);
-                if (blink != null) return blink;
-            }
-            return seen.Contains(Tutorial.TurnCrate) ? null : Find(session, Tutorial.TurnCrate, (crate, front) => crate.Turn && front);
+                (Tutorial.FuseCrate, () => Find(session, Tutorial.FuseCrate, (crate, front) => crate.Fuse > 0 && front)),
+                (Tutorial.ChameleonCrate, () => Find(session, Tutorial.ChameleonCrate, (crate, front) => crate.Chameleon && front)),
+                (Tutorial.ChainedBasket, () => Nearest(session, Tutorial.ChainedBasket, TutorialHint.Basket, b => b.Chain > 0)),
+                (Tutorial.MovingBasket, () => Nearest(session, Tutorial.MovingBasket, TutorialHint.Basket, b => b.Way != 0)),
+                (Tutorial.RainbowBasket, () => Nearest(session, Tutorial.RainbowBasket, TutorialHint.Basket, b => b.Rainbow)),
+                (Tutorial.KeyCrate, () => Find(session, Tutorial.KeyCrate, (crate, front) => crate.Key)),
+                (Tutorial.TwinCrates, () => Find(session, Tutorial.TwinCrates, (crate, front) => crate.Twin > 0 && front)),
+                (Tutorial.BlinkingBasket, () => Nearest(session, Tutorial.BlinkingBasket, TutorialHint.Basket, b => b.Blink)),
+                (Tutorial.TurnCrate, () => Find(session, Tutorial.TurnCrate, (crate, front) => crate.Turn && front)),
+                (Tutorial.ColorBasket, () => Nearest(session, Tutorial.ColorBasket, TutorialHint.Basket, b => b.Shift)),
+            };
+            foreach (var (tutorial, hint) in hints)
+                if (!seen.Contains(tutorial) && hint() is TutorialHint due) return due;
+            return null;
         }
 
         // The column whose first such basket is nearest the front, so its arrow has a basket in sight

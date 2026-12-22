@@ -49,6 +49,26 @@ namespace CatConveyor.Game
         }
 
         /// <summary>
+        /// The swirl of an empty color basket at each end: a white ring of beads open at one end with a dark head, the way
+        /// its color turns, so it reads as a basket whose color moves on.
+        /// </summary>
+        public static void Swirl(Transform basket, float top, float width)
+        {
+            const float radius = .06f;
+            foreach (var end in new[] { -1, 1 })
+            {
+                var centre = new P2(end * (width / 2 - .13f), 0);
+                for (var i = 0; i < 6; i++)
+                {
+                    var angle = (40 + i * 52) * Mathf.Deg2Rad;
+                    Make(PrimitiveType.Sphere, basket, World(new P2(centre.X + radius * Mathf.Cos(angle), centre.Z + radius * Mathf.Sin(angle)), top + .04f),
+                        new Vector3(.04f, .03f, .04f), Color.white);
+                }
+                Make(PrimitiveType.Sphere, basket, World(new P2(centre.X + radius, centre.Z - .01f), top + .05f), new Vector3(.06f, .04f, .06f), new Color(.2f, .18f, .3f));
+            }
+        }
+
+        /// <summary>
         /// The eye of a blinking basket at its middle: open, white with a dark pupil; shut, a dark lid line with a grey
         /// shutter across the basket, so a shut one reads as closed to cats.
         /// </summary>
