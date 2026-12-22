@@ -7,7 +7,7 @@ namespace CatConveyor.Core
     /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
     /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
     /// </summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road }
 
     /// <summary>
     /// A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column,
@@ -130,6 +130,7 @@ namespace CatConveyor.Core
                 case Tutorial.Collection: return "screen_collection";
                 case Tutorial.Capsules: return "screen_capsules";
                 case Tutorial.Missions: return "screen_missions";
+                case Tutorial.Road: return "screen_road";
                 default: return "screen_store";
             }
         }

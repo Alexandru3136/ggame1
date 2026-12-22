@@ -49,6 +49,8 @@ namespace CatConveyor.Game
         public MissionLog Missions { get; private set; }
         /// <summary>This week's paw event; <see cref="PawLog.Roll"/> moves it to a new week.</summary>
         public PawLog PawWeek { get; private set; }
+        /// <summary>The chapter prizes taken on the cat road (<see cref="Chapters"/>).</summary>
+        public int ChapterPrizes { get; set; }
         /// <summary>The US-state "do not sell or share" setting for ads; null until the player chose.</summary>
         public bool? DoNotSell { get; set; }
         /// <summary>The remote tuning last received; this session plays with <see cref="Core.Tuning.Current"/>.</summary>
@@ -102,6 +104,7 @@ namespace CatConveyor.Game
                 RemindersAsked = save.RemindersAsked,
                 Missions = save.Missions,
                 PawWeek = save.PawWeek,
+                ChapterPrizes = save.ChapterPrizes,
                 DoNotSell = save.DoNotSell,
                 Tuning = save.Tuning,
             };
@@ -120,6 +123,7 @@ namespace CatConveyor.Game
             save.RemindersAsked = RemindersAsked;
             save.Missions = Missions;
             save.PawWeek = PawWeek;
+            save.ChapterPrizes = ChapterPrizes;
             save.DoNotSell = DoNotSell;
             save.Tuning = Tuning;
             SaveStore.Save(save);

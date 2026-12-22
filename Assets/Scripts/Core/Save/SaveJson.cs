@@ -51,6 +51,7 @@ namespace CatConveyor.Core
                 Pair("reminders_asked", save.RemindersAsked),
                 Pair("missions", save.Missions.Write()),
                 Pair("paw_week", save.PawWeek.Write()),
+                Pair("chapter_prizes", save.ChapterPrizes),
                 Pair("do_not_sell", save.DoNotSell),
                 Pair("tuning", save.Tuning.Changed.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => Pair(p.Key, p.Value)).ToList()),
             });
@@ -97,6 +98,7 @@ namespace CatConveyor.Core
                 save.Clock = new ClockMark(utc, ms);
             if (root.TryGetValue("reminders", out var reminders) && reminders is bool r) save.Reminders = r;
             if (root.TryGetValue("reminders_asked", out var remindersAsked) && remindersAsked is bool ra) save.RemindersAsked = ra;
+            if (Int(root, "chapter_prizes") is int prizes) save.ChapterPrizes = Math.Max(0, prizes);
             if (root.TryGetValue("do_not_sell", out var doNotSell) && doNotSell is bool dns) save.DoNotSell = dns;
             if (root.TryGetValue("tuning", out var tuning) && tuning is Dictionary<string, object> tuned)
                 save.Tuning = new Tuning(Tuning.Keys.Where(k => Int(tuned, k) != null).Select(k => new KeyValuePair<string, int>(k, Int(tuned, k).Value)));

@@ -28,7 +28,7 @@ namespace CatConveyor.Game
         private readonly HudTips tips = new HudTips();
         private VisualElement collection, capsules;
 
-        public event Action Next, Retry, OpenCollection, OpenCapsules, OpenSettings, OpenStore, OpenMissions;
+        public event Action Next, Retry, OpenCollection, OpenCapsules, OpenSettings, OpenStore, OpenMissions, OpenRoad;
 
         public event Action BasketsMoved
         {
@@ -60,7 +60,8 @@ namespace CatConveyor.Game
             root.Clear();
             root.pickingMode = PickingMode.Ignore;
             if (DisplayFont != null) root.style.unityFontDefinition = new StyleFontDefinition(DisplayFont);
-            top = new HudTopBar(14, () => OpenSettings?.Invoke(), () => Open(Tutorial.Store, OpenStore), () => Open(Tutorial.Missions, OpenMissions));
+            top = new HudTopBar(14, () => OpenSettings?.Invoke(), () => Open(Tutorial.Store, OpenStore), () => Open(Tutorial.Missions, OpenMissions),
+                () => Open(Tutorial.Road, OpenRoad));
             // The bars stay over the machine on a tablet; the top bar has its own column, to come over the card.
             bars = UiPanel.Column(root);
             bars.Add(top.Root);
@@ -88,7 +89,8 @@ namespace CatConveyor.Game
         {
             var (wallet, held) = (profile.Wallet, profile.Boosters);
             actions.Bind(session, wallet, held, ads, profile.SeenTutorials);
-            top.Refresh(level, tier, wallet.Coins, pending, Missions.Open(level), profile.Missions.AnythingToClaim || profile.PawWeek.Ready);
+            top.Refresh(level, tier, wallet.Coins, pending, Missions.Open(level), profile.Missions.AnythingToClaim || profile.PawWeek.Ready,
+                Chapters.Ready(profile.Reached, profile.ChapterPrizes));
             belt.Refresh(session, Time.deltaTime);
             PlaceBeltPill(view);
             var playing = session.Status == GameStatus.Playing;
@@ -101,7 +103,7 @@ namespace CatConveyor.Game
                 b.Show(playing && actions.CanUse(b.Booster) && (free || count > 0 || withCoins || ads.RewardedReady), free, count, withCoins, cost);
             }
             tips.Step(session, level, profile, actions, boosters,
-                screen => screen == Tutorial.Collection ? collection : screen == Tutorial.Capsules ? capsules : screen == Tutorial.Missions ? top.Missions : top.Store, Time.deltaTime);
+                screen => screen == Tutorial.Collection ? collection : screen == Tutorial.Capsules ? capsules : screen == Tutorial.Missions ? top.Missions : screen == Tutorial.Road ? top.Road : top.Store, Time.deltaTime);
             panel.Show(session.Status, level, actions.Offer);
             if (session.Status == lastStatus) return;
             lastStatus = session.Status;
@@ -138,17 +140,6 @@ namespace CatConveyor.Game
         {
             tips.Opened(screen);
             open?.Invoke();
-        }
-
-        private static VisualElement NavButton(string label, HudIcon icon, Color[] colors, Action clicked)
-        {
-            var button = Pill(Button(clicked), colors, 14, 5);
-            button.style.width = 52;
-            button.style.height = 62;
-            button.style.marginLeft = button.style.marginRight = 3;
-            button.Add(Icon(icon, 28));
-            button.Add(Text(label, DisplayFont, 12));
-            return button;
         }
 
         /// <summary>A text that rises and fades over <paramref name="world"/>, gold and bigger for a combo.</summary>

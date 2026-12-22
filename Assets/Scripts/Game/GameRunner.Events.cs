@@ -47,6 +47,7 @@ namespace CatConveyor.Game
                     hud.Paid(paid, StreakGift());
                     analytics.Log(Analytics.LevelWin(level.Number, level.Tier, session, continues));
                     profile.Reached = level.Number + 1;
+                    ChapterEnded(level.Number);
                     Persist();
                     break;
                 case GameEventType.Lost:

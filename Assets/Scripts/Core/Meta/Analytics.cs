@@ -69,6 +69,9 @@ namespace CatConveyor.Core
         /// <summary>A paw-week prize taken: its number, from 1, and the paws the player had.</summary>
         public static AnalyticsEvent PawPrize(int step, int paws) => Make("paw_prize", ("step", step + 1), ("paws", paws));
 
+        /// <summary>A chapter prize taken on the cat road: the chapter, from 1, and its coins.</summary>
+        public static AnalyticsEvent ChapterPrize(int chapter, int coins) => Make("chapter_prize", ("chapter", chapter + 1), ("coins", coins));
+
         public static AnalyticsEvent Purchased(PurchaseResult result) =>
             Make("purchase", ("product", Store.Name(result.Product)), ("coins", result.Coins), ("breed", result.Breed?.Id ?? ""));
 

@@ -9,7 +9,7 @@ namespace CatConveyor.Game
     /// <summary>
     /// The HUD's top row, as in the mockup: the purple settings button (and the daily missions' under
     /// it, from the level they open on, with a red dot while a reward waits), the level pill with the
-    /// difficulty tag under it, and the coins pill with its gold "+", which opens the store (and the
+    /// difficulty tag under it, which opens the cat road (a red dot while a chapter prize waits), and the coins pill with its gold "+", which opens the store (and the
     /// coins the level holds until the win, under it).
     /// </summary>
     internal sealed class HudTopBar
@@ -23,14 +23,16 @@ namespace CatConveyor.Game
         public readonly VisualElement Store;
         /// <summary>The button that opens the daily missions.</summary>
         public readonly VisualElement Missions;
-        private readonly VisualElement missionsDot;
+        /// <summary>The level pill, which opens the cat road.</summary>
+        public readonly VisualElement Road;
+        private readonly VisualElement missionsDot, roadDot;
         private readonly VisualElement tierTag;
         private readonly Label levelText, coinsText, pendingText, tierText;
         private string lastLevel, lastCoins, lastPending, lastTierText;
         private LevelTier? lastTier;
         private int held, heldTotal; // Won coins still flying to the pill, not counted on it yet.
 
-        public HudTopBar(float top, Action openSettings, Action openStore, Action openMissions)
+        public HudTopBar(float top, Action openSettings, Action openStore, Action openMissions, Action openRoad)
         {
             Root = Row(FlexDirection.Row);
             Place(Root, 12, null, 12);
@@ -47,22 +49,20 @@ namespace CatConveyor.Game
             Missions.style.marginTop = 8;
             Missions.Add(Icon(HudIcon.Missions, 28));
             Speech.Name(Missions, () => Texts.MissionsTitle);
-            missionsDot = new VisualElement { pickingMode = PickingMode.Ignore };
-            missionsDot.style.position = Position.Absolute;
-            missionsDot.style.right = missionsDot.style.top = -3;
-            missionsDot.style.width = missionsDot.style.height = 14;
-            Pill(missionsDot, Red, 7, 0);
-            Missions.Add(missionsDot);
+            Missions.Add(missionsDot = Dot());
             left.Add(Missions);
             Root.Add(left);
             var middle = Row(FlexDirection.Column);
             middle.style.flexGrow = 1;
             middle.style.alignItems = Align.Center;
-            var levelPill = Pill(Row(FlexDirection.Row), Lavender, 12, 3);
+            var levelPill = Road = Pill(Button(openRoad), Lavender, 12, 3);
+            levelPill.style.flexDirection = FlexDirection.Row;
             levelPill.style.paddingLeft = levelPill.style.paddingRight = 18;
             levelPill.style.marginTop = 6;
             levelText = Text("", DisplayFont, 20, Ink);
             levelPill.Add(levelText);
+            levelPill.Add(roadDot = Dot());
+            Speech.Name(levelPill, () => levelText.text + ", " + Texts.RoadTitle);
             middle.Add(levelPill);
             tierTag = Row(FlexDirection.Row);
             tierTag.style.marginTop = 6;
@@ -96,8 +96,9 @@ namespace CatConveyor.Game
             Root.Add(coins);
         }
 
-        public void Refresh(int level, LevelTier tier, int coins, int pending, bool missions, bool reward)
+        public void Refresh(int level, LevelTier tier, int coins, int pending, bool missions, bool reward, bool chapterPrize)
         {
+            roadDot.style.display = chapterPrize ? DisplayStyle.Flex : DisplayStyle.None;
             Missions.style.display = missions ? DisplayStyle.Flex : DisplayStyle.None;
             missionsDot.style.display = reward ? DisplayStyle.Flex : DisplayStyle.None;
             Set(levelText, ref lastLevel, Texts.Level(level));
@@ -128,6 +129,16 @@ namespace CatConveyor.Game
             if (last == text) return;
             last = text;
             label.text = text;
+        }
+
+        // The red dot on a button's corner: a reward waits behind it.
+        private static VisualElement Dot()
+        {
+            var dot = new VisualElement { pickingMode = PickingMode.Ignore };
+            dot.style.position = Position.Absolute;
+            dot.style.right = dot.style.top = -3;
+            dot.style.width = dot.style.height = 14;
+            return Pill(dot, Red, 7, 0);
         }
 
         private static VisualElement Row(FlexDirection direction)

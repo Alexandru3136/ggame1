@@ -145,6 +145,7 @@ namespace CatConveyor.Core.Tests
                 yield return Analytics.MissionsChest(booster);
             for (var step = 0; step < PawWeek.Steps.Count; step++)
                 yield return Analytics.PawPrize(step, PawWeek.MaxPaws);
+            yield return Analytics.ChapterPrize(999, Chapters.Prize(999).Coins);
             foreach (var lesson in Tutorials.All)
                 yield return Analytics.TutorialDone(lesson, 13);
             foreach (var product in (Product[])Enum.GetValues(typeof(Product)))
