@@ -33,7 +33,7 @@ namespace CatConveyor.Core.Tests
         {
             var seen = new HashSet<Tutorial>();
             var shown = new Dictionary<Tutorial, int>();
-            for (var number = 1; number <= 140; number++)
+            for (var number = 1; number <= 160; number++)
             {
                 var session = Start(number);
                 var hint = Tutorials.Due(session, number, seen);
@@ -59,13 +59,16 @@ namespace CatConveyor.Core.Tests
                 if (crates.Any(x => x.crate.Chameleon)) Assert.That(seen, Does.Contain(Tutorial.ChameleonCrate), $"level {number}");
                 if (Enumerable.Range(0, session.BasketColumnCount).Any(c => session.BasketColumn(c).Any(b => b.Chain > 0)))
                     Assert.That(seen, Does.Contain(Tutorial.ChainedBasket), $"level {number}");
+                if (Enumerable.Range(0, session.BasketColumnCount).Any(c => session.BasketColumn(c).Any(b => b.Way != 0)))
+                    Assert.That(seen, Does.Contain(Tutorial.MovingBasket), $"level {number}");
             }
             Assert.That(shown, Is.EqualTo(new Dictionary<Tutorial, int>
                 { [Tutorial.FirstTap] = 1, [Tutorial.HiddenCrate] = 8, [Tutorial.SleepyCrate] = 13, [Tutorial.LockedCrate] = 23,
                     [Tutorial.CratePile] = LevelPatterns.FirstPiles, [Tutorial.TiedCrates] = LevelPatterns.FirstTies,
                     [Tutorial.CoveredBasket] = LevelPatterns.FirstCovered, [Tutorial.FrozenCrate] = LevelPatterns.FirstFrozen,
                     [Tutorial.DoubleBasket] = LevelPatterns.FirstDoubles, [Tutorial.FuseCrate] = LevelPatterns.FirstFuses,
-                    [Tutorial.ChameleonCrate] = LevelPatterns.FirstChameleons, [Tutorial.ChainedBasket] = LevelPatterns.FirstChains }));
+                    [Tutorial.ChameleonCrate] = LevelPatterns.FirstChameleons, [Tutorial.ChainedBasket] = LevelPatterns.FirstChains,
+                    [Tutorial.MovingBasket] = LevelPatterns.FirstMovers }));
         }
 
         [Test]
@@ -114,7 +117,7 @@ namespace CatConveyor.Core.Tests
         public void SaveNamesRoundTrip()
         {
             Assert.That(Tutorials.All.Select(Tutorials.Key), Is.EqualTo(new[] { "first_tap", "hidden_crate", "sleepy_crate", "full_belt",
-                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store", "screen_missions", "locked_crate", "crate_pile", "tied_crates", "covered_basket", "frozen_crate", "double_basket", "screen_road", "fuse_crate", "chameleon_crate", "chained_basket" }));
+                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store", "screen_missions", "locked_crate", "crate_pile", "tied_crates", "covered_basket", "frozen_crate", "double_basket", "screen_road", "fuse_crate", "chameleon_crate", "chained_basket", "moving_basket" }));
             Assert.That(Tutorials.Parse(Tutorials.All.Select(Tutorials.Key)), Is.EquivalentTo(Tutorials.All));
         }
     }

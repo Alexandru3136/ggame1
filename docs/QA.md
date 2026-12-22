@@ -89,6 +89,10 @@ Tick each line, and note the phone and the build next to anything that fails.
       padlock and three white dots, and a card ("Coș cu lanț") points at one once. At the front it takes no cats;
       each basket cleared in another column takes a dot away and the basket pops without the chain at the last one.
       Magnet skips it while chained; Shuffle never brings it forward. The chain reads well on a phone.
+- [ ] **Moving baskets (level 152):** two baskets, second or third in their column, carry a white arrow at one end, and
+      a card ("Coș călător") points at one once. At the front, each basket cleared in another column slides it one
+      column the arrow's way, swapping with the basket there; the cats already in either hop across with their basket.
+      At an edge the arrow turns back. The cats on the belt then drop where its color went.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

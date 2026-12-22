@@ -4,7 +4,7 @@ using static CatConveyor.Game.Shapes;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Raised marks on top of a basket: the chain of a chained one.</summary>
+    /// <summary>Raised marks on top of a basket: the chain of a chained one, the arrow of a moving one.</summary>
     public static class BasketMark
     {
         /// <summary>
@@ -27,6 +27,21 @@ namespace CatConveyor.Game
             const float gap = .09f;
             for (var i = 0; i < left; i++)
                 Make(PrimitiveType.Sphere, basket, World(new P2((i - (left - 1) / 2f) * gap, .02f), y + .04f), Vector3.one * .07f, Color.white);
+        }
+
+        /// <summary>
+        /// A white arrow at the end of a moving basket that it goes to next, past its holes: two strokes of a chevron
+        /// pointing that way, so the player can tell where its color will be after the next basket clears.
+        /// </summary>
+        public static void Arrow(Transform basket, float top, float width, int way)
+        {
+            var tip = way * (width / 2 - .06f);
+            foreach (var side in new[] { -1, 1 })
+            {
+                var stroke = Make(PrimitiveType.Capsule, basket, World(new P2(tip - way * .07f, side * .09f), top + .03f),
+                    new Vector3(.07f, .11f, .07f), Color.white);
+                stroke.transform.localRotation = Quaternion.Euler(90, way * side * 45f, 0);
+            }
         }
     }
 }

@@ -101,13 +101,14 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 | Fuse crate | A front crate with a lit fuse down its right edge: a dot for each step left, a spark on the top one. Each crate opened elsewhere while it is at the front burns a step (a tied pair burns two); opening it puts the fuse out. When the last step burns the level is lost, and Continue lights the fuse again with 3 steps instead of adding belt slots. Starts at 5 steps. | 92 |
 | Chameleon crate | A front crate with a white ring at its top right corner holding a bead of the color it takes next. Each crate opened anywhere passes the colors of the front chameleon crates one to the left: each takes the color of the next one to its right, the last the first's, so the colors only move around and every basket still fills. An opened chameleon gives its color of the moment; a chameleon left alone at the front keeps its color. Up to three on a level, all of different colors. | 112 |
 | Chained basket | A basket with a grey chain across it and a gold padlock in the middle, a white dot on the padlock for each basket still to fill. Once it is the active basket it takes no cats; each basket cleared in another column takes a dot away, and with none left the chain comes off. If no active basket without a chain is left, every chain falls off at once, so a level never locks up. Shuffle never brings a chained basket forward. Starts at 3, on the second or third basket of two columns. | 132 |
+| Moving basket | A basket with a white arrow at one end. Once it is the active basket, each basket cleared in another column moves it one column the arrow's way: it swaps places with the active basket there, and the cats already in it hop across with it. With no basket that way (an edge, or an emptied column) its arrow turns back; with none either way it stays. On the second or third basket of two columns, one on an edge column heading inwards. | 152 |
 
 Every ball follows the same rules: there are no special ball shapes. Difficulty and variety
 come from how the generator builds levels (see Level design).
 
 Each crate kind gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
 on the first crate to tap on level 1, then a short panel with an arrow the first time a level
-has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41, a frozen crate at 52, a double basket at 75, a fuse crate at 92, a chameleon crate at 112, a chained basket at 132), whatever the level number. The loss rule
+has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41, a frozen crate at 52, a double basket at 75, a fuse crate at 92, a chameleon crate at 112, a chained basket at 132, a moving basket at 152), whatever the level number. The loss rule
 gets a card the first time a full belt starts its last lap. Each booster gets an arrow the first
 time it would help, and that first use is free. The collection, capsules, missions and store
 get an arrow on their button when they first matter. Each lesson learned is logged once as
@@ -316,7 +317,10 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   them, by the colors of the moment, and every level still lands in its band. Chained baskets join as an eighth
   pattern from level 132: the second or third basket of two columns gets a chain of 3, with half the hidden crates and
   no sleepy ones; the two chameleon blocks before it show six of the seven, and from then on five blocks in a row show
-  all eight. The bot does not count a chained basket as wanted, and every level still lands in its band. Double
+  all eight. The bot does not count a chained basket as wanted, and every level still lands in its band. Moving
+  baskets join as a ninth pattern from level 152: the second or third basket of two columns moves, with half the
+  hidden crates and no sleepy ones; the two chain blocks before it show six of the eight, and from then on six blocks
+  in a row show all nine. Every level still lands in its band. Double
   baskets, on the hard x5 levels from 75 (a level that falls back to another tier is plain): up to three
   baskets each take over a basket of their color from another column, met at about the same time, and hold
   both baskets' cats; that column gets one basket shorter. The hard band picks the seed as before. Spikes and relief stay plain, so their calibration holds, and a

@@ -24,6 +24,11 @@ namespace CatConveyor.Core
         /// has no chain. When no active basket is left without a chain, the chains fall off (GameSession.Unchain).
         /// </summary>
         public int Chain { get; internal set; }
+        /// <summary>
+        /// Where a moving basket goes next, 1 right or -1 left; 0 for one that stays. While it is the active basket, each basket
+        /// cleared in another column swaps it with the active basket of the next column that way (GameSession.MoveBaskets).
+        /// </summary>
+        public int Way { get; internal set; }
         public int Holes => Double ? 2 * Size : Size;
         public int Count { get; internal set; }
         public bool IsFull => Count >= Holes;

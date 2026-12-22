@@ -43,6 +43,10 @@ namespace CatConveyor.Game
                 case GameEventType.BasketChainChanged:
                     baskets.Rebuild(session);
                     break;
+                case GameEventType.BasketMoved:
+                    balls.Swap(e.Column, e.Slot);
+                    baskets.Rebuild(session);
+                    break;
                 case GameEventType.BasketCleared:
                     balls.Clear(e.Column, e.Holes);
                     baskets.Rebuild(session, e.Column);
