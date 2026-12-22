@@ -9,8 +9,8 @@ using static CatConveyor.Machine.MachineGeometry;
 namespace CatConveyor.Game
 {
     // From the belt into a basket hole: a short hop that rises slowly and drops fast, the ball stretching
-    // as it falls, then a squash with one small rebound in the hole. A cleared basket's three balls pop
-    // together once the last one has landed.
+    // as it falls, then a squash with one small rebound in the hole. A cleared basket's balls (three, or six
+    // in a double one) pop together once the last one has landed.
     public sealed partial class BallView
     {
         public const float FlyTime = .32f;
@@ -26,25 +26,23 @@ namespace CatConveyor.Game
         }
 
         private readonly List<Flight>[] flights = { new List<Flight>(), new List<Flight>(), new List<Flight>(), new List<Flight>() };
-        private readonly int[] filled = new int[4];
 
-        /// <summary>A cat left the belt (drop or magnet) for basket column <paramref name="column"/>.</summary>
-        public void Drop(Cat cat, int column)
+        /// <summary>A cat left the belt (drop or magnet) for hole <paramref name="hole"/> of basket column <paramref name="column"/>.</summary>
+        public void Drop(Cat cat, int column, int hole)
         {
             var ball = Get(cat);
             Forget(cat.Id);
             CatBall.Show(ball, true);
             Face(ball).transform.parent.localScale = Vector3.one; // In case it left while its face was growing.
             inBasket.Add(Face(ball));
-            var hole = filled[column]++ % Basket.PerCrate;
             var to = World(BasketHolePoint(column, hole), BasketView.Height + BallRadius * .6f);
             flights[column].Add(new Flight { Ball = ball, From = ball.transform.localPosition, To = to });
         }
 
-        /// <summary>The active basket of a column cleared: its three balls pop together once the last one lands.</summary>
-        public void Clear(int column)
+        /// <summary>The active basket of a column cleared: its <paramref name="holes"/> balls pop together once the last one lands.</summary>
+        public void Clear(int column, int holes)
         {
-            var balls = flights[column].Where(f => !f.Vanish).Take(Basket.PerCrate).ToList();
+            var balls = flights[column].Where(f => !f.Vanish).Take(holes).ToList();
             var last = balls.Count == 0 ? 0 : balls.Max(f => Mathf.Max(0, FlyTime - f.Time));
             foreach (var f in balls)
             {

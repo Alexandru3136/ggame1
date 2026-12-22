@@ -7,16 +7,16 @@ namespace CatConveyor.Core
     /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
     /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
     /// </summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket }
 
     /// <summary>
     /// A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column,
-    /// <see cref="Pile"/> (-1) points at the pile behind it and <see cref="Basket"/> (-2) at the first
-    /// covered basket of basket column <see cref="Column"/>.
+    /// <see cref="Pile"/> (-1) points at the pile behind it, <see cref="Basket"/> (-2) at the first
+    /// covered basket of basket column <see cref="Column"/> and <see cref="Double"/> (-3) at its first double basket.
     /// </summary>
     public readonly struct TutorialHint
     {
-        public const int Pile = -1, Basket = -2;
+        public const int Pile = -1, Basket = -2, Double = -3;
 
         public TutorialHint(Tutorial tutorial, int column, int index)
         {
@@ -76,6 +76,9 @@ namespace CatConveyor.Core
                     ?? Find(session, Tutorial.FrozenCrate, (crate, front) => crate.Frozen);
                 if (frozen != null) return frozen;
             }
+            if (!seen.Contains(Tutorial.DoubleBasket))
+                for (var c = 0; c < session.BasketColumnCount; c++)
+                    if (session.BasketColumn(c).Any(b => b.Double)) return new TutorialHint(Tutorial.DoubleBasket, c, TutorialHint.Double);
             return null;
         }
 
@@ -119,6 +122,7 @@ namespace CatConveyor.Core
                 case Tutorial.TiedCrates: return "tied_crates";
                 case Tutorial.CoveredBasket: return "covered_basket";
                 case Tutorial.FrozenCrate: return "frozen_crate";
+                case Tutorial.DoubleBasket: return "double_basket";
                 case Tutorial.FullBelt: return "full_belt";
                 case Tutorial.AddSlots: return "booster_add_slots";
                 case Tutorial.Magnet: return "booster_magnet";

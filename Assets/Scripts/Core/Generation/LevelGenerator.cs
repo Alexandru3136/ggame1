@@ -31,7 +31,9 @@ namespace CatConveyor.Core
             var baskets = BuildBaskets(columns, p.Spread, rng);
             var covered = p.Covered > 0 ? Cover(baskets, p.Covered, rng) : null; // No draw otherwise, so other levels stay the same.
             if (p.Frozen > 0) crates = Freeze(crates, p.Frozen, rng); // Nor here.
-            return new LevelData(p.Capacity, crates, baskets, covered);
+            if (p.Doubles == 0) return new LevelData(p.Capacity, crates, baskets, covered); // Nor here.
+            var (merged, doubled) = LevelDoubles.Merge(baskets, p.Doubles, rng); // Never with covered baskets: one pattern a level.
+            return new LevelData(p.Capacity, crates, merged, null, doubled);
         }
 
         // Spreads crates over the columns as evenly as possible; deeper columns go to random positions.

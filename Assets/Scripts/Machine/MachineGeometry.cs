@@ -88,7 +88,12 @@ namespace CatConveyor.Machine
         public static P2 BasketPoint(int column, int k) =>
             new P2(BasketX[column], BasketRowZ[Math.Min(k, BasketRowZ.Length - 1)]);
 
+        /// <summary>The middle of a basket that starts on <paramref name="row"/> and takes <paramref name="rows"/> rows (2 for a double one).</summary>
+        public static P2 BasketPoint(int column, int row, int rows) =>
+            new P2(BasketX[column], (BasketRowZ[row] + BasketRowZ[row + rows - 1]) / 2);
+
+        /// <summary>A hole of a column's active basket: three to a row, so a double basket's holes 3-5 are on the next row.</summary>
         public static P2 BasketHolePoint(int column, int hole) =>
-            new P2(BasketX[column] + (hole - 1) * BasketHole, BasketRowZ[0]);
+            new P2(BasketX[column] + (hole % 3 - 1) * BasketHole, BasketRowZ[hole / 3]);
     }
 }

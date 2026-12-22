@@ -20,6 +20,7 @@ namespace CatConveyor.Core
                 case Tutorial.TiedCrates: return L("Cutii legate", "Tied crates", "Cajas atadas", "Caixas amarradas", "Verbundene Kisten", "Caisses liées");
                 case Tutorial.CoveredBasket: return L("Coș acoperit", "Covered basket", "Cesta tapada", "Cesta tampada", "Abgedeckter Korb", "Panier couvert");
                 case Tutorial.FrozenCrate: return L("Cutie înghețată", "Frozen crate", "Caja congelada", "Caixa congelada", "Gefrorene Kiste", "Caisse gelée");
+                case Tutorial.DoubleBasket: return L("Coș dublu", "Double basket", "Cesta doble", "Cesta dupla", "Doppelkorb", "Panier double");
                 default: return L("Banda e plină!", "The belt is full!", "¡La cinta está llena!", "A esteira está cheia!", "Das Band ist voll!", "Le tapis est plein !");
             }
         }
@@ -78,6 +79,13 @@ namespace CatConveyor.Core
                         "Um toque quebra o gelo e o próximo abre a caixa. Você pode quebrar o gelo mesmo com o funil cheio.",
                         "Ein Tippen bricht das Eis, das nächste öffnet die Kiste. Das Eis kannst du auch brechen, wenn der Trichter voll ist.",
                         "Un toucher brise la glace, le suivant ouvre la caisse. Tu peux briser la glace même si l'entonnoir est plein.");
+                case Tutorial.DoubleBasket:
+                    return L("Un coș dublu ia 6 pisici, nu 3. Până nu se umple, coloana lui așteaptă aceeași culoare.",
+                        "A double basket takes 6 cats, not 3. Until it fills, its column waits for that color.",
+                        "Una cesta doble recibe 6 gatos, no 3. Hasta que se llene, su columna espera ese color.",
+                        "Uma cesta dupla recebe 6 gatos, não 3. Até encher, a coluna dela espera essa cor.",
+                        "Ein Doppelkorb nimmt 6 Katzen statt 3. Bis er voll ist, wartet seine Spalte auf diese Farbe.",
+                        "Un panier double prend 6 chats, pas 3. Tant qu'il n'est pas plein, sa colonne attend cette couleur.");
                 default:
                     return L("Dacă nicio pisică nu intră într-un coș cât banda face un tur întreg, pierzi nivelul. " +
                         "Eticheta benzii se înroșește, iar bara de sub ea arată cât timp mai ai.",

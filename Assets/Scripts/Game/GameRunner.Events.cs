@@ -36,10 +36,10 @@ namespace CatConveyor.Game
                     hud.FloatAt(Texts.Meow, woke + Vector3.up * .5f, view);
                     break;
                 case GameEventType.CatDropped:
-                    balls.Drop(e.Cat, e.Column);
+                    balls.Drop(e.Cat, e.Column, e.Hole);
                     break;
                 case GameEventType.BasketCleared:
-                    balls.Clear(e.Column);
+                    balls.Clear(e.Column, e.Holes);
                     baskets.Rebuild(session, e.Column);
                     Cheer(e);
                     break;

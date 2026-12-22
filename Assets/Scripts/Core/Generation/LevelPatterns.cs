@@ -23,7 +23,9 @@ namespace CatConveyor.Core
         /// <summary>Baskets under a lid (<see cref="DifficultyCurve.CoveredShare"/>), on every x1 level from 41 on.</summary>
         Covered,
         /// <summary>Crates under ice (<see cref="DifficultyCurve.FrozenShare"/>), a fifth pattern in the rotation from level 52 on.</summary>
-        Frozen
+        Frozen,
+        /// <summary>Double baskets (<see cref="DifficultyCurve.PatternDoubles"/>), on every hard x5 level from 75 on.</summary>
+        Doubles
     }
 
     public static class LevelPatterns
@@ -39,6 +41,8 @@ namespace CatConveyor.Core
         public const int FirstCovered = 41;
         /// <summary>The first level with frozen crates: the first rotating slot of its block.</summary>
         public const int FirstFrozen = 52;
+        /// <summary>The first level with double baskets: a hard one.</summary>
+        public const int FirstDoubles = 75;
 
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
@@ -47,10 +51,12 @@ namespace CatConveyor.Core
         /// <see cref="FirstPiles"/> on has piles, every x4 level from <see cref="FirstTies"/> on tied crates and every
         /// x1 level from <see cref="FirstCovered"/> on covered baskets, outside the rotation, so the other levels stayed as they were.
         /// From <see cref="FirstFrozen"/> on, frozen crates join the rotation as a fifth pattern: each block then shows four of
-        /// the five, and the levels before it keep theirs.
+        /// the five, and the levels before it keep theirs. The hard x5 levels from <see cref="FirstDoubles"/> on have double
+        /// baskets; a level that falls back to another tier is plain.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)
         {
+            if (tier == LevelTier.Hard && level % 10 == 5 && level >= FirstDoubles) return LevelPattern.Doubles;
             if (tier != LevelTier.Normal || level <= HandcraftedLevels.Count) return LevelPattern.Plain;
             int slot;
             switch (level % 10)
