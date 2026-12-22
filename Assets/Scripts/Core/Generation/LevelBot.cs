@@ -79,7 +79,7 @@ namespace CatConveyor.Core
             for (var c = 0; c < session.BasketColumnCount; c++)
             {
                 var basket = session.ActiveBasket(c);
-                if (basket != null) wanted[basket.Coat] = (wanted.TryGetValue(basket.Coat, out var n) ? n : 0) + 1;
+                if (basket != null && basket.Chain == 0) wanted[basket.Coat] = (wanted.TryGetValue(basket.Coat, out var n) ? n : 0) + 1;
             }
             int Score(int c) => wanted.TryGetValue(session.FrontCrate(c).Coat, out var n) ? n : 0;
             var top = options.Max(Score);

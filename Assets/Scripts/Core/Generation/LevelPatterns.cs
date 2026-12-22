@@ -31,7 +31,9 @@ namespace CatConveyor.Core
         /// <summary>Front crates with a lit fuse (<see cref="DifficultyCurve.PatternFuses"/>), a sixth pattern in the rotation from level 92 on.</summary>
         Fuses,
         /// <summary>Chameleon crates at the front, passing their colors along as crates open.</summary>
-        Chameleons
+        Chameleons,
+        /// <summary>Chained baskets waiting behind the active ones (<see cref="Basket.Chain"/>).</summary>
+        Chains
     }
 
     public static class LevelPatterns
@@ -40,7 +42,8 @@ namespace CatConveyor.Core
         private static readonly (int From, LevelPattern Pattern)[] Rotation =
         {
             (0, LevelPattern.Fog), (0, LevelPattern.Sleepers), (0, LevelPattern.TightBelt), (0, LevelPattern.Locks),
-            (FirstFrozen, LevelPattern.Frozen), (FirstFuses, LevelPattern.Fuses), (FirstChameleons, LevelPattern.Chameleons)
+            (FirstFrozen, LevelPattern.Frozen), (FirstFuses, LevelPattern.Fuses), (FirstChameleons, LevelPattern.Chameleons),
+            (FirstChains, LevelPattern.Chains)
         };
         /// <summary>The first level with piles.</summary>
         public const int FirstPiles = 27;
@@ -56,6 +59,8 @@ namespace CatConveyor.Core
         public const int FirstFuses = 92;
         /// <summary>The first level with chameleon crates: the first rotating slot of its block.</summary>
         public const int FirstChameleons = 112;
+        /// <summary>The first level with chained baskets: the first rotating slot of its block.</summary>
+        public const int FirstChains = 132;
 
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
@@ -65,7 +70,7 @@ namespace CatConveyor.Core
         /// x1 level from <see cref="FirstCovered"/> on covered baskets, outside the rotation, so the other levels stayed as they were.
         /// From <see cref="FirstFrozen"/> on, frozen crates join the rotation as a fifth pattern: each block then shows four of
         /// the five, and the levels before it keep theirs; from <see cref="FirstFuses"/> on, fuse crates join as a sixth and from
-        /// <see cref="FirstChameleons"/> on chameleon crates as a seventh. The hard x5 levels from <see cref="FirstDoubles"/> on have double
+        /// <see cref="FirstChameleons"/> on chameleon crates as a seventh, from <see cref="FirstChains"/> on chained baskets as an eighth. The hard x5 levels from <see cref="FirstDoubles"/> on have double
         /// baskets; a level that falls back to another tier is plain.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)

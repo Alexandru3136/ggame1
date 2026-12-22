@@ -19,6 +19,11 @@ namespace CatConveyor.Core
         public bool Covered { get; internal set; }
         /// <summary>Two baskets in one: twice the holes, two rows of the column.</summary>
         public bool Double { get; }
+        /// <summary>
+        /// Baskets still to fill in other columns before this one takes cats, counted while it is the active one; 0 when it
+        /// has no chain. When no active basket is left without a chain, the chains fall off (GameSession.Unchain).
+        /// </summary>
+        public int Chain { get; internal set; }
         public int Holes => Double ? 2 * Size : Size;
         public int Count { get; internal set; }
         public bool IsFull => Count >= Holes;

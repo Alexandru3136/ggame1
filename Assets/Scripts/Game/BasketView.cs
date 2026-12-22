@@ -11,7 +11,7 @@ namespace CatConveyor.Game
     /// <summary>
     /// The basket columns in front of the belt: glossy pills in the mockup's basket colors with three
     /// dimples (with the color-blind option, the color's symbol in each), a double one two rows long with six;
-    /// a covered one is a plain lid with a "?". Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
+    /// a covered one is a plain lid with a "?", a chained one has a chain and padlock over it. Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
     /// shuffled one slides to its new place, one that comes into view grows in and a lid that comes off shows the basket under it.
     /// </summary>
     public sealed class BasketView : MonoBehaviour
@@ -25,6 +25,7 @@ namespace CatConveyor.Game
 
         private readonly Dictionary<Basket, GameObject> shown = new Dictionary<Basket, GameObject>();
         private readonly HashSet<Basket> lidded = new HashSet<Basket>(); // Built under a lid.
+        private readonly Dictionary<Basket, int> chained = new Dictionary<Basket, int>(); // Built with a chain this long.
 
         /// <summary>Drops every basket object, for a new level.</summary>
         public void Reset()
@@ -32,6 +33,7 @@ namespace CatConveyor.Game
             Clear(transform);
             shown.Clear();
             lidded.Clear();
+            chained.Clear();
         }
 
         /// <summary>Brings the baskets in line with the session; <paramref name="cleared"/> is the column that just cleared, if any.</summary>
@@ -60,7 +62,8 @@ namespace CatConveyor.Game
                         if (animate) Motion.PopIn(body.transform, 0);
                         continue;
                     }
-                    if (lidded.Contains(basket) && !basket.Covered) // Its lid came off: the basket shows where the lid was.
+                    // Its lid came off, or its chain counted down: the basket shows where it was.
+                    if ((lidded.Contains(basket) && !basket.Covered) || (chained.TryGetValue(basket, out var chain) ? chain : 0) != basket.Chain)
                     {
                         var was = body.transform.localPosition;
                         Destroy(body);
@@ -76,6 +79,7 @@ namespace CatConveyor.Game
                 else Destroy(shown[gone]);
                 shown.Remove(gone);
                 lidded.Remove(gone);
+                chained.Remove(gone);
             }
         }
 
@@ -86,6 +90,7 @@ namespace CatConveyor.Game
         {
             if (basket.Covered) return Lid(basket, at);
             lidded.Remove(basket);
+            chained.Remove(basket);
             var look = Palette.Basket(basket.Coat);
             var body = Place(basket.Double ? longPill : pill, transform, at, Palette.Toy(look.Body, .8f), basket.Double ? "Double basket" : "Basket");
             var hole = Palette.Toy(look.Dimple, .3f);
@@ -102,6 +107,9 @@ namespace CatConveyor.Game
                 mark.localScale = Vector3.one * MarkSize;
                 mark.GetComponent<SpriteRenderer>().sprite = symbol;
             }
+            if (basket.Chain == 0) return body;
+            chained[basket] = basket.Chain;
+            BasketMark.Chain(body.transform, Height, Width, basket.Chain);
             return body;
         }
 
