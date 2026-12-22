@@ -51,7 +51,7 @@ namespace CatConveyor.Core
                 Pair("reminders_asked", save.RemindersAsked),
                 Pair("missions", save.Missions.Write()),
                 Pair("paw_week", save.PawWeek.Write()),
-                Pair("winter", save.Winter.Write()),
+                Pair("festival", save.Festival.Write()),
                 Pair("chapter_prizes", save.ChapterPrizes),
                 Pair("gift_capsules", save.GiftCapsules),
                 Pair("accessories", save.Wardrobe.Owned.Select(Wardrobe.Key).Cast<object>().ToList()),
@@ -113,7 +113,7 @@ namespace CatConveyor.Core
                 save.Tuning = new Tuning(Tuning.Keys.Where(k => Int(tuned, k) != null).Select(k => new KeyValuePair<string, int>(k, Int(tuned, k).Value)));
             save.Missions = MissionLog.Read(root.TryGetValue("missions", out var missions) ? missions : null);
             save.PawWeek = PawLog.Read(root.TryGetValue("paw_week", out var paws) ? paws : null);
-            save.Winter = FestLog.Read(root.TryGetValue("winter", out var winter) ? winter : null);
+            save.Festival = FestLog.Read(root.TryGetValue("festival", out var festival) ? festival : null);
             return save;
         }
 

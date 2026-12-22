@@ -5,8 +5,8 @@ namespace CatConveyor.Core
     /// <summary>
     /// The accessories drawn over a face by <see cref="FaceArt"/>, in the same flat style, with a dark
     /// outline so they read on any fur: a bow and a flower on the head's corners, glasses around the
-    /// eyes, a bow tie on the chin, a party hat and a crown on top; the festival's striped scarf under
-    /// the chin and woolly hat on top. Hats rise past the sticker's edge.
+    /// eyes, a bow tie on the chin, a party hat and a crown on top; the festivals' flower crown and
+    /// butterfly, sunglasses and straw hat, striped scarf and woolly hat. Hats rise past the sticker's edge.
     /// Coordinates are the face's: x and y in [-1, 1], y up, the eyes at y = .12, 0.36 apart.
     /// </summary>
     internal static class AccessoryArt
@@ -18,6 +18,9 @@ namespace CatConveyor.Core
         private static readonly Rgb Gold = new Rgb(0xffcf2e), GoldDark = new Rgb(0xe09a00);
         private static readonly Rgb Sky = new Rgb(0x4fb3ff), Petal = new Rgb(0xffa8d6), Frame = new Rgb(0x2a2235);
         private static readonly Rgb Snow = new Rgb(0xfdf6ff), Wool = new Rgb(0x3f8cff), WoolDark = new Rgb(0x2a63c8);
+        private static readonly Rgb Leaf = new Rgb(0x4cc46a), Wing = new Rgb(0x8f6bff), WingLight = new Rgb(0xd4c4ff);
+        private static readonly Rgb Straw = new Rgb(0xf4c96a), StrawDark = new Rgb(0xcf9a3c), Shine = new Rgb(0x6f6a8c);
+        private static readonly Rgb[] Blooms = { new Rgb(0xff8fc8), new Rgb(0xfff0a0), new Rgb(0xffffff) };
 
         /// <summary>The accessory's color at (x, y), its outline included, or null where it does not cover the face.</summary>
         public static Rgb? Sample(Accessory accessory, double x, double y)
@@ -45,6 +48,10 @@ namespace CatConveyor.Core
                 case Accessory.Crown: return Crown(x, y);
                 case Accessory.Scarf: return Scarf(x, y);
                 case Accessory.WoollyHat: return WoollyHat(x, y);
+                case Accessory.FlowerCrown: return FlowerCrown(x, y);
+                case Accessory.Butterfly: return Butterfly((x - .5) / 1.5, (y - .64) / 1.5);
+                case Accessory.Sunglasses: return Sunglasses(x, y);
+                case Accessory.StrawHat: return StrawHat(x, y);
                 default: return null;
             }
         }
@@ -117,6 +124,52 @@ namespace CatConveyor.Core
             if (Math.Abs(x) < .66 && y >= .44 && y < .58) return Snow;
             if (y < .58 || Sq(x / .62) + Sq((y - .58) / .3) > 1) return null;
             return Math.Abs(x * 10 % 2) < .35 ? WoolDark : Wool;
+        }
+
+        // Seven small flowers in three colors along an arch over the head, on a green stem.
+        private static Rgb? FlowerCrown(double x, double y)
+        {
+            for (var i = -3; i <= 3; i++)
+            {
+                var cx = i * .18;
+                var (u, v) = (x - cx, y - Arch(cx));
+                var r = Math.Sqrt(u * u + v * v);
+                if (r < .045) return Gold;
+                if (r < .13 * (.65 + .35 * Math.Abs(Math.Cos(2.5 * Math.Atan2(v, u))))) return Blooms[(i + 3) % 3];
+            }
+            return Math.Abs(x) < .64 && Math.Abs(y - Arch(x) + .1) < .035 ? Leaf : (Rgb?)null;
+        }
+
+        private static double Arch(double x) => .6 + .1 * (1 - Sq(x / .6));
+
+        // Four violet wings around a dark body, with light spots.
+        private static Rgb? Butterfly(double u, double v)
+        {
+            if (Sq(u / .025) + Sq(v / .1) < 1) return Frame;
+            var au = Math.Abs(u);
+            var upper = Sq((au - .11) / .11) + Sq((v - .05) / .1) < 1;
+            var lower = Sq((au - .08) / .075) + Sq((v + .07) / .065) < 1;
+            if (!upper && !lower) return null;
+            return Sq(au - .13) + Sq(v - .07) < .035 * .035 || Sq(au - .09) + Sq(v + .07) < .025 * .025 ? WingLight : Wing;
+        }
+
+        // Round dark lenses over the eyes, each with a light streak, a bridge and the arms.
+        private static Rgb? Sunglasses(double x, double y)
+        {
+            var ax = Math.Abs(x);
+            var (u, v) = (ax - .36, y - .1);
+            if (Sq(u / .25) + Sq(v / .2) < 1) return Math.Abs(u + v + .1) < .03 && v > 0 ? Shine : Frame;
+            if (ax < .13 && Math.Abs(y - .18) < .03) return Frame;
+            return ax > .6 && ax < .88 && Math.Abs(y - .16) < .03 ? Frame : (Rgb?)null;
+        }
+
+        // A wide straw brim, a rounded crown woven in rows, and a red band.
+        private static Rgb? StrawHat(double x, double y)
+        {
+            if (Sq(x / .92) + Sq((y - .5) / .1) < 1) return Math.Floor((Math.Abs(x) + .02) / .14) % 2 == 0 ? Straw : StrawDark;
+            if (Math.Abs(x) > .46 || y < .5 || Sq(x / .46) + Sq((y - .5) / .4) > 1) return null;
+            if (y < .68) return Red;
+            return Math.Floor((y - .68) / .07) % 2 == 0 ? Straw : StrawDark;
         }
 
         private static double Sq(double v) => v * v;

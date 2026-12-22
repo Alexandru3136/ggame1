@@ -5,13 +5,16 @@ using System.Linq;
 namespace CatConveyor.Core
 {
     /// <summary>Something every cat wears on its face, bought once with coins or won (<see cref="Wardrobe"/>).</summary>
-    public enum Accessory { None, Bow, Flower, Glasses, BowTie, PartyHat, Crown, Scarf, WoollyHat }
+    public enum Accessory
+    {
+        None, Bow, Flower, Glasses, BowTie, PartyHat, Crown, Scarf, WoollyHat, FlowerCrown, Butterfly, Sunglasses, StrawHat,
+    }
 
     /// <summary>
     /// The accessories: bought once with coins, worn by every cat (one at a time, or none), drawn on
     /// the faces by <see cref="AccessoryArt"/>. Over 11,000 coins in all, a sink for the coins that keep
-    /// coming once the collection is full (RELEASE_AUDIT M13). A few more are only won, in the winter
-    /// festival (<see cref="WinterFest"/>).
+    /// coming once the collection is full (RELEASE_AUDIT M13). Six more are only won, two in each
+    /// season festival (<see cref="Festivals"/>).
     /// </summary>
     public sealed class Wardrobe
     {
@@ -19,11 +22,15 @@ namespace CatConveyor.Core
         public static IReadOnlyList<Accessory> ForSale { get; } = new[]
             { Accessory.Bow, Accessory.Flower, Accessory.Glasses, Accessory.BowTie, Accessory.PartyHat, Accessory.Crown };
 
-        /// <summary>The accessories only won, in the festival's order.</summary>
-        public static IReadOnlyList<Accessory> Won { get; } = new[] { Accessory.Scarf, Accessory.WoollyHat };
+        /// <summary>The accessories only won, in the festivals' order.</summary>
+        public static IReadOnlyList<Accessory> Won { get; } = Festivals.All.SelectMany(Festivals.GiftsOf).ToList();
 
-        private static readonly int[] Prices = { 0, 600, 900, 1200, 1500, 2000, 5000, 0, 0 };
-        private static readonly string[] Keys = { "none", "bow", "flower", "glasses", "bow_tie", "party_hat", "crown", "scarf", "woolly_hat" };
+        private static readonly int[] Prices = { 0, 600, 900, 1200, 1500, 2000, 5000, 0, 0, 0, 0, 0, 0 };
+        private static readonly string[] Keys =
+        {
+            "none", "bow", "flower", "glasses", "bow_tie", "party_hat", "crown", "scarf", "woolly_hat",
+            "flower_crown", "butterfly", "sunglasses", "straw_hat",
+        };
 
         private readonly HashSet<Accessory> owned;
 
