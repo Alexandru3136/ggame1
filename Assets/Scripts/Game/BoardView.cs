@@ -37,7 +37,7 @@ namespace CatConveyor.Game
         {
             public GameObject Root;
             public int Column;
-            public (bool Front, bool Hidden, bool Sleepy, int Lock, bool Frozen) Look;
+            public (bool Front, bool Hidden, bool Sleepy, int Lock, bool Frozen, int Fuse) Look;
         }
 
         private readonly Dictionary<Crate, Shown> shown = new Dictionary<Crate, Shown>();
@@ -102,7 +102,7 @@ namespace CatConveyor.Game
         private void Show(Crate data, int column, bool front, Vector3 at, float delay, Vector3? from = null)
         {
             var hidden = data.Hidden && !front;
-            var look = (front, hidden, data.Sleepy, data.Lock, data.Frozen);
+            var look = (front, hidden, data.Sleepy, data.Lock, data.Frozen, data.Fuse);
             if (!shown.TryGetValue(data, out var s))
             {
                 var root = Build(data, column, front, hidden, from ?? at);
@@ -160,6 +160,7 @@ namespace CatConveyor.Game
                 CrateMark.Ice(box.transform, Height, Width, Depth);
                 return root.gameObject;
             }
+            if (data.Fuse > 0) CrateMark.Fuse(box.transform, Height, data.Fuse, Width / 2);
             var cat = data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);
             // As in the mockup, cats in a crate show their ball's color; a sleepy crate shows its sleeping faces.
             var face = data.Sleepy ? FaceOf?.Invoke(data.Coat, Mood.Sleepy) : null;

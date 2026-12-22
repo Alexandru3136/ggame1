@@ -8,7 +8,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 
 ### Game
 - Endless levels on a conveyor: tap crates, their cats pour into the funnel, roll onto the belt and
-  fill the matching baskets. Fog, sleeping cats, padlocks, crate piles, tied crates, covered baskets, double baskets, frozen crates, tight belts and big balls come in as levels go on.
+  fill the matching baskets. Fog, sleeping cats, padlocks, crate piles, tied crates, covered baskets, double baskets, frozen crates, fuse crates, tight belts and big balls come in as levels go on.
 - 24 cat breeds with faces and moods, a collection, and capsules with the odds shown.
 - Coins for wins, a daily gift over a seven-day week, daily missions with a chest, and boosters
   (from the starter pack and every third win in a row).

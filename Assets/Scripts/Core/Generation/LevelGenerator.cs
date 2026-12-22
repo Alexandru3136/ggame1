@@ -31,6 +31,7 @@ namespace CatConveyor.Core
             var baskets = BuildBaskets(columns, p.Spread, rng);
             var covered = p.Covered > 0 ? Cover(baskets, p.Covered, rng) : null; // No draw otherwise, so other levels stay the same.
             if (p.Frozen > 0) crates = Freeze(crates, p.Frozen, rng); // Nor here.
+            if (p.Fuses > 0) crates = Light(crates, p.Fuses, rng); // Nor here.
             if (p.Doubles == 0) return new LevelData(p.Capacity, crates, baskets, covered); // Nor here.
             var (merged, doubled) = LevelDoubles.Merge(baskets, p.Doubles, rng); // Never with covered baskets: one pattern a level.
             return new LevelData(p.Capacity, crates, merged, null, doubled);
@@ -138,6 +139,17 @@ namespace CatConveyor.Core
             var frozen = new HashSet<(int, int)>(plain.Take(Math.Max(1, (int)Math.Round(share * plain.Count))));
             return crates.Select((col, c) => (IReadOnlyList<CrateSpec>)col.Select((s, k) =>
                 frozen.Contains((c, k)) ? new CrateSpec(s.Coat, frozen: true) : s).ToList()).ToList();
+        }
+
+        // Lights a fuse on that many plain front crates, picked at random: a crate behind would burn unseen.
+        private static IReadOnlyList<IReadOnlyList<CrateSpec>> Light(IReadOnlyList<IReadOnlyList<CrateSpec>> crates, int count, Rng rng)
+        {
+            var plain = Enumerable.Range(0, crates.Count).Where(c => crates[c].Count > 0).Select(c => (c, s: crates[c][crates[c].Count - 1]))
+                .Where(x => !x.s.Hidden && !x.s.Sleepy && x.s.Lock == 0 && !x.s.Piled && !x.s.Tied && !x.s.Frozen).Select(x => x.c).ToList();
+            rng.Shuffle(plain);
+            var lit = new HashSet<int>(plain.Take(count));
+            return crates.Select((col, c) => (IReadOnlyList<CrateSpec>)col.Select((s, k) =>
+                lit.Contains(c) && k == col.Count - 1 ? new CrateSpec(s.Coat, fuse: DifficultyCurve.FuseLength) : s).ToList()).ToList();
         }
 
         private static bool HasAwakeNeighbor(List<List<Coat>> columns, bool[] sleepy, int c) =>

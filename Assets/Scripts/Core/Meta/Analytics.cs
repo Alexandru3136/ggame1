@@ -40,9 +40,11 @@ namespace CatConveyor.Core
         public static AnalyticsEvent LevelWin(int level, LevelTier tier, GameSession session, int continues) =>
             Make("level_win", ("level", level), ("tier", tier), ("ticks", session.TickCount), ("continues", continues));
 
+        /// <summary>A lost level; <c>reason</c> is "belt" for a stuck belt, "fuse" for a fuse that burned down.</summary>
         public static AnalyticsEvent LevelLose(int level, LevelTier tier, GameSession session, int continues) =>
             Make("level_lose", ("level", level), ("tier", tier), ("ticks", session.TickCount), ("continues", continues),
-                ("baskets_left", Enumerable.Range(0, session.BasketColumnCount).Sum(c => session.BasketColumn(c).Count)));
+                ("baskets_left", Enumerable.Range(0, session.BasketColumnCount).Sum(c => session.BasketColumn(c).Count)),
+                ("reason", session.FuseOut ? "fuse" : "belt"));
 
         public static AnalyticsEvent BoosterUsed(int level, string booster) =>
             Make("booster_used", ("level", level), ("booster", booster));

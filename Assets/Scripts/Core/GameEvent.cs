@@ -15,6 +15,8 @@ namespace CatConveyor.Core
         BasketUncovered,
         /// <summary>A tap cracked a frozen front crate's ice; the next tap opens it.</summary>
         CrateThawed,
+        /// <summary>A front crate's fuse burned a step, or a Continue lit it again (<see cref="GameSession.FuseRelight"/>).</summary>
+        FuseChanged,
         Won,
         Lost
     }

@@ -4,7 +4,7 @@ using static CatConveyor.Game.Shapes;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Raised marks printed on top of a crate: a "?", a padlock and ice, and the rope of a tied crate.</summary>
+    /// <summary>Raised marks printed on top of a crate: a "?", a padlock, ice and a fuse, and the rope of a tied crate.</summary>
     public static class CrateMark
     {
         private const float Radius = .13f, Tube = .05f, CentreZ = -.1f;
@@ -79,6 +79,22 @@ namespace CatConveyor.Game
                 var glint = Make(PrimitiveType.Capsule, crate, World(new P2(x, z), y), new Vector3(.045f, length, .02f), Color.white);
                 glint.transform.localRotation = Quaternion.Euler(90, angle, 0);
             }
+        }
+
+        /// <summary>
+        /// A lit fuse down the right edge of a fuse crate, beside its cats: a dark dot for each step left, from the bottom
+        /// up, and a yellow spark on the top one, so it reads shorter with every crate opened elsewhere.
+        /// </summary>
+        public static void Fuse(Transform crate, float top, int left, float halfWidth)
+        {
+            const float gap = .13f, bottom = .33f; // +z is down on the screen.
+            var x = halfWidth - .07f;
+            var y = top + Tube * .6f;
+            for (var i = 0; i < left; i++)
+                Make(PrimitiveType.Sphere, crate, World(new P2(x, bottom - i * gap), y), Vector3.one * .075f, new Color(.32f, .22f, .16f));
+            var spark = World(new P2(x, bottom - (left - 1) * gap), y + .03f);
+            Make(PrimitiveType.Sphere, crate, spark, Vector3.one * .12f, new Color(1f, .55f, .15f));
+            Make(PrimitiveType.Sphere, crate, spark + Vector3.up * .03f, Vector3.one * .07f, new Color(1f, .93f, .4f));
         }
 
         private static void Dot(Transform crate, P2 at, float y, float radius) =>

@@ -86,7 +86,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M10 | MAJOR | IAP | Done: the store reconnects after 2, 4, 8 … seconds, up to a minute, and when the store screen opens (`UnityPurchaseService`) | Dev | S |
 | M11 | MAJOR | IAP | Done locally: Play receipts are checked against the license key (`ReceiptCheck`, `docs/BILLING.md`). No server validation | Dev | M |
 | M12 | MAJOR | Data | Done for the backup: a load tries the save, then `save.bak`, then the temporary file, and keeps an unreadable save aside (`SaveFiles`). No cloud save | Dev | S (backup) / L (cloud) |
-| M13 | MAJOR | Retention | Thin long-term loop: 6 crate mechanics (the padlock at level 23, the crate pile at 27, tied crates at 34, frozen crates at 52), covered baskets at 41 and double baskets at 75, 24 breeds, 6 accessories to buy (a daily gift, daily missions, a weekly paw event, the cat road's chapters and local reminders are in: `DailyReward`, `Missions`, `PawWeek`, `Chapters`, `Reminders`) | Owner + Dev | L |
+| M13 | MAJOR | Retention | Thin long-term loop: 7 crate mechanics (the padlock at level 23, the crate pile at 27, tied crates at 34, frozen crates at 52, fuse crates at 92), covered baskets at 41 and double baskets at 75, 24 breeds, 6 accessories to buy (a daily gift, daily missions, a weekly paw event, the cat road's chapters and local reminders are in: `DailyReward`, `Missions`, `PawWeek`, `Chapters`, `Reminders`) | Owner + Dev | L |
 | M14 | MAJOR | Economy | A coin-priced Continue is in, and the economy values are remote configs (M3). Open: tune them with closed-test data | Owner + Dev | S |
 | M15 | MAJOR | Ads | Ad-revenue (ILRD) tracking is in (`AdRevenue`, `ad_revenue`). Open: MAX has AppLovin demand only; adding networks and their adapters needs the owner's accounts | Owner + Dev | M |
 | M16 | MAJOR | Legal | Paid loot boxes: decided to leave Belgium out of both stores (docs/RELEASE.md, *Countries*); the owner sets it in the consoles | Owner | S |
@@ -458,7 +458,9 @@ have each one reviewed, and check on a phone that the German and French texts fi
   first basket mechanic: covered baskets on level 41 and every x1 level after it (`Basket.Covered`, the `Covered` pattern), with its tutorial.
   A sixth crate kind: frozen crates on level 52, a fifth pattern in the rotation from then on (`Crate.Frozen`, the `Frozen` pattern),
   with its tutorial and a cracking sound. A second basket mechanic: double baskets on the hard x5 levels from 75
-  (`Basket.Double`, `LevelDoubles`, the `Doubles` pattern), with its tutorial.
+  (`Basket.Double`, `LevelDoubles`, the `Doubles` pattern), with its tutorial. A seventh crate kind: fuse crates on
+  level 92, a sixth pattern in the rotation from then on (`Crate.Fuse`, the `Fuses` pattern), with its tutorial and
+  its own lost card, whose Continue lights the fuse again.
 - From level 21 on, variety comes from seeds and four patterns (`LevelPatterns`).
 - The GDD's own plan of "a new mechanic every ~10 levels" (`GDD.md`, *Level design*) has no
   implementation.

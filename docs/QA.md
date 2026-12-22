@@ -77,6 +77,10 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Double baskets (level 75):** on the hard levels, a few baskets are two rows long with six holes, and
       a card points at one once. Six cats land in it, three to a row, before all six pop and it goes; the
       baskets behind slide up two rows. The long basket reads well on a phone.
+- [ ] **Fuse crates (level 92):** two front crates carry a column of dark dots down their right edge with a
+      spark on top, and a card points at one once. Each crate opened elsewhere takes a dot away; opening the fuse
+      crate takes the fuse off. When the last dot burns, the lost card says "Fitilul a ars" and its Continue reads
+      "Fitil nou · 250": it lights the fuse again with 3 dots, the belt keeps its slots. The dots read well on a phone.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

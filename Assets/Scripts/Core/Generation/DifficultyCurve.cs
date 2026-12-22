@@ -8,7 +8,8 @@ namespace CatConveyor.Core
     public readonly struct LevelParams
     {
         public LevelParams(LevelTier tier, int colors, int crates, int capacity, double hiddenRatio, double sleepyRatio, double spread, double minWin, double maxWin,
-            LevelPattern pattern = LevelPattern.Plain, int locks = 0, int piles = 0, int ties = 0, double covered = 0, double frozen = 0, int doubles = 0)
+            LevelPattern pattern = LevelPattern.Plain, int locks = 0, int piles = 0, int ties = 0, double covered = 0, double frozen = 0, int doubles = 0,
+            int fuses = 0)
         {
             Tier = tier;
             Colors = colors;
@@ -26,6 +27,7 @@ namespace CatConveyor.Core
             Covered = covered;
             Frozen = frozen;
             Doubles = doubles;
+            Fuses = fuses;
         }
 
         public LevelTier Tier { get; }
@@ -53,6 +55,8 @@ namespace CatConveyor.Core
         public double Frozen { get; }
         /// <summary>Double baskets to make, as many as there are partners for up to this.</summary>
         public int Doubles { get; }
+        /// <summary>Plain front crates that start with a lit fuse of <see cref="DifficultyCurve.FuseLength"/>.</summary>
+        public int Fuses { get; }
     }
 
     /// <summary>
@@ -76,6 +80,8 @@ namespace CatConveyor.Core
         public const double FrozenShare = 0.35;
         /// <summary>Double baskets a <see cref="LevelPattern.Doubles"/> level asks for.</summary>
         public const int PatternDoubles = 3;
+        /// <summary>Fuse crates a <see cref="LevelPattern.Fuses"/> level asks for, and the steps each fuse starts with.</summary>
+        public const int PatternFuses = 2, FuseLength = 5;
 
         public static LevelTier TierOf(int level)
         {
@@ -125,6 +131,7 @@ namespace CatConveyor.Core
             var covered = 0.0;
             var frozen = 0.0;
             var doubles = 0;
+            var fuses = 0;
             switch (tier)
             {
                 case LevelTier.Hard: crates = MaxCrates; capacity = 16; spread = 0.35; hidden += 0.1; sleepy += 0.05; break;
@@ -143,6 +150,7 @@ namespace CatConveyor.Core
                 case LevelPattern.Covered: covered = CoveredShare; break; // The bot sees only active baskets: the rest stays as calibrated.
                 case LevelPattern.Frozen: frozen = FrozenShare; hidden *= 0.5; sleepy = 0; break;
                 case LevelPattern.Doubles: doubles = PatternDoubles; break; // Otherwise the hard level it is.
+                case LevelPattern.Fuses: fuses = PatternFuses; hidden *= 0.5; sleepy = 0; break;
             }
             colors = Clamp(colors, 2, MaxColors);
             crates = Clamp(crates, colors, MaxCrates + piles * (LevelGenerator.MaxPile - 1)); // A pile takes one board place.
@@ -150,10 +158,10 @@ namespace CatConveyor.Core
 
             switch (tier)
             {
-                case LevelTier.SuperHard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.15, 0.30, pattern, locks, piles, ties, covered, frozen, doubles);
-                case LevelTier.Hard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.40, 0.60, pattern, locks, piles, ties, covered, frozen, doubles);
-                case LevelTier.Relief: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.90, 1.00, pattern, locks, piles, ties, covered, frozen, doubles);
-                default: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.80, 1.00, pattern, locks, piles, ties, covered, frozen, doubles);
+                case LevelTier.SuperHard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.15, 0.30, pattern, locks, piles, ties, covered, frozen, doubles, fuses);
+                case LevelTier.Hard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.40, 0.60, pattern, locks, piles, ties, covered, frozen, doubles, fuses);
+                case LevelTier.Relief: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.90, 1.00, pattern, locks, piles, ties, covered, frozen, doubles, fuses);
+                default: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.80, 1.00, pattern, locks, piles, ties, covered, frozen, doubles, fuses);
             }
         }
 
