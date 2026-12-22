@@ -118,6 +118,8 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Portal crate (level 312):** two crates carry a violet ring and white chevrons; a card ("Cutie portal") points at
       one once. Opening one also opens the front crate of the column the chevrons point to, and both crates' cats pour
       into the funnel together.
+- [ ] **Two-color crate (level 332):** two crates show a last row of cats in another color; a card ("Cutie bicoloră")
+      points at one once. Opening one pours that row's color first, then the crate's own.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

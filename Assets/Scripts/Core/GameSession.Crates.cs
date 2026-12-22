@@ -49,7 +49,7 @@ namespace CatConveyor.Core
         private void Open(int column, Crate front, bool tied)
         {
             crates[column].RemoveAt(crates[column].Count - 1);
-            for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.Coat));
+            for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.CoatAt(i)));
             events.Add(new GameEvent(GameEventType.CrateOpened, column, special: front.Special || tied));
             var pile = piles[column];
             if (pile.Count > 0)

@@ -70,7 +70,7 @@ namespace CatConveyor.Core
             return new LevelData(capacity, crateColumns, basketColumns, covered, doubled, chained, moving, rainbow, locked, blinking, shifting);
         }
 
-        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon && !spec.Key && spec.Twin == 0 && !spec.Turn && !spec.Glass && spec.Portal == 0;
+        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon && !spec.Key && spec.Twin == 0 && !spec.Turn && !spec.Glass && spec.Portal == 0 && spec.Second == null;
 
         // "R", "R?" for a covered basket, "R2" for a double one, "R=3" for one chained for 3 baskets "R>" ("R<") for one moving right (left), "*" for a rainbow one "R%" for a locked one "R^" for a blinking one or "R@" for a color one.
         private static Coat ParseBasket(string token)
@@ -130,6 +130,9 @@ namespace CatConveyor.Core
             if (Crates.Where((col, c) => col.Any(s => s.Portal > 0 && (s.Portal > Crates.Count || s.Portal == c + 1 || s.Hidden || s.Sleepy || s.Lock > 0
                     || s.Piled || s.Tied || s.Frozen || s.Fuse > 0 || s.Chameleon || s.Key || s.Twin > 0 || s.Turn || s.Glass))).Any())
                 throw new ArgumentException("A portal crate is in sight, with nothing else on it, and points to another column.");
+            if (Crates.SelectMany(col => col).Any(s => s.Second != null && (s.Second == s.Coat || s.Hidden || s.Sleepy || s.Lock > 0 || s.Piled || s.Tied
+                    || s.Frozen || s.Fuse > 0 || s.Chameleon || s.Key || s.Twin > 0 || s.Turn || s.Glass || s.Portal > 0)))
+                throw new ArgumentException("A two-color crate has two colors and nothing else on it.");
             foreach (var column in Crates)
             {
                 var piled = column.TakeWhile(c => c.Piled).Count();
@@ -153,7 +156,9 @@ namespace CatConveyor.Core
                 var right = Crates[c + 1][Crates[c + 1].Count - 1];
                 if (!Plain(tied[0].spec) || !Plain(right) || right.Tied) throw new ArgumentException("Tied crates are plain, two at most.");
             }
-            var crateCounts = Crates.SelectMany(c => c).GroupBy(c => c.Coat).ToDictionary(g => g.Key, g => g.Count());
+            // Counted in baskets' worth of cats: a crate fills three of its color, a two-color one two and one.
+            var crateCounts = Crates.SelectMany(c => c).SelectMany(s => s.Second == null ? Enumerable.Repeat(s.Coat, Basket.PerCrate)
+                    : Enumerable.Repeat(s.Coat, Basket.PerCrate - 1).Append(s.Second.Value)).GroupBy(c => c).ToDictionary(g => g.Key, g => g.Count());
             // A double basket counts as two, a rainbow or color one as none: it takes what the others leave.
             var basketCounts = Baskets.SelectMany((col, c) => col.SelectMany((coat, k) => Enumerable.Repeat(coat, Rainbow[c][k] || Shifting[c][k] ? 0 : Doubled[c][k] ? 2 : 1)))
                 .GroupBy(c => c).ToDictionary(g => g.Key, g => g.Count());
@@ -161,8 +166,8 @@ namespace CatConveyor.Core
             {
                 crateCounts.TryGetValue(coat, out var crateCount);
                 basketCounts.TryGetValue(coat, out var basketCount);
-                if (crateCount * Basket.PerCrate != basketCount)
-                    throw new ArgumentException($"Coat {coat}: {crateCount} crates need {crateCount * Basket.PerCrate} baskets, got {basketCount}.");
+                if (crateCount != basketCount)
+                    throw new ArgumentException($"Coat {coat}: crates need {crateCount} baskets, got {basketCount}.");
             }
         }
     }

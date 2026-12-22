@@ -51,7 +51,9 @@ namespace CatConveyor.Core
         /// <summary>Glass crates, broken by a crate opened next to them (<see cref="CrateSpec.Glass"/>).</summary>
         Glass,
         /// <summary>Portal crates, each opening the front crate of another column (<see cref="CrateSpec.Portal"/>).</summary>
-        Portals
+        Portals,
+        /// <summary>Two-color crates, a row of their cats in a second color (<see cref="CrateSpec.Second"/>).</summary>
+        TwoColor
     }
 
     public static class LevelPatterns
@@ -66,7 +68,8 @@ namespace CatConveyor.Core
             (FirstBlinkers, LevelPattern.Blinkers), (FirstTurns, LevelPattern.Turns),
             (FirstShifters, LevelPattern.Shifters),
             (FirstGlass, LevelPattern.Glass),
-            (FirstPortals, LevelPattern.Portals)
+            (FirstPortals, LevelPattern.Portals),
+            (FirstTwoColor, LevelPattern.TwoColor)
         };
         /// <summary>The first level with piles.</summary>
         public const int FirstPiles = 27;
@@ -102,6 +105,8 @@ namespace CatConveyor.Core
         public const int FirstGlass = 292;
         /// <summary>The first level with portal crates: the first rotating slot of its block.</summary>
         public const int FirstPortals = 312;
+        /// <summary>The first level with two-color crates: the first rotating slot of its block.</summary>
+        public const int FirstTwoColor = 332;
 
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
@@ -120,7 +125,8 @@ namespace CatConveyor.Core
         /// and from <see cref="FirstTurns"/> on turn crates as a fourteenth
         /// and from <see cref="FirstShifters"/> on color baskets as a fifteenth
         /// and from <see cref="FirstGlass"/> on glass crates as a sixteenth
-        /// and from <see cref="FirstPortals"/> on portal crates as a seventeenth. The hard x5 levels from <see cref="FirstDoubles"/> on have double
+        /// and from <see cref="FirstPortals"/> on portal crates as a seventeenth
+        /// and from <see cref="FirstTwoColor"/> on two-color crates as an eighteenth. The hard x5 levels from <see cref="FirstDoubles"/> on have double
         /// baskets; a level that falls back to another tier is plain.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)

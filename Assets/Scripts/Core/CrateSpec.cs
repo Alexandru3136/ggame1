@@ -5,8 +5,9 @@ namespace CatConveyor.Core
     public readonly struct CrateSpec
     {
         public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, int locked = 0, bool piled = false, bool tied = false, bool frozen = false,
-            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0, bool turn = false, bool glass = false, int portal = 0)
+            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0, bool turn = false, bool glass = false, int portal = 0, Coat? second = null)
         {
+            Second = second;
             Portal = portal;
             Glass = glass;
             Turn = turn;
@@ -67,15 +68,22 @@ namespace CatConveyor.Core
         /// it shut (GameSession.PortalAt). 0 for none. In sight, with nothing else on it.
         /// </summary>
         public int Portal { get; }
+        /// <summary>
+        /// A two-color crate's second color, for the last row of its cats (<see cref="Crate.TwoColorCount"/> of them, the row
+        /// nearest the funnel); null for a crate of one color. In sight, with nothing else on it.
+        /// </summary>
+        public Coat? Second { get; }
 
         /// <summary>
         /// Parses "R", "R?" (hidden), "R*" (sleepy), "R3" (locked for 3 crates) "R+" (piled), "R~" (tied to the next column's
-        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) "R&1" (a twin of pair 1) "R/" (a turn sign) "R$" (under glass) or "R>3" (a portal to column 3).
+        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) "R&1" (a twin of pair 1) "R/" (a turn sign) "R$" (under glass) "R>3" (a portal to column 3) or "R:G" (two colors, red with a row of green).
         /// </summary>
         public static CrateSpec Parse(string token)
         {
             if (token != null && token.Length == 3 && token[1] == '!' && token[2] >= '1' && token[2] <= '9')
                 return new CrateSpec(CoatCodes.Parse(token[0]), fuse: token[2] - '0');
+            if (token != null && token.Length == 3 && token[1] == ':')
+                return new CrateSpec(CoatCodes.Parse(token[0]), second: CoatCodes.Parse(token[2]));
             if (token != null && token.Length == 3 && token[1] == '>' && token[2] >= '1' && token[2] <= '9')
                 return new CrateSpec(CoatCodes.Parse(token[0]), portal: token[2] - '0');
             if (token != null && token.Length == 3 && token[1] == '&' && token[2] >= '1' && token[2] <= '9')

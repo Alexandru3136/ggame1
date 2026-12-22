@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.TwoColorCrate: return L("Cutie bicoloră", "Two-color crate", "Caja bicolor", "Caixa bicolor", "Zweifarbige Kiste", "Caisse bicolore");
                 case Tutorial.PortalCrate: return L("Cutie portal", "Portal crate", "Caja portal", "Caixa portal", "Portalkiste", "Caisse portail");
                 case Tutorial.GlassCrate: return L("Cutie de sticlă", "Glass crate", "Caja de cristal", "Caixa de vidro", "Glaskiste", "Caisse en verre");
                 case Tutorial.ColorBasket: return L("Coș care își schimbă culoarea", "Color-changing basket", "Cesta que cambia de color", "Cesta que muda de cor", "Farbwechselkorb", "Panier caméléon");
@@ -51,6 +52,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.TwoColorCrate:
+                    return L("Cutia bicoloră are două culori: rândul de pisici dinspre pâlnie e de altă culoare. Când o deschizi, cad amândouă culorile.",
+                        "A two-color crate holds two colors: the row of cats nearest the funnel is another color. Open it and both colors pour out.",
+                        "La caja bicolor tiene dos colores: la fila de gatos más cercana al embudo es de otro color. Al abrirla, caen los dos colores.",
+                        "A caixa bicolor tem duas cores: a fileira de gatos mais perto do funil é de outra cor. Ao abri-la, caem as duas cores.",
+                        "Die zweifarbige Kiste hat zwei Farben: Die Katzenreihe am Trichter hat eine andere Farbe. Öffnest du sie, fallen beide Farben heraus.",
+                        "La caisse bicolore a deux couleurs : la rangée de chats près de l'entonnoir est d'une autre couleur. Ouvre-la et les deux tombent.");
                 case Tutorial.PortalCrate:
                     return L("Cutia cu inel violet are un portal: când o deschizi, se deschide și cutia din față a coloanei spre care arată săgețile, orice ar ține-o închisă.",
                         "The crate with a violet ring holds a portal: open it and the front crate of the column its arrows point to opens too, whatever keeps it shut.",
