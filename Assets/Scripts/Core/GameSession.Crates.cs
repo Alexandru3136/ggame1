@@ -32,18 +32,18 @@ namespace CatConveyor.Core
             if (pending.Count + (tied < 0 ? 1 : 2) * Crate.CatCount > FunnelCapacity) return TapResult.FunnelFull;
 
             if (tied >= 0) FrontCrate(tied).Tie = front.Tie = null;
-            Open(column, front);
-            if (tied >= 0) Open(tied, FrontCrate(tied));
+            Open(column, front, tied >= 0);
+            if (tied >= 0) Open(tied, FrontCrate(tied), true);
             TrySpawn(); // With auto spawn, cats fall at once into the free slots under the neck; the rest wait.
             if (burnt.Count > 0) Lose();
             return TapResult.Opened;
         }
 
-        private void Open(int column, Crate front)
+        private void Open(int column, Crate front, bool tied)
         {
             crates[column].RemoveAt(crates[column].Count - 1);
             for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.Coat));
-            events.Add(new GameEvent(GameEventType.CrateOpened, column));
+            events.Add(new GameEvent(GameEventType.CrateOpened, column, special: front.Special || tied));
             var pile = piles[column];
             if (pile.Count > 0)
             {

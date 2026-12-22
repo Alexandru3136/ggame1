@@ -141,6 +141,7 @@ namespace CatConveyor.Tests
                     : p.ParameterType == typeof(int) ? new object[] { 1, 300 }
                     : p.ParameterType == typeof(bool) ? new object[] { false, true }
                     : p.Name == "breedId" ? Breeds.All.Select(b => (object)b.Id)
+                    : p.ParameterType == typeof(Mission) ? new object[] { new Mission(MissionKind.FillColor, 6, 75, Coat.Blue) }
                     : new object[] { "9,99" };
                 all = all.SelectMany(a => values.Select(v => a.Append(v).ToArray())).ToList();
             }

@@ -155,7 +155,11 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
 - **Daily missions:** from level 5, three a day of different kinds, picked from the date (the
   same all day, new at midnight; turning the clock back brings none): win 2-4 levels (75 coins),
   fill 20-40 baskets (50), make a x8-x12 combo (75), use 1-2 boosters (50), open a capsule (50),
-  win a hard level (100). A finished mission is claimed with a tap in the Missions screen (the
+  win a hard level (100), fill 6-12 baskets of the day's color (75; the row shows that color's cat in
+  its accessory), win 1-2 levels without boosters or Continue (100). Two come up only for a player who can
+  do them, judged when the day's missions are picked and kept with them: drop 15-30 cats wearing an
+  accessory into baskets (75), once an accessory is worn on some color, and open 3-6 special crates (75:
+  sleepy, padlocked, frozen, tied or with a fuse), from level 23. A finished mission is claimed with a tap in the Missions screen (the
   button under Settings, from level 5, with a red dot while a reward waits); all three claimed
   open the day's chest: 100 coins and a booster. Small next to a level's 250-300 coins, so they
   guide play more than they pay. In code: `Missions` and `MissionLog` in `Core`, `MissionsScreen`

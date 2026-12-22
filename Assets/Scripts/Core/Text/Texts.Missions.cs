@@ -34,10 +34,32 @@ namespace CatConveyor.Core
             "¡Premio de patitas listo! Tómalo en Misiones", "Prêmio de patinhas pronto! Pegue em Missões",
             "Pfotenpreis bereit! Hol ihn dir in Missionen", "Prix des pattes prêt\u00a0! Prends-le dans Missions");
 
-        public static string Mission(MissionKind kind, int target)
+        /// <summary>A mission as its row and toast say it: "Umple 6 coșuri roșii".</summary>
+        public static string Mission(Mission mission) => Mission(mission.Kind, mission.Target, mission.Color);
+
+        public static string Mission(MissionKind kind, int target, Coat color = Coat.Red)
         {
             switch (kind)
             {
+                case MissionKind.FillColor:
+                    var shade = BasketColor(color);
+                    return L($"Umple {Number(target)} coșuri {shade}", $"Fill {Number(target)} {shade} baskets", $"Llena {Number(target)} cestas {shade}",
+                        $"Encha {Number(target)} cestas {shade}", $"Fülle {Number(target)} {shade} Körbe", $"Remplis {Number(target)} paniers {shade}");
+                case MissionKind.DressedCats:
+                    return L("Pune ", "Drop ", "Mete ", "Coloque ", "Bringe ", "Mets ") + Count(target,
+                        L("pisică", "cat", "gato", "gato", "Katze", "chat"), L("pisici", "cats", "gatos", "gatos", "Katzen", "chats")) +
+                        L(" cu accesorii în coșuri", " wearing accessories into baskets", " con accesorios en las cestas", " com acessórios nas cestas",
+                            " mit Accessoires in die Körbe", " avec accessoires dans les paniers");
+                case MissionKind.SpecialCrates:
+                    return L("Deschide ", "Open ", "Abre ", "Abra ", "Öffne ", "Ouvre ") + Count(target,
+                        L("cutie specială", "special crate", "caja especial", "caixa especial", "besondere Kiste", "caisse spéciale"),
+                        L("cutii speciale", "special crates", "cajas especiales", "caixas especiais", "besondere Kisten", "caisses spéciales"));
+                case MissionKind.WinUnaided:
+                    return L("Câștigă ", "Win ", "Gana ", "Vença ", "Gewinne ", "Gagne ") + (target == 1
+                        ? L("un nivel", "a level", "un nivel", "um nível", "ein Level", "un niveau")
+                        : Count(target, L("nivel", "level", "nivel", "nível", "Level", "niveau"), L("niveluri", "levels", "niveles", "níveis", "Level", "niveaux"))) +
+                        L(" fără boostere sau Continuă", " without boosters or Continue", " sin boosters ni Continuar", " sem boosters nem Continuar",
+                            " ohne Booster oder Weiter", " sans boosters ni Continuer");
                 case MissionKind.WinLevels:
                     return L("Câștigă ", "Win ", "Gana ", "Vença ", "Gewinne ", "Gagne ") + Count(target,
                         L("nivel", "level", "nivel", "nível", "Level", "niveau"), L("niveluri", "levels", "niveles", "níveis", "Level", "niveaux"));
@@ -63,5 +85,14 @@ namespace CatConveyor.Core
                             L("niveluri grele", "hard levels", "niveles difíciles", "níveis difíceis", "schwere Level", "niveaux difficiles")));
             }
         }
+
+        // A color as it reads with baskets, many of them: "coșuri roșii", "rote Körbe", "paniers bleus".
+        private static string BasketColor(Coat coat) => L(
+            new[] { "roșii", "albastre", "verzi", "galbene", "mov" },
+            new[] { "red", "blue", "green", "yellow", "purple" },
+            new[] { "rojas", "azules", "verdes", "amarillas", "moradas" },
+            new[] { "vermelhas", "azuis", "verdes", "amarelas", "roxas" },
+            new[] { "rote", "blaue", "grüne", "gelbe", "lila" },
+            new[] { "rouges", "bleus", "verts", "jaunes", "violets" })[(int)coat];
     }
 }

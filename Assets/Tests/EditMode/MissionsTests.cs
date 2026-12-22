@@ -21,7 +21,7 @@ namespace CatConveyor.Core.Tests
                 Assert.That(missions.All(m => m.Target >= 1 && m.Coins > 0 && m.Coins <= 100), day);
                 Assert.That(Missions.Of(day).Select(m => (m.Kind, m.Target)), Is.EqualTo(missions.Select(m => (m.Kind, m.Target))));
             }
-            var kinds = Enumerable.Range(0, 60).SelectMany(d => Missions.Of(AdRules.Day(Today.AddDays(d)))).Select(m => m.Kind).Distinct();
+            var kinds = Enumerable.Range(0, 60).SelectMany(d => Missions.Of(AdRules.Day(Today.AddDays(d)), MissionGates.Special | MissionGates.Dressed)).Select(m => m.Kind).Distinct();
             Assert.That(kinds, Is.EquivalentTo(Enum.GetValues(typeof(MissionKind))), "every kind comes up");
         }
 
@@ -121,7 +121,7 @@ namespace CatConveyor.Core.Tests
             Assert.That(Missions.Name(MissionKind.UseBoosters), Is.EqualTo("use_boosters"));
         }
 
-        private static IReadOnlyList<Mission> Finish(MissionLog log, Mission mission) => log.Count(mission.Kind, mission.Target);
+        private static IReadOnlyList<Mission> Finish(MissionLog log, Mission mission) => log.Count(mission.Kind, mission.Target, mission.Color);
 
         // A log on the first day from today whose missions hold one of the kind.
         private static MissionLog Rolled(MissionKind kind, out int index)

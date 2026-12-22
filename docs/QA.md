@@ -166,6 +166,11 @@ Buy each product: the three coin packs, No Ads and the starter pack.
       Before level 5 it is hidden.
 - [ ] **Counting:** fill baskets, make a combo, use a booster, open a capsule, win a level (a hard one
       too). Each finished mission shows "Mission done" and its bar is full; the button gets a red dot.
+- [ ] **New kinds:** "Umple 6 coșuri roșii" shows the red cat in its accessory and counts only red
+      baskets. "Pune 20 de pisici cu accesorii în coșuri" comes up only with an accessory worn and counts
+      the cats of the dressed colors. "Deschide 3 cutii speciale" comes up only from level 23 and counts
+      sleepy, padlocked, frozen, tied and fuse crates. "Câștigă un nivel fără boostere sau Continuă" does not
+      count a level won after a booster or a Continue. Buying an accessory changes tomorrow's missions, not today's.
 - [ ] **Claim:** "Claim +N" adds the coins once; the row says "Claimed". With all three claimed the chest
       gives 100 coins and the booster it names.
 - [ ] **New day:** the next day brings three new missions, empty. Turning the clock back a day brings none.

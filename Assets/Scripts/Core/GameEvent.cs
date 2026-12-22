@@ -24,8 +24,11 @@ namespace CatConveyor.Core
     /// <summary>Something the presentation layer should animate. Unused fields are -1 or null.</summary>
     public readonly struct GameEvent
     {
-        public GameEvent(GameEventType type, int column = -1, int slot = -1, Cat cat = null, int combo = 0, int hole = -1, int holes = 0)
+        public GameEvent(GameEventType type, int column = -1, int slot = -1, Cat cat = null, int combo = 0, int hole = -1, int holes = 0,
+            Coat? color = null, bool special = false)
         {
+            Color = color;
+            Special = special;
             Hole = hole;
             Holes = holes;
             Type = type;
@@ -44,5 +47,9 @@ namespace CatConveyor.Core
         public int Hole { get; }
         /// <summary>BasketCleared: the cleared basket's holes (6 for a double one).</summary>
         public int Holes { get; }
+        /// <summary>BasketCleared: the cleared basket's color.</summary>
+        public Coat? Color { get; }
+        /// <summary>CrateOpened: the crate was special: sleepy, padlocked, frozen, tied or with a fuse (<see cref="Crate.Special"/>).</summary>
+        public bool Special { get; }
     }
 }

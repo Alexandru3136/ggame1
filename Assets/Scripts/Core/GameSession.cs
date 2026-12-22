@@ -147,7 +147,7 @@ namespace CatConveyor.Core
                 baskets[column].RemoveAt(0);
                 Combo = TickCount - lastClearTick <= ComboWindowTicks ? Combo + 1 : 1;
                 lastClearTick = TickCount;
-                events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo, holes: basket.Holes));
+                events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo, holes: basket.Holes, color: basket.Coat));
                 Uncover(column);
             }
         }
