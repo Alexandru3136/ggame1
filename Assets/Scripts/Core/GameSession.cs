@@ -40,7 +40,7 @@ namespace CatConveyor.Core
             Capacity = Math.Min(level.Capacity, layout.SlotCount);
             crates = level.Crates.Select(col => col.Where(spec => !spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
             piles = level.Crates.Select(col => col.Where(spec => spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
-            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k]) { Covered = level.Covered[c][k] }).ToList()).ToList();
+            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k]) { Covered = level.Covered[c][k], Chain = level.Chained[c][k] }).ToList()).ToList();
             Tie(level);
         }
 
@@ -124,7 +124,7 @@ namespace CatConveyor.Core
                 var slot = Layout.DropSlots[column];
                 var cat = Belt[slot];
                 var basket = ActiveBasket(column);
-                if (cat == null || basket == null || basket.IsFull || basket.Coat != cat.Coat) continue;
+                if (cat == null || basket == null || basket.IsFull || basket.Chain > 0 || basket.Coat != cat.Coat) continue;
                 DropIntoBasket(slot, column);
                 dropped = true;
             }
@@ -149,7 +149,9 @@ namespace CatConveyor.Core
                 lastClearTick = TickCount;
                 events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo, holes: basket.Holes, color: basket.Coat));
                 Uncover(column);
+                CountDownChains(column);
             }
+            Unchain();
         }
 
         // The active basket is never under a lid: one that comes to the front shows its color.

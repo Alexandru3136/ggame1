@@ -40,13 +40,18 @@ namespace CatConveyor.Core.Tests
             for (var block = LevelPatterns.FirstFuses / 10; block < LevelPatterns.FirstChameleons / 10; block++)
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
             Assert.That(Enumerable.Range(LevelPatterns.FirstFuses / 10, 2).SelectMany(Block).Where(rotating.Contains).Distinct().Count(), Is.EqualTo(5));
-            // With chameleons, a block shows four of the seven and four blocks in a row show all seven.
+            // With chameleons, a block shows four of the seven: their two blocks before chains join show six.
             rotating.Add(LevelPattern.Chameleons);
-            for (var block = LevelPatterns.FirstChameleons / 10; block < 100; block++)
+            for (var block = LevelPatterns.FirstChameleons / 10; block < LevelPatterns.FirstChains / 10; block++)
+                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
+            // With chains, a block shows four of the eight and five blocks in a row show all eight.
+            rotating.Add(LevelPattern.Chains);
+            for (var block = LevelPatterns.FirstChains / 10; block < 100; block++)
             {
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-                Assert.That(Enumerable.Range(block, 4).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 4}0");
+                Assert.That(Enumerable.Range(block, 5).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 5}0");
             }
+            Assert.That(DifficultyCurve.For(LevelPatterns.FirstChains).Pattern, Is.EqualTo(LevelPattern.Chains));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstChameleons).Pattern, Is.EqualTo(LevelPattern.Chameleons));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstFrozen).Pattern, Is.EqualTo(LevelPattern.Frozen));
             Assert.That(Enumerable.Range(1, LevelPatterns.FirstFrozen - 1).Any(n => DifficultyCurve.For(n).Pattern == LevelPattern.Frozen), Is.False);

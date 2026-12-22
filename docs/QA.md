@@ -85,6 +85,10 @@ Tick each line, and note the phone and the build next to anything that fails.
       right corner with a bead of another chameleon's color, and a card ("Cutie cameleon") points at one once. Each
       crate opened anywhere passes the colors one to the left: every chameleon pops in its new color, the one its bead
       showed, and the cats it pours are that color. A last chameleon left alone loses its bead and keeps its color.
+- [ ] **Chained baskets (level 132):** two baskets, second or third in their column, carry a grey chain with a gold
+      padlock and three white dots, and a card ("Coș cu lanț") points at one once. At the front it takes no cats;
+      each basket cleared in another column takes a dot away and the basket pops without the chain at the last one.
+      Magnet skips it while chained; Shuffle never brings it forward. The chain reads well on a phone.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

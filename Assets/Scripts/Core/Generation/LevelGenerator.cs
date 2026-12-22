@@ -33,7 +33,8 @@ namespace CatConveyor.Core
             if (p.Frozen > 0) crates = Freeze(crates, p.Frozen, rng); // Nor here.
             if (p.Fuses > 0) crates = Light(crates, p.Fuses, rng); // Nor here.
             if (p.Chameleons > 0) crates = LevelChameleons.Make(crates, p.Chameleons, rng); // Nor here.
-            if (p.Doubles == 0) return new LevelData(p.Capacity, crates, baskets, covered); // Nor here.
+            var chained = p.Chains > 0 ? LevelChains.Make(baskets, p.Chains, rng) : null; // Nor here.
+            if (p.Doubles == 0) return new LevelData(p.Capacity, crates, baskets, covered, null, chained); // Nor here.
             var (merged, doubled) = LevelDoubles.Merge(baskets, p.Doubles, rng); // Never with covered baskets: one pattern a level.
             return new LevelData(p.Capacity, crates, merged, null, doubled);
         }

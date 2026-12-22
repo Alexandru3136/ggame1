@@ -19,7 +19,7 @@ namespace CatConveyor.Core
                     var cat = Belt[slot];
                     if (cat == null) continue;
                     for (var column = 0; column < baskets.Count; column++)
-                        if (ActiveBasket(column)?.Coat == cat.Coat) return true;
+                        if (ActiveBasket(column)?.Coat == cat.Coat && ActiveBasket(column).Chain == 0) return true;
                 }
                 return false;
             }
@@ -76,6 +76,7 @@ namespace CatConveyor.Core
                 for (var slot = 0; slot < Belt.SlotCount && ActiveBasket(column) != null; slot++)
                 {
                     var basket = ActiveBasket(column);
+                    if (basket.Chain > 0) break;
                     var cat = Belt[slot];
                     if (cat == null || cat.Coat != basket.Coat) continue;
                     DropIntoBasket(slot, column);
@@ -111,6 +112,7 @@ namespace CatConveyor.Core
                 Uncover(c);
                 changed = true;
             }
+            Unchain();
             return changed;
         }
 
@@ -127,12 +129,13 @@ namespace CatConveyor.Core
         // Only a column whose active basket is still empty and has another basket behind it.
         private static bool Shufflable(List<Basket> column) => column.Count >= 2 && column[0].Count == 0;
 
-        // The first basket whose coat is most common in counts; 0 keeps the active one.
+        // The first basket whose coat is most common in counts, never a chained one; 0 keeps the active one.
         private static int BestBasket(List<Basket> column, Dictionary<Coat, int> counts)
         {
+            int Score(int i) => column[i].Chain > 0 ? -1 : CountOf(counts, column[i].Coat);
             var best = 0;
             for (var i = 1; i < column.Count; i++)
-                if (CountOf(counts, column[i].Coat) > CountOf(counts, column[best].Coat)) best = i;
+                if (Score(i) > Score(best)) best = i;
             return best;
         }
 

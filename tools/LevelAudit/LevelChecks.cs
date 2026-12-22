@@ -35,6 +35,8 @@ namespace CatConveyor.LevelAudit
             if (generated && (chameleons.Count > p.Chameleons || chameleons.Count == 1 || chameleons.Count == 0 && p.Chameleons > 0))
                 e.Add($"{chameleons.Count} chameleon crates for {p.Chameleons} asked");
             if (chameleons.Distinct().Count() != chameleons.Count) e.Add("chameleon crates share a color");
+            var chained = d.Chained.Sum(col => col.Count(n => n > 0));
+            if (generated && chained != Math.Min(p.Chains, d.Baskets.Count(col => col.Count > 1))) e.Add($"{chained} chained baskets for {p.Chains} asked");
             for (var c = 0; c < cols.Count; c++)
                 for (var k = 0; k < cols[c].Count; k++)
                 {
