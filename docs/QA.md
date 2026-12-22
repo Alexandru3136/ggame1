@@ -199,6 +199,9 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 - [ ] **Look:** a 25-level chapter (level 46+) fits five rows on a small phone, and a four-digit
       level number fits its dot. Each language's place names fit the card.
 - [ ] **Save:** a taken prize stays taken after closing the game from the recent apps.
+- [ ] **Capsule:** chapter 4's prize (level 70) says "+ booster · a capsule". Claiming it closes the
+      road and opens the capsule machine; the green button reads "road gift · 1" and opens a capsule
+      without an ad. Closed before opening, the capsule is still there after restarting the game.
 
 ### Wardrobe
 

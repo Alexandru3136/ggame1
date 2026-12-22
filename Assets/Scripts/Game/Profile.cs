@@ -53,6 +53,8 @@ namespace CatConveyor.Game
         public FestLog Winter { get; private set; }
         /// <summary>The chapter prizes taken on the cat road (<see cref="Chapters"/>).</summary>
         public int ChapterPrizes { get; set; }
+        /// <summary>Capsules won on the cat road, waiting in the capsule machine.</summary>
+        public int GiftCapsules { get; set; }
         /// <summary>The accessories bought and the one every cat wears.</summary>
         public Wardrobe Wardrobe { get; private set; }
         /// <summary>The US-state "do not sell or share" setting for ads; null until the player chose.</summary>
@@ -110,6 +112,7 @@ namespace CatConveyor.Game
                 PawWeek = save.PawWeek,
                 Winter = save.Winter,
                 ChapterPrizes = save.ChapterPrizes,
+                GiftCapsules = save.GiftCapsules,
                 Wardrobe = save.Wardrobe,
                 DoNotSell = save.DoNotSell,
                 Tuning = save.Tuning,
@@ -131,6 +134,7 @@ namespace CatConveyor.Game
             save.PawWeek = PawWeek;
             save.Winter = Winter;
             save.ChapterPrizes = ChapterPrizes;
+            save.GiftCapsules = GiftCapsules;
             save.Wardrobe = Wardrobe;
             save.DoNotSell = DoNotSell;
             save.Tuning = Tuning;

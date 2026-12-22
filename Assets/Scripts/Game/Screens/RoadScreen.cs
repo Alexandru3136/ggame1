@@ -49,19 +49,20 @@ namespace CatConveyor.Game
                 var done = profile.ChapterPrizes;
                 var size = Chapters.Size(done);
                 body.Add(MissionsScreen.Row(Texts.ChapterPrizeOf(done), size, size, $"+{Chapters.Prize(done).Coins}", true, false, () => Take(done)));
-                body.Add(Note(Chapters.Prize(done), 18));
+                body.Add(Note(done, 18));
             }
             body.Add(Heading(current));
             body.Add(Road(current, reached));
             var prize = Chapters.Prize(current);
             body.Add(MissionsScreen.Row(Texts.ChapterPrize, reached - Chapters.First(current), Chapters.Size(current), $"+{prize.Coins}",
                 false, false, null));
-            body.Add(Note(prize, 18));
+            body.Add(Note(current, 18));
             body.Add(ScreenKit.Paragraph(Texts.ChapterNext(current + 1)));
             if (current > 0) body.Add(ScreenKit.Paragraph(Texts.ChaptersDone(current), 13));
         }
 
-        // Prizes are taken in order, so a second tap on the same row takes nothing.
+        // Prizes are taken in order, so a second tap on the same row takes nothing. A capsule waits in
+        // the machine, which opens next (GameRunner.Road).
         private void Take(int chapter)
         {
             if (profile.ChapterPrizes != chapter || !Chapters.Ready(profile.Reached, chapter)) return;
@@ -69,15 +70,20 @@ namespace CatConveyor.Game
             profile.ChapterPrizes++;
             profile.Wallet.Add(gift.Coins);
             if (gift.Booster is Booster booster) profile.Boosters.Add(booster);
-            toast("+" + Texts.Coins(gift.Coins) + (gift.Booster is Booster b ? " · " + Texts.BoosterName(b) : ""));
+            var capsule = Chapters.Capsule(chapter);
+            if (capsule) profile.GiftCapsules++;
+            toast("+" + Texts.Coins(gift.Coins) + (gift.Booster is Booster b ? " · " + Texts.BoosterName(b) : "")
+                + (capsule ? " · " + Texts.ACapsule : ""));
+            if (capsule) Close();
+            else Refresh();
             Claimed?.Invoke(chapter, gift);
-            Refresh();
         }
 
-        // The booster that comes with a prize, under its row.
-        private static Label Note(DailyGift gift, float below)
+        // The booster, and the capsule, that come with a chapter's prize, under its row.
+        private static Label Note(int chapter, float below)
         {
-            var what = Text(gift.Booster is Booster b ? "+ " + Texts.BoosterName(b) : "", BodyBoldFont, 12, new Color(1, 1, 1, .85f));
+            var booster = Chapters.Prize(chapter).Booster is Booster b ? "+ " + Texts.BoosterName(b) : "";
+            var what = Text(booster + (Chapters.Capsule(chapter) ? " · " + Texts.ACapsule : ""), BodyBoldFont, 12, new Color(1, 1, 1, .85f));
             what.style.marginTop = 2;
             what.style.marginBottom = below;
             return what;

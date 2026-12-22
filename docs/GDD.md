@@ -185,6 +185,10 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   shows a toast and a red dot on the level pill; the first time, an arrow points at it. Prizes
   are taken in order and kept in the save (`chapter_prizes`). In code: `Chapters` in `Core`,
   `RoadScreen` in `Game`; `chapter_prize` in analytics.
+  Every fourth chapter's prize (chapters 4, 8, 12…, the first at level 70) brings a capsule too:
+  taking it closes the road and opens the capsule machine, whose free button opens the capsules
+  won ("road gift · 1") without an ad, before the daily one. Kept in the save until opened
+  (`gift_capsules`); `chapter_prize` says whether a capsule came (`capsule`).
 - **Wardrobe:** accessories bought once with coins and worn by every cat, one at a time or none:
   a bow (600), a flower (900), glasses (1,200), a bow tie (1,500), a party hat (2,000) and a crown
   (5,000), 11,200 coins in all, about 40 levels' worth. A sink for coins once the collection is

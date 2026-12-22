@@ -8,8 +8,9 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// Capsules, as in the mockup: the globe (<see cref="CapsuleMachine"/>), the published odds of
-    /// each rarity, opening one for coins or the daily free one after a rewarded ad, and what came
-    /// out: a new breed, or a duplicate turned into coins.
+    /// each rarity, opening one for coins or the daily free one after a rewarded ad (or, first, one
+    /// won on the cat road, without an ad), and what came out: a new breed, or a duplicate turned
+    /// into coins.
     /// </summary>
     public sealed class CapsuleScreen : MetaScreen
     {
@@ -81,9 +82,9 @@ namespace CatConveyor.Game
             if (!shown) machine.Idle();
             back.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
             ScreenKit.Usable(buy, !opening && profile.Wallet.CanAfford(Capsule.Cost));
-            var today = profile.FreeCapsuleToday;
-            ScreenKit.Usable(free, !opening && today && ads.RewardedReady);
-            freeText.text = today ? Texts.OneFreeADay : Texts.BackTomorrow;
+            var (gifts, today) = (profile.GiftCapsules, profile.FreeCapsuleToday);
+            ScreenKit.Usable(free, !opening && (gifts > 0 || today && ads.RewardedReady));
+            freeText.text = gifts > 0 ? Texts.RoadCapsules(gifts) : today ? Texts.OneFreeADay : Texts.BackTomorrow;
         }
 
         private void Buy()
@@ -95,7 +96,14 @@ namespace CatConveyor.Game
 
         private void Free()
         {
-            if (opening || !profile.FreeCapsuleToday) return;
+            if (opening) return;
+            if (profile.GiftCapsules > 0)
+            {
+                profile.GiftCapsules--;
+                Reveal(Capsule.OpenFree(profile.Wallet, profile.Collection, rng));
+                return;
+            }
+            if (!profile.FreeCapsuleToday) return;
             ads.ShowRewarded(AdPlacement.FreeCapsule, watched =>
             {
                 if (!watched || !profile.FreeCapsuleToday) return;

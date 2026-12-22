@@ -21,6 +21,11 @@ namespace CatConveyor.Core
 
         /// <summary>A done chapter's prize row: "Premiul: Bucătăria".</summary>
         public static string ChapterPrizeOf(int chapter) => ChapterPrize + " · " + Place(chapter);
+        /// <summary>A capsule in a chapter's prize.</summary>
+        public static string ACapsule => L("o capsulă", "a capsule", "una cápsula", "uma cápsula", "eine Kapsel", "une capsule");
+        /// <summary>On the capsule machine's free button while capsules won on the road wait.</summary>
+        public static string RoadCapsules(int n) => L($"cadou de pe drum · {n}", $"road gift · {n}", $"regalo del camino · {n}",
+            $"presente da estrada · {n}", $"Geschenk vom Weg · {n}", $"cadeau de la route · {n}");
 
         public static string ChapterNext(int chapter) => L("Urmează: ", "Next: ", "Siguiente: ", "A seguir: ", "Als Nächstes: ",
             "Ensuite\u00a0: ") + Place(chapter);
