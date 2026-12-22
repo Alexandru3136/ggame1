@@ -6,9 +6,10 @@ using static CatConveyor.Game.HudStyle;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// The card that explains a crate kind (hidden or sleepy), low on the screen so the crate it is about
-    /// stays in sight under its arrow, or the loss rule of a full belt, high so the belt stays in sight,
-    /// with the booster that adds room. It closes with "Got it" (<see cref="Texts.GotIt"/>).
+    /// The card that explains a crate kind (hidden, sleepy…), low on the screen so the crate it is about
+    /// stays in sight under its arrow; a basket kind (covered, double), high so the baskets under the belt
+    /// stay in sight; or the loss rule of a full belt, high too, with the booster that adds room. It closes
+    /// with "Got it" (<see cref="Texts.GotIt"/>).
     /// </summary>
     public sealed class TutorialView : MetaScreen
     {
@@ -24,8 +25,9 @@ namespace CatConveyor.Game
         protected override VisualElement Build()
         {
             var belt = tutorial == Tutorial.FullBelt;
-            var root = ScreenKit.Card(Texts.TutorialTitle(tutorial), out var body, low: !belt);
-            if (belt)
+            var high = belt || tutorial == Tutorial.CoveredBasket || tutorial == Tutorial.DoubleBasket;
+            var root = ScreenKit.Card(Texts.TutorialTitle(tutorial), out var body, low: !high);
+            if (high)
             {
                 root.style.justifyContent = Justify.FlexStart;
                 UiPanel.BelowNotch(root, 70, padding: true);
