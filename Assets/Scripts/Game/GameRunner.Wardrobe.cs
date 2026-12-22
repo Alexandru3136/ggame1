@@ -18,10 +18,16 @@ namespace CatConveyor.Game
                     analytics.Log(Analytics.AccessoryBought(profile.Wardrobe.Worn));
                     feedback.Buzz(Haptic.Success, profile);
                 }
-                board.Reset(); // The balls' faces follow on their next frame; the crates' on a rebuild.
-                board.Rebuild(driver.Session);
+                Dress();
                 Persist();
             };
+        }
+
+        // Shows a new accessory on the board: the balls' faces follow on their next frame; the crates' on a rebuild.
+        private void Dress()
+        {
+            board.Reset();
+            board.Rebuild(driver.Session);
         }
     }
 }

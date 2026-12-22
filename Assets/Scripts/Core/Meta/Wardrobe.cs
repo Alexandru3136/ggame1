@@ -4,13 +4,14 @@ using System.Linq;
 
 namespace CatConveyor.Core
 {
-    /// <summary>Something every cat wears on its face, bought once with coins (<see cref="Wardrobe"/>).</summary>
-    public enum Accessory { None, Bow, Flower, Glasses, BowTie, PartyHat, Crown }
+    /// <summary>Something every cat wears on its face, bought once with coins or won (<see cref="Wardrobe"/>).</summary>
+    public enum Accessory { None, Bow, Flower, Glasses, BowTie, PartyHat, Crown, Scarf, WoollyHat }
 
     /// <summary>
     /// The accessories: bought once with coins, worn by every cat (one at a time, or none), drawn on
     /// the faces by <see cref="AccessoryArt"/>. Over 11,000 coins in all, a sink for the coins that keep
-    /// coming once the collection is full (RELEASE_AUDIT M13).
+    /// coming once the collection is full (RELEASE_AUDIT M13). A few more are only won, in the winter
+    /// festival (<see cref="WinterFest"/>).
     /// </summary>
     public sealed class Wardrobe
     {
@@ -18,8 +19,11 @@ namespace CatConveyor.Core
         public static IReadOnlyList<Accessory> ForSale { get; } = new[]
             { Accessory.Bow, Accessory.Flower, Accessory.Glasses, Accessory.BowTie, Accessory.PartyHat, Accessory.Crown };
 
-        private static readonly int[] Prices = { 0, 600, 900, 1200, 1500, 2000, 5000 };
-        private static readonly string[] Keys = { "none", "bow", "flower", "glasses", "bow_tie", "party_hat", "crown" };
+        /// <summary>The accessories only won, in the festival's order.</summary>
+        public static IReadOnlyList<Accessory> Won { get; } = new[] { Accessory.Scarf, Accessory.WoollyHat };
+
+        private static readonly int[] Prices = { 0, 600, 900, 1200, 1500, 2000, 5000, 0, 0 };
+        private static readonly string[] Keys = { "none", "bow", "flower", "glasses", "bow_tie", "party_hat", "crown", "scarf", "woolly_hat" };
 
         private readonly HashSet<Accessory> owned;
 
@@ -38,8 +42,8 @@ namespace CatConveyor.Core
         /// <summary>What every cat wears now; <see cref="Accessory.None"/> for nothing.</summary>
         public Accessory Worn { get; private set; }
 
-        /// <summary>The accessories bought, in the shop's order.</summary>
-        public IReadOnlyList<Accessory> Owned => ForSale.Where(owned.Contains).ToList();
+        /// <summary>The accessories owned, in the shop's order, then the ones won.</summary>
+        public IReadOnlyList<Accessory> Owned => ForSale.Concat(Won).Where(owned.Contains).ToList();
 
         /// <summary>"Nothing" is always there to wear.</summary>
         public bool Owns(Accessory accessory) => accessory == Accessory.None || owned.Contains(accessory);
@@ -55,13 +59,21 @@ namespace CatConveyor.Core
             return index < 0 ? (Accessory?)null : (Accessory)index;
         }
 
-        /// <summary>Buys an accessory with coins and puts it on; false, changing nothing, if owned or the coins are short.</summary>
+        /// <summary>Buys an accessory with coins and puts it on; false, changing nothing, if owned, not for sale or the coins are short.</summary>
         public bool Buy(Accessory accessory, Wallet wallet)
         {
-            if (Owns(accessory) || !wallet.TrySpend(Price(accessory))) return false;
+            if (Owns(accessory) || !ForSale.Contains(accessory) || !wallet.TrySpend(Price(accessory))) return false;
             owned.Add(accessory);
             Worn = accessory;
             return true;
+        }
+
+        /// <summary>Gives a won accessory and puts it on.</summary>
+        public void Give(Accessory accessory)
+        {
+            if (accessory == Accessory.None) return;
+            owned.Add(accessory);
+            Worn = accessory;
         }
 
         /// <summary>Puts on an owned accessory, or <see cref="Accessory.None"/> to take it off; false if not owned.</summary>

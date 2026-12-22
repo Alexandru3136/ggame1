@@ -9,7 +9,8 @@ namespace CatConveyor.Game
     /// <summary>
     /// The daily missions (<see cref="Missions"/>): a lavender row for each, with its progress bar
     /// and its coins, claimed with a tap once finished; then the day's chest, which opens when all
-    /// three are claimed. Under them, the paw week (MissionsScreen.Paws.cs). Rewards go straight into
+    /// three are claimed. Under them, the paw week (MissionsScreen.Paws.cs) and, in its season, the
+    /// winter festival (MissionsScreen.Winter.cs). Rewards go straight into
     /// the profile.
     /// </summary>
     public sealed partial class MissionsScreen : MetaScreen
@@ -64,6 +65,7 @@ namespace CatConveyor.Game
             body.Add(chest);
             body.Add(what);
             AddPawWeek();
+            AddWinter();
         }
 
         private void Take(int coins, Booster? booster)
@@ -83,7 +85,8 @@ namespace CatConveyor.Game
 
         // A lavender row: the mission and its bar on the left, its coins and the claim button on the right.
         // The cat road's prizes use it too.
-        internal static VisualElement Row(string name, int progress, int target, string reward, bool done, bool claimed, Action claim)
+        internal static VisualElement Row(string name, int progress, int target, string reward, bool done, bool claimed, Action claim,
+            bool coins = true)
         {
             var row = Pill(new VisualElement(), new[] { Lavender1, Lavender2, Lavender3 }, 16, 4);
             row.style.flexDirection = FlexDirection.Row;
@@ -125,9 +128,9 @@ namespace CatConveyor.Game
             if (claimed) button.Add(Text(Texts.Claimed, DisplayFont, 16));
             else
             {
-                button.Add(Icon(HudIcon.Coin, 18));
+                if (coins) button.Add(Icon(HudIcon.Coin, 18));
                 var amount = Text(done ? $"{Texts.Claim} {reward}" : reward, DisplayFont, 16);
-                amount.style.marginLeft = 4;
+                if (coins) amount.style.marginLeft = 4;
                 button.Add(amount);
             }
             row.Add(button);

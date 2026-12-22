@@ -177,6 +177,18 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 - [ ] **New week:** set the clock to next Monday: prize 1 again, 0 paws. Turning the clock back brings
       no new week. Paws and prizes stay after closing the game.
 
+### Winter festival
+
+- [ ] **Season:** between 1 December and 10 January, "Winter festival" shows under the paw week with
+      "Prize 1 of 4", 0 / 8 snowflakes and the days left; on 11 January it is gone.
+- [ ] **Prizes:** won levels add snowflakes as paws do. At 8 a toast and the Missions dot; "Claim
+      +250" adds coins. Prize 2 (20) says "Scarf" without a coin: claiming puts a scarf on every cat.
+      Prize 4 (50) gives the woolly hat.
+- [ ] **Wardrobe:** during the festival the scarf and woolly hat show with a grey "Winter prize"
+      button that says where they are won; once won, "Wear"/"Worn" as the others. After the
+      festival, only the ones won show.
+- [ ] **Look:** the scarf under the chin and the hat on top read on light, dark and striped fur.
+
 ### Cat road
 
 - [ ] **Open:** tapping the level pill opens "Cat road": "Chapter 1: Kitchen", levels 1–10, ten dots
