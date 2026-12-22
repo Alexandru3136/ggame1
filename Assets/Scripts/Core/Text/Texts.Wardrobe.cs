@@ -4,13 +4,29 @@ namespace CatConveyor.Core
     public static partial class Texts
     {
         public static string WardrobeTitle => L("Garderoba", "Wardrobe", "Vestidor", "Guarda-roupa", "Kleiderschrank", "Garde-robe");
-        public static string WardrobeSubtitle => L("Toate pisicile poartă accesoriul ales", "Every cat wears the one you pick",
-            "Todos los gatos llevan el que elijas", "Todos os gatos usam o que você escolher", "Alle Katzen tragen, was du wählst",
-            "Tous les chats portent celui que tu choisis");
+        public static string WardrobeSubtitle => L("Pe toate bilele sau pe o culoare", "On all the balls, or on one color",
+            "En todas las bolas o en un color", "Em todas as bolas ou em uma cor", "Auf allen Kugeln oder auf einer Farbe",
+            "Sur toutes les boules ou sur une couleur");
+        /// <summary>The wardrobe's choice of every ball color at once, beside the five colors.</summary>
+        public static string AllColors => L("Toate", "All", "Todas", "Todas", "Alle", "Toutes");
         /// <summary>The collection's button to the wardrobe.</summary>
         public static string AccessoriesButton => L("Accesorii", "Accessories", "Accesorios", "Acessórios", "Accessoires", "Accessoires");
         public static string Wear => L("Poartă", "Wear", "Poner", "Usar", "Anziehen", "Porter");
         public static string Worn => L("Purtat", "Worn", "Puesto", "Usando", "Getragen", "Porté");
+
+        /// <summary>What the cats of one ball color wear now, or every cat's when <paramref name="coat"/> is null.</summary>
+        public static string AccessoryOn(Accessory accessory, Coat? coat)
+        {
+            if (!(coat is Coat c)) return AccessoryOn(accessory);
+            var b = Balls(c);
+            return accessory == Accessory.None
+                ? L($"Pisicile de pe bilele {b} nu mai poartă nimic", $"The cats on the {b} balls wear nothing now",
+                    $"Los gatos de las bolas {b} ya no llevan nada", $"Os gatos das bolas {b} não usam mais nada",
+                    $"Die Katzen auf den {b} Kugeln tragen jetzt nichts", $"Les chats des boules {b} ne portent plus rien")
+                : L($"Pisicile de pe bilele {b} poartă acum: ", $"The cats on the {b} balls now wear: ",
+                    $"Los gatos de las bolas {b} llevan ahora: ", $"Os gatos das bolas {b} agora usam: ",
+                    $"Die Katzen auf den {b} Kugeln tragen jetzt: ", $"Les chats des boules {b} portent maintenant\u00a0: ") + AccessoryName(accessory);
+        }
 
         public static string AccessoryOn(Accessory accessory) => accessory == Accessory.None
             ? L("Pisicile nu mai poartă nimic", "Your cats wear nothing now", "Tus gatos ya no llevan nada", "Seus gatos não usam mais nada",

@@ -81,6 +81,40 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void EachColorWearsItsOwn()
+        {
+            var (wardrobe, wallet) = (new Wardrobe(), new Wallet(2000));
+            Assert.That(wardrobe.Buy(Accessory.Bow, wallet, Coat.Red), Is.True);
+            Assert.That(wardrobe.WornOn(Coat.Red), Is.EqualTo(Accessory.Bow), "bought for the red balls, on them");
+            Assert.That(wardrobe.WornOn(Coat.Blue), Is.EqualTo(Accessory.None));
+            Assert.That(wardrobe.Worn, Is.Null, "the colors differ");
+            Assert.That(wardrobe.Wear(Accessory.Glasses, Coat.Blue), Is.False, "not bought");
+            Assert.That(wardrobe.Buy(Accessory.Glasses, wallet), Is.True);
+            Assert.That(wardrobe.Worn, Is.EqualTo(Accessory.Glasses), "bought for all, on all");
+            Assert.That(wardrobe.Wear(Accessory.Bow, Coat.Yellow), Is.True);
+            Assert.That(wardrobe.Wear(Accessory.None, Coat.Green), Is.True);
+            Assert.That(Collection.AllCoats.Select(wardrobe.WornOn), Is.EqualTo(new[]
+                { Accessory.Glasses, Accessory.Glasses, Accessory.None, Accessory.Bow, Accessory.Glasses }));
+            wardrobe.Give(Accessory.Scarf);
+            Assert.That(wardrobe.Worn, Is.EqualTo(Accessory.Scarf), "a prize goes on every cat");
+        }
+
+        [Test]
+        public void EachColorsAccessoryIsSaved()
+        {
+            var wardrobe = new Wardrobe(new[] { Accessory.Bow, Accessory.Crown }, Accessory.Bow);
+            wardrobe.Wear(Accessory.Crown, Coat.Purple);
+            var back = SaveJson.Read(SaveJson.Write(new SaveData { Wardrobe = wardrobe })).Wardrobe;
+            Assert.That(back.WornOn(Coat.Purple), Is.EqualTo(Accessory.Crown));
+            Assert.That(back.WornOn(Coat.Red), Is.EqualTo(Accessory.Bow));
+            var odd = SaveJson.Read("{\"version\": 1, \"accessories\": [\"bow\"], \"accessory_on\": {\"red\": \"bow\", \"blue\": \"crown\", \"green\": 4}}").Wardrobe;
+            Assert.That(Collection.AllCoats.Select(odd.WornOn), Is.EqualTo(new[]
+                { Accessory.Bow, Accessory.None, Accessory.None, Accessory.None, Accessory.None }), "one not owned, odd or missing wears nothing");
+            var older = SaveJson.Read("{\"version\": 1, \"accessories\": [\"bow\"], \"accessory\": \"bow\"}").Wardrobe;
+            Assert.That(older.Worn, Is.EqualTo(Accessory.Bow), "a save from before colors had their own: on all");
+        }
+
+        [Test]
         public void EveryAccessoryShowsOnTheFaceAndNothingChangesNothing()
         {
             var breed = Breeds.All[0];
@@ -112,6 +146,13 @@ namespace CatConveyor.Core.Tests
                 var names = Wardrobe.ForSale.Concat(Wardrobe.Won).Append(Accessory.None).Select(Texts.AccessoryName).ToList();
                 Assert.That(names.Distinct().Count(), Is.EqualTo(names.Count), language.ToString());
                 StringAssert.Contains(Texts.AccessoryName(Accessory.Crown), Texts.AccessoryOn(Accessory.Crown));
+                foreach (var coat in Collection.AllCoats)
+                {
+                    StringAssert.Contains(Texts.Balls(coat), Texts.AccessoryOn(Accessory.None, coat));
+                    StringAssert.EndsWith(Texts.AccessoryName(Accessory.Crown), Texts.AccessoryOn(Accessory.Crown, coat));
+                }
+                Assert.That(Texts.AccessoryOn(Accessory.Bow, null), Is.EqualTo(Texts.AccessoryOn(Accessory.Bow)));
+                Assert.That(Texts.AllColors, Is.Not.Empty);
                 StringAssert.Contains("120", Texts.AccessoryShort(120));
             }
         }

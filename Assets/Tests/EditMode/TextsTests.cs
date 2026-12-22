@@ -118,7 +118,7 @@ namespace CatConveyor.Tests
             Assert.That(SaveJson.Read("{\"language\": \"klingon\"}").Language, Is.Null, "an unknown language follows the phone");
         }
 
-        // Every public text, by member and sample arguments: each enum argument takes all its values.
+        // Every public text, by member and sample arguments: each enum argument takes all its values (and null if optional).
         private static Dictionary<string, string> AllTexts()
         {
             var texts = new Dictionary<string, string>();
@@ -135,7 +135,9 @@ namespace CatConveyor.Tests
             IEnumerable<object[]> all = new[] { new object[0] };
             foreach (var p in parameters)
             {
+                var optional = Nullable.GetUnderlyingType(p.ParameterType); // An optional enum also takes null.
                 var values = p.ParameterType.IsEnum ? Enum.GetValues(p.ParameterType).Cast<object>()
+                    : optional != null && optional.IsEnum ? Enum.GetValues(optional).Cast<object>().Prepend(null)
                     : p.ParameterType == typeof(int) ? new object[] { 1, 300 }
                     : p.ParameterType == typeof(bool) ? new object[] { false, true }
                     : p.Name == "breedId" ? Breeds.All.Select(b => (object)b.Id)

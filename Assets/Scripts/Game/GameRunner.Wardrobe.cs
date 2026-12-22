@@ -6,16 +6,16 @@ namespace CatConveyor.Game
     {
         private WardrobeScreen wardrobeScreen;
 
-        // The wardrobe: its screen, opened from the collection; the faces follow the accessory worn.
+        // The wardrobe: its screen, opened from the collection; the faces follow each color's accessory.
         private void SetUpWardrobe()
         {
             wardrobeScreen = new WardrobeScreen(profile, faces, screens.Toast);
             collectionScreen.OpenWardrobe += () => Open(wardrobeScreen);
-            wardrobeScreen.Changed += bought =>
+            wardrobeScreen.Changed += (accessory, bought) =>
             {
                 if (bought)
                 {
-                    analytics.Log(Analytics.AccessoryBought(profile.Wardrobe.Worn));
+                    analytics.Log(Analytics.AccessoryBought(accessory));
                     feedback.Buzz(Haptic.Success, profile);
                 }
                 Dress();

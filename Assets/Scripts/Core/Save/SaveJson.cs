@@ -55,7 +55,8 @@ namespace CatConveyor.Core
                 Pair("chapter_prizes", save.ChapterPrizes),
                 Pair("gift_capsules", save.GiftCapsules),
                 Pair("accessories", save.Wardrobe.Owned.Select(Wardrobe.Key).Cast<object>().ToList()),
-                Pair("accessory", Wardrobe.Key(save.Wardrobe.Worn)),
+                Pair("accessory_on", Collection.AllCoats
+                    .Select(c => new KeyValuePair<string, object>(Key(c), Wardrobe.Key(save.Wardrobe.WornOn(c)))).ToList()),
                 Pair("do_not_sell", save.DoNotSell),
                 Pair("tuning", save.Tuning.Changed.OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => Pair(p.Key, p.Value)).ToList()),
             });
@@ -106,8 +107,7 @@ namespace CatConveyor.Core
             if (Int(root, "gift_capsules") is int gifts) save.GiftCapsules = Math.Max(0, gifts);
             var bought = root.TryGetValue("accessories", out var accessories) && accessories is List<object> items
                 ? items.OfType<string>().Select(Wardrobe.Parse).Where(a => a != null).Select(a => a.Value) : Enumerable.Empty<Accessory>();
-            var worn = root.TryGetValue("accessory", out var accessory) && accessory is string wornKey ? Wardrobe.Parse(wornKey) : null;
-            save.Wardrobe = new Wardrobe(bought, worn ?? Accessory.None);
+            save.Wardrobe = new Wardrobe(bought, WornOn(root));
             if (root.TryGetValue("do_not_sell", out var doNotSell) && doNotSell is bool dns) save.DoNotSell = dns;
             if (root.TryGetValue("tuning", out var tuning) && tuning is Dictionary<string, object> tuned)
                 save.Tuning = new Tuning(Tuning.Keys.Where(k => Int(tuned, k) != null).Select(k => new KeyValuePair<string, int>(k, Int(tuned, k).Value)));
@@ -118,6 +118,15 @@ namespace CatConveyor.Core
         }
 
         private static string Key(Coat coat) => coat.ToString().ToLowerInvariant();
+
+        // Each color's accessory; a save from before colors had their own ("accessory") puts its one on all.
+        private static Dictionary<Coat, Accessory> WornOn(Dictionary<string, object> root)
+        {
+            var all = root.TryGetValue("accessory", out var one) && one is string oneKey ? Wardrobe.Parse(oneKey) : null;
+            var map = root.TryGetValue("accessory_on", out var on) ? on as Dictionary<string, object> : null;
+            return Collection.AllCoats.ToDictionary(c => c, c =>
+                (map != null && map.TryGetValue(Key(c), out var key) && key is string k ? Wardrobe.Parse(k) : all) ?? Accessory.None);
+        }
 
         private static KeyValuePair<string, object> Pair(string key, object value) => new KeyValuePair<string, object>(key, value);
 
