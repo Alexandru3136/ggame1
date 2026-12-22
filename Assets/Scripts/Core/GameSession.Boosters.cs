@@ -19,7 +19,7 @@ namespace CatConveyor.Core
                     var cat = Belt[slot];
                     if (cat == null) continue;
                     for (var column = 0; column < baskets.Count; column++)
-                        if (ActiveBasket(column)?.Coat == cat.Coat && ActiveBasket(column).Chain == 0 && !ActiveBasket(column).Rainbow) return true;
+                        if (ActiveBasket(column)?.Coat == cat.Coat && ActiveBasket(column).Chain == 0 && !ActiveBasket(column).Rainbow && !ActiveBasket(column).Locked) return true;
                 }
                 return false;
             }
@@ -76,7 +76,7 @@ namespace CatConveyor.Core
                 for (var slot = 0; slot < Belt.SlotCount && ActiveBasket(column) != null; slot++)
                 {
                     var basket = ActiveBasket(column);
-                    if (basket.Chain > 0 || basket.Rainbow) break;
+                    if (basket.Chain > 0 || basket.Rainbow || basket.Locked) break;
                     var cat = Belt[slot];
                     if (cat == null || cat.Coat != basket.Coat) continue;
                     DropIntoBasket(slot, column);
@@ -132,7 +132,7 @@ namespace CatConveyor.Core
         // The first basket whose coat is most common in counts, never a chained one; 0 keeps the active one.
         private static int BestBasket(List<Basket> column, Dictionary<Coat, int> counts)
         {
-            int Score(int i) => column[i].Chain > 0 || column[i].Rainbow ? -1 : CountOf(counts, column[i].Coat);
+            int Score(int i) => column[i].Chain > 0 || column[i].Rainbow || column[i].Locked ? -1 : CountOf(counts, column[i].Coat);
             var best = 0;
             for (var i = 1; i < column.Count; i++)
                 if (Score(i) > Score(best)) best = i;

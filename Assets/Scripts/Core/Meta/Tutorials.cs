@@ -8,7 +8,7 @@ namespace CatConveyor.Core
     /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
     /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
     /// </summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate, ChameleonCrate, ChainedBasket, MovingBasket, RainbowBasket }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate, ChameleonCrate, ChainedBasket, MovingBasket, RainbowBasket, KeyCrate }
 
     /// <summary>
     /// A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column,
@@ -81,7 +81,7 @@ namespace CatConveyor.Core
             }
             if (!seen.Contains(Tutorial.DoubleBasket))
             {
-                var doubled = Nearest(session, Tutorial.DoubleBasket, TutorialHint.Double, b => b.Double);
+                var doubled = Nearest(session, Tutorial.DoubleBasket, TutorialHint.Double, b => b.Double && !b.Rainbow);
                 if (doubled != null) return doubled;
             }
             if (!seen.Contains(Tutorial.FuseCrate))
@@ -104,7 +104,12 @@ namespace CatConveyor.Core
                 var moving = Nearest(session, Tutorial.MovingBasket, TutorialHint.Basket, b => b.Way != 0);
                 if (moving != null) return moving;
             }
-            return seen.Contains(Tutorial.RainbowBasket) ? null : Nearest(session, Tutorial.RainbowBasket, TutorialHint.Basket, b => b.Rainbow);
+            if (!seen.Contains(Tutorial.RainbowBasket))
+            {
+                var rainbow = Nearest(session, Tutorial.RainbowBasket, TutorialHint.Basket, b => b.Rainbow);
+                if (rainbow != null) return rainbow;
+            }
+            return seen.Contains(Tutorial.KeyCrate) ? null : Find(session, Tutorial.KeyCrate, (crate, front) => crate.Key);
         }
 
         // The column whose first such basket is nearest the front, so its arrow has a basket in sight

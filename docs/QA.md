@@ -97,6 +97,9 @@ Tick each line, and note the phone and the build next to anything that fails.
       column; a card ("Coș curcubeu") points at it once. At the front it takes only cats that no front basket of their
       color takes, of any color. The colored baskets it left short leave as they are once their color runs out, and the
       level still ends in a win.
+- [ ] **Key crates (level 192):** two crates carry a gold key down their right edge, two baskets a gold padlock; a card
+      ("Cutie cu cheie") points at a key crate once. A padlocked basket takes no cat; opening a key crate unlocks the
+      padlocked basket nearest the front. The key and the padlock read well on a phone.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

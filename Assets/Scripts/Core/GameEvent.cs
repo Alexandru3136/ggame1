@@ -17,6 +17,8 @@ namespace CatConveyor.Core
         BasketChainChanged,
         /// <summary>A moving basket swapped places with the active basket of <see cref="GameEvent.Slot"/>'s column (<see cref="Basket.Way"/>).</summary>
         BasketMoved,
+        /// <summary>A key crate opened the padlock of a basket in <see cref="GameEvent.Column"/> (<see cref="Basket.Locked"/>).</summary>
+        BasketUnlocked,
         /// <summary>A tap cracked a frozen front crate's ice; the next tap opens it.</summary>
         CrateThawed,
         /// <summary>A front crate's fuse burned a step, or a Continue lit it again (<see cref="GameSession.FuseRelight"/>).</summary>

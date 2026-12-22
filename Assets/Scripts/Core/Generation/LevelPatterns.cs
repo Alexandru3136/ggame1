@@ -37,7 +37,9 @@ namespace CatConveyor.Core
         /// <summary>Moving baskets, passing from column to column as other baskets clear (<see cref="Basket.Way"/>).</summary>
         Movers,
         /// <summary>A rainbow basket, taking the cats no other active basket takes (<see cref="Basket.Rainbow"/>).</summary>
-        Rainbows
+        Rainbows,
+        /// <summary>Key crates, each unlocking a locked basket (<see cref="Basket.Locked"/>).</summary>
+        Keys
     }
 
     public static class LevelPatterns
@@ -48,7 +50,7 @@ namespace CatConveyor.Core
             (0, LevelPattern.Fog), (0, LevelPattern.Sleepers), (0, LevelPattern.TightBelt), (0, LevelPattern.Locks),
             (FirstFrozen, LevelPattern.Frozen), (FirstFuses, LevelPattern.Fuses), (FirstChameleons, LevelPattern.Chameleons),
             (FirstChains, LevelPattern.Chains), (FirstMovers, LevelPattern.Movers),
-            (FirstRainbows, LevelPattern.Rainbows)
+            (FirstRainbows, LevelPattern.Rainbows), (FirstKeys, LevelPattern.Keys)
         };
         /// <summary>The first level with piles.</summary>
         public const int FirstPiles = 27;
@@ -70,6 +72,8 @@ namespace CatConveyor.Core
         public const int FirstMovers = 152;
         /// <summary>The first level with a rainbow basket: the first rotating slot of its block.</summary>
         public const int FirstRainbows = 172;
+        /// <summary>The first level with key crates and locked baskets: the first rotating slot of its block.</summary>
+        public const int FirstKeys = 192;
 
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
@@ -81,7 +85,8 @@ namespace CatConveyor.Core
         /// the five, and the levels before it keep theirs; from <see cref="FirstFuses"/> on, fuse crates join as a sixth and from
         /// <see cref="FirstChameleons"/> on chameleon crates as a seventh, from <see cref="FirstChains"/> on chained baskets as an eighth
         /// and from <see cref="FirstMovers"/> on moving baskets as a ninth
-        /// and from <see cref="FirstRainbows"/> on a rainbow basket as a tenth. The hard x5 levels from <see cref="FirstDoubles"/> on have double
+        /// and from <see cref="FirstRainbows"/> on a rainbow basket as a tenth
+        /// and from <see cref="FirstKeys"/> on key crates as an eleventh. The hard x5 levels from <see cref="FirstDoubles"/> on have double
         /// baskets; a level that falls back to another tier is plain.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)

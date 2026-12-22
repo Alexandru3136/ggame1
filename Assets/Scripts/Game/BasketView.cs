@@ -11,7 +11,7 @@ namespace CatConveyor.Game
     /// <summary>
     /// The basket columns in front of the belt: glossy pills in the mockup's basket colors with three
     /// dimples (with the color-blind option, the color's symbol in each), a double one two rows long with six;
-    /// a covered one is a plain lid with a "?", a chained one has a chain and padlock over it, a moving one an arrow its way, a rainbow one is white with a stripe of every color at each end. Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
+    /// a covered one is a plain lid with a "?", a chained one has a chain and padlock over it, a moving one an arrow its way, a rainbow one is white with a stripe of every color at each end, a locked one has a padlock. Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
     /// shuffled one slides to its new place, one that comes into view grows in and a lid that comes off shows the basket under it.
     /// </summary>
     public sealed class BasketView : MonoBehaviour
@@ -25,7 +25,7 @@ namespace CatConveyor.Game
 
         private readonly Dictionary<Basket, GameObject> shown = new Dictionary<Basket, GameObject>();
         private readonly HashSet<Basket> lidded = new HashSet<Basket>(); // Built under a lid.
-        private readonly Dictionary<Basket, (int Chain, int Way)> marked = new Dictionary<Basket, (int, int)>(); // Built with these marks.
+        private readonly Dictionary<Basket, (int Chain, int Way, bool Locked)> marked = new Dictionary<Basket, (int, int, bool)>(); // Built with these marks.
 
         /// <summary>Drops every basket object, for a new level.</summary>
         public void Reset()
@@ -62,8 +62,9 @@ namespace CatConveyor.Game
                         if (animate) Motion.PopIn(body.transform, 0);
                         continue;
                     }
-                    // Its lid came off, its chain counted down or it turned back: the basket shows where it was.
-                    if ((lidded.Contains(basket) && !basket.Covered) || (marked.TryGetValue(basket, out var marks) ? marks : (0, 0)) != (basket.Chain, basket.Way))
+                    // Its lid came off, its chain counted down, its padlock opened or it turned back: the basket shows where it was.
+                    if ((lidded.Contains(basket) && !basket.Covered)
+                        || (marked.TryGetValue(basket, out var marks) ? marks : (0, 0, false)) != (basket.Chain, basket.Way, basket.Locked))
                     {
                         var was = body.transform.localPosition;
                         Destroy(body);
@@ -108,8 +109,9 @@ namespace CatConveyor.Game
                 mark.GetComponent<SpriteRenderer>().sprite = symbol;
             }
             if (basket.Rainbow) BasketMark.Rainbow(body.transform, Height, Width, RowPitch);
-            if (basket.Chain == 0 && basket.Way == 0) return body;
-            marked[basket] = (basket.Chain, basket.Way);
+            if (basket.Chain == 0 && basket.Way == 0 && !basket.Locked) return body;
+            marked[basket] = (basket.Chain, basket.Way, basket.Locked);
+            if (basket.Locked) BasketMark.Padlock(body.transform, Height);
             if (basket.Chain > 0) BasketMark.Chain(body.transform, Height, Width, basket.Chain);
             if (basket.Way != 0) BasketMark.Arrow(body.transform, Height, Width, basket.Way);
             return body;

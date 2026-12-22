@@ -1,0 +1,69 @@
+using System;
+
+namespace CatConveyor.Core
+{
+    public readonly struct CrateSpec
+    {
+        public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, int locked = 0, bool piled = false, bool tied = false, bool frozen = false,
+            int fuse = 0, bool chameleon = false, bool key = false)
+        {
+            Key = key;
+            Chameleon = chameleon;
+            Tied = tied;
+            Frozen = frozen;
+            Fuse = fuse;
+            Coat = coat;
+            Hidden = hidden;
+            Sleepy = sleepy;
+            Lock = locked;
+            Piled = piled;
+        }
+
+        public Coat Coat { get; }
+        public bool Hidden { get; }
+        public bool Sleepy { get; }
+        /// <summary>A padlock that opens after this many crates are opened elsewhere; 0 for none.</summary>
+        public int Lock { get; }
+        /// <summary>
+        /// Waits in the pile behind its column, unseen: each crate opened in the column brings the next one
+        /// out of the pile, at the back. A piled crate has nothing else on it.
+        /// </summary>
+        public bool Piled { get; }
+        /// <summary>A front crate tied to the front crate of the column to its right: a tap on either opens both.</summary>
+        public bool Tied { get; }
+        /// <summary>Under ice: the first tap at the front cracks it, the next opens the crate. A frozen crate has nothing else on it.</summary>
+        public bool Frozen { get; }
+        /// <summary>
+        /// A lit fuse of this many steps on a front crate: each crate opened elsewhere while it is at the front burns one,
+        /// and the level is lost if it burns down before the crate opens; 0 for none. A fuse crate has nothing else on it.
+        /// </summary>
+        public int Fuse { get; }
+        /// <summary>
+        /// A front crate whose color moves on: each crate opened anywhere passes the colors of the front chameleon crates
+        /// one to the left, so each takes the color of the next one to its right (the last the first's). A chameleon crate
+        /// has nothing else on it.
+        /// </summary>
+        public bool Chameleon { get; }
+        /// <summary>A key among its cats: opening it unlocks a locked basket (<see cref="Basket.Locked"/>). In sight, with nothing else on it.</summary>
+        public bool Key { get; }
+
+        /// <summary>
+        /// Parses "R", "R?" (hidden), "R*" (sleepy), "R3" (locked for 3 crates) "R+" (piled), "R~" (tied to the next column's
+        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) or "R%" (a key).
+        /// </summary>
+        public static CrateSpec Parse(string token)
+        {
+            if (token != null && token.Length == 3 && token[1] == '!' && token[2] >= '1' && token[2] <= '9')
+                return new CrateSpec(CoatCodes.Parse(token[0]), fuse: token[2] - '0');
+            if (string.IsNullOrEmpty(token) || token.Length > 2)
+                throw new FormatException($"Invalid crate token '{token}'.");
+            var coat = CoatCodes.Parse(token[0]);
+            var modifier = token.Length == 2 ? token[1] : ' ';
+            var locked = modifier >= '1' && modifier <= '9' ? modifier - '0' : 0;
+            if (modifier != ' ' && modifier != '?' && modifier != '*' && modifier != '+' && modifier != '~' && modifier != '#' && modifier != '@' && modifier != '%'
+                && locked == 0)
+                throw new FormatException($"Invalid crate modifier in '{token}'.");
+            return new CrateSpec(coat, modifier == '?', modifier == '*', locked, modifier == '+', modifier == '~', modifier == '#', chameleon: modifier == '@', key: modifier == '%');
+        }
+    }
+}

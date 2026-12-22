@@ -41,6 +41,7 @@ namespace CatConveyor.Game
                     balls.Drop(e.Cat, e.Column, e.Hole);
                     break;
                 case GameEventType.BasketChainChanged:
+                case GameEventType.BasketUnlocked:
                     baskets.Rebuild(session);
                     break;
                 case GameEventType.BasketMoved:

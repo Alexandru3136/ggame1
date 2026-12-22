@@ -10,7 +10,7 @@ namespace CatConveyor.Core
 
         // A colored basket takes its color; a rainbow one any cat no active colored basket takes now.
         private bool Takes(Basket basket, Cat cat) => !basket.Rainbow ? basket.Coat == cat.Coat
-            : !baskets.Any(col => col.Count > 0 && !col[0].Rainbow && !col[0].IsFull && col[0].Chain == 0 && col[0].Coat == cat.Coat);
+            : !baskets.Any(col => col.Count > 0 && !col[0].Rainbow && !col[0].IsFull && col[0].Chain == 0 && !col[0].Locked && col[0].Coat == cat.Coat);
 
         // Full, or, in a level with a rainbow basket (which leaves the others short), with no cat left it could ever take.
         private bool Done(Basket basket)

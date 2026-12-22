@@ -56,7 +56,9 @@ namespace CatConveyor.Core.Tests
                     }
                 Assert.That(cols.SelectMany(col => col).Any(s => s.Lock > 0), Is.EqualTo(p.Pattern == LevelPattern.Locks), $"level {level}");
             }
-            Assert.That(locked, Is.GreaterThan(38 * DifficultyCurve.PatternLocks / 2), "about two padlocks in each block of ten");
+            // Padlocks rotate with the other patterns, rarer as more join: most of those asked for are placed.
+            var asked = Enumerable.Range(21, 380).Count(n => DifficultyCurve.For(n).Pattern == LevelPattern.Locks) * DifficultyCurve.PatternLocks;
+            Assert.That(locked, Is.GreaterThan(asked * 3 / 4), $"{locked} padlocks of {asked} asked");
         }
 
         [Test]
