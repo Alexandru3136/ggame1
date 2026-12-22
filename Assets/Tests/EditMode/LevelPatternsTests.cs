@@ -76,13 +76,18 @@ namespace CatConveyor.Core.Tests
             rotating.Add(LevelPattern.Shifters);
             for (var block = LevelPatterns.FirstShifters / 10; block < LevelPatterns.FirstGlass / 10; block++)
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With glass crates, a block shows four of the sixteen and thirteen blocks in a row show all sixteen.
+            // With glass crates, a block shows four of the sixteen.
             rotating.Add(LevelPattern.Glass);
-            for (var block = LevelPatterns.FirstGlass / 10; block < 100; block++)
+            for (var block = LevelPatterns.FirstGlass / 10; block < LevelPatterns.FirstPortals / 10; block++)
+                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
+            // With portal crates, a block shows four of the seventeen and fourteen blocks in a row show all seventeen.
+            rotating.Add(LevelPattern.Portals);
+            for (var block = LevelPatterns.FirstPortals / 10; block < 100; block++)
             {
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-                Assert.That(Enumerable.Range(block, 13).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 13}0");
+                Assert.That(Enumerable.Range(block, 14).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 14}0");
             }
+            Assert.That(DifficultyCurve.For(LevelPatterns.FirstPortals).Pattern, Is.EqualTo(LevelPattern.Portals));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstGlass).Pattern, Is.EqualTo(LevelPattern.Glass));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstShifters).Pattern, Is.EqualTo(LevelPattern.Shifters));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstTurns).Pattern, Is.EqualTo(LevelPattern.Turns));
