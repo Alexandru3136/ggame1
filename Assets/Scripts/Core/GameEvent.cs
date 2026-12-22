@@ -15,6 +15,8 @@ namespace CatConveyor.Core
         BasketUncovered,
         /// <summary>An active basket's chain counted down or fell off (<see cref="Basket.Chain"/>).</summary>
         BasketChainChanged,
+        /// <summary>A moving basket swapped places with the active basket of <see cref="GameEvent.Slot"/>'s column (<see cref="Basket.Way"/>).</summary>
+        BasketMoved,
         /// <summary>A tap cracked a frozen front crate's ice; the next tap opens it.</summary>
         CrateThawed,
         /// <summary>A front crate's fuse burned a step, or a Continue lit it again (<see cref="GameSession.FuseRelight"/>).</summary>
@@ -44,6 +46,7 @@ namespace CatConveyor.Core
 
         public GameEventType Type { get; }
         public int Column { get; }
+        /// <summary>The belt slot; BasketMoved: the other column.</summary>
         public int Slot { get; }
         public Cat Cat { get; }
         public int Combo { get; }

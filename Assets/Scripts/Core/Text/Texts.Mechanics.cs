@@ -12,6 +12,7 @@ namespace CatConveyor.Core
                     "Caisse caméléon");
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
+                case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
                 default: return null;
             }
         }
@@ -35,6 +36,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta acorrentada não recebe gatos até outras cestas encherem: um ponto no cadeado para cada uma.",
                         "Vorne angekommen nimmt ein angeketteter Korb keine Katzen, bis sich andere Körbe füllen: ein Punkt am Schloss für jeden.",
                         "Une fois devant, un panier enchaîné ne prend aucun chat tant que d'autres paniers ne sont pas remplis : un point sur le cadenas pour chacun.");
+                case Tutorial.MovingBasket:
+                    return L("Când ajunge în față, coșul călător trece o coloană mai departe, în direcția săgeții, de fiecare dată când se umple un alt coș.",
+                        "Once it reaches the front, a moving basket goes one column on, the way its arrow points, each time another basket fills.",
+                        "Cuando llega al frente, la cesta viajera pasa a la columna siguiente, hacia donde apunta su flecha, cada vez que se llena otra cesta.",
+                        "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
+                        "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
+                        "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
                 default: return null;
             }
         }

@@ -21,6 +21,7 @@ namespace CatConveyor.Game
             public GameObject Ball;
             public Vector3 From, To;
             public float Time;
+            public int Hole;
             public bool Vanish;
             public float PopAt; // On its own clock: when the last cat of its basket lands.
         }
@@ -36,7 +37,28 @@ namespace CatConveyor.Game
             Face(ball).transform.parent.localScale = Vector3.one; // In case it left while its face was growing.
             inBasket.Add(Face(ball));
             var to = World(BasketHolePoint(column, hole), BasketView.Height + BallRadius * .6f);
-            flights[column].Add(new Flight { Ball = ball, From = ball.transform.localPosition, To = to });
+            flights[column].Add(new Flight { Ball = ball, From = ball.transform.localPosition, To = to, Hole = hole });
+        }
+
+        /// <summary>The active baskets of two columns swapped places: the balls sitting in them hop across with them.</summary>
+        public void Swap(int a, int b)
+        {
+            var fromA = flights[a].Where(f => !f.Vanish).ToList();
+            var fromB = flights[b].Where(f => !f.Vanish).ToList();
+            Hop(fromA, a, b);
+            Hop(fromB, b, a);
+        }
+
+        private void Hop(List<Flight> balls, int from, int to)
+        {
+            foreach (var f in balls)
+            {
+                flights[from].Remove(f);
+                flights[to].Add(f);
+                f.From = f.Ball.transform.localPosition;
+                f.To = World(BasketHolePoint(to, f.Hole), BasketView.Height + BallRadius * .6f);
+                f.Time = 0;
+            }
         }
 
         /// <summary>The active basket of a column cleared: its <paramref name="holes"/> balls pop together once the last one lands.</summary>

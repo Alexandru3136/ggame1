@@ -40,7 +40,7 @@ namespace CatConveyor.Core
             Capacity = Math.Min(level.Capacity, layout.SlotCount);
             crates = level.Crates.Select(col => col.Where(spec => !spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
             piles = level.Crates.Select(col => col.Where(spec => spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
-            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k]) { Covered = level.Covered[c][k], Chain = level.Chained[c][k] }).ToList()).ToList();
+            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k]) { Covered = level.Covered[c][k], Chain = level.Chained[c][k], Way = level.Moving[c][k] }).ToList()).ToList();
             Tie(level);
         }
 
@@ -150,6 +150,7 @@ namespace CatConveyor.Core
                 events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo, holes: basket.Holes, color: basket.Coat));
                 Uncover(column);
                 CountDownChains(column);
+                MoveBaskets(column);
             }
             Unchain();
         }
