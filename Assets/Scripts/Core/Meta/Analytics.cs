@@ -72,7 +72,8 @@ namespace CatConveyor.Core
         public static AnalyticsEvent WinterPrize(int step, int flakes) => Make("winter_prize", ("step", step + 1), ("flakes", flakes));
 
         /// <summary>A chapter prize taken on the cat road: the chapter, from 1, and its coins.</summary>
-        public static AnalyticsEvent ChapterPrize(int chapter, int coins) => Make("chapter_prize", ("chapter", chapter + 1), ("coins", coins));
+        public static AnalyticsEvent ChapterPrize(int chapter, int coins) =>
+            Make("chapter_prize", ("chapter", chapter + 1), ("coins", coins), ("capsule", Chapters.Capsule(chapter) ? 1 : 0));
 
         /// <summary>An accessory bought with coins.</summary>
         public static AnalyticsEvent AccessoryBought(Accessory accessory) =>

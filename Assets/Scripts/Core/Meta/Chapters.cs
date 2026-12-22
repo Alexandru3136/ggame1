@@ -4,7 +4,8 @@ namespace CatConveyor.Core
 {
     /// <summary>
     /// The cat road: the levels in chapters, each a place the cats pass through (<see cref="Texts.Place"/>),
-    /// with a prize of coins and a booster at its end, taken on the road screen in order. Chapters grow
+    /// with a prize of coins and a booster at its end, and a capsule every fourth chapter, taken on the
+    /// road screen in order. Chapters grow
     /// from 10 levels to 25, so the first prize comes early and the later ones every day or two
     /// (RELEASE_AUDIT M13). A chapter is done once the player reached the level after its last.
     /// </summary>
@@ -41,6 +42,9 @@ namespace CatConveyor.Core
         /// <summary>A chapter's prize: 150 coins, 50 more each chapter up to 500, and a booster in turn.</summary>
         public static DailyGift Prize(int chapter) =>
             new DailyGift(Math.Min(150 + 50 * chapter, 500), BoosterInventory.All[chapter % BoosterInventory.All.Count]);
+
+        /// <summary>Every fourth chapter's prize brings a capsule too, opened free from the capsule machine.</summary>
+        public static bool Capsule(int chapter) => chapter % 4 == 3;
 
         /// <summary>Whether a done chapter's prize waits, <paramref name="taken"/> prizes being taken.</summary>
         public static bool Ready(int reached, int taken) => taken < Of(reached);

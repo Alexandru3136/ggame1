@@ -64,6 +64,42 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void EveryFourthChapterBringsACapsule()
+        {
+            var withCapsule = Enumerable.Range(0, 12).Where(Chapters.Capsule).ToList();
+            Assert.That(withCapsule, Is.EqualTo(new[] { 3, 7, 11 }));
+            Assert.That(Chapters.Last(3), Is.EqualTo(70), "the first at level 70");
+            Assert.That(GaMapping.Map(Analytics.ChapterPrize(3, 300)).Fields["capsule"], Is.EqualTo(1));
+            Assert.That(GaMapping.Map(Analytics.ChapterPrize(2, 250)).Fields["capsule"], Is.EqualTo(0));
+        }
+
+        [Test]
+        public void CapsulesWonWaitInTheSave()
+        {
+            Assert.That(SaveJson.Read(SaveJson.Write(new SaveData { GiftCapsules = 2 })).GiftCapsules, Is.EqualTo(2));
+            Assert.That(SaveJson.Read("{\"version\": 1, \"gift_capsules\": -1}").GiftCapsules, Is.Zero);
+            Assert.That(SaveJson.Read("{\"version\": 1}").GiftCapsules, Is.Zero, "an older save has none");
+        }
+
+        [Test]
+        public void EveryLanguageNamesTheRoadCapsule()
+        {
+            try
+            {
+                foreach (var language in Texts.All)
+                {
+                    Texts.Language = language;
+                    Assert.That(Texts.ACapsule, Is.Not.Empty, language.ToString());
+                    StringAssert.Contains("2", Texts.RoadCapsules(2), language.ToString());
+                }
+            }
+            finally
+            {
+                Texts.Language = Language.Romanian;
+            }
+        }
+
+        [Test]
         public void TheRoadIsAnalyticsChapterByChapter()
         {
             var call = GaMapping.Map(Analytics.ChapterPrize(2, 250));

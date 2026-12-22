@@ -53,6 +53,7 @@ namespace CatConveyor.Core
                 Pair("paw_week", save.PawWeek.Write()),
                 Pair("winter", save.Winter.Write()),
                 Pair("chapter_prizes", save.ChapterPrizes),
+                Pair("gift_capsules", save.GiftCapsules),
                 Pair("accessories", save.Wardrobe.Owned.Select(Wardrobe.Key).Cast<object>().ToList()),
                 Pair("accessory", Wardrobe.Key(save.Wardrobe.Worn)),
                 Pair("do_not_sell", save.DoNotSell),
@@ -102,6 +103,7 @@ namespace CatConveyor.Core
             if (root.TryGetValue("reminders", out var reminders) && reminders is bool r) save.Reminders = r;
             if (root.TryGetValue("reminders_asked", out var remindersAsked) && remindersAsked is bool ra) save.RemindersAsked = ra;
             if (Int(root, "chapter_prizes") is int prizes) save.ChapterPrizes = Math.Max(0, prizes);
+            if (Int(root, "gift_capsules") is int gifts) save.GiftCapsules = Math.Max(0, gifts);
             var bought = root.TryGetValue("accessories", out var accessories) && accessories is List<object> items
                 ? items.OfType<string>().Select(Wardrobe.Parse).Where(a => a != null).Select(a => a.Value) : Enumerable.Empty<Accessory>();
             var worn = root.TryGetValue("accessory", out var accessory) && accessory is string wornKey ? Wardrobe.Parse(wornKey) : null;

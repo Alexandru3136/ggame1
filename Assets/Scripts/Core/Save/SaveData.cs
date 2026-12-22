@@ -83,6 +83,8 @@ namespace CatConveyor.Core
         public FestLog Winter { get; set; } = new FestLog();
         /// <summary>The chapter prizes taken on the cat road (<see cref="Chapters"/>), in order.</summary>
         public int ChapterPrizes { get; set; }
+        /// <summary>Capsules won on the cat road and not opened yet.</summary>
+        public int GiftCapsules { get; set; }
         /// <summary>The accessories bought and the one the cats wear (<see cref="Core.Wardrobe"/>).</summary>
         public Wardrobe Wardrobe { get; set; } = new Wardrobe();
         /// <summary>The player's US-state "do not sell or share" choice for ads; null until they chose.</summary>

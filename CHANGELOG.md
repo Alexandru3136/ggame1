@@ -15,6 +15,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 - Paw week: a weekly event where won levels give paws (hard ones more) towards five prizes.
 - Cat road: the levels in chapters named after the places the cats pass through, each with a prize
   at its end; tap the level to see the road.
+- Cat road: every fourth chapter's prize brings a capsule, opened free without an ad.
 - Wardrobe: six accessories to buy with coins (a bow up to a crown), worn by every cat.
 - Winter festival (1 December – 10 January): snowflakes from won levels bring coins and two
   accessories only won there, a scarf and a woolly hat.

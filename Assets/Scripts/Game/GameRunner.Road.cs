@@ -6,7 +6,8 @@ namespace CatConveyor.Game
     {
         private RoadScreen roadScreen;
 
-        // The cat road: its screen, opened from the level pill, and its prizes.
+        // The cat road: its screen, opened from the level pill, and its prizes; one with a capsule
+        // closes the road for the capsule machine, where it is opened.
         private void SetUpRoad()
         {
             roadScreen = new RoadScreen(profile, screens.Toast);
@@ -16,6 +17,7 @@ namespace CatConveyor.Game
                 analytics.Log(Analytics.ChapterPrize(chapter, gift.Coins));
                 feedback.Buzz(Haptic.Success, profile);
                 Persist();
+                if (Chapters.Capsule(chapter)) Open(capsuleScreen);
             };
         }
 
