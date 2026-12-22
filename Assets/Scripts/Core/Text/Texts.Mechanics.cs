@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.KeyCrate: return L("Cutie cu cheie", "Key crate", "Caja con llave", "Caixa com chave", "Kiste mit Schlüssel", "Caisse à clé");
                 case Tutorial.RainbowBasket: return L("Coș curcubeu", "Rainbow basket", "Cesta arcoíris", "Cesta arco-íris", "Regenbogenkorb", "Panier arc-en-ciel");
                 default: return null;
             }
@@ -44,6 +45,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.KeyCrate:
+                    return L("Coșurile cu lacăt nu iau pisici. Deschide cutia cu cheie și se descuie coșul cu lacăt cel mai din față.",
+                        "Baskets with a padlock take no cats. Open the key crate and the padlocked basket nearest the front unlocks.",
+                        "Las cestas con candado no aceptan gatos. Abre la caja con llave y se abre la cesta con candado más adelantada.",
+                        "Cestas com cadeado não aceitam gatos. Abra a caixa com chave e a cesta com cadeado mais à frente se abre.",
+                        "Körbe mit Schloss nehmen keine Katzen. Öffne die Kiste mit Schlüssel, dann öffnet sich der vorderste Korb mit Schloss.",
+                        "Les paniers à cadenas ne prennent pas de chats. Ouvre la caisse à clé et le panier à cadenas le plus avancé s'ouvre.");
                 case Tutorial.RainbowBasket:
                     return L("Coșul curcubeu ia pisici de orice culoare, dar numai pe cele pentru care nu e în față niciun coș de culoarea lor.",
                         "The rainbow basket takes cats of any color, but only those with no basket of their color at the front.",

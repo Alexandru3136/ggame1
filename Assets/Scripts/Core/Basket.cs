@@ -35,6 +35,8 @@ namespace CatConveyor.Core
         /// takes now; its <see cref="Coat"/> means nothing. A level with one ends a basket short of cats as it is (GameSession.Done).
         /// </summary>
         public bool Rainbow { get; }
+        /// <summary>Under a padlock: it takes no cat until a key crate opens (GameSession.Unlock).</summary>
+        public bool Locked { get; internal set; }
         public int Holes => Double ? 2 * Size : Size;
         public int Count { get; internal set; }
         public bool IsFull => Count >= Holes;

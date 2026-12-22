@@ -5,7 +5,7 @@ using static CatConveyor.Game.Shapes;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Raised marks on top of a basket: the chain of a chained one, the arrow of a moving one, the stripes of a rainbow one.</summary>
+    /// <summary>Raised marks on top of a basket: the chain of a chained one, the arrow of a moving one, the stripes of a rainbow one, the padlock of a locked one.</summary>
     public static class BasketMark
     {
         /// <summary>
@@ -28,6 +28,24 @@ namespace CatConveyor.Game
             const float gap = .09f;
             for (var i = 0; i < left; i++)
                 Make(PrimitiveType.Sphere, basket, World(new P2((i - (left - 1) / 2f) * gap, .02f), y + .04f), Vector3.one * .07f, Color.white);
+        }
+
+        /// <summary>
+        /// A gold padlock in the middle of a locked basket, over its holes: a body with a dark keyhole and a grey shackle
+        /// above it, as on the key crate that opens it.
+        /// </summary>
+        public static void Padlock(Transform basket, float top)
+        {
+            var y = top + .05f;
+            Make(PrimitiveType.Cube, basket, World(new P2(0, .04f), y), new Vector3(.36f, .09f, .28f), new Color(1f, .8f, .28f));
+            var grey = new Color(.62f, .64f, .68f);
+            foreach (var side in new[] { -1, 1 })
+                Make(PrimitiveType.Capsule, basket, World(new P2(side * .11f, -.15f), y), new Vector3(.06f, .07f, .06f), grey)
+                    .transform.localRotation = Quaternion.Euler(90, 0, 0);
+            Make(PrimitiveType.Capsule, basket, World(new P2(0, -.21f), y), new Vector3(.06f, .14f, .06f), grey)
+                .transform.localRotation = Quaternion.Euler(0, 0, 90);
+            Make(PrimitiveType.Sphere, basket, World(new P2(0, .01f), y + .05f), new Vector3(.08f, .03f, .08f), new Color(.3f, .22f, .1f));
+            Make(PrimitiveType.Cube, basket, World(new P2(0, .08f), y + .05f), new Vector3(.035f, .03f, .08f), new Color(.3f, .22f, .1f));
         }
 
         /// <summary>

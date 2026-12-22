@@ -14,15 +14,18 @@ namespace CatConveyor.Core
             Frozen = spec.Frozen;
             Fuse = spec.Fuse;
             Chameleon = spec.Chameleon;
-            Special = spec.Sleepy || spec.Lock > 0 || spec.Frozen || spec.Fuse > 0 || spec.Chameleon;
+            Key = spec.Key;
+            Special = spec.Sleepy || spec.Lock > 0 || spec.Frozen || spec.Fuse > 0 || spec.Chameleon || spec.Key;
         }
 
-        /// <summary>Born sleepy, padlocked, frozen, with a fuse or a chameleon, whatever it is now; a tie is told when it opens.</summary>
+        /// <summary>Born sleepy, padlocked, frozen, with a fuse, a chameleon or a key, whatever it is now; a tie is told when it opens.</summary>
         public bool Special { get; }
 
         /// <summary>The color of its cats; a chameleon crate's moves on as crates open (<see cref="CrateSpec.Chameleon"/>).</summary>
         public Coat Coat { get; internal set; }
         public bool Chameleon { get; }
+        /// <summary>Opening it unlocks the locked basket nearest the front (GameSession.Unlock).</summary>
+        public bool Key { get; }
         public bool Hidden { get; internal set; }
         public bool Sleepy { get; internal set; }
         /// <summary>Crates still to open elsewhere before this one opens; 0 when it is not locked.</summary>

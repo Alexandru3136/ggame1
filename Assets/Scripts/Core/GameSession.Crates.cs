@@ -85,6 +85,7 @@ namespace CatConveyor.Core
                 events.Add(new GameEvent(GameEventType.CrateRevealed, column));
             }
             Recolor();
+            if (front.Key) Unlock();
         }
 
         /// <summary>

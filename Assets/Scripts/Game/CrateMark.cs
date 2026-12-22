@@ -4,7 +4,7 @@ using static CatConveyor.Game.Shapes;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Raised marks printed on top of a crate: a "?", a padlock, ice, a fuse and a chameleon's next color, and the rope of a tied crate.</summary>
+    /// <summary>Raised marks printed on top of a crate: a "?", a padlock, ice, a fuse, a chameleon's next color and a key, and the rope of a tied crate.</summary>
     public static class CrateMark
     {
         private const float Radius = .13f, Tube = .05f, CentreZ = -.1f;
@@ -110,6 +110,24 @@ namespace CatConveyor.Game
             var at = World(new P2(halfWidth - .13f, -.27f), top + Tube * .6f);
             Make(PrimitiveType.Sphere, crate, at, new Vector3(.2f, .06f, .2f), Color.white);
             Make(PrimitiveType.Sphere, crate, at + Vector3.up * .02f, new Vector3(.15f, .07f, .15f), next);
+        }
+
+        /// <summary>
+        /// A gold key down the right edge of a key crate, beside its cats: a ring with a dark hole at the top, a shaft
+        /// down from it and two teeth at its foot, turned in towards the cats.
+        /// </summary>
+        public static void Key(Transform crate, float top, float halfWidth)
+        {
+            var gold = new Color(1f, .8f, .28f);
+            var x = halfWidth - .06f;
+            var y = top + Tube * .6f + .03f;
+            var ring = World(new P2(x, -.3f), y);
+            Make(PrimitiveType.Sphere, crate, ring, new Vector3(.17f, .05f, .17f), gold);
+            Make(PrimitiveType.Sphere, crate, ring + Vector3.up * .02f, new Vector3(.07f, .05f, .07f), new Color(.3f, .22f, .1f));
+            var shaft = Make(PrimitiveType.Capsule, crate, World(new P2(x, -.08f), y), new Vector3(.06f, .14f, .06f), gold);
+            shaft.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            foreach (var z in new[] { .02f, .1f })
+                Make(PrimitiveType.Cube, crate, World(new P2(x - .06f, z), y), new Vector3(.08f, .05f, .05f), gold);
         }
 
         private static void Dot(Transform crate, P2 at, float y, float radius) =>
