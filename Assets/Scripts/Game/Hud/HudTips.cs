@@ -42,7 +42,8 @@ namespace CatConveyor.Game
             }
             // A screen's arrow holds for the level, until that screen is opened and the next one may come.
             if (screen is Tutorial opened && lessons.Contains(opened)) (screen, shown) = (null, false);
-            screen = screen ?? MetaTips.Due(session, number, player.Wallet, player.Collection, player.Boosters, lessons);
+            screen = screen ?? MetaTips.Due(session, number, player.Wallet, player.Collection, player.Boosters, lessons,
+                Chapters.Ready(player.Reached, player.ChapterPrizes));
             var on = screen is Tutorial s && !lessons.Contains(s) && session.Status == GameStatus.Playing;
             shown |= on;
             tip.Show(on ? button(screen.Value) : null, on ? Texts.ScreenTip(screen.Value) : null, below, dt);

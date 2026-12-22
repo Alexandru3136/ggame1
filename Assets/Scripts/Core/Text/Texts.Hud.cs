@@ -91,6 +91,10 @@ namespace CatConveyor.Core
                     return L("Misiunile zilnice s-au deschis! Fiecare dă monede.", "Daily missions are open! Each one pays coins.",
                         "¡Ya hay misiones diarias! Cada una da monedas.", "As missões diárias abriram! Cada uma dá moedas.",
                         "Tägliche Missionen sind da! Jede bringt Münzen.", "Les missions du jour sont ouvertes\u00a0! Chacune rapporte des pièces.");
+                case Tutorial.Road:
+                    return L("Ai terminat un capitol! Atinge nivelul pentru premiu.", "You finished a chapter! Tap the level for your prize.",
+                        "¡Terminaste un capítulo! Toca el nivel para tu premio.", "Você terminou um capítulo! Toque no nível para o prêmio.",
+                        "Kapitel geschafft! Tippe auf das Level für deinen Preis.", "Chapitre terminé\u00a0! Touche le niveau pour ton prix.");
                 default:
                     return L("Îți lipsesc monede? Găsești mai multe în Magazin.", "Short of coins? Find more in the Store.",
                         "¿Te faltan monedas? Encuentra más en la Tienda.", "Faltam moedas? Encontre mais na Loja.",

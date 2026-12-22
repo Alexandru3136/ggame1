@@ -31,6 +31,17 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void TheRoadComesOnceAChapterPrizeWaits()
+        {
+            var seen = new HashSet<Tutorial>(Boosters);
+            var session = Start(12);
+            Assert.That(MetaTips.Due(session, 12, new Wallet(0), new Collection(), new BoosterInventory(), seen, chapterPrize: true), Is.EqualTo(Tutorial.Road));
+            Assert.That(MetaTips.Due(session, 12, new Wallet(0), new Collection(), new BoosterInventory(), seen), Is.EqualTo(Tutorial.Store), "not without a prize: the short coins' store instead");
+            seen.Add(Tutorial.Road);
+            Assert.That(MetaTips.Due(session, 12, new Wallet(0), new Collection(), new BoosterInventory(), seen, chapterPrize: true), Is.EqualTo(Tutorial.Store), "once");
+        }
+
+        [Test]
         public void TheMissionsComeOnceTheyOpen()
         {
             Assert.That(Due(Start(Missions.FirstLevel), Missions.FirstLevel, new Wallet(0)), Is.EqualTo(Tutorial.Missions));

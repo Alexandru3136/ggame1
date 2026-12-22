@@ -177,6 +177,17 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 - [ ] **New week:** set the clock to next Monday: prize 1 again, 0 paws. Turning the clock back brings
       no new week. Paws and prizes stay after closing the game.
 
+### Cat road
+
+- [ ] **Open:** tapping the level pill opens "Cat road": "Chapter 1: Kitchen", levels 1–10, ten dots
+      in two rows joined at the right, the next level gold, the last dot a coin. "Next: Garden".
+- [ ] **Chapter done:** winning level 10 shows "Chapter done: Kitchen!" and a red dot on the level
+      pill; on level 11 an arrow points at it once. The road shows the Kitchen prize first; "Claim +150"
+      adds the coins and a booster, and the dot goes away.
+- [ ] **Look:** a 25-level chapter (level 46+) fits five rows on a small phone, and a four-digit
+      level number fits its dot. Each language's place names fit the card.
+- [ ] **Save:** a taken prize stays taken after closing the game from the recent apps.
+
 ### Notifications
 
 - [ ] **Ask:** a fresh install does not ask for notifications at launch. Taking the first daily gift

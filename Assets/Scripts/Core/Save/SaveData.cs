@@ -79,6 +79,8 @@ namespace CatConveyor.Core
         public MissionLog Missions { get; set; } = new MissionLog();
         /// <summary>This week's paws and the prizes taken (<see cref="PawWeek"/>).</summary>
         public PawLog PawWeek { get; set; } = new PawLog();
+        /// <summary>The chapter prizes taken on the cat road (<see cref="Chapters"/>), in order.</summary>
+        public int ChapterPrizes { get; set; }
         /// <summary>The player's US-state "do not sell or share" choice for ads; null until they chose.</summary>
         public bool? DoNotSell { get; set; }
         /// <summary>The remote tuning last received, played with from the next launch.</summary>

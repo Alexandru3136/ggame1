@@ -166,6 +166,16 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   worth, for 4-6 levels a day. A prize ready shows a toast and the Missions dot; one not taken by
   Sunday is lost, and turning the clock back brings no new week. In code: `PawWeek` and `PawLog`
   in `Core`, `MissionsScreen.Paws.cs` in `Game`; `paw_prize` in analytics.
+- **Cat road:** the levels in chapters, each a place the cats pass through: Kitchen, Garden, Attic,
+  Market, Library, Harbor, Station, Beach, Forest, Mountain, City, Moon, then again with a round
+  number ("Garden 2"). Chapters grow from 10 levels to 15, 20, then 25, so the first prize comes on
+  level 10 and later ones every day or two. A chapter's prize is 150 coins, 50 more each chapter up
+  to 500, and a booster in turn. The road opens from the level pill: the chapter's card, its levels
+  as a winding road of dots (won ones with a paw, the next one gold, the prize at the end), its
+  prize with a bar of the levels won, and the place that comes next. Winning a chapter's last level
+  shows a toast and a red dot on the level pill; the first time, an arrow points at it. Prizes
+  are taken in order and kept in the save (`chapter_prizes`). In code: `Chapters` in `Core`,
+  `RoadScreen` in `Game`; `chapter_prize` in analytics.
 - **Reminders:** local phone notifications, left on the phone when the player puts the game
   away and taken off when they come back, all at 18:00 local time: the daily gift (from level 3:
   today if it still waits and 18:00 has not come, else tomorrow, with that day's coins) and a

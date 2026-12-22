@@ -82,7 +82,8 @@ namespace CatConveyor.Game
         }
 
         // A lavender row: the mission and its bar on the left, its coins and the claim button on the right.
-        private static VisualElement Row(string name, int progress, int target, string reward, bool done, bool claimed, Action claim)
+        // The cat road's prizes use it too.
+        internal static VisualElement Row(string name, int progress, int target, string reward, bool done, bool claimed, Action claim)
         {
             var row = Pill(new VisualElement(), new[] { Lavender1, Lavender2, Lavender3 }, 16, 4);
             row.style.flexDirection = FlexDirection.Row;

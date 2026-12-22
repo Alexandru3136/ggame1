@@ -84,6 +84,18 @@ namespace CatConveyor.Game
             return button;
         }
 
+        /// <summary>A tall button under the top bar: an icon over its <paramref name="label"/>.</summary>
+        public static VisualElement NavButton(string label, HudIcon icon, Color[] colors, System.Action clicked)
+        {
+            var button = Pill(Button(clicked), colors, 14, 5);
+            button.style.width = 52;
+            button.style.height = 62;
+            button.style.marginLeft = button.style.marginRight = 3;
+            button.Add(Icon(icon, 28));
+            button.Add(Text(label, DisplayFont, 12));
+            return button;
+        }
+
         /// <summary>An icon drawn by <see cref="IconArt"/>, <paramref name="size"/> units square.</summary>
         public static VisualElement Icon(HudIcon icon, float size)
         {
