@@ -65,7 +65,7 @@ namespace CatConveyor.Core
             return new LevelData(capacity, crateColumns, basketColumns, covered, doubled, chained, moving, rainbow, locked, blinking);
         }
 
-        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon && !spec.Key && spec.Twin == 0;
+        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon && !spec.Key && spec.Twin == 0 && !spec.Turn;
 
         // "R", "R?" for a covered basket, "R2" for a double one, "R=3" for one chained for 3 baskets "R>" ("R<") for one moving right (left), "*" for a rainbow one "R%" for a locked one or "R^" for a blinking one.
         private static Coat ParseBasket(string token)
@@ -113,6 +113,8 @@ namespace CatConveyor.Core
             if (twins.Any(x => x.s.Hidden || x.s.Sleepy || x.s.Lock > 0 || x.s.Piled || x.s.Tied || x.s.Frozen || x.s.Fuse > 0 || x.s.Chameleon || x.s.Key)
                 || twins.GroupBy(x => x.s.Twin).Any(g => g.Count() != 2 || g.First().c == g.Last().c))
                 throw new ArgumentException("Twin crates come in pairs across two columns, in sight, with nothing else on them.");
+            if (Crates.SelectMany(col => col).Any(s => s.Turn && (s.Hidden || s.Sleepy || s.Lock > 0 || s.Piled || s.Tied || s.Frozen || s.Fuse > 0 || s.Chameleon || s.Key || s.Twin > 0)))
+                throw new ArgumentException("A turn crate is in sight, with nothing else on it.");
             foreach (var column in Crates)
             {
                 var piled = column.TakeWhile(c => c.Piled).Count();

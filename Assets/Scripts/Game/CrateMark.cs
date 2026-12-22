@@ -4,7 +4,7 @@ using static CatConveyor.Game.Shapes;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Raised marks printed on top of a crate: a "?", a padlock, ice, a fuse, a chameleon's next color, a key and a twin's sign, and the rope of a tied crate.</summary>
+    /// <summary>Raised marks printed on top of a crate: a "?", a padlock, ice, a fuse, a chameleon's next color, a key, a twin's sign and a turn sign, and the rope of a tied crate.</summary>
     public static class CrateMark
     {
         private const float Radius = .13f, Tube = .05f, CentreZ = -.1f;
@@ -141,6 +141,24 @@ namespace CatConveyor.Game
             const float gap = .07f;
             for (var i = 0; i < pair; i++)
                 Make(PrimitiveType.Sphere, crate, at + new Vector3((i - (pair - 1) / 2f) * gap, .03f, 0), new Vector3(.06f, .03f, .06f), new Color(.2f, .18f, .3f));
+        }
+
+        /// <summary>
+        /// The turn sign of a crate that turns the belt round, at its top right corner: a white ring of beads, open at one
+        /// end, with a dark head showing the way round.
+        /// </summary>
+        public static void Turn(Transform crate, float top, float halfWidth)
+        {
+            var centre = new P2(halfWidth - .17f, -.27f);
+            var y = top + Tube * .6f + .02f;
+            const float radius = .09f;
+            for (var i = 0; i < 7; i++)
+            {
+                var angle = (30 + i * 45) * Mathf.Deg2Rad;
+                Make(PrimitiveType.Sphere, crate, World(new P2(centre.X + radius * Mathf.Cos(angle), centre.Z + radius * Mathf.Sin(angle)), y),
+                    new Vector3(.055f, .04f, .055f), Color.white);
+            }
+            Make(PrimitiveType.Sphere, crate, World(new P2(centre.X + radius, centre.Z - .015f), y + .01f), new Vector3(.08f, .05f, .08f), new Color(.2f, .18f, .3f));
         }
 
         private static void Dot(Transform crate, P2 at, float y, float radius) =>

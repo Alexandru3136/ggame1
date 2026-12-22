@@ -37,6 +37,8 @@ namespace CatConveyor.Core
         public const int PatternTwins = 2;
         /// <summary>Blinking baskets a <see cref="LevelPattern.Blinkers"/> level asks for.</summary>
         public const int PatternBlinkers = 2;
+        /// <summary>Turn crates a <see cref="LevelPattern.Turns"/> level asks for.</summary>
+        public const int PatternTurns = 2;
 
         public static LevelTier TierOf(int level)
         {
@@ -89,7 +91,7 @@ namespace CatConveyor.Core
             var fuses = 0;
             var chameleons = 0;
             var chains = 0;
-            int movers = 0, rainbows = 0, keys = 0, twins = 0, blinkers = 0;
+            int movers = 0, rainbows = 0, keys = 0, twins = 0, blinkers = 0, turns = 0;
             switch (tier)
             {
                 case LevelTier.Hard: crates = MaxCrates; capacity = 16; spread = 0.35; hidden += 0.1; sleepy += 0.05; break;
@@ -116,6 +118,7 @@ namespace CatConveyor.Core
                 case LevelPattern.Keys: keys = PatternKeys; hidden *= 0.5; sleepy = 0; break;
                 case LevelPattern.Twins: twins = PatternTwins; hidden *= 0.5; sleepy = 0; break;
                 case LevelPattern.Blinkers: blinkers = PatternBlinkers; hidden *= 0.5; sleepy = 0; break;
+                case LevelPattern.Turns: turns = PatternTurns; hidden *= 0.5; sleepy = 0; break;
             }
             colors = Clamp(colors, 2, MaxColors);
             crates = Clamp(crates, colors, MaxCrates + piles * (LevelGenerator.MaxPile - 1)); // A pile takes one board place.
@@ -123,10 +126,10 @@ namespace CatConveyor.Core
 
             switch (tier)
             {
-                case LevelTier.SuperHard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.15, 0.30, pattern, locks, piles, ties, covered, frozen, doubles, fuses, chameleons, chains, movers, rainbows, keys, twins, blinkers);
-                case LevelTier.Hard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.40, 0.60, pattern, locks, piles, ties, covered, frozen, doubles, fuses, chameleons, chains, movers, rainbows, keys, twins, blinkers);
-                case LevelTier.Relief: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.90, 1.00, pattern, locks, piles, ties, covered, frozen, doubles, fuses, chameleons, chains, movers, rainbows, keys, twins, blinkers);
-                default: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.80, 1.00, pattern, locks, piles, ties, covered, frozen, doubles, fuses, chameleons, chains, movers, rainbows, keys, twins, blinkers);
+                case LevelTier.SuperHard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.15, 0.30, pattern, locks, piles, ties, covered, frozen, doubles, fuses, chameleons, chains, movers, rainbows, keys, twins, blinkers, turns);
+                case LevelTier.Hard: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.40, 0.60, pattern, locks, piles, ties, covered, frozen, doubles, fuses, chameleons, chains, movers, rainbows, keys, twins, blinkers, turns);
+                case LevelTier.Relief: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.90, 1.00, pattern, locks, piles, ties, covered, frozen, doubles, fuses, chameleons, chains, movers, rainbows, keys, twins, blinkers, turns);
+                default: return new LevelParams(tier, colors, crates, capacity, hidden, sleepy, spread, 0.80, 1.00, pattern, locks, piles, ties, covered, frozen, doubles, fuses, chameleons, chains, movers, rainbows, keys, twins, blinkers, turns);
             }
         }
 

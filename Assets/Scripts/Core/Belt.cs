@@ -23,13 +23,27 @@ namespace CatConveyor.Core
         /// <summary>The number of the pocket now at <paramref name="slot"/>; pocket p starts at slot p.</summary>
         public int PocketAt(int slot) => (slot - turned + slots.Length) % slots.Length;
 
+        /// <summary>Whether the belt runs the other way round: each rotation moves every cat one slot back.</summary>
+        public bool Reversed { get; private set; }
+
         public void Rotate()
         {
+            if (Reversed)
+            {
+                var first = slots[0];
+                Array.Copy(slots, 1, slots, 0, slots.Length - 1);
+                slots[slots.Length - 1] = first;
+                turned = (turned - 1 + slots.Length) % slots.Length;
+                return;
+            }
             var last = slots[slots.Length - 1];
             Array.Copy(slots, 0, slots, 1, slots.Length - 1);
             slots[0] = last;
             turned = (turned + 1) % slots.Length;
         }
+
+        /// <summary>Turns the belt the other way round, its cats where they are.</summary>
+        internal void Reverse() => Reversed = !Reversed;
 
         internal void Place(int slot, Cat cat)
         {
