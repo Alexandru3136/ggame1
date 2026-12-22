@@ -32,6 +32,7 @@ namespace CatConveyor.Core
             var covered = p.Covered > 0 ? Cover(baskets, p.Covered, rng) : null; // No draw otherwise, so other levels stay the same.
             if (p.Frozen > 0) crates = Freeze(crates, p.Frozen, rng); // Nor here.
             if (p.Fuses > 0) crates = Light(crates, p.Fuses, rng); // Nor here.
+            if (p.Chameleons > 0) crates = LevelChameleons.Make(crates, p.Chameleons, rng); // Nor here.
             if (p.Doubles == 0) return new LevelData(p.Capacity, crates, baskets, covered); // Nor here.
             var (merged, doubled) = LevelDoubles.Merge(baskets, p.Doubles, rng); // Never with covered baskets: one pattern a level.
             return new LevelData(p.Capacity, crates, merged, null, doubled);

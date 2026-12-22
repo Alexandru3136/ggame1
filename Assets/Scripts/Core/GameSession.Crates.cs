@@ -84,6 +84,35 @@ namespace CatConveyor.Core
                 next.Hidden = false;
                 events.Add(new GameEvent(GameEventType.CrateRevealed, column));
             }
+            Recolor();
+        }
+
+        /// <summary>
+        /// The color a front chameleon crate takes when the next crate opens: the next front chameleon crate's to its
+        /// right, or the first one's for the last. Null for any other crate, or a chameleon crate with no other at the front.
+        /// </summary>
+        public Coat? NextCoat(int column)
+        {
+            if (FrontCrate(column)?.Chameleon != true) return null;
+            for (var step = 1; step < crates.Count; step++)
+            {
+                var other = FrontCrate((column + step) % crates.Count);
+                if (other != null && other.Chameleon) return other.Coat;
+            }
+            return null;
+        }
+
+        // Passes the colors of the front chameleon crates one to the left (CrateSpec.Chameleon).
+        private void Recolor()
+        {
+            var next = new Coat?[crates.Count];
+            for (var c = 0; c < crates.Count; c++) next[c] = NextCoat(c);
+            for (var c = 0; c < crates.Count; c++)
+            {
+                if (next[c] == null || next[c] == FrontCrate(c).Coat) continue;
+                FrontCrate(c).Coat = next[c].Value;
+                events.Add(new GameEvent(GameEventType.CrateRecolored, c));
+            }
         }
 
         // Ties each front crate marked tied to the front crate of the next column.

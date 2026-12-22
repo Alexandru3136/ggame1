@@ -5,7 +5,7 @@ namespace CatConveyor.Core
 {
     /// <summary>
     /// Compact one-line level format: columns split by '|', tokens by spaces.
-    /// Crates "B P R|R? Y? B2|G+ G+ P B" (each column back to front; ? hidden, * sleepy, a digit locked, + piled, ~ tied to the next column's front, # frozen, !5 a fuse of 5),
+    /// Crates "B P R|R? Y? B2|G+ G+ P B" (each column back to front; ? hidden, * sleepy, a digit locked, + piled, ~ tied to the next column's front, # frozen, !5 a fuse of 5, @ a chameleon),
     /// baskets "R P? B2|B Y" (each column active first; ? covered, 2 double).
     /// </summary>
     public static class LevelText
@@ -20,7 +20,7 @@ namespace CatConveyor.Core
             string.Join("|", level.Baskets.Select((col, c) => string.Join(" ", col.Select((coat, k) => CoatCodes.ToCode(coat) + (level.Covered[c][k] ? "?" : level.Doubled[c][k] ? "2" : "")))));
 
         private static string FormatCrate(CrateSpec spec) =>
-            CoatCodes.ToCode(spec.Coat) + (spec.Hidden ? "?" : spec.Sleepy ? "*" : spec.Piled ? "+" : spec.Tied ? "~" : spec.Frozen ? "#" : spec.Fuse > 0 ? "!" + spec.Fuse : spec.Lock > 0 ? spec.Lock.ToString() : "");
+            CoatCodes.ToCode(spec.Coat) + (spec.Hidden ? "?" : spec.Sleepy ? "*" : spec.Piled ? "+" : spec.Tied ? "~" : spec.Frozen ? "#" : spec.Fuse > 0 ? "!" + spec.Fuse : spec.Chameleon ? "@" : spec.Lock > 0 ? spec.Lock.ToString() : "");
 
         private static string[][] Split(string text) =>
             text.Split('|').Select(col => col.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)).ToArray();

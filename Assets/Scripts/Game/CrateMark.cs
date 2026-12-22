@@ -4,7 +4,7 @@ using static CatConveyor.Game.Shapes;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Raised marks printed on top of a crate: a "?", a padlock, ice and a fuse, and the rope of a tied crate.</summary>
+    /// <summary>Raised marks printed on top of a crate: a "?", a padlock, ice, a fuse and a chameleon's next color, and the rope of a tied crate.</summary>
     public static class CrateMark
     {
         private const float Radius = .13f, Tube = .05f, CentreZ = -.1f;
@@ -95,6 +95,17 @@ namespace CatConveyor.Game
             var spark = World(new P2(x, bottom - (left - 1) * gap), y + .03f);
             Make(PrimitiveType.Sphere, crate, spark, Vector3.one * .12f, new Color(1f, .55f, .15f));
             Make(PrimitiveType.Sphere, crate, spark + Vector3.up * .03f, Vector3.one * .07f, new Color(1f, .93f, .4f));
+        }
+
+        /// <summary>
+        /// The color a chameleon crate takes next, as a colored bead in a white ring at its top right corner, where a
+        /// fuse would be (a chameleon crate has none).
+        /// </summary>
+        public static void Chameleon(Transform crate, float top, Color next, float halfWidth)
+        {
+            var at = World(new P2(halfWidth - .13f, -.27f), top + Tube * .6f);
+            Make(PrimitiveType.Sphere, crate, at, new Vector3(.2f, .06f, .2f), Color.white);
+            Make(PrimitiveType.Sphere, crate, at + Vector3.up * .02f, new Vector3(.15f, .07f, .15f), next);
         }
 
         private static void Dot(Transform crate, P2 at, float y, float radius) =>

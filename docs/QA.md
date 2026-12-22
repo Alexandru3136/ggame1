@@ -81,6 +81,10 @@ Tick each line, and note the phone and the build next to anything that fails.
       spark on top, and a card points at one once. Each crate opened elsewhere takes a dot away; opening the fuse
       crate takes the fuse off. When the last dot burns, the lost card says "Fitilul a ars" and its Continue reads
       "Fitil nou · 250": it lights the fuse again with 3 dots, the belt keeps its slots. The dots read well on a phone.
+- [ ] **Chameleon crates (level 112):** two or three front crates of different colors carry a white ring at the top
+      right corner with a bead of another chameleon's color, and a card ("Cutie cameleon") points at one once. Each
+      crate opened anywhere passes the colors one to the left: every chameleon pops in its new color, the one its bead
+      showed, and the cats it pours are that color. A last chameleon left alone loses its bead and keeps its color.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with
@@ -169,7 +173,7 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 - [ ] **New kinds:** "Umple 6 coșuri roșii" shows the red cat in its accessory and counts only red
       baskets. "Pune 20 de pisici cu accesorii în coșuri" comes up only with an accessory worn and counts
       the cats of the dressed colors. "Deschide 3 cutii speciale" comes up only from level 23 and counts
-      sleepy, padlocked, frozen, tied and fuse crates. "Câștigă un nivel fără boostere sau Continuă" does not
+      sleepy, padlocked, frozen, tied, chameleon and fuse crates. "Câștigă un nivel fără boostere sau Continuă" does not
       count a level won after a booster or a Continue. Buying an accessory changes tomorrow's missions, not today's.
 - [ ] **Claim:** "Claim +N" adds the coins once; the row says "Claimed". With all three claimed the chest
       gives 100 coins and the booster it names.

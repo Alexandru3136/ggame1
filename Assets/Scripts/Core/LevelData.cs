@@ -7,8 +7,9 @@ namespace CatConveyor.Core
     public readonly struct CrateSpec
     {
         public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, int locked = 0, bool piled = false, bool tied = false, bool frozen = false,
-            int fuse = 0)
+            int fuse = 0, bool chameleon = false)
         {
+            Chameleon = chameleon;
             Tied = tied;
             Frozen = frozen;
             Fuse = fuse;
@@ -38,10 +39,16 @@ namespace CatConveyor.Core
         /// and the level is lost if it burns down before the crate opens; 0 for none. A fuse crate has nothing else on it.
         /// </summary>
         public int Fuse { get; }
+        /// <summary>
+        /// A front crate whose color moves on: each crate opened anywhere passes the colors of the front chameleon crates
+        /// one to the left, so each takes the color of the next one to its right (the last the first's). A chameleon crate
+        /// has nothing else on it.
+        /// </summary>
+        public bool Chameleon { get; }
 
         /// <summary>
         /// Parses "R", "R?" (hidden), "R*" (sleepy), "R3" (locked for 3 crates) "R+" (piled), "R~" (tied to the next column's
-        /// front crate), "R#" (frozen) or "R!5" (a fuse of 5).
+        /// front crate), "R#" (frozen), "R!5" (a fuse of 5) or "R@" (a chameleon).
         /// </summary>
         public static CrateSpec Parse(string token)
         {
@@ -52,9 +59,10 @@ namespace CatConveyor.Core
             var coat = CoatCodes.Parse(token[0]);
             var modifier = token.Length == 2 ? token[1] : ' ';
             var locked = modifier >= '1' && modifier <= '9' ? modifier - '0' : 0;
-            if (modifier != ' ' && modifier != '?' && modifier != '*' && modifier != '+' && modifier != '~' && modifier != '#' && locked == 0)
+            if (modifier != ' ' && modifier != '?' && modifier != '*' && modifier != '+' && modifier != '~' && modifier != '#' && modifier != '@'
+                && locked == 0)
                 throw new FormatException($"Invalid crate modifier in '{token}'.");
-            return new CrateSpec(coat, modifier == '?', modifier == '*', locked, modifier == '+', modifier == '~', modifier == '#');
+            return new CrateSpec(coat, modifier == '?', modifier == '*', locked, modifier == '+', modifier == '~', modifier == '#', chameleon: modifier == '@');
         }
     }
 
@@ -92,7 +100,7 @@ namespace CatConveyor.Core
             return new LevelData(capacity, crateColumns, basketColumns, covered, doubled);
         }
 
-        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0;
+        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon;
 
         // "R", "R?" for a covered basket or "R2" for a double one.
         private static Coat ParseBasket(string token)
@@ -123,6 +131,9 @@ namespace CatConveyor.Core
                 throw new ArgumentException("A frozen crate has nothing else on it.");
             if (Crates.SelectMany(col => col).Any(s => s.Fuse > 0 && (s.Hidden || s.Sleepy || s.Lock > 0 || s.Piled || s.Tied || s.Frozen)))
                 throw new ArgumentException("A fuse crate has nothing else on it.");
+            if (Crates.Any(col => col.Where((s, k) => s.Chameleon &&
+                    (k != col.Count - 1 || s.Tied || s.Hidden || s.Sleepy || s.Lock > 0 || s.Piled || s.Frozen || s.Fuse > 0)).Any()))
+                throw new ArgumentException("A chameleon crate is a front crate with nothing else on it.");
             for (var c = 0; c < Crates.Count; c++)
             {
                 var tied = Crates[c].Select((spec, k) => (spec, k)).Where(x => x.spec.Tied).ToList();

@@ -99,13 +99,14 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 | Double basket | A basket two rows long with six holes: it takes six cats of its color, the cats of two baskets, before it goes. Its column waits for that color longer. | 75 |
 | Frozen crate | A block of ice over the pockets; the crate's color shows around it. The first tap at the front cracks the ice, the next opens the crate. Cracking needs no room in the funnel, so a player can crack it ahead while waiting. | 52 |
 | Fuse crate | A front crate with a lit fuse down its right edge: a dot for each step left, a spark on the top one. Each crate opened elsewhere while it is at the front burns a step (a tied pair burns two); opening it puts the fuse out. When the last step burns the level is lost, and Continue lights the fuse again with 3 steps instead of adding belt slots. Starts at 5 steps. | 92 |
+| Chameleon crate | A front crate with a white ring at its top right corner holding a bead of the color it takes next. Each crate opened anywhere passes the colors of the front chameleon crates one to the left: each takes the color of the next one to its right, the last the first's, so the colors only move around and every basket still fills. An opened chameleon gives its color of the moment; a chameleon left alone at the front keeps its color. Up to three on a level, all of different colors. | 112 |
 
 Every ball follows the same rules: there are no special ball shapes. Difficulty and variety
 come from how the generator builds levels (see Level design).
 
 Each crate kind gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
 on the first crate to tap on level 1, then a short panel with an arrow the first time a level
-has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41, a frozen crate at 52, a double basket at 75, a fuse crate at 92), whatever the level number. The loss rule
+has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41, a frozen crate at 52, a double basket at 75, a fuse crate at 92, a chameleon crate at 112), whatever the level number. The loss rule
 gets a card the first time a full belt starts its last lap. Each booster gets an arrow the first
 time it would help, and that first use is free. The collection, capsules, missions and store
 get an arrow on their button when they first matter. Each lesson learned is logged once as
@@ -159,7 +160,7 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   its accessory), win 1-2 levels without boosters or Continue (100). Two come up only for a player who can
   do them, judged when the day's missions are picked and kept with them: drop 15-30 cats wearing an
   accessory into baskets (75), once an accessory is worn on some color, and open 3-6 special crates (75:
-  sleepy, padlocked, frozen, tied or with a fuse), from level 23. A finished mission is claimed with a tap in the Missions screen (the
+  sleepy, padlocked, frozen, tied, chameleon or with a fuse), from level 23. A finished mission is claimed with a tap in the Missions screen (the
   button under Settings, from level 5, with a red dot while a reward waits); all three claimed
   open the day's chest: 100 coins and a booster. Small next to a level's 250-300 coins, so they
   guide play more than they pay. In code: `Missions` and `MissionLog` in `Core`, `MissionsScreen`
@@ -307,7 +308,11 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   crates join as a sixth pattern from level 92 (the levels before keep theirs): two plain front crates get a
   fuse of 5 steps, with half the hidden crates and no sleepy ones. A block shows four of the six patterns and three
   blocks in a row show all six. The bot opens a crate whose fuse is down to 2 steps first, as a player watching it
-  would, so every level still lands in its band. A level lost to a fuse logs `level_lose` with `reason=fuse`. Double
+  would, so every level still lands in its band. A level lost to a fuse logs `level_lose` with `reason=fuse`. Chameleon
+  crates join as a seventh pattern from level 112: up to three plain front crates of different colors become
+  chameleons, with half the hidden crates and no sleepy ones. A block shows four of the seven patterns and four
+  blocks in a row show all seven; the two fuse blocks before it show five of the six. The bot plays them as it finds
+  them, by the colors of the moment, and every level still lands in its band. Double
   baskets, on the hard x5 levels from 75 (a level that falls back to another tier is plain): up to three
   baskets each take over a basket of their color from another column, met at about the same time, and hold
   both baskets' cats; that column gets one basket shorter. The hard band picks the seed as before. Spikes and relief stay plain, so their calibration holds, and a

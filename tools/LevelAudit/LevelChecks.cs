@@ -31,6 +31,10 @@ namespace CatConveyor.LevelAudit
             if (generated && frozen > 0 != p.Frozen > 0) e.Add($"{frozen} frozen crates for a share of {p.Frozen}");
             var fuses = cols.Count(col => col.Count > 0 && col[col.Count - 1].Fuse > 0);
             if (generated && fuses != Math.Min(p.Fuses, cols.Count(col => col.Count > 0))) e.Add($"fuses {fuses} != {p.Fuses}");
+            var chameleons = cols.Where(col => col.Count > 0 && col[col.Count - 1].Chameleon).Select(col => col[col.Count - 1].Coat).ToList();
+            if (generated && (chameleons.Count > p.Chameleons || chameleons.Count == 1 || chameleons.Count == 0 && p.Chameleons > 0))
+                e.Add($"{chameleons.Count} chameleon crates for {p.Chameleons} asked");
+            if (chameleons.Distinct().Count() != chameleons.Count) e.Add("chameleon crates share a color");
             for (var c = 0; c < cols.Count; c++)
                 for (var k = 0; k < cols[c].Count; k++)
                 {
