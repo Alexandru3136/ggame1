@@ -31,6 +31,8 @@ namespace CatConveyor.Core
                 case Accessory.BowTie: return L("Papion", "Bow tie", "Pajarita", "Gravatinha", "Fliege", "Nœud papillon");
                 case Accessory.PartyHat: return L("Coif de petrecere", "Party hat", "Gorro de fiesta", "Chapéu de festa", "Partyhut", "Chapeau de fête");
                 case Accessory.Crown: return L("Coroană", "Crown", "Corona", "Coroa", "Krone", "Couronne");
+                case Accessory.Scarf: return L("Fular", "Scarf", "Bufanda", "Cachecol", "Schal", "Écharpe");
+                case Accessory.WoollyHat: return L("Căciulă", "Woolly hat", "Gorro de lana", "Gorro de lã", "Wollmütze", "Bonnet");
                 default: return L("Nimic", "Nothing", "Nada", "Nada", "Nichts", "Rien");
             }
         }

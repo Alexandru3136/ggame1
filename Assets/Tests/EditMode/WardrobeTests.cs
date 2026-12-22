@@ -58,7 +58,7 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void KeysReadBackAndFitAnalytics()
         {
-            foreach (var accessory in Wardrobe.ForSale.Append(Accessory.None))
+            foreach (var accessory in Wardrobe.ForSale.Concat(Wardrobe.Won).Append(Accessory.None))
             {
                 Assert.That(Wardrobe.Parse(Wardrobe.Key(accessory)), Is.EqualTo(accessory));
                 Assert.That(Wardrobe.Key(accessory).Length, Is.LessThanOrEqualTo(16));
@@ -86,7 +86,7 @@ namespace CatConveyor.Core.Tests
             var breed = Breeds.All[0];
             var bare = FaceArt.Pixels(breed, Size, Mood.Happy);
             Assert.That(FaceArt.Pixels(breed, Size, Mood.Happy, Accessory.None), Is.EqualTo(bare));
-            foreach (var accessory in Wardrobe.ForSale)
+            foreach (var accessory in Wardrobe.ForSale.Concat(Wardrobe.Won))
             {
                 var worn = FaceArt.Pixels(breed, Size, Mood.Happy, accessory);
                 var changed = Enumerable.Range(0, bare.Length).Count(i => worn[i] != bare[i]);
@@ -109,7 +109,7 @@ namespace CatConveyor.Core.Tests
             foreach (var language in Texts.All)
             {
                 Texts.Language = language;
-                var names = Wardrobe.ForSale.Append(Accessory.None).Select(Texts.AccessoryName).ToList();
+                var names = Wardrobe.ForSale.Concat(Wardrobe.Won).Append(Accessory.None).Select(Texts.AccessoryName).ToList();
                 Assert.That(names.Distinct().Count(), Is.EqualTo(names.Count), language.ToString());
                 StringAssert.Contains(Texts.AccessoryName(Accessory.Crown), Texts.AccessoryOn(Accessory.Crown));
                 StringAssert.Contains("120", Texts.AccessoryShort(120));

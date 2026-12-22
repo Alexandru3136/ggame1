@@ -6,9 +6,11 @@ namespace CatConveyor.Game
     {
         private MissionsScreen missionsScreen;
 
-        // The daily missions and the paw week: their screen, opened from the top bar, and what counts towards them.
+        // The daily missions, the paw week and the winter festival: their screen, opened from the top bar,
+        // and what counts towards them.
         private void SetUpMissions()
         {
+            profile.Winter.Roll(profile.Now);
             missionsScreen = new MissionsScreen(profile, screens.Toast);
             hud.OpenMissions += () => Open(missionsScreen);
             missionsScreen.Claimed += booster =>
@@ -21,6 +23,13 @@ namespace CatConveyor.Game
             {
                 analytics.Log(Analytics.PawPrize(step, profile.PawWeek.Paws));
                 feedback.Buzz(Haptic.Success, profile);
+                Persist();
+            };
+            missionsScreen.FestPrizeTaken += (step, prize) =>
+            {
+                analytics.Log(Analytics.WinterPrize(step, profile.Winter.Flakes));
+                feedback.Buzz(Haptic.Success, profile);
+                if (prize.Gift != Accessory.None) Dress();
                 Persist();
             };
             hud.BoosterUsed += name => { if (!name.StartsWith("continue")) Count(MissionKind.UseBoosters); };
@@ -43,12 +52,15 @@ namespace CatConveyor.Game
             }
         }
 
-        // Paws for a won level, once missions are open; a prize that became ready is told.
+        // Paws for a won level, and snowflakes in the winter festival, once missions are open; a prize
+        // that became ready is told.
         private void CountPaws(LevelTier tier)
         {
             if (!Missions.Open(profile.Reached)) return;
             profile.PawWeek.Roll(profile.Now);
             if (profile.PawWeek.Add(PawWeek.Paws(tier))) screens.Toast(Texts.PawPrizeReady);
+            profile.Winter.Roll(profile.Now);
+            if (profile.Winter.Add(WinterFest.Flakes(tier))) screens.Toast(Texts.WinterPrizeReady);
         }
 
         // Counts towards today's missions, once they are open; a finished one is told and logged.

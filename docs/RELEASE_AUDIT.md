@@ -466,7 +466,9 @@ have each one reviewed, and check on a phone that the German and French texts fi
   legendary is 1%), about 100 levels. After that, capsules give only duplicates and coins have few sinks.
   **Status:** 24 breeds now (7 added, all from capsules); a full collection takes about 307 capsules on
   average instead of 180, and each legendary is 0.67%. A coin sink is in too: six accessories
-  every cat wears, 11,200 coins in all (`Wardrobe`, `WardrobeScreen`).
+  every cat wears, 11,200 coins in all (`Wardrobe`, `WardrobeScreen`). And a season event: the
+  winter festival, 1 December to 10 January, with a scarf and a woolly hat only won there
+  (`WinterFest`).
 - No lives or leaderboards (daily missions, a weekly event and local reminders are in; see below). The free capsule and free coins
   exist only through rewarded ads. **Status:** a daily gift is in (`DailyReward`, `DailyCard`): a
   7-day week of growing coins, with a Magnet on day 7. Local reminders are in too (`Reminders`):

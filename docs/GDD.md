@@ -166,6 +166,15 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   worth, for 4-6 levels a day. A prize ready shows a toast and the Missions dot; one not taken by
   Sunday is lost, and turning the clock back brings no new week. In code: `PawWeek` and `PawLog`
   in `Core`, `MissionsScreen.Paws.cs` in `Game`; `paw_prize` in analytics.
+- **Winter festival:** a season event from 1 December to 10 January (the phone's date), under the
+  paw week while it runs. Won levels give snowflakes, as many as paws. Four prizes in turn at 8,
+  20, 35 and 50 snowflakes: 250 coins, a **scarf**, 500 coins, a **woolly hat**. The two
+  accessories are never for sale: won, they are kept for good and put on at once; in the wardrobe
+  they show as "Winter prize" while the festival runs, and only once won after it. About 35 levels
+  over the six weeks reach the end. A prize ready shows a toast and the Missions dot; prizes not
+  taken by 10 January are lost; a new festival starts from nothing, and turning the clock back to
+  an older one keeps it shut. In code: `WinterFest` and `FestLog` in `Core`,
+  `MissionsScreen.Winter.cs` in `Game`; `winter_prize` in analytics; `winter` in the save.
 - **Cat road:** the levels in chapters, each a place the cats pass through: Kitchen, Garden, Attic,
   Market, Library, Harbor, Station, Beach, Forest, Mountain, City, Moon, then again with a round
   number ("Garden 2"). Chapters grow from 10 levels to 15, 20, then 25, so the first prize comes on

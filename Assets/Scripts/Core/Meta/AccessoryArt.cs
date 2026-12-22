@@ -5,7 +5,8 @@ namespace CatConveyor.Core
     /// <summary>
     /// The accessories drawn over a face by <see cref="FaceArt"/>, in the same flat style, with a dark
     /// outline so they read on any fur: a bow and a flower on the head's corners, glasses around the
-    /// eyes, a bow tie on the chin, a party hat and a crown on top. Hats rise past the sticker's edge.
+    /// eyes, a bow tie on the chin, a party hat and a crown on top; the festival's striped scarf under
+    /// the chin and woolly hat on top. Hats rise past the sticker's edge.
     /// Coordinates are the face's: x and y in [-1, 1], y up, the eyes at y = .12, 0.36 apart.
     /// </summary>
     internal static class AccessoryArt
@@ -16,6 +17,7 @@ namespace CatConveyor.Core
         private static readonly Rgb Red = new Rgb(0xff4a5a), RedDark = new Rgb(0xb81f2d);
         private static readonly Rgb Gold = new Rgb(0xffcf2e), GoldDark = new Rgb(0xe09a00);
         private static readonly Rgb Sky = new Rgb(0x4fb3ff), Petal = new Rgb(0xffa8d6), Frame = new Rgb(0x2a2235);
+        private static readonly Rgb Snow = new Rgb(0xfdf6ff), Wool = new Rgb(0x3f8cff), WoolDark = new Rgb(0x2a63c8);
 
         /// <summary>The accessory's color at (x, y), its outline included, or null where it does not cover the face.</summary>
         public static Rgb? Sample(Accessory accessory, double x, double y)
@@ -41,6 +43,8 @@ namespace CatConveyor.Core
                 case Accessory.Glasses: return Glasses(x, y);
                 case Accessory.PartyHat: return PartyHat(x, y);
                 case Accessory.Crown: return Crown(x, y);
+                case Accessory.Scarf: return Scarf(x, y);
+                case Accessory.WoollyHat: return WoollyHat(x, y);
                 default: return null;
             }
         }
@@ -95,6 +99,24 @@ namespace CatConveyor.Core
             }
             if (Math.Abs(x) > .37 || y < .5 || y > .66) return null;
             return y < .54 ? GoldDark : Gold;
+        }
+
+        // A red scarf with white stripes, wrapped under the chin, one end hanging down on the right.
+        private static Rgb? Scarf(double x, double y)
+        {
+            var middle = -.68 + .22 * x * x;
+            if (Math.Abs(x) < .78 && Math.Abs(y - middle) < .11) return Math.Floor((x + 1) / .13) % 3 == 2 ? Snow : Red;
+            if (x > .26 && x < .5 && y < middle && y > -1) return Math.Floor((y + 1) / .1) % 3 == 1 ? Snow : Red;
+            return null;
+        }
+
+        // A blue knitted dome over the head, ribbed, with a white cuff and a white pompom.
+        private static Rgb? WoollyHat(double x, double y)
+        {
+            if (x * x + Sq(y - .86) < .11 * .11) return Snow;
+            if (Math.Abs(x) < .66 && y >= .44 && y < .58) return Snow;
+            if (y < .58 || Sq(x / .62) + Sq((y - .58) / .3) > 1) return null;
+            return Math.Abs(x * 10 % 2) < .35 ? WoolDark : Wool;
         }
 
         private static double Sq(double v) => v * v;
