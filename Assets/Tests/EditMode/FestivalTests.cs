@@ -21,12 +21,17 @@ namespace CatConveyor.Core.Tests
             Assert.That(Festivals.Season(new DateTime(2027, 7, 15)), Is.EqualTo("2027-07"));
             Assert.That(Festivals.Season(new DateTime(2027, 8, 10)), Is.EqualTo("2027-07"));
             Assert.That(Festivals.Season(new DateTime(2027, 9, 1)), Is.Null);
+            Assert.That(Festivals.Season(new DateTime(2026, 9, 30)), Is.Null);
+            Assert.That(Festivals.Season(new DateTime(2026, 10, 1)), Is.EqualTo("2026-10"));
+            Assert.That(Festivals.Season(new DateTime(2026, 11, 10)), Is.EqualTo("2026-10"));
+            Assert.That(Festivals.Season(new DateTime(2026, 11, 11)), Is.Null);
             Assert.That(Festivals.Season(new DateTime(2026, 11, 30)), Is.Null);
             Assert.That(Festivals.Season(new DateTime(2026, 12, 1)), Is.EqualTo("2026-12"));
             Assert.That(Festivals.Season(new DateTime(2027, 1, 10)), Is.EqualTo("2026-12"));
             Assert.That(Festivals.Season(new DateTime(2027, 1, 11)), Is.Null);
             Assert.That(Festivals.Of("2027-04"), Is.EqualTo(Fest.Spring));
             Assert.That(Festivals.Of("2027-07"), Is.EqualTo(Fest.Summer));
+            Assert.That(Festivals.Of("2026-10"), Is.EqualTo(Fest.Autumn));
             Assert.That(Festivals.Of("2026-12"), Is.EqualTo(Fest.Winter));
             Assert.That(new[] { "2026", "2026-05", "abcd-12", null }.Select(Festivals.Of), Is.All.Null);
         }
@@ -36,6 +41,7 @@ namespace CatConveyor.Core.Tests
         {
             Assert.That(Festivals.DaysLeft(new DateTime(2027, 4, 1)), Is.EqualTo(40), "April has 30 days");
             Assert.That(Festivals.DaysLeft(new DateTime(2027, 7, 1)), Is.EqualTo(41));
+            Assert.That(Festivals.DaysLeft(new DateTime(2026, 10, 1)), Is.EqualTo(41));
             Assert.That(Festivals.DaysLeft(new DateTime(2026, 12, 1)), Is.EqualTo(41));
             Assert.That(Festivals.DaysLeft(new DateTime(2027, 1, 10)), Is.EqualTo(1));
             Assert.That(Festivals.DaysLeft(new DateTime(2027, 6, 1)), Is.Zero);
@@ -55,7 +61,7 @@ namespace CatConveyor.Core.Tests
                 foreach (var gift in Festivals.GiftsOf(fest)) Assert.That(Festivals.Of(gift), Is.EqualTo(fest));
             }
             Assert.That(Wardrobe.Won, Is.Unique);
-            Assert.That(Wardrobe.Won.Count, Is.EqualTo(6));
+            Assert.That(Wardrobe.Won.Count, Is.EqualTo(8));
             Assert.That(Festivals.Of(Accessory.Crown), Is.Null);
             Assert.That(Festivals.Points(LevelTier.SuperHard), Is.EqualTo(3));
         }

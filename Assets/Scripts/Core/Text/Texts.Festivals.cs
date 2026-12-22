@@ -10,6 +10,8 @@ namespace CatConveyor.Core
                     "Frühlingsfest", "Fête du printemps");
                 case Fest.Summer: return L("Festivalul de vară", "Summer festival", "Festival de verano", "Festival de verão",
                     "Sommerfest", "Fête de l'été");
+                case Fest.Autumn: return L("Festivalul de toamnă", "Autumn festival", "Festival de otoño", "Festival de outono",
+                    "Herbstfest", "Fête d'automne");
                 default: return L("Festivalul de iarnă", "Winter festival", "Festival de invierno", "Festival de inverno",
                     "Winterfest", "Fête d'hiver");
             }
@@ -35,6 +37,13 @@ namespace CatConveyor.Core
                         $"Vença níveis para ganhar conchas; os óculos de sol e o chapéu de palha só estão aqui · faltam {days}",
                         $"Gewinne Level für Muscheln; Sonnenbrille und Strohhut gibt es nur hier · noch {days}",
                         $"Gagne des niveaux pour des coquillages\u00a0; les lunettes de soleil et le chapeau de paille ne sont qu'ici · encore {days}");
+                case Fest.Autumn:
+                    return L($"Câștigă niveluri pentru frunze; frunza de arțar și pălăria de vrăjitoare sunt doar aici · încă {days}",
+                        $"Win levels for leaves; the maple leaf and the witch hat are only here · {days} left",
+                        $"Gana niveles para conseguir hojas; la hoja de arce y el sombrero de bruja solo están aquí · quedan {days}",
+                        $"Vença níveis para ganhar folhas; a folha de bordo e o chapéu de bruxa só estão aqui · faltam {days}",
+                        $"Gewinne Level für Blätter; Ahornblatt und Hexenhut gibt es nur hier · noch {days}",
+                        $"Gagne des niveaux pour des feuilles\u00a0; la feuille d'érable et le chapeau de sorcière ne sont qu'ici · encore {days}");
                 default:
                     return L($"Câștigă niveluri pentru fulgi de nea; fularul și căciula sunt doar aici · încă {days}",
                         $"Win levels for snowflakes; the scarf and the woolly hat are only here · {days} left",
@@ -53,6 +62,8 @@ namespace CatConveyor.Core
                 case Fest.Spring: return L("Premiu de primăvară", "Spring prize", "Premio de primavera", "Prêmio de primavera",
                     "Frühlingspreis", "Prix du printemps");
                 case Fest.Summer: return L("Premiu de vară", "Summer prize", "Premio de verano", "Prêmio de verão", "Sommerpreis", "Prix d'été");
+                case Fest.Autumn: return L("Premiu de toamnă", "Autumn prize", "Premio de otoño", "Prêmio de outono", "Herbstpreis",
+                    "Prix d'automne");
                 default: return L("Premiu de iarnă", "Winter prize", "Premio de invierno", "Prêmio de inverno", "Winterpreis", "Prix d'hiver");
             }
         }

@@ -166,12 +166,12 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   worth, for 4-6 levels a day. A prize ready shows a toast and the Missions dot; one not taken by
   Sunday is lost, and turning the clock back brings no new week. In code: `PawWeek` and `PawLog`
   in `Core`, `MissionsScreen.Paws.cs` in `Game`; `paw_prize` in analytics.
-- **Season festivals:** three a year, each from the 1st of its month to the 10th of the next (the
+- **Season festivals:** four a year, each from the 1st of its month to the 10th of the next (the
   phone's date), under the paw week while it runs: spring in April (flowers; a flower crown and a
-  butterfly), summer in July (seashells; sunglasses and a straw hat), winter in December
-  (snowflakes; a scarf and a woolly hat). Won levels give points, as many as paws. Four prizes in
-  turn at 8, 20, 35 and 50 points: 250 coins, the first accessory, 500 coins, the second. The six
-  accessories are never for sale: won, they are kept for good and put on at once; in the wardrobe
+  butterfly), summer in July (seashells; sunglasses and a straw hat), autumn in October (leaves; a
+  maple leaf and a witch hat), winter in December (snowflakes; a scarf and a woolly hat). Won
+  levels give points, as many as paws. Four prizes in turn at 8, 20, 35 and 50 points: 250 coins,
+  the first accessory, 500 coins, the second. The eight accessories are never for sale: won, they are kept for good and put on at once; in the wardrobe
   a festival's two show as its prize ("Summer prize") while it runs, and only once won after it.
   About 35 levels over the six weeks reach the end. A prize ready shows a toast and the Missions
   dot; prizes not taken by the 10th are lost; each festival starts from nothing, and turning the

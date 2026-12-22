@@ -5,7 +5,7 @@ using System.Linq;
 namespace CatConveyor.Core
 {
     /// <summary>The season festivals, in the calendar's order.</summary>
-    public enum Fest { Spring, Summer, Winter }
+    public enum Fest { Spring, Summer, Autumn, Winter }
 
     /// <summary>A prize of a festival: the points it needs, and its coins or its accessory.</summary>
     public readonly struct FestStep
@@ -25,7 +25,8 @@ namespace CatConveyor.Core
 
     /// <summary>
     /// The season festivals, each from the 1st of its month to the 10th of the next: spring in April,
-    /// summer in July, winter in December. Won levels give points (flowers, seashells, snowflakes; hard
+    /// summer in July, autumn in October, winter in December. Won levels give points (flowers, seashells,
+    /// leaves, snowflakes; hard
     /// levels more, as paws), and the points reach four prizes in turn, two of them accessories no
     /// coins can buy, kept for good. Opens with the daily missions and sits under the paw week; about
     /// 35 levels over the six weeks reach the end (RELEASE_AUDIT M13).
@@ -34,14 +35,15 @@ namespace CatConveyor.Core
     {
         public const int LastDay = 10; // Of the month after the festival's.
 
-        public static IReadOnlyList<Fest> All { get; } = new[] { Fest.Spring, Fest.Summer, Fest.Winter };
+        public static IReadOnlyList<Fest> All { get; } = new[] { Fest.Spring, Fest.Summer, Fest.Autumn, Fest.Winter };
 
-        private static readonly int[] Months = { 4, 7, 12 };
-        private static readonly string[] Keys = { "spring", "summer", "winter" };
+        private static readonly int[] Months = { 4, 7, 10, 12 };
+        private static readonly string[] Keys = { "spring", "summer", "autumn", "winter" };
         private static readonly Accessory[][] Gifts =
         {
             new[] { Accessory.FlowerCrown, Accessory.Butterfly },
             new[] { Accessory.Sunglasses, Accessory.StrawHat },
+            new[] { Accessory.MapleLeaf, Accessory.WitchHat },
             new[] { Accessory.Scarf, Accessory.WoollyHat },
         };
         private static readonly IReadOnlyList<FestStep>[] AllSteps = Gifts.Select(g => (IReadOnlyList<FestStep>)new[]
