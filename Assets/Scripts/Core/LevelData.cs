@@ -13,7 +13,8 @@ namespace CatConveyor.Core
         public LevelData(int capacity, IReadOnlyList<IReadOnlyList<CrateSpec>> crates, IReadOnlyList<IReadOnlyList<Coat>> baskets,
             IReadOnlyList<IReadOnlyList<bool>> covered = null, IReadOnlyList<IReadOnlyList<bool>> doubled = null,
             IReadOnlyList<IReadOnlyList<int>> chained = null, IReadOnlyList<IReadOnlyList<int>> moving = null,
-            IReadOnlyList<IReadOnlyList<bool>> rainbow = null, IReadOnlyList<IReadOnlyList<bool>> locked = null)
+            IReadOnlyList<IReadOnlyList<bool>> rainbow = null, IReadOnlyList<IReadOnlyList<bool>> locked = null,
+            IReadOnlyList<IReadOnlyList<bool>> blinking = null)
         {
             Capacity = capacity;
             Crates = crates;
@@ -24,6 +25,7 @@ namespace CatConveyor.Core
             Moving = moving ?? baskets.Select(col => (IReadOnlyList<int>)new int[col.Count]).ToList();
             Rainbow = rainbow ?? baskets.Select(col => (IReadOnlyList<bool>)new bool[col.Count]).ToList();
             Locked = locked ?? baskets.Select(col => (IReadOnlyList<bool>)new bool[col.Count]).ToList();
+            Blinking = blinking ?? baskets.Select(col => (IReadOnlyList<bool>)new bool[col.Count]).ToList();
             Validate();
         }
 
@@ -46,6 +48,8 @@ namespace CatConveyor.Core
         /// <summary>Per basket, as <see cref="Baskets"/>: under a padlock (<see cref="Basket.Locked"/>), one for each key crate.
         /// Nothing else on it.</summary>
         public IReadOnlyList<IReadOnlyList<bool>> Locked { get; }
+        /// <summary>Per basket, as <see cref="Baskets"/>: a blinking one (<see cref="Basket.Blink"/>), open at the start. Nothing else on it.</summary>
+        public IReadOnlyList<IReadOnlyList<bool>> Blinking { get; }
 
         public static LevelData Parse(int capacity, string[][] crates, string[][] baskets)
         {
@@ -57,17 +61,18 @@ namespace CatConveyor.Core
             var moving = baskets.Select(col => (IReadOnlyList<int>)col.Select(t => t.EndsWith(">") ? 1 : t.EndsWith("<") ? -1 : 0).ToList()).ToList();
             var rainbow = baskets.Select(col => (IReadOnlyList<bool>)col.Select(t => t == "*").ToList()).ToList();
             var locked = baskets.Select(col => (IReadOnlyList<bool>)col.Select(t => t.EndsWith("%")).ToList()).ToList();
-            return new LevelData(capacity, crateColumns, basketColumns, covered, doubled, chained, moving, rainbow, locked);
+            var blinking = baskets.Select(col => (IReadOnlyList<bool>)col.Select(t => t.EndsWith("^")).ToList()).ToList();
+            return new LevelData(capacity, crateColumns, basketColumns, covered, doubled, chained, moving, rainbow, locked, blinking);
         }
 
         private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon && !spec.Key && spec.Twin == 0;
 
-        // "R", "R?" for a covered basket, "R2" for a double one, "R=3" for one chained for 3 baskets "R>" ("R<") for one moving right (left), "*" for a rainbow one or "R%" for a locked one.
+        // "R", "R?" for a covered basket, "R2" for a double one, "R=3" for one chained for 3 baskets "R>" ("R<") for one moving right (left), "*" for a rainbow one "R%" for a locked one or "R^" for a blinking one.
         private static Coat ParseBasket(string token)
         {
             if (token == "*") return default;
             if (token != null && token.Length == 3 && token[1] == '=' && token[2] >= '1' && token[2] <= '9') return CoatCodes.Parse(token[0]);
-            if (string.IsNullOrEmpty(token) || token.Length > 2 || (token.Length == 2 && token[1] != '?' && token[1] != '2' && token[1] != '>' && token[1] != '<' && token[1] != '%'))
+            if (string.IsNullOrEmpty(token) || token.Length > 2 || (token.Length == 2 && token[1] != '?' && token[1] != '2' && token[1] != '>' && token[1] != '<' && token[1] != '%' && token[1] != '^'))
                 throw new FormatException($"Invalid basket token '{token}'.");
             return CoatCodes.Parse(token[0]);
         }
@@ -97,6 +102,9 @@ namespace CatConveyor.Core
             if (Locked.Count != Baskets.Count || Locked.Where((col, c) => col.Count != Baskets[c].Count || col.Where((l, k) =>
                     l && (Covered[c][k] || Doubled[c][k] || Chained[c][k] > 0 || Moving[c][k] != 0 || Rainbow[c][k])).Any()).Any())
                 throw new ArgumentException("A locked basket has nothing else on it.");
+            if (Blinking.Count != Baskets.Count || Blinking.Where((col, c) => col.Count != Baskets[c].Count || col.Where((b, k) =>
+                    b && (Covered[c][k] || Doubled[c][k] || Chained[c][k] > 0 || Moving[c][k] != 0 || Rainbow[c][k] || Locked[c][k])).Any()).Any())
+                throw new ArgumentException("A blinking basket has nothing else on it.");
             var keys = Crates.SelectMany(col => col).Where(s => s.Key).ToList();
             if (keys.Any(s => s.Hidden || s.Sleepy || s.Lock > 0 || s.Piled || s.Tied || s.Frozen || s.Fuse > 0 || s.Chameleon))
                 throw new ArgumentException("A key crate is in sight, with nothing else on it.");

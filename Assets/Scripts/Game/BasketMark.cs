@@ -49,6 +49,24 @@ namespace CatConveyor.Game
         }
 
         /// <summary>
+        /// The eye of a blinking basket at its middle: open, white with a dark pupil; shut, a dark lid line with a grey
+        /// shutter across the basket, so a shut one reads as closed to cats.
+        /// </summary>
+        public static void Eye(Transform basket, float top, float width, bool shut)
+        {
+            var y = top + .05f;
+            if (shut)
+            {
+                Make(PrimitiveType.Cube, basket, World(new P2(0, 0), y - .03f), new Vector3(width * .92f, .02f, .34f), new Color(.55f, .57f, .62f));
+                Make(PrimitiveType.Capsule, basket, World(new P2(0, 0), y), new Vector3(.05f, .13f, .05f), new Color(.2f, .18f, .3f))
+                    .transform.localRotation = Quaternion.Euler(0, 0, 90);
+                return;
+            }
+            Make(PrimitiveType.Sphere, basket, World(new P2(0, 0), y), new Vector3(.3f, .04f, .18f), Color.white);
+            Make(PrimitiveType.Sphere, basket, World(new P2(0, 0), y + .025f), new Vector3(.1f, .03f, .1f), new Color(.2f, .18f, .3f));
+        }
+
+        /// <summary>
         /// A stripe of beads at each end of a rainbow basket, one in each cat color from front to back, so it reads as
         /// a basket for any color.
         /// </summary>

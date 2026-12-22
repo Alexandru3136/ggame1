@@ -42,6 +42,7 @@ namespace CatConveyor.Game
                     break;
                 case GameEventType.BasketChainChanged:
                 case GameEventType.BasketUnlocked:
+                case GameEventType.BasketBlinked:
                     baskets.Rebuild(session);
                     break;
                 case GameEventType.BasketMoved:

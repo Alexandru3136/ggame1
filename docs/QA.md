@@ -103,6 +103,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Twin crates (level 212):** two pairs of crates carry a white diamond with one or two dots; a card ("Cutii
       gemene") points at a front twin once. Opening it opens its twin too, pulling it out from behind its column's front
       crate if it is there, and both crates' cats come down. With cats still in the funnel the tap wobbles instead.
+- [ ] **Blinking basket (level 232):** two baskets behind the front carry a white eye; a card ("Coș care clipește")
+      points at one once. Each crate opened shuts them (closed eye, grey shutter) or opens them again; a shut one at the
+      front takes no cat while its color goes round the belt. The eye reads well on a phone.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

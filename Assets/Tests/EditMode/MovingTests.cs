@@ -32,7 +32,7 @@ namespace CatConveyor.Core.Tests
             Assert.That(level.Moving[1], Is.EqualTo(new[] { 0, 1, 0 }));
             Assert.That(level.Moving[2], Is.EqualTo(new[] { 0, -1, 0 }));
             Assert.That(LevelText.FormatBaskets(level), Is.EqualTo("R R R|G B> B|G B< G|Y Y Y"));
-            Assert.Throws<FormatException>(() => LevelText.Parse(20, "R|G|B|Y", "R R R|G B^ B|G B G|Y Y Y"));
+            Assert.Throws<FormatException>(() => LevelText.Parse(20, "R|G|B|Y", "R R R|G B~ B|G B G|Y Y Y"));
         }
 
         [Test]

@@ -17,7 +17,7 @@ namespace CatConveyor.Core
             string.Join("|", level.Crates.Select(col => string.Join(" ", col.Select(FormatCrate))));
 
         public static string FormatBaskets(LevelData level) =>
-            string.Join("|", level.Baskets.Select((col, c) => string.Join(" ", col.Select((coat, k) => level.Rainbow[c][k] ? "*" : CoatCodes.ToCode(coat) + (level.Covered[c][k] ? "?" : level.Doubled[c][k] ? "2" : level.Chained[c][k] > 0 ? "=" + level.Chained[c][k] : level.Moving[c][k] > 0 ? ">" : level.Moving[c][k] < 0 ? "<" : level.Locked[c][k] ? "%" : "")))));
+            string.Join("|", level.Baskets.Select((col, c) => string.Join(" ", col.Select((coat, k) => level.Rainbow[c][k] ? "*" : CoatCodes.ToCode(coat) + (level.Covered[c][k] ? "?" : level.Doubled[c][k] ? "2" : level.Chained[c][k] > 0 ? "=" + level.Chained[c][k] : level.Moving[c][k] > 0 ? ">" : level.Moving[c][k] < 0 ? "<" : level.Locked[c][k] ? "%" : level.Blinking[c][k] ? "^" : "")))));
 
         private static string FormatCrate(CrateSpec spec) =>
             CoatCodes.ToCode(spec.Coat) + (spec.Hidden ? "?" : spec.Sleepy ? "*" : spec.Piled ? "+" : spec.Tied ? "~" : spec.Frozen ? "#" : spec.Fuse > 0 ? "!" + spec.Fuse : spec.Chameleon ? "@" : spec.Key ? "%" : spec.Twin > 0 ? "&" + spec.Twin : spec.Lock > 0 ? spec.Lock.ToString() : "");

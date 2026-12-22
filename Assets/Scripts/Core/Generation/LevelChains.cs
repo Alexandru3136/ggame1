@@ -20,6 +20,16 @@ namespace CatConveyor.Core
             return chained.Select(col => (IReadOnlyList<int>)col).ToList();
         }
 
+        /// <summary>Per basket, whether it blinks: up to <paramref name="wanted"/> baskets, second or third in their column, one a column.</summary>
+        public static IReadOnlyList<IReadOnlyList<bool>> Blinkers(IReadOnlyList<IReadOnlyList<Coat>> baskets, int wanted, Rng rng)
+        {
+            var columns = Enumerable.Range(0, baskets.Count).Where(c => baskets[c].Count > 1).ToList();
+            rng.Shuffle(columns);
+            var blinking = baskets.Select(col => new bool[col.Count]).ToList();
+            foreach (var c in columns.Take(wanted)) blinking[c][1 + rng.Next(System.Math.Min(2, baskets[c].Count - 1))] = true;
+            return blinking.Select(col => (IReadOnlyList<bool>)col).ToList();
+        }
+
         /// <summary>
         /// Per basket, its way: up to <paramref name="wanted"/> baskets, second or third in their column, one a column, move;
         /// one on an edge column heads inwards, the others either way.

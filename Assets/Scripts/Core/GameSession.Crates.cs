@@ -36,6 +36,7 @@ namespace CatConveyor.Core
             Open(column, front, tied >= 0);
             if (tied >= 0) Open(tied, FrontCrate(tied), true);
             if (twin.Column >= 0) OpenTwin(twin.Column, twin.Index);
+            Blink();
             TrySpawn(); // With auto spawn, cats fall at once into the free slots under the neck; the rest wait.
             if (burnt.Count > 0) Lose();
             return TapResult.Opened;
