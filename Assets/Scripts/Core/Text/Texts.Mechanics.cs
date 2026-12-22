@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.RainbowBasket: return L("Coș curcubeu", "Rainbow basket", "Cesta arcoíris", "Cesta arco-íris", "Regenbogenkorb", "Panier arc-en-ciel");
                 default: return null;
             }
         }
@@ -43,6 +44,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.RainbowBasket:
+                    return L("Coșul curcubeu ia pisici de orice culoare, dar numai pe cele pentru care nu e în față niciun coș de culoarea lor.",
+                        "The rainbow basket takes cats of any color, but only those with no basket of their color at the front.",
+                        "La cesta arcoíris acepta gatos de cualquier color, pero solo los que no tienen delante una cesta de su color.",
+                        "A cesta arco-íris aceita gatos de qualquer cor, mas só os que não têm na frente uma cesta da sua cor.",
+                        "Der Regenbogenkorb nimmt Katzen jeder Farbe, aber nur die, für die vorne kein Korb ihrer Farbe steht.",
+                        "Le panier arc-en-ciel prend des chats de toutes les couleurs, mais seulement ceux sans panier de leur couleur devant.");
                 default: return null;
             }
         }

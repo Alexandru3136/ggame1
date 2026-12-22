@@ -40,7 +40,7 @@ namespace CatConveyor.Core
             Capacity = Math.Min(level.Capacity, layout.SlotCount);
             crates = level.Crates.Select(col => col.Where(spec => !spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
             piles = level.Crates.Select(col => col.Where(spec => spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
-            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k]) { Covered = level.Covered[c][k], Chain = level.Chained[c][k], Way = level.Moving[c][k] }).ToList()).ToList();
+            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k], level.Rainbow[c][k]) { Covered = level.Covered[c][k], Chain = level.Chained[c][k], Way = level.Moving[c][k] }).ToList()).ToList();
             Tie(level);
         }
 
@@ -124,7 +124,7 @@ namespace CatConveyor.Core
                 var slot = Layout.DropSlots[column];
                 var cat = Belt[slot];
                 var basket = ActiveBasket(column);
-                if (cat == null || basket == null || basket.IsFull || basket.Chain > 0 || basket.Coat != cat.Coat) continue;
+                if (cat == null || basket == null || basket.IsFull || basket.Chain > 0 || !Takes(basket, cat)) continue;
                 DropIntoBasket(slot, column);
                 dropped = true;
             }
@@ -143,11 +143,11 @@ namespace CatConveyor.Core
             for (var column = 0; column < baskets.Count; column++)
             {
                 var basket = ActiveBasket(column);
-                if (basket == null || !basket.IsFull) continue;
+                if (basket == null || !Done(basket)) continue;
                 baskets[column].RemoveAt(0);
                 Combo = TickCount - lastClearTick <= ComboWindowTicks ? Combo + 1 : 1;
                 lastClearTick = TickCount;
-                events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo, holes: basket.Holes, color: basket.Coat));
+                events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo, holes: basket.Count, color: basket.Rainbow ? (Coat?)null : basket.Coat));
                 Uncover(column);
                 CountDownChains(column);
                 MoveBaskets(column);

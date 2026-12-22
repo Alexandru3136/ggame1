@@ -52,9 +52,9 @@ namespace CatConveyor.Core
         public int Combo { get; }
         /// <summary>CatDropped: the hole of the basket the cat lands in, from 0.</summary>
         public int Hole { get; }
-        /// <summary>BasketCleared: the cleared basket's holes (6 for a double one).</summary>
+        /// <summary>BasketCleared: the cats the cleared basket held (6 for a full double one).</summary>
         public int Holes { get; }
-        /// <summary>BasketCleared: the cleared basket's color.</summary>
+        /// <summary>BasketCleared: the cleared basket's color; null for a rainbow one.</summary>
         public Coat? Color { get; }
         /// <summary>CrateOpened: the crate was special: sleepy, padlocked, frozen, tied, a chameleon or with a fuse (<see cref="Crate.Special"/>).</summary>
         public bool Special { get; }

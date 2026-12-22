@@ -93,6 +93,10 @@ Tick each line, and note the phone and the build next to anything that fails.
       a card ("Coș călător") points at one once. At the front, each basket cleared in another column slides it one
       column the arrow's way, swapping with the basket there; the cats already in either hop across with their basket.
       At an edge the arrow turns back. The cats on the belt then drop where its color went.
+- [ ] **Rainbow basket (level 172):** a white double basket with colored stripes at its ends, second or third in a
+      column; a card ("Coș curcubeu") points at it once. At the front it takes only cats that no front basket of their
+      color takes, of any color. The colored baskets it left short leave as they are once their color runs out, and the
+      level still ends in a win.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with
