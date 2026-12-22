@@ -56,6 +56,10 @@ namespace CatConveyor.Core
                     "Lunettes de soleil");
                 case Accessory.StrawHat: return L("Pălărie de paie", "Straw hat", "Sombrero de paja", "Chapéu de palha", "Strohhut",
                     "Chapeau de paille");
+                case Accessory.MapleLeaf: return L("Frunză de arțar", "Maple leaf", "Hoja de arce", "Folha de bordo", "Ahornblatt",
+                    "Feuille d'érable");
+                case Accessory.WitchHat: return L("Pălărie de vrăjitoare", "Witch hat", "Sombrero de bruja", "Chapéu de bruxa", "Hexenhut",
+                    "Chapeau de sorcière");
                 default: return L("Nimic", "Nothing", "Nada", "Nada", "Nichts", "Rien");
             }
         }

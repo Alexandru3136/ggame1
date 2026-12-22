@@ -6,10 +6,11 @@ namespace CatConveyor.Core
     /// The accessories drawn over a face by <see cref="FaceArt"/>, in the same flat style, with a dark
     /// outline so they read on any fur: a bow and a flower on the head's corners, glasses around the
     /// eyes, a bow tie on the chin, a party hat and a crown on top; the festivals' flower crown and
-    /// butterfly, sunglasses and straw hat, striped scarf and woolly hat. Hats rise past the sticker's edge.
+    /// butterfly, sunglasses and straw hat, maple leaf and witch hat (AccessoryArt.Autumn), striped scarf
+    /// and woolly hat. Hats rise past the sticker's edge.
     /// Coordinates are the face's: x and y in [-1, 1], y up, the eyes at y = .12, 0.36 apart.
     /// </summary>
-    internal static class AccessoryArt
+    internal static partial class AccessoryArt
     {
         private const double Edge = .032; // The outline's width.
         private static readonly Rgb Outline = new Rgb(0x2a1f4b);
@@ -52,6 +53,8 @@ namespace CatConveyor.Core
                 case Accessory.Butterfly: return Butterfly((x - .5) / 1.5, (y - .64) / 1.5);
                 case Accessory.Sunglasses: return Sunglasses(x, y);
                 case Accessory.StrawHat: return StrawHat(x, y);
+                case Accessory.MapleLeaf: return MapleLeaf(x - .5, y - .62);
+                case Accessory.WitchHat: return WitchHat(x, y);
                 default: return null;
             }
         }

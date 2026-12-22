@@ -18,9 +18,9 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 - Cat road: every fourth chapter's prize brings a capsule, opened free without an ad.
 - Wardrobe: six accessories to buy with coins (a bow up to a crown), worn by every cat or by the
   cats of one ball color.
-- Season festivals in spring (April), summer (July) and winter (December): won levels bring coins
-  and two accessories only won there, six in all: a flower crown and a butterfly, sunglasses and a
-  straw hat, a scarf and a woolly hat.
+- Season festivals in spring (April), summer (July), autumn (October) and winter (December): won
+  levels bring coins and two accessories only won there, eight in all: a flower crown and a
+  butterfly, sunglasses and a straw hat, a maple leaf and a witch hat, a scarf and a woolly hat.
 - Continue for coins or a rewarded ad on the lost card.
 - Tutorials for the first tap and each crate kind.
 

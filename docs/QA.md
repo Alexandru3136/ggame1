@@ -179,17 +179,19 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 
 ### Season festivals
 
-- [ ] **Season:** set the date to 1 April, 1 July and 1 December in turn: "Spring festival", "Summer
-      festival" or "Winter festival" shows under the paw week with "Prize 1 of 4", 0 / 8 points and the
-      days left; on the 11th of the next month it is gone, and in June nothing shows.
+- [ ] **Season:** set the date to 1 April, 1 July, 1 October and 1 December in turn: "Spring
+      festival", "Summer festival", "Autumn festival" or "Winter festival" shows under the paw week
+      with "Prize 1 of 4", 0 / 8 points and the days left; on the 11th of the next month it is gone,
+      and in June nothing shows.
 - [ ] **Prizes:** won levels add points as paws do. At 8 a toast and the Missions dot; "Claim +250"
       adds coins. Prize 2 (20) names its accessory without a coin: claiming puts it on every cat.
       Prize 4 (50) gives the second one.
 - [ ] **Wardrobe:** during a festival its two accessories show with a grey "Spring prize" (or summer,
-      winter) button that says where they are won; once won, "Wear"/"Worn" as the others. Out of
+      autumn, winter) button that says where they are won; once won, "Wear"/"Worn" as the others. Out of
       season, only the ones won show. The longest tag ("Prêmio de primavera") fits its button.
-- [ ] **Look:** the flower crown, butterfly, sunglasses, straw hat, scarf and woolly hat read on
-      light, dark and striped fur.
+- [ ] **Look:** the flower crown, butterfly, sunglasses, straw hat, maple leaf, witch hat, scarf and
+      woolly hat read on light, dark and striped fur. The longest name ("Pălărie de vrăjitoare") fits
+      its wardrobe card and the festival row in Missions.
 
 ### Cat road
 

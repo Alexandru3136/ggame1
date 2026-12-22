@@ -7,7 +7,7 @@ namespace CatConveyor.Core
     /// <summary>Something the cats wear on their faces, bought once with coins or won (<see cref="Wardrobe"/>).</summary>
     public enum Accessory
     {
-        None, Bow, Flower, Glasses, BowTie, PartyHat, Crown, Scarf, WoollyHat, FlowerCrown, Butterfly, Sunglasses, StrawHat,
+        None, Bow, Flower, Glasses, BowTie, PartyHat, Crown, Scarf, WoollyHat, FlowerCrown, Butterfly, Sunglasses, StrawHat, MapleLeaf, WitchHat,
     }
 
     /// <summary>
@@ -25,11 +25,11 @@ namespace CatConveyor.Core
         /// <summary>The accessories only won, in the festivals' order.</summary>
         public static IReadOnlyList<Accessory> Won { get; } = Festivals.All.SelectMany(Festivals.GiftsOf).ToList();
 
-        private static readonly int[] Prices = { 0, 600, 900, 1200, 1500, 2000, 5000, 0, 0, 0, 0, 0, 0 };
+        private static readonly int[] Prices = { 0, 600, 900, 1200, 1500, 2000, 5000, 0, 0, 0, 0, 0, 0, 0, 0 };
         private static readonly string[] Keys =
         {
             "none", "bow", "flower", "glasses", "bow_tie", "party_hat", "crown", "scarf", "woolly_hat",
-            "flower_crown", "butterfly", "sunglasses", "straw_hat",
+            "flower_crown", "butterfly", "sunglasses", "straw_hat", "maple_leaf", "witch_hat",
         };
 
         private readonly HashSet<Accessory> owned;
