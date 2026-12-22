@@ -21,7 +21,7 @@ namespace CatConveyor.Core
             var front = FrontCrate(column);
             if (front == null) return TapResult.Empty;
             if (front.Sleepy) return TapResult.Sleeping;
-            if (front.Lock > 0) return TapResult.Locked;
+            if (front.Lock > 0 || front.Glass) return TapResult.Locked;
             if (front.Frozen) // The ice cracks even with the funnel full: a player can crack it ahead, while waiting.
             {
                 front.Frozen = false;
@@ -37,6 +37,7 @@ namespace CatConveyor.Core
             if (tied >= 0) Open(tied, FrontCrate(tied), true);
             if (twin.Column >= 0) OpenTwin(twin.Column, twin.Index);
             Blink();
+            Break();
             TrySpawn(); // With auto spawn, cats fall at once into the free slots under the neck; the rest wait.
             if (burnt.Count > 0) Lose();
             return TapResult.Opened;
@@ -76,6 +77,7 @@ namespace CatConveyor.Core
             {
                 if (neighbor < 0 || neighbor >= crates.Count) continue;
                 var crate = FrontCrate(neighbor);
+                if (crate != null && crate.Glass) Break(neighbor);
                 if (crate == null || !crate.Sleepy) continue;
                 crate.Sleepy = false;
                 events.Add(new GameEvent(GameEventType.CrateWoke, neighbor));
@@ -93,6 +95,21 @@ namespace CatConveyor.Core
             if (!front.Turn) return;
             Belt.Reverse();
             events.Add(new GameEvent(GameEventType.BeltReversed));
+        }
+
+        // Breaks the glass on a column's front crate (CrateSpec.Glass).
+        private void Break(int column)
+        {
+            FrontCrate(column).Glass = false;
+            events.Add(new GameEvent(GameEventType.GlassBroken, column));
+        }
+
+        // Breaks the glass on every front crate with no crate left next to it, which no tap could break any more.
+        private void Break()
+        {
+            bool Empty(int c) => c < 0 || c >= crates.Count || crates[c].Count == 0 && piles[c].Count == 0;
+            for (var c = 0; c < crates.Count; c++)
+                if (FrontCrate(c)?.Glass == true && Empty(c - 1) && Empty(c + 1)) Break(c);
         }
 
         /// <summary>

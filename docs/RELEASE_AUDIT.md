@@ -86,7 +86,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M10 | MAJOR | IAP | Done: the store reconnects after 2, 4, 8 … seconds, up to a minute, and when the store screen opens (`UnityPurchaseService`) | Dev | S |
 | M11 | MAJOR | IAP | Done locally: Play receipts are checked against the license key (`ReceiptCheck`, `docs/BILLING.md`). No server validation | Dev | M |
 | M12 | MAJOR | Data | Done for the backup: a load tries the save, then `save.bak`, then the temporary file, and keeps an unreadable save aside (`SaveFiles`). No cloud save | Dev | S (backup) / L (cloud) |
-| M13 | MAJOR | Retention | Thin long-term loop: 8 crate mechanics (the padlock at level 23, the crate pile at 27, tied crates at 34, frozen crates at 52, fuse crates at 92, chameleon crates at 112), covered baskets at 41, double baskets at 75, chained baskets at 132, moving baskets at 152, rainbow baskets at 172, key crates at 192, twin crates at 212, blinking baskets at 232, turn crates at 252 and color baskets at 272, 24 breeds, 6 accessories to buy (a daily gift, daily missions, a weekly paw event, the cat road's chapters and local reminders are in: `DailyReward`, `Missions`, `PawWeek`, `Chapters`, `Reminders`) | Owner + Dev | L |
+| M13 | MAJOR | Retention | Thin long-term loop: 8 crate mechanics (the padlock at level 23, the crate pile at 27, tied crates at 34, frozen crates at 52, fuse crates at 92, chameleon crates at 112), covered baskets at 41, double baskets at 75, chained baskets at 132, moving baskets at 152, rainbow baskets at 172, key crates at 192, twin crates at 212, blinking baskets at 232, turn crates at 252, color baskets at 272 and glass crates at 292, 24 breeds, 6 accessories to buy (a daily gift, daily missions, a weekly paw event, the cat road's chapters and local reminders are in: `DailyReward`, `Missions`, `PawWeek`, `Chapters`, `Reminders`) | Owner + Dev | L |
 | M14 | MAJOR | Economy | A coin-priced Continue is in, and the economy values are remote configs (M3). Open: tune them with closed-test data | Owner + Dev | S |
 | M15 | MAJOR | Ads | Ad-revenue (ILRD) tracking is in (`AdRevenue`, `ad_revenue`). Open: MAX has AppLovin demand only; adding networks and their adapters needs the owner's accounts | Owner + Dev | M |
 | M16 | MAJOR | Legal | Paid loot boxes: decided to leave Belgium out of both stores (docs/RELEASE.md, *Countries*); the owner sets it in the consoles | Owner | S |
@@ -474,6 +474,8 @@ have each one reviewed, and check on a phone that the German and French texts fi
   `Belt.Reversed`, `LevelMarks`, the `Turns` pattern).
   A tenth: color baskets on level 272, a fifteenth pattern (`Basket.Shift`, `LevelRainbow.Make(shifting)`, the
   `Shifters` pattern).
+  An eleventh: glass crates on level 292, a sixteenth pattern (`CrateSpec.Glass`, `GameEvent.GlassBroken`, the `Glass`
+  pattern).
 - From level 21 on, variety comes from seeds and four patterns (`LevelPatterns`).
 - The GDD's own plan of "a new mechanic every ~10 levels" (`GDD.md`, *Level design*) has no
   implementation.

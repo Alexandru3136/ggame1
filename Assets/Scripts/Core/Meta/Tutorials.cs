@@ -8,7 +8,7 @@ namespace CatConveyor.Core
     /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
     /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
     /// </summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate, ChameleonCrate, ChainedBasket, MovingBasket, RainbowBasket, KeyCrate, TwinCrates, BlinkingBasket, TurnCrate, ColorBasket }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate, ChameleonCrate, ChainedBasket, MovingBasket, RainbowBasket, KeyCrate, TwinCrates, BlinkingBasket, TurnCrate, ColorBasket, GlassCrate }
 
     /// <summary>
     /// A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column,
@@ -102,6 +102,8 @@ namespace CatConveyor.Core
                 (Tutorial.BlinkingBasket, () => Nearest(session, Tutorial.BlinkingBasket, TutorialHint.Basket, b => b.Blink)),
                 (Tutorial.TurnCrate, () => Find(session, Tutorial.TurnCrate, (crate, front) => crate.Turn && front)),
                 (Tutorial.ColorBasket, () => Nearest(session, Tutorial.ColorBasket, TutorialHint.Basket, b => b.Shift)),
+                (Tutorial.GlassCrate, () => Find(session, Tutorial.GlassCrate, (crate, front) => crate.Glass && front)
+                    ?? Find(session, Tutorial.GlassCrate, (crate, front) => crate.Glass)),
             };
             foreach (var (tutorial, hint) in hints)
                 if (!seen.Contains(tutorial) && hint() is TutorialHint due) return due;

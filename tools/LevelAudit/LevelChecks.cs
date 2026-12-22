@@ -49,6 +49,8 @@ namespace CatConveyor.LevelAudit
             if (generated && blinkers != p.Blinkers) e.Add($"{blinkers} blinking baskets for {p.Blinkers} asked");
             var turns = d.Crates.Sum(col => col.Count(s => s.Turn));
             if (generated && turns != p.Turns) e.Add($"{turns} turn crates for {p.Turns} asked");
+            var glass = d.Crates.Sum(col => col.Count(s => s.Glass));
+            if (generated && glass != p.Glass) e.Add($"{glass} glass crates for {p.Glass} asked");
             var shifters = d.Shifting.Sum(col => col.Count(s => s));
             if (generated && shifters != p.Shifters) e.Add($"{shifters} color baskets for {p.Shifters} asked");
             for (var c = 0; c < cols.Count; c++)

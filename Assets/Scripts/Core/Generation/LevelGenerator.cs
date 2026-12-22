@@ -41,6 +41,7 @@ namespace CatConveyor.Core
             if (p.Keys > 0) return LevelKeys.Make(p.Capacity, crates, baskets, p.Keys, rng); // Nor here.
             if (p.Twins > 0) crates = LevelKeys.Twins(crates, p.Twins, rng); // Nor here.
             if (p.Turns > 0) crates = LevelMarks.Mark(crates, p.Turns, rng, s => new CrateSpec(s.Coat, turn: true)); // Nor here.
+            if (p.Glass > 0) crates = LevelMarks.Mark(crates, p.Glass, rng, s => new CrateSpec(s.Coat, glass: true)); // Nor here.
             if (p.Doubles == 0) return new LevelData(p.Capacity, crates, baskets, covered, null, chained, moving); // Nor here.
             var (merged, doubled) = LevelDoubles.Merge(baskets, p.Doubles, rng); // Never with covered baskets: one pattern a level.
             return new LevelData(p.Capacity, crates, merged, null, doubled);

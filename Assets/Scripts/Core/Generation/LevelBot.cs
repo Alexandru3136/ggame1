@@ -68,7 +68,7 @@ namespace CatConveyor.Core
             for (var c = 0; c < session.CrateColumnCount; c++)
             {
                 var front = session.FrontCrate(c);
-                if (front != null && !front.Sleepy && front.Lock == 0) options.Add(c);
+                if (front != null && !front.Sleepy && front.Lock == 0 && !front.Glass) options.Add(c);
             }
             if (options.Count == 0) return false;
             var lit = options.Where(c => session.FrontCrate(c).Fuse > 0 && session.FrontCrate(c).Fuse <= FuseWatch).ToList();
