@@ -103,18 +103,21 @@ namespace CatConveyor.Game
         }
 
         /// <summary>
-        /// A white arrow at the end of a moving basket that it goes to next, past its holes: two strokes of a chevron
-        /// pointing that way, so the player can tell where its color will be after the next basket clears.
+        /// A white arrow at the end of a moving basket that it goes to next, past its holes: two thick strokes of a chevron
+        /// pointing that way, each on a dark outline so it reads on any color, so the player can tell where its color will be
+        /// after the next basket clears.
         /// </summary>
         public static void Arrow(Transform basket, float top, float width, int way)
         {
-            var tip = way * (width / 2 - .06f);
+            var outline = new Color(.2f, .18f, .3f);
+            var tip = way * (width / 2 - .05f);
             foreach (var side in new[] { -1, 1 })
-            {
-                var stroke = Make(PrimitiveType.Capsule, basket, World(new P2(tip - way * .07f, side * .09f), top + .03f),
-                    new Vector3(.07f, .11f, .07f), Color.white);
-                stroke.transform.localRotation = Quaternion.Euler(90, way * side * 45f, 0);
-            }
+                foreach (var (thick, length, y, color) in new[] { (.13f, .16f, top + .02f, outline), (.085f, .13f, top + .06f, Color.white) })
+                {
+                    var stroke = Make(PrimitiveType.Capsule, basket, World(new P2(tip - way * .1f, side * .1f), y),
+                        new Vector3(thick, length, thick), color);
+                    stroke.transform.localRotation = Quaternion.Euler(90, way * side * 45f, 0);
+                }
         }
     }
 }
