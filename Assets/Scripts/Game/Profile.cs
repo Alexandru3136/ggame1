@@ -47,6 +47,8 @@ namespace CatConveyor.Game
         public bool RemindersAsked { get; set; }
         /// <summary>Today's daily missions; <see cref="MissionLog.Roll"/> moves them to a new day.</summary>
         public MissionLog Missions { get; private set; }
+        /// <summary>Moves the missions to a new day, picked for this player's level and wardrobe.</summary>
+        public void RollMissions() => Missions.Roll(Now, Core.Missions.Gates(Reached, Wardrobe));
         /// <summary>This week's paw event; <see cref="PawLog.Roll"/> moves it to a new week.</summary>
         public PawLog PawWeek { get; private set; }
         /// <summary>The season festival; <see cref="FestLog.Roll"/> opens and shuts it by the date.</summary>

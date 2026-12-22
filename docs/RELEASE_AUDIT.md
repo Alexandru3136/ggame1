@@ -474,7 +474,8 @@ have each one reviewed, and check on a phone that the German and French texts fi
   exist only through rewarded ads. **Status:** a daily gift is in (`DailyReward`, `DailyCard`): a
   7-day week of growing coins, with a Magnet on day 7. Local reminders are in too (`Reminders`):
   the daily gift at 18:00, today's unfinished missions at 18:00 and a nudge after 3 days away. Daily missions are in (`Missions`,
-  `MissionsScreen`): three a day from level 5, a chest for all three. A weekly event is in: the paw
+  `MissionsScreen`): three a day from level 5 out of ten kinds, two of them only once the player can do
+  them (an accessory worn, level 23 for special crates), a chest for all three. A weekly event is in: the paw
   week (`PawWeek`, `PawLog`), where won levels give paws towards five prizes from Monday to Sunday.
   A long-term goal is in too: the cat road (`Chapters`, `RoadScreen`), chapters of 10 to 25 levels
   named after places, each with a prize of coins and a booster at its end.

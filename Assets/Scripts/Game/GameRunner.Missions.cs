@@ -1,17 +1,19 @@
 using CatConveyor.Core;
+using CatConveyor.Machine;
 
 namespace CatConveyor.Game
 {
     public sealed partial class GameRunner
     {
         private MissionsScreen missionsScreen;
+        private MachineDriver helpedIn; // The level a booster or a Continue was used in: winning it is not unaided.
 
         // The daily missions, the paw week and the season festivals: their screen, opened from the top bar,
         // and what counts towards them.
         private void SetUpMissions()
         {
             profile.Festival.Roll(profile.Now);
-            missionsScreen = new MissionsScreen(profile, screens.Toast);
+            missionsScreen = new MissionsScreen(profile, faces, screens.Toast);
             hud.OpenMissions += () => Open(missionsScreen);
             missionsScreen.Claimed += booster =>
             {
@@ -32,22 +34,34 @@ namespace CatConveyor.Game
                 if (prize.Gift != Accessory.None) Dress();
                 Persist();
             };
-            hud.BoosterUsed += name => { if (!name.StartsWith("continue")) Count(MissionKind.UseBoosters); };
+            hud.BoosterUsed += name =>
+            {
+                helpedIn = driver;
+                if (!name.StartsWith("continue")) Count(MissionKind.UseBoosters);
+            };
             capsuleScreen.Opened += _ => Count(MissionKind.OpenCapsules);
         }
 
-        // A game event's share: a filled basket and its combo, a won level (a hard one twice over).
+        // A game event's share: a filled basket, its color, its dressed cats and its combo; a special crate opened;
+        // a won level (a hard one, or one won without help, twice over).
         private void CountMissions(GameEvent e)
         {
-            if (e.Type == GameEventType.BasketCleared)
+            if (e.Type == GameEventType.CrateOpened && e.Special) Count(MissionKind.SpecialCrates);
+            else if (e.Type == GameEventType.BasketCleared)
             {
                 Count(MissionKind.FillBaskets);
+                if (e.Color is Coat color)
+                {
+                    Count(MissionKind.FillColor, 1, color);
+                    if (profile.Wardrobe.WornOn(color) != Accessory.None) Count(MissionKind.DressedCats, e.Holes);
+                }
                 if (e.Combo > 1) Count(MissionKind.Combo, e.Combo);
             }
             else if (e.Type == GameEventType.Won)
             {
                 Count(MissionKind.WinLevels);
                 if (level.Tier == LevelTier.Hard || level.Tier == LevelTier.SuperHard) Count(MissionKind.WinHard);
+                if (helpedIn != driver) Count(MissionKind.WinUnaided);
                 CountPaws(level.Tier);
             }
         }
@@ -65,13 +79,13 @@ namespace CatConveyor.Game
 
         // Counts towards today's missions, once they are open; a finished one is told and logged.
         // Saved with the next save (a won level, a booster, a capsule or leaving the game).
-        private void Count(MissionKind kind, int amount = 1)
+        private void Count(MissionKind kind, int amount = 1, Coat? color = null)
         {
             if (!Missions.Open(profile.Reached)) return;
-            profile.Missions.Roll(profile.Now);
-            foreach (var mission in profile.Missions.Count(kind, amount))
+            profile.RollMissions();
+            foreach (var mission in profile.Missions.Count(kind, amount, color))
             {
-                screens.Toast(Texts.MissionDone(Texts.Mission(mission.Kind, mission.Target)));
+                screens.Toast(Texts.MissionDone(Texts.Mission(mission)));
                 analytics.Log(Analytics.MissionDone(mission));
             }
         }

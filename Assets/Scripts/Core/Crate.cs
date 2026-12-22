@@ -13,7 +13,11 @@ namespace CatConveyor.Core
             Lock = spec.Lock;
             Frozen = spec.Frozen;
             Fuse = spec.Fuse;
+            Special = spec.Sleepy || spec.Lock > 0 || spec.Frozen || spec.Fuse > 0;
         }
+
+        /// <summary>Born sleepy, padlocked, frozen or with a fuse, whatever it is now; a tie is told when it opens.</summary>
+        public bool Special { get; }
 
         public Coat Coat { get; }
         public bool Hidden { get; internal set; }
