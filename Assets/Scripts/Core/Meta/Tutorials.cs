@@ -8,7 +8,7 @@ namespace CatConveyor.Core
     /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
     /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
     /// </summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate, ChameleonCrate }
 
     /// <summary>
     /// A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column,
@@ -36,7 +36,7 @@ namespace CatConveyor.Core
     /// has it, whatever its number, so a reordered catalog still teaches each element before it matters.
     /// The loss rule is taught during play instead, the first time a full belt starts its last lap.
     /// </summary>
-    public static class Tutorials
+    public static partial class Tutorials
     {
         /// <summary>The tutorial to show as level <paramref name="number"/> starts, or null.</summary>
         public static TutorialHint? Due(GameSession session, int number, ICollection<Tutorial> seen)
@@ -84,7 +84,12 @@ namespace CatConveyor.Core
                 var doubled = Nearest(session, Tutorial.DoubleBasket, TutorialHint.Double, b => b.Double);
                 if (doubled != null) return doubled;
             }
-            return seen.Contains(Tutorial.FuseCrate) ? null : Find(session, Tutorial.FuseCrate, (crate, front) => crate.Fuse > 0 && front);
+            if (!seen.Contains(Tutorial.FuseCrate))
+            {
+                var lit = Find(session, Tutorial.FuseCrate, (crate, front) => crate.Fuse > 0 && front);
+                if (lit != null) return lit;
+            }
+            return seen.Contains(Tutorial.ChameleonCrate) ? null : Find(session, Tutorial.ChameleonCrate, (crate, front) => crate.Chameleon && front);
         }
 
         // The column whose first such basket is nearest the front, so its arrow has a basket in sight
@@ -126,47 +131,6 @@ namespace CatConveyor.Core
         /// <summary>The lesson a booster's first use ends.</summary>
         public static Tutorial Of(Booster booster) =>
             booster == Booster.AddSlots ? Tutorial.AddSlots : booster == Booster.Magnet ? Tutorial.Magnet : Tutorial.Shuffle;
-
-        /// <summary>The save name of a tutorial.</summary>
-        public static string Key(Tutorial tutorial)
-        {
-            switch (tutorial)
-            {
-                case Tutorial.FirstTap: return "first_tap";
-                case Tutorial.HiddenCrate: return "hidden_crate";
-                case Tutorial.SleepyCrate: return "sleepy_crate";
-                case Tutorial.LockedCrate: return "locked_crate";
-                case Tutorial.CratePile: return "crate_pile";
-                case Tutorial.TiedCrates: return "tied_crates";
-                case Tutorial.CoveredBasket: return "covered_basket";
-                case Tutorial.FrozenCrate: return "frozen_crate";
-                case Tutorial.DoubleBasket: return "double_basket";
-                case Tutorial.FuseCrate: return "fuse_crate";
-                case Tutorial.FullBelt: return "full_belt";
-                case Tutorial.AddSlots: return "booster_add_slots";
-                case Tutorial.Magnet: return "booster_magnet";
-                case Tutorial.Shuffle: return "booster_shuffle";
-                case Tutorial.Collection: return "screen_collection";
-                case Tutorial.Capsules: return "screen_capsules";
-                case Tutorial.Missions: return "screen_missions";
-                case Tutorial.Road: return "screen_road";
-                default: return "screen_store";
-            }
-        }
-
-        /// <summary>A tutorial's short name for analytics ("add_slots", "store"): its save name without the
-        /// "booster_" or "screen_" part, so it fits GameAnalytics' 16 characters.</summary>
-        public static string Name(Tutorial tutorial)
-        {
-            var key = Key(tutorial);
-            return key.StartsWith("booster_") || key.StartsWith("screen_") ? key.Substring(key.IndexOf('_') + 1) : key;
-        }
-
-        /// <summary>The tutorials named in a save; unknown names are skipped.</summary>
-        public static HashSet<Tutorial> Parse(IEnumerable<string> keys) =>
-            new HashSet<Tutorial>(All.Where(t => keys.Contains(Key(t))));
-
-        public static IReadOnlyList<Tutorial> All { get; } = (Tutorial[])System.Enum.GetValues(typeof(Tutorial));
 
         // Points at a front crate a basket wants, so the first tap already drops cats.
         private static TutorialHint? FirstTap(GameSession session)

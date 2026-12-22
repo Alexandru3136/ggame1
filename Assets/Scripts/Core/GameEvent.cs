@@ -17,6 +17,8 @@ namespace CatConveyor.Core
         CrateThawed,
         /// <summary>A front crate's fuse burned a step, or a Continue lit it again (<see cref="GameSession.FuseRelight"/>).</summary>
         FuseChanged,
+        /// <summary>A front chameleon crate took the color of the next one (<see cref="CrateSpec.Chameleon"/>).</summary>
+        CrateRecolored,
         Won,
         Lost
     }
@@ -49,7 +51,7 @@ namespace CatConveyor.Core
         public int Holes { get; }
         /// <summary>BasketCleared: the cleared basket's color.</summary>
         public Coat? Color { get; }
-        /// <summary>CrateOpened: the crate was special: sleepy, padlocked, frozen, tied or with a fuse (<see cref="Crate.Special"/>).</summary>
+        /// <summary>CrateOpened: the crate was special: sleepy, padlocked, frozen, tied, a chameleon or with a fuse (<see cref="Crate.Special"/>).</summary>
         public bool Special { get; }
     }
 }

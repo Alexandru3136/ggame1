@@ -23,7 +23,7 @@ namespace CatConveyor.Core
                 case Tutorial.DoubleBasket: return L("Coș dublu", "Double basket", "Cesta doble", "Cesta dupla", "Doppelkorb", "Panier double");
                 case Tutorial.FuseCrate: return L("Cutie cu fitil", "Fuse crate", "Caja con mecha", "Caixa com pavio", "Kiste mit Zündschnur",
                     "Caisse à mèche");
-                default: return L("Banda e plină!", "The belt is full!", "¡La cinta está llena!", "A esteira está cheia!", "Das Band ist voll!", "Le tapis est plein !");
+                default: return LaterTitle(tutorial) ?? L("Banda e plină!", "The belt is full!", "¡La cinta está llena!", "A esteira está cheia!", "Das Band ist voll!", "Le tapis est plein !");
             }
         }
 
@@ -96,7 +96,7 @@ namespace CatConveyor.Core
                         "Jede andere Kiste, die du öffnest, brennt einen Punkt der Zündschnur ab. Öffne diese Kiste, bevor sie abgebrannt ist, sonst verlierst du das Level.",
                         "Chaque autre caisse que tu ouvres brûle un point de la mèche. Ouvre cette caisse avant que la mèche soit consumée, sinon tu perds le niveau.");
                 default:
-                    return L("Dacă nicio pisică nu intră într-un coș cât banda face un tur întreg, pierzi nivelul. " +
+                    return LaterBody(tutorial) ?? L("Dacă nicio pisică nu intră într-un coș cât banda face un tur întreg, pierzi nivelul. " +
                         "Eticheta benzii se înroșește, iar bara de sub ea arată cât timp mai ai.",
                         "If no cat drops into a basket while the belt goes round once, you lose the level. " +
                         "The belt's label turns red, and the bar under it shows how much time you have left.",
