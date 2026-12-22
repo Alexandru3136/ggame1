@@ -3,6 +3,12 @@ namespace CatConveyor.Core
     /// <summary>Twin crates (<see cref="Crate.Twin"/>): opening one at the front opens the other, wherever it is.</summary>
     public sealed partial class GameSession
     {
+        /// <summary>
+        /// Where the twin of a column's front crate is, its column and its index back to front, which a tap on the
+        /// column opens too; (-1, -1) for none.
+        /// </summary>
+        public (int Column, int Index) TwinAt(int column) => FrontCrate(column) is Crate front ? TwinOf(front) : (-1, -1);
+
         // The other crate of a front crate's twin pair, and where it is; (-1, -1) for none.
         private (int Column, int Index) TwinOf(Crate front)
         {

@@ -38,6 +38,16 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void BothTwinsPourIntoTheFunnelAndReachTheBelt()
+        {
+            var driver = new CatConveyor.Machine.MachineDriver(LevelText.Parse(20, "R|G|B&1 Y|Y&1", Baskets), 7);
+            Assert.That(driver.Tap(3), Is.EqualTo(TapResult.Opened));
+            Assert.That(driver.Funnel.Balls.Count, Is.EqualTo(2 * Crate.CatCount));
+            for (var i = 0; i < 600 && driver.Session.Waiting.Count > 0; i++) driver.Advance(1 / 60f);
+            Assert.That(driver.Session.Waiting, Is.Empty);
+        }
+
+        [Test]
         public void ATwinNeedsRoomForBothCratesCats()
         {
             var session = new GameSession(LevelText.Parse(20, "R|G|B&1 Y|Y&1", Baskets), BeltLayout.Default) { AutoSpawn = false };

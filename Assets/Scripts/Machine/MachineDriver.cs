@@ -36,13 +36,16 @@ namespace CatConveyor.Machine
 
         /// <summary>
         /// Taps a crate; its cats jump out of the crate's 3 x 3 grid one by one, the row nearest the
-        /// funnel first. A crate tied to another opens with it, and both pour at once.
+        /// funnel first. A crate tied to another opens with it, and so does a twin, wherever it is: both pour at once.
         /// </summary>
         public TapResult Tap(int column)
         {
             if (Session.CrateColumn(column).Count == 0) return Session.TapCrate(column);
             var tied = Session.TiedColumn(column);
-            var crates = tied < 0 ? new[] { Front(column) } : new[] { Front(column), Front(tied) };
+            var twin = Session.TwinAt(column);
+            var crates = tied >= 0 ? new[] { Front(column), Front(tied) }
+                : twin.Column >= 0 ? new[] { Front(column), CratePoint(twin.Column, twin.Index, Session.CrateColumn(twin.Column).Count) }
+                : new[] { Front(column) };
             var result = Session.TapCrate(column);
             if (result != TapResult.Opened) return result;
             var poured = Session.Waiting.Skip(Session.Waiting.Count - crates.Length * Crate.CatCount).ToList();
