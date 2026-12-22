@@ -23,12 +23,14 @@ namespace CatConveyor.Core
     /// <summary>
     /// Simulated player for measuring difficulty. It sees only what a player sees (front crates and
     /// active baskets), opens a crate when the last one has fully entered the belt and a whole crate
-    /// fits (or nothing has dropped for a full rotation), and with probability <c>noise</c> picks a random crate.
+    /// fits (or nothing has dropped for a full rotation), and with probability <c>noise</c> picks a random crate. A fuse
+    /// with <see cref="FuseWatch"/> steps or fewer left comes first, as a player watching it would.
     /// It uses no boosters and no continues.
     /// </summary>
     public static class LevelBot
     {
         public const int MaxTicks = 6000;
+        public const int FuseWatch = 2;
 
         public static BotResult Play(LevelData level, BeltLayout layout, ulong seed, double noise)
         {
@@ -69,6 +71,8 @@ namespace CatConveyor.Core
                 if (front != null && !front.Sleepy && front.Lock == 0) options.Add(c);
             }
             if (options.Count == 0) return false;
+            var lit = options.Where(c => session.FrontCrate(c).Fuse > 0 && session.FrontCrate(c).Fuse <= FuseWatch).ToList();
+            if (lit.Count > 0) return session.TapCrate(lit.OrderBy(c => session.FrontCrate(c).Fuse).First()) == TapResult.Opened;
             if (rng.NextDouble() < noise) return session.TapCrate(options[rng.Next(options.Count)]) == TapResult.Opened;
 
             var wanted = new Dictionary<Coat, int>();

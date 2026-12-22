@@ -6,10 +6,12 @@ namespace CatConveyor.Core
 {
     public readonly struct CrateSpec
     {
-        public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, int locked = 0, bool piled = false, bool tied = false, bool frozen = false)
+        public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, int locked = 0, bool piled = false, bool tied = false, bool frozen = false,
+            int fuse = 0)
         {
             Tied = tied;
             Frozen = frozen;
+            Fuse = fuse;
             Coat = coat;
             Hidden = hidden;
             Sleepy = sleepy;
@@ -31,10 +33,20 @@ namespace CatConveyor.Core
         public bool Tied { get; }
         /// <summary>Under ice: the first tap at the front cracks it, the next opens the crate. A frozen crate has nothing else on it.</summary>
         public bool Frozen { get; }
+        /// <summary>
+        /// A lit fuse of this many steps on a front crate: each crate opened elsewhere while it is at the front burns one,
+        /// and the level is lost if it burns down before the crate opens; 0 for none. A fuse crate has nothing else on it.
+        /// </summary>
+        public int Fuse { get; }
 
-        /// <summary>Parses "R", "R?" (hidden), "R*" (sleepy), "R3" (locked for 3 crates) "R+" (piled), "R~" (tied to the next column's front crate) or "R#" (frozen).</summary>
+        /// <summary>
+        /// Parses "R", "R?" (hidden), "R*" (sleepy), "R3" (locked for 3 crates) "R+" (piled), "R~" (tied to the next column's
+        /// front crate), "R#" (frozen) or "R!5" (a fuse of 5).
+        /// </summary>
         public static CrateSpec Parse(string token)
         {
+            if (token != null && token.Length == 3 && token[1] == '!' && token[2] >= '1' && token[2] <= '9')
+                return new CrateSpec(CoatCodes.Parse(token[0]), fuse: token[2] - '0');
             if (string.IsNullOrEmpty(token) || token.Length > 2)
                 throw new FormatException($"Invalid crate token '{token}'.");
             var coat = CoatCodes.Parse(token[0]);
@@ -80,7 +92,7 @@ namespace CatConveyor.Core
             return new LevelData(capacity, crateColumns, basketColumns, covered, doubled);
         }
 
-        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen;
+        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0;
 
         // "R", "R?" for a covered basket or "R2" for a double one.
         private static Coat ParseBasket(string token)
@@ -109,6 +121,8 @@ namespace CatConveyor.Core
             }
             if (Crates.SelectMany(col => col).Any(s => s.Frozen && (s.Hidden || s.Sleepy || s.Lock > 0 || s.Piled || s.Tied)))
                 throw new ArgumentException("A frozen crate has nothing else on it.");
+            if (Crates.SelectMany(col => col).Any(s => s.Fuse > 0 && (s.Hidden || s.Sleepy || s.Lock > 0 || s.Piled || s.Tied || s.Frozen)))
+                throw new ArgumentException("A fuse crate has nothing else on it.");
             for (var c = 0; c < Crates.Count; c++)
             {
                 var tied = Crates[c].Select((spec, k) => (spec, k)).Where(x => x.spec.Tied).ToList();

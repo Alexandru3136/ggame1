@@ -30,13 +30,21 @@ namespace CatConveyor.Core.Tests
                 Assert.That(Block(block).Distinct(), Is.SupersetOf(Shaped), $"levels {block}1-{block + 1}0");
             // With ice in the rotation, a block shows four of the five rotating patterns and two blocks in a row show all five.
             var rotating = Shaped.Append(LevelPattern.Frozen).ToList();
-            for (var block = LevelPatterns.FirstFrozen / 10; block < 100; block++)
+            for (var block = LevelPatterns.FirstFrozen / 10; block < LevelPatterns.FirstFuses / 10; block++)
             {
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
                 Assert.That(Block(block).Concat(Block(block + 1)).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 2}0");
             }
+            // With fuses too, a block shows four of the six and three blocks in a row show all six.
+            rotating.Add(LevelPattern.Fuses);
+            for (var block = LevelPatterns.FirstFuses / 10; block < 100; block++)
+            {
+                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
+                Assert.That(Block(block).Concat(Block(block + 1)).Concat(Block(block + 2)).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 3}0");
+            }
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstFrozen).Pattern, Is.EqualTo(LevelPattern.Frozen));
             Assert.That(Enumerable.Range(1, LevelPatterns.FirstFrozen - 1).Any(n => DifficultyCurve.For(n).Pattern == LevelPattern.Frozen), Is.False);
+            Assert.That(DifficultyCurve.For(LevelPatterns.FirstFuses).Pattern, Is.EqualTo(LevelPattern.Fuses));
         }
 
         // Real catalog levels, as players get them.

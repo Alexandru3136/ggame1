@@ -28,7 +28,15 @@ namespace CatConveyor.Core
         public static string BeltStuckWhy => L("Pisicile s-au blocat și niciuna nu mai are coș liber.", "The cats are stuck and none has a free basket left.",
             "Los gatos se han atascado y ninguno tiene una cesta libre.", "Os gatos travaram e nenhum tem cesta livre.",
             "Die Katzen stecken fest und keine hat noch einen freien Korb.", "Les chats sont bloqués et aucun n'a de panier libre.");
+        public static string FuseOut => L("Fitilul a ars", "The fuse burned down", "La mecha se consumió", "O pavio acabou",
+            "Die Zündschnur ist abgebrannt", "La mèche est consumée");
+        public static string FuseOutWhy => L("O cutie cu fitil n-a fost deschisă la timp.", "A fuse crate wasn't opened in time.",
+            "Una caja con mecha no se abrió a tiempo.", "Uma caixa com pavio não foi aberta a tempo.",
+            "Eine Kiste mit Zündschnur wurde nicht rechtzeitig geöffnet.", "Une caisse à mèche n'a pas été ouverte à temps.");
         public static string Continue => L("Continuă", "Continue", "Continuar", "Continuar", "Weiter", "Continuer");
+        /// <summary>Under Continue when a fuse burned down: the coins buy a new fuse, not belt slots.</summary>
+        public static string RelightForCoins(int coins) => L($"Fitil nou · {Coins(coins)}", $"New fuse · {Coins(coins)}",
+            $"Mecha nueva · {Coins(coins)}", $"Pavio novo · {Coins(coins)}", $"Neue Zündschnur · {Coins(coins)}", $"Nouvelle mèche · {Coins(coins)}");
         public static string ContinueForCoins(int coins) => L($"+4 locuri · {Coins(coins)}", $"+4 slots · {Coins(coins)}",
             $"+4 huecos · {Coins(coins)}", $"+4 vagas · {Coins(coins)}", $"+4 Plätze · {Coins(coins)}", $"+4 places · {Coins(coins)}");
         public static string ContinueWithAd => L("Continuă cu o reclamă", "Continue with an ad",

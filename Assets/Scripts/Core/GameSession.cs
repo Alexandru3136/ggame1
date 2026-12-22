@@ -19,12 +19,15 @@ namespace CatConveyor.Core
         public const int ExtraSlots = 4;
         /// <summary>The most cats the funnel holds: a crate opens only if all its cats fit.</summary>
         public const int FunnelCapacity = 2 * Crate.CatCount;
+        /// <summary>The steps a Continue gives a fuse that burned down.</summary>
+        public const int FuseRelight = 3;
 
         private readonly List<List<Crate>> crates;
         private readonly List<List<Crate>> piles; // Each column's pile, next out last.
         private readonly List<List<Basket>> baskets;
         private readonly List<Cat> pending = new List<Cat>();
         private readonly List<GameEvent> events = new List<GameEvent>();
+        private readonly List<Crate> burnt = new List<Crate>(); // Fuses that burned down: the level is lost until a Continue.
         private int nextCatId;
         private int lastClearTick = int.MinValue / 2;
 
@@ -51,6 +54,8 @@ namespace CatConveyor.Core
         public int Combo { get; private set; }
         public int TicksWithoutDrop { get; private set; }
         public int PendingCount => pending.Count;
+        /// <summary>The level was lost to a fuse that burned down, not to a stuck belt: a Continue lights it again.</summary>
+        public bool FuseOut => burnt.Count > 0;
         public int CrateColumnCount => crates.Count;
         public int BasketColumnCount => baskets.Count;
 
@@ -88,10 +93,23 @@ namespace CatConveyor.Core
             CheckEnd();
         }
 
-        /// <summary>Resumes a lost level with extra belt slots. Returns false if the belt is already at its physical size.</summary>
+        /// <summary>
+        /// Resumes a lost level: a burnt fuse is lit again for <see cref="FuseRelight"/> steps, a stuck belt gets extra slots.
+        /// Returns false for a stuck belt already at its physical size.
+        /// </summary>
         public bool Continue()
         {
-            if (Status != GameStatus.Lost || Capacity >= Belt.SlotCount) return false;
+            if (Status != GameStatus.Lost) return false;
+            if (FuseOut)
+            {
+                for (var c = 0; c < crates.Count; c++)
+                    if (burnt.Contains(FrontCrate(c))) events.Add(new GameEvent(GameEventType.FuseChanged, c));
+                foreach (var crate in burnt) crate.Fuse = FuseRelight;
+                burnt.Clear();
+                Status = GameStatus.Playing;
+                return true;
+            }
+            if (Capacity >= Belt.SlotCount) return false;
             Capacity = Math.Min(Belt.SlotCount, Capacity + ExtraSlots);
             TicksWithoutDrop = 0;
             Status = GameStatus.Playing;
@@ -143,6 +161,12 @@ namespace CatConveyor.Core
             events.Add(new GameEvent(GameEventType.BasketUncovered, column));
         }
 
+        private void Lose()
+        {
+            Status = GameStatus.Lost;
+            events.Add(new GameEvent(GameEventType.Lost));
+        }
+
         // Lost when the belt is at capacity and a full rotation passed without any cat dropping.
         private void CheckEnd()
         {
@@ -151,11 +175,7 @@ namespace CatConveyor.Core
                 Status = GameStatus.Won;
                 events.Add(new GameEvent(GameEventType.Won));
             }
-            else if (Belt.Count >= Capacity && TicksWithoutDrop >= Belt.SlotCount)
-            {
-                Status = GameStatus.Lost;
-                events.Add(new GameEvent(GameEventType.Lost));
-            }
+            else if (Belt.Count >= Capacity && TicksWithoutDrop >= Belt.SlotCount) Lose();
         }
     }
 }

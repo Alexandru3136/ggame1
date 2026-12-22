@@ -104,7 +104,7 @@ namespace CatConveyor.Game
             }
             tips.Step(session, level, profile, actions, boosters,
                 screen => screen == Tutorial.Collection ? collection : screen == Tutorial.Capsules ? capsules : screen == Tutorial.Missions ? top.Missions : screen == Tutorial.Road ? top.Road : top.Store, Time.deltaTime);
-            panel.Show(session.Status, level, actions.Offer);
+            panel.Show(session.Status, level, actions.Offer, session.FuseOut);
             if (session.Status == lastStatus) return;
             lastStatus = session.Status;
             if (session.Status == GameStatus.Playing) bars.SendToBack();

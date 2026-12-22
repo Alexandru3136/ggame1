@@ -43,7 +43,7 @@ namespace CatConveyor.Game
             get
             {
                 var cost = Economy.ContinueCost(continued);
-                var room = session.Capacity < session.Belt.SlotCount;
+                var room = session.FuseOut || session.Capacity < session.Belt.SlotCount; // A burnt fuse needs no slots.
                 return (cost, room && wallet.CanAfford(cost), room && ads.RewardedReady);
             }
         }

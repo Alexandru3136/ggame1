@@ -103,8 +103,8 @@ namespace CatConveyor.Game
             bonusText.style.display = bonus == null ? DisplayStyle.None : DisplayStyle.Flex;
         }
 
-        /// <summary>Shows the card for a won or lost level, hides it while playing.</summary>
-        public void Show(GameStatus status, int level, (int Cost, bool WithCoins, bool WithAd) offer)
+        /// <summary>Shows the card for a won or lost level, hides it while playing; a level lost to a fuse says so.</summary>
+        public void Show(GameStatus status, int level, (int Cost, bool WithCoins, bool WithAd) offer, bool fuse)
         {
             if (status == shown && (status != GameStatus.Lost || offered == offer)) return;
             shown = status;
@@ -124,10 +124,10 @@ namespace CatConveyor.Game
             }
             else if (status == GameStatus.Lost)
             {
-                title.text = Texts.BeltStuck;
-                text.text = Texts.BeltStuckWhy;
+                title.text = fuse ? Texts.FuseOut : Texts.BeltStuck;
+                text.text = fuse ? Texts.FuseOutWhy : Texts.BeltStuckWhy;
                 mainText.text = Texts.Continue;
-                mainSmall.text = Texts.ContinueForCoins(offer.Cost);
+                mainSmall.text = fuse ? Texts.RelightForCoins(offer.Cost) : Texts.ContinueForCoins(offer.Cost);
                 adText.text = Texts.ContinueWithAd;
                 link.text = Texts.RetryLevel;
                 mainSmall.style.display = DisplayStyle.Flex;

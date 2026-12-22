@@ -8,7 +8,7 @@ namespace CatConveyor.Core
     /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
     /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
     /// </summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate }
 
     /// <summary>
     /// A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column,
@@ -80,8 +80,11 @@ namespace CatConveyor.Core
                 if (frozen != null) return frozen;
             }
             if (!seen.Contains(Tutorial.DoubleBasket))
-                return Nearest(session, Tutorial.DoubleBasket, TutorialHint.Double, b => b.Double);
-            return null;
+            {
+                var doubled = Nearest(session, Tutorial.DoubleBasket, TutorialHint.Double, b => b.Double);
+                if (doubled != null) return doubled;
+            }
+            return seen.Contains(Tutorial.FuseCrate) ? null : Find(session, Tutorial.FuseCrate, (crate, front) => crate.Fuse > 0 && front);
         }
 
         // The column whose first such basket is nearest the front, so its arrow has a basket in sight
@@ -138,6 +141,7 @@ namespace CatConveyor.Core
                 case Tutorial.CoveredBasket: return "covered_basket";
                 case Tutorial.FrozenCrate: return "frozen_crate";
                 case Tutorial.DoubleBasket: return "double_basket";
+                case Tutorial.FuseCrate: return "fuse_crate";
                 case Tutorial.FullBelt: return "full_belt";
                 case Tutorial.AddSlots: return "booster_add_slots";
                 case Tutorial.Magnet: return "booster_magnet";

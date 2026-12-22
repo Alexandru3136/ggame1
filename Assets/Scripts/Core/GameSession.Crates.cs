@@ -35,6 +35,7 @@ namespace CatConveyor.Core
             Open(column, front);
             if (tied >= 0) Open(tied, FrontCrate(tied));
             TrySpawn(); // With auto spawn, cats fall at once into the free slots under the neck; the rest wait.
+            if (burnt.Count > 0) Lose();
             return TapResult.Opened;
         }
 
@@ -57,6 +58,15 @@ namespace CatConveyor.Core
                 var locked = FrontCrate(c);
                 if (locked == null || locked.Lock == 0) continue;
                 if (--locked.Lock == 0) events.Add(new GameEvent(GameEventType.CrateUnlocked, c));
+            }
+
+            // And burns the fuses on them: one that burns down loses the level (TapCrate).
+            for (var c = 0; c < crates.Count; c++)
+            {
+                var lit = FrontCrate(c);
+                if (lit == null || lit.Fuse == 0) continue;
+                if (--lit.Fuse == 0) burnt.Add(lit);
+                events.Add(new GameEvent(GameEventType.FuseChanged, c));
             }
 
             foreach (var neighbor in new[] { column - 1, column + 1 })

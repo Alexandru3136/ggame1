@@ -21,6 +21,8 @@ namespace CatConveyor.Core
                 case Tutorial.CoveredBasket: return L("Coș acoperit", "Covered basket", "Cesta tapada", "Cesta tampada", "Abgedeckter Korb", "Panier couvert");
                 case Tutorial.FrozenCrate: return L("Cutie înghețată", "Frozen crate", "Caja congelada", "Caixa congelada", "Gefrorene Kiste", "Caisse gelée");
                 case Tutorial.DoubleBasket: return L("Coș dublu", "Double basket", "Cesta doble", "Cesta dupla", "Doppelkorb", "Panier double");
+                case Tutorial.FuseCrate: return L("Cutie cu fitil", "Fuse crate", "Caja con mecha", "Caixa com pavio", "Kiste mit Zündschnur",
+                    "Caisse à mèche");
                 default: return L("Banda e plină!", "The belt is full!", "¡La cinta está llena!", "A esteira está cheia!", "Das Band ist voll!", "Le tapis est plein !");
             }
         }
@@ -86,6 +88,13 @@ namespace CatConveyor.Core
                         "Uma cesta dupla recebe 6 gatos, não 3. Até encher, a coluna dela espera essa cor.",
                         "Ein Doppelkorb nimmt 6 Katzen statt 3. Bis er voll ist, wartet seine Spalte auf diese Farbe.",
                         "Un panier double prend 6 chats, pas 3. Tant qu'il n'est pas plein, sa colonne attend cette couleur.");
+                case Tutorial.FuseCrate:
+                    return L("Fiecare altă cutie deschisă arde un punct din fitil. Deschide cutia înainte să ardă tot fitilul, altfel pierzi nivelul.",
+                        "Each other crate you open burns one dot of the fuse. Open this crate before the fuse burns down, or you lose the level.",
+                        "Cada otra caja que abres quema un punto de la mecha. Abre esta caja antes de que se consuma la mecha o perderás el nivel.",
+                        "Cada outra caixa que você abre queima um ponto do pavio. Abra esta caixa antes que o pavio acabe, ou você perde o nível.",
+                        "Jede andere Kiste, die du öffnest, brennt einen Punkt der Zündschnur ab. Öffne diese Kiste, bevor sie abgebrannt ist, sonst verlierst du das Level.",
+                        "Chaque autre caisse que tu ouvres brûle un point de la mèche. Ouvre cette caisse avant que la mèche soit consumée, sinon tu perds le niveau.");
                 default:
                     return L("Dacă nicio pisică nu intră într-un coș cât banda face un tur întreg, pierzi nivelul. " +
                         "Eticheta benzii se înroșește, iar bara de sub ea arată cât timp mai ai.",

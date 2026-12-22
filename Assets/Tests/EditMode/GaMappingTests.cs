@@ -29,7 +29,7 @@ namespace CatConveyor.Core.Tests
             Assert.That(start.Fields, Is.EqualTo(new Dictionary<string, object> { ["tier"] = "hard" }));
             Assert.That(win.Fields["ticks"], Is.EqualTo(session.TickCount), "numbers stay numbers");
             Assert.That(win.Fields["continues"], Is.EqualTo(1));
-            Assert.That(lose.Fields.Keys, Is.EquivalentTo(new[] { "tier", "ticks", "continues", "baskets_left" }));
+            Assert.That(lose.Fields.Keys, Is.EquivalentTo(new[] { "tier", "ticks", "continues", "baskets_left", "reason" }));
         }
 
         [Test]
