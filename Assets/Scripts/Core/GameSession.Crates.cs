@@ -29,11 +29,13 @@ namespace CatConveyor.Core
                 return TapResult.Cracked;
             }
             var tied = TiedColumn(column);
-            if (pending.Count + (tied < 0 ? 1 : 2) * Crate.CatCount > FunnelCapacity) return TapResult.FunnelFull;
+            var twin = TwinOf(front);
+            if (pending.Count + (tied < 0 && twin.Column < 0 ? 1 : 2) * Crate.CatCount > FunnelCapacity) return TapResult.FunnelFull;
 
             if (tied >= 0) FrontCrate(tied).Tie = front.Tie = null;
             Open(column, front, tied >= 0);
             if (tied >= 0) Open(tied, FrontCrate(tied), true);
+            if (twin.Column >= 0) OpenTwin(twin.Column, twin.Index);
             TrySpawn(); // With auto spawn, cats fall at once into the free slots under the neck; the rest wait.
             if (burnt.Count > 0) Lose();
             return TapResult.Opened;

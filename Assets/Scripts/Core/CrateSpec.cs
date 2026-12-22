@@ -5,8 +5,9 @@ namespace CatConveyor.Core
     public readonly struct CrateSpec
     {
         public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, int locked = 0, bool piled = false, bool tied = false, bool frozen = false,
-            int fuse = 0, bool chameleon = false, bool key = false)
+            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0)
         {
+            Twin = twin;
             Key = key;
             Chameleon = chameleon;
             Tied = tied;
@@ -46,15 +47,22 @@ namespace CatConveyor.Core
         public bool Chameleon { get; }
         /// <summary>A key among its cats: opening it unlocks a locked basket (<see cref="Basket.Locked"/>). In sight, with nothing else on it.</summary>
         public bool Key { get; }
+        /// <summary>
+        /// The pair it belongs to, 1 to 9, with another twin crate in another column: when one opens at the front, the other
+        /// opens too, wherever it is in its column. 0 for none. In sight, with nothing else on it.
+        /// </summary>
+        public int Twin { get; }
 
         /// <summary>
         /// Parses "R", "R?" (hidden), "R*" (sleepy), "R3" (locked for 3 crates) "R+" (piled), "R~" (tied to the next column's
-        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) or "R%" (a key).
+        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) or "R&1" (a twin of pair 1).
         /// </summary>
         public static CrateSpec Parse(string token)
         {
             if (token != null && token.Length == 3 && token[1] == '!' && token[2] >= '1' && token[2] <= '9')
                 return new CrateSpec(CoatCodes.Parse(token[0]), fuse: token[2] - '0');
+            if (token != null && token.Length == 3 && token[1] == '&' && token[2] >= '1' && token[2] <= '9')
+                return new CrateSpec(CoatCodes.Parse(token[0]), twin: token[2] - '0');
             if (string.IsNullOrEmpty(token) || token.Length > 2)
                 throw new FormatException($"Invalid crate token '{token}'.");
             var coat = CoatCodes.Parse(token[0]);

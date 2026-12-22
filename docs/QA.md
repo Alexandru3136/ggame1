@@ -100,6 +100,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Key crates (level 192):** two crates carry a gold key down their right edge, two baskets a gold padlock; a card
       ("Cutie cu cheie") points at a key crate once. A padlocked basket takes no cat; opening a key crate unlocks the
       padlocked basket nearest the front. The key and the padlock read well on a phone.
+- [ ] **Twin crates (level 212):** two pairs of crates carry a white diamond with one or two dots; a card ("Cutii
+      gemene") points at a front twin once. Opening it opens its twin too, pulling it out from behind its column's front
+      crate if it is there, and both crates' cats come down. With cats still in the funnel the tap wobbles instead.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

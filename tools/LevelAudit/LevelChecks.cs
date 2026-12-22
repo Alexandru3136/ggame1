@@ -43,6 +43,8 @@ namespace CatConveyor.LevelAudit
             if (generated && rainbows != p.Rainbows) e.Add($"{rainbows} rainbow baskets for {p.Rainbows} asked");
             var keys = d.Crates.Sum(col => col.Count(s => s.Key));
             if (generated && keys != p.Keys) e.Add($"{keys} key crates for {p.Keys} asked");
+            var twins = d.Crates.Sum(col => col.Count(s => s.Twin > 0));
+            if (generated && twins != 2 * p.Twins) e.Add($"{twins} twin crates for {p.Twins} pairs asked");
             for (var c = 0; c < cols.Count; c++)
                 for (var k = 0; k < cols[c].Count; k++)
                 {

@@ -104,13 +104,14 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 | Moving basket | A basket with a white arrow at one end. Once it is the active basket, each basket cleared in another column moves it one column the arrow's way: it swaps places with the active basket there, and the cats already in it hop across with it. With no basket that way (an edge, or an emptied column) its arrow turns back; with none either way it stays. On the second or third basket of two columns, one on an edge column heading inwards. | 152 |
 | Rainbow basket | A white basket as big as a double one, with a stripe of every color at each end. It takes a cat of any color, but only one that no active basket of its own color takes at that moment. The cats it takes leave the colored baskets short, so in a level with one, a basket whose color has no cat left anywhere (crates, funnel, belt) leaves as it is, and so does the rainbow basket once no cat is left at all. Second or third in one column. | 172 |
 | Key crate | A crate with a gold key down its right edge, at the front or right behind it, and as many baskets with a gold padlock (second or third in their column, one a column). A padlocked basket takes no cat. Opening a key crate unlocks the padlocked basket nearest the front (the leftmost of those). If every active basket is padlocked or chained, the padlocks and chains all fall off. | 192 |
+| Twin crates | Two crates in different columns with the same sign at their top right corner: a white diamond with one dot for the first pair, two for the second. Opening one at the front opens the other too, wherever it is: a twin behind its column's front crate is pulled out, and both crates' cats come into the funnel at once, so a tap needs room for 18. One of each pair is a front crate, the other where it can be behind. | 212 |
 
 Every ball follows the same rules: there are no special ball shapes. Difficulty and variety
 come from how the generator builds levels (see Level design).
 
 Each crate kind gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
 on the first crate to tap on level 1, then a short panel with an arrow the first time a level
-has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41, a frozen crate at 52, a double basket at 75, a fuse crate at 92, a chameleon crate at 112, a chained basket at 132, a moving basket at 152, a rainbow basket at 172, a key crate at 192), whatever the level number. The loss rule
+has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41, a frozen crate at 52, a double basket at 75, a fuse crate at 92, a chameleon crate at 112, a chained basket at 132, a moving basket at 152, a rainbow basket at 172, a key crate at 192, twin crates at 212), whatever the level number. The loss rule
 gets a card the first time a full belt starts its last lap. Each booster gets an arrow the first
 time it would help, and that first use is free. The collection, capsules, missions and store
 get an arrow on their button when they first matter. Each lesson learned is logged once as
@@ -324,7 +325,8 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   hidden crates and no sleepy ones; the two chain blocks before it show six of the eight, and from then on six blocks
   in a row show all nine. Every level still lands in its band. A rainbow basket joins as a tenth pattern from level 172,
   without easing anything else. Key crates join as an eleventh from level 192, with half the hidden crates and no
-  sleepy ones; from then on eight blocks in a row show all eleven. Double
+  sleepy ones. Twin crates join as a twelfth from level 212, two pairs a level, with half the hidden crates and no sleepy
+  ones; from then on nine blocks in a row show all twelve. Double
   baskets, on the hard x5 levels from 75 (a level that falls back to another tier is plain): up to three
   baskets each take over a basket of their color from another column, met at about the same time, and hold
   both baskets' cats; that column gets one basket shorter. The hard band picks the seed as before. Spikes and relief stay plain, so their calibration holds, and a

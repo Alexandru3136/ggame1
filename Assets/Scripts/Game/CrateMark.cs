@@ -4,7 +4,7 @@ using static CatConveyor.Game.Shapes;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Raised marks printed on top of a crate: a "?", a padlock, ice, a fuse, a chameleon's next color and a key, and the rope of a tied crate.</summary>
+    /// <summary>Raised marks printed on top of a crate: a "?", a padlock, ice, a fuse, a chameleon's next color, a key and a twin's sign, and the rope of a tied crate.</summary>
     public static class CrateMark
     {
         private const float Radius = .13f, Tube = .05f, CentreZ = -.1f;
@@ -128,6 +128,19 @@ namespace CatConveyor.Game
             shaft.transform.localRotation = Quaternion.Euler(90, 0, 0);
             foreach (var z in new[] { .02f, .1f })
                 Make(PrimitiveType.Cube, crate, World(new P2(x - .06f, z), y), new Vector3(.08f, .05f, .05f), gold);
+        }
+
+        /// <summary>
+        /// The sign of a twin crate's pair at its top right corner, as on its twin: a white diamond with a dark dot for each
+        /// step of the pair's number (one for the first pair, two for the second), so the two of a pair read alike.
+        /// </summary>
+        public static void Twin(Transform crate, float top, float halfWidth, int pair)
+        {
+            var at = World(new P2(halfWidth - .15f, -.27f), top + Tube * .6f + .02f);
+            Make(PrimitiveType.Cube, crate, at, new Vector3(.22f, .05f, .22f), Color.white).transform.localRotation = Quaternion.Euler(0, 45, 0);
+            const float gap = .07f;
+            for (var i = 0; i < pair; i++)
+                Make(PrimitiveType.Sphere, crate, at + new Vector3((i - (pair - 1) / 2f) * gap, .03f, 0), new Vector3(.06f, .03f, .06f), new Color(.2f, .18f, .3f));
         }
 
         private static void Dot(Transform crate, P2 at, float y, float radius) =>

@@ -162,6 +162,7 @@ namespace CatConveyor.Game
             }
             if (data.Fuse > 0) CrateMark.Fuse(box.transform, Height, data.Fuse, Width / 2);
             if (data.Key) CrateMark.Key(box.transform, Height, Width / 2);
+            if (data.Twin > 0) CrateMark.Twin(box.transform, Height, Width / 2, data.Twin);
             var next = front ? current.NextCoat(column) : null;
             if (next != null) CrateMark.Chameleon(box.transform, Height, Palette.Of(next.Value), Width / 2);
             var cat = data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);

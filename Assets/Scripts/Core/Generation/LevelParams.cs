@@ -9,8 +9,9 @@ namespace CatConveyor.Core
     {
         public LevelParams(LevelTier tier, int colors, int crates, int capacity, double hiddenRatio, double sleepyRatio, double spread, double minWin, double maxWin,
             LevelPattern pattern = LevelPattern.Plain, int locks = 0, int piles = 0, int ties = 0, double covered = 0, double frozen = 0, int doubles = 0,
-            int fuses = 0, int chameleons = 0, int chains = 0, int movers = 0, int rainbows = 0, int keys = 0)
+            int fuses = 0, int chameleons = 0, int chains = 0, int movers = 0, int rainbows = 0, int keys = 0, int twins = 0)
         {
+            Twins = twins;
             Keys = keys;
             Rainbows = rainbows;
             Movers = movers;
@@ -72,5 +73,7 @@ namespace CatConveyor.Core
         public int Rainbows { get; }
         /// <summary>Key crates, each with a locked basket to open (<see cref="Basket.Locked"/>).</summary>
         public int Keys { get; }
+        /// <summary>Pairs of twin crates (<see cref="CrateSpec.Twin"/>).</summary>
+        public int Twins { get; }
     }
 }
