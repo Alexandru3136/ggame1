@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using CatConveyor.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -82,8 +83,10 @@ namespace CatConveyor.Game
         // The booster, and the capsule, that come with a chapter's prize, under its row.
         private static Label Note(int chapter, float below)
         {
-            var booster = Chapters.Prize(chapter).Booster is Booster b ? "+ " + Texts.BoosterName(b) : "";
-            var what = Text(booster + (Chapters.Capsule(chapter) ? " · " + Texts.ACapsule : ""), BodyBoldFont, 12, new Color(1, 1, 1, .85f));
+            // The booster's name as the other screens show it ("Magnet", "+4 slots"), with no "+ " before.
+            var parts = new[] { Chapters.Prize(chapter).Booster is Booster b ? Texts.BoosterName(b) : null,
+                Chapters.Capsule(chapter) ? Texts.ACapsule : null };
+            var what = Text(string.Join(" · ", parts.Where(p => p != null)), BodyBoldFont, 12, new Color(1, 1, 1, .85f));
             what.style.marginTop = 2;
             what.style.marginBottom = below;
             return what;
