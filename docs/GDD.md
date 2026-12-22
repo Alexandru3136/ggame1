@@ -345,8 +345,9 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 - Bot (`LevelBot`): plays like a casual player (sees front crates and active baskets,
   35% random taps, no boosters). For each generated level the catalog tries up to 24
   seeds and keeps the first whose win rate over 50 games lands in the middle half of the
-  tier's band (else the closest): 50 games are noisy, so aiming at the middle keeps the
-  level in band when it is measured again. A kept level always has a nonzero win rate, so
+  tier's band, confirmed by the average with 50 more games (else the closest): 50 games
+  are noisy, so aiming at the middle and confirming it keeps the level in band when it is
+  measured again (level 215 had been kept on a lucky 50 and re-measured at 0.24). A kept level always has a nonzero win rate, so
   a bot game proved it solvable. It must also be won at least once by the bot with no
   random taps, so careful play can beat it, not only luck. If no seed passes, the level
   steps down one tier at a time with fresh seeds (super hard, hard, normal, relief), then

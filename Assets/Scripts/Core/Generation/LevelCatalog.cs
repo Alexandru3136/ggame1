@@ -24,8 +24,8 @@ namespace CatConveyor.Core
 
     /// <summary>
     /// Every level by number: the handcrafted ones first, then generated ones without end. A generated
-    /// level is the first seed attempt whose casual-bot win rate lands near the middle of its tier's band
-    /// (else the closest one), among those the noise-free bot also wins at least once, so a kept level is
+    /// level is the first seed attempt whose casual-bot win rate lands near the middle of its tier's band,
+    /// confirmed over as many games again (else the closest one), among those the noise-free bot also wins at least once, so a kept level is
     /// both proved solvable and winnable by careful play rather than only by luck.
     /// </summary>
     public static class LevelCatalog
@@ -74,7 +74,13 @@ namespace CatConveyor.Core
                 var data = LevelGenerator.Generate(p, Rng.Seed(number, attempt));
                 var rate = LevelBot.WinRate(data, BeltLayout.Default, Games, CasualNoise, Rng.Seed(number, attempt) + 1);
                 if (rate <= 0) continue;
-                var distance = rate < min ? min - rate : rate > max ? rate - max : 0;
+                double Distance() => rate < min ? min - rate : rate > max ? rate - max : 0;
+                var distance = Distance();
+                if (distance == 0) // A rate in band could be luck: it stays only if as many games again keep the average in band.
+                {
+                    rate = (rate + LevelBot.WinRate(data, BeltLayout.Default, Games, CasualNoise, Rng.Seed(number, attempt) + 3)) / 2;
+                    distance = Distance();
+                }
                 if (distance < bestDistance && WonBySkill(data, Rng.Seed(number, attempt) + 2))
                 {
                     best = new CatalogLevel(number, p.Tier, data, rate, attempt);
