@@ -8,10 +8,11 @@ namespace CatConveyor.Core
         /// <summary>Baskets one crate fills.</summary>
         public const int PerCrate = Crate.CatCount / Size;
 
-        public Basket(Coat coat, bool isDouble = false)
+        public Basket(Coat coat, bool isDouble = false, bool rainbow = false)
         {
             Coat = coat;
-            Double = isDouble;
+            Double = isDouble || rainbow;
+            Rainbow = rainbow;
         }
 
         public Coat Coat { get; }
@@ -29,6 +30,11 @@ namespace CatConveyor.Core
         /// cleared in another column swaps it with the active basket of the next column that way (GameSession.MoveBaskets).
         /// </summary>
         public int Way { get; internal set; }
+        /// <summary>
+        /// A rainbow basket, as big as a double one: it takes a cat of any color that no active basket of its own color
+        /// takes now; its <see cref="Coat"/> means nothing. A level with one ends a basket short of cats as it is (GameSession.Done).
+        /// </summary>
+        public bool Rainbow { get; }
         public int Holes => Double ? 2 * Size : Size;
         public int Count { get; internal set; }
         public bool IsFull => Count >= Holes;

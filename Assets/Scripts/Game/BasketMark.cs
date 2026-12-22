@@ -1,10 +1,11 @@
+using CatConveyor.Core;
 using CatConveyor.Machine;
 using UnityEngine;
 using static CatConveyor.Game.Shapes;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Raised marks on top of a basket: the chain of a chained one, the arrow of a moving one.</summary>
+    /// <summary>Raised marks on top of a basket: the chain of a chained one, the arrow of a moving one, the stripes of a rainbow one.</summary>
     public static class BasketMark
     {
         /// <summary>
@@ -27,6 +28,22 @@ namespace CatConveyor.Game
             const float gap = .09f;
             for (var i = 0; i < left; i++)
                 Make(PrimitiveType.Sphere, basket, World(new P2((i - (left - 1) / 2f) * gap, .02f), y + .04f), Vector3.one * .07f, Color.white);
+        }
+
+        /// <summary>
+        /// A stripe of beads at each end of a rainbow basket, one in each cat color from front to back, so it reads as
+        /// a basket for any color.
+        /// </summary>
+        public static void Rainbow(Transform basket, float top, float width, float rows)
+        {
+            var coats = (Coat[])System.Enum.GetValues(typeof(Coat));
+            var span = rows + .1f;
+            foreach (var end in new[] { -1, 1 })
+                for (var i = 0; i < coats.Length; i++)
+                {
+                    var z = coats.Length == 1 ? 0 : (i / (coats.Length - 1f) - .5f) * span;
+                    Make(PrimitiveType.Sphere, basket, World(new P2(end * (width / 2 - .1f), z), top + .02f), Vector3.one * .1f, Palette.Of(coats[i]));
+                }
         }
 
         /// <summary>

@@ -11,7 +11,7 @@ namespace CatConveyor.Game
     /// <summary>
     /// The basket columns in front of the belt: glossy pills in the mockup's basket colors with three
     /// dimples (with the color-blind option, the color's symbol in each), a double one two rows long with six;
-    /// a covered one is a plain lid with a "?", a chained one has a chain and padlock over it, a moving one an arrow its way. Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
+    /// a covered one is a plain lid with a "?", a chained one has a chain and padlock over it, a moving one an arrow its way, a rainbow one is white with a stripe of every color at each end. Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
     /// shuffled one slides to its new place, one that comes into view grows in and a lid that comes off shows the basket under it.
     /// </summary>
     public sealed class BasketView : MonoBehaviour
@@ -91,10 +91,10 @@ namespace CatConveyor.Game
             if (basket.Covered) return Lid(basket, at);
             lidded.Remove(basket);
             marked.Remove(basket);
-            var look = Palette.Basket(basket.Coat);
+            var look = basket.Rainbow ? (Body: new Color(.96f, .95f, .98f), Dimple: new Color(.78f, .76f, .86f)) : Palette.Basket(basket.Coat);
             var body = Place(basket.Double ? longPill : pill, transform, at, Palette.Toy(look.Body, .8f), basket.Double ? "Double basket" : "Basket");
             var hole = Palette.Toy(look.Dimple, .3f);
-            var symbol = CoatMarkSprites.Of(basket.Coat);
+            var symbol = basket.Rainbow ? null : CoatMarkSprites.Of(basket.Coat);
             for (var i = 0; i < basket.Holes; i++)
             {
                 var spot = new P2((i % 3 - 1) * BasketHole, basket.Double ? (i / 3 - .5f) * RowPitch : 0);
@@ -107,6 +107,7 @@ namespace CatConveyor.Game
                 mark.localScale = Vector3.one * MarkSize;
                 mark.GetComponent<SpriteRenderer>().sprite = symbol;
             }
+            if (basket.Rainbow) BasketMark.Rainbow(body.transform, Height, Width, RowPitch);
             if (basket.Chain == 0 && basket.Way == 0) return body;
             marked[basket] = (basket.Chain, basket.Way);
             if (basket.Chain > 0) BasketMark.Chain(body.transform, Height, Width, basket.Chain);

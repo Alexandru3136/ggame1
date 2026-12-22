@@ -74,7 +74,8 @@ namespace CatConveyor.Core
     {
         public LevelData(int capacity, IReadOnlyList<IReadOnlyList<CrateSpec>> crates, IReadOnlyList<IReadOnlyList<Coat>> baskets,
             IReadOnlyList<IReadOnlyList<bool>> covered = null, IReadOnlyList<IReadOnlyList<bool>> doubled = null,
-            IReadOnlyList<IReadOnlyList<int>> chained = null, IReadOnlyList<IReadOnlyList<int>> moving = null)
+            IReadOnlyList<IReadOnlyList<int>> chained = null, IReadOnlyList<IReadOnlyList<int>> moving = null,
+            IReadOnlyList<IReadOnlyList<bool>> rainbow = null)
         {
             Capacity = capacity;
             Crates = crates;
@@ -83,6 +84,7 @@ namespace CatConveyor.Core
             Doubled = doubled ?? baskets.Select(col => (IReadOnlyList<bool>)new bool[col.Count]).ToList();
             Chained = chained ?? baskets.Select(col => (IReadOnlyList<int>)new int[col.Count]).ToList();
             Moving = moving ?? baskets.Select(col => (IReadOnlyList<int>)new int[col.Count]).ToList();
+            Rainbow = rainbow ?? baskets.Select(col => (IReadOnlyList<bool>)new bool[col.Count]).ToList();
             Validate();
         }
 
@@ -99,6 +101,9 @@ namespace CatConveyor.Core
         /// <summary>Per basket, as <see cref="Baskets"/>: the way a moving basket goes (<see cref="Basket.Way"/>), 0 for none.
         /// Never a covered, double or chained one.</summary>
         public IReadOnlyList<IReadOnlyList<int>> Moving { get; }
+        /// <summary>Per basket, as <see cref="Baskets"/>: a rainbow basket (<see cref="Basket.Rainbow"/>), whose coat means nothing.
+        /// Nothing else on it, and no chameleon crate in its level.</summary>
+        public IReadOnlyList<IReadOnlyList<bool>> Rainbow { get; }
 
         public static LevelData Parse(int capacity, string[][] crates, string[][] baskets)
         {
@@ -108,14 +113,16 @@ namespace CatConveyor.Core
             var doubled = baskets.Select(col => (IReadOnlyList<bool>)col.Select(t => t.Length == 2 && t[1] == '2').ToList()).ToList();
             var chained = baskets.Select(col => (IReadOnlyList<int>)col.Select(t => t.Length == 3 ? t[2] - '0' : 0).ToList()).ToList();
             var moving = baskets.Select(col => (IReadOnlyList<int>)col.Select(t => t.EndsWith(">") ? 1 : t.EndsWith("<") ? -1 : 0).ToList()).ToList();
-            return new LevelData(capacity, crateColumns, basketColumns, covered, doubled, chained, moving);
+            var rainbow = baskets.Select(col => (IReadOnlyList<bool>)col.Select(t => t == "*").ToList()).ToList();
+            return new LevelData(capacity, crateColumns, basketColumns, covered, doubled, chained, moving, rainbow);
         }
 
         private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon;
 
-        // "R", "R?" for a covered basket, "R2" for a double one, "R=3" for one chained for 3 baskets or "R>" ("R<") for one moving right (left).
+        // "R", "R?" for a covered basket, "R2" for a double one, "R=3" for one chained for 3 baskets "R>" ("R<") for one moving right (left), or "*" for a rainbow one.
         private static Coat ParseBasket(string token)
         {
+            if (token == "*") return default;
             if (token != null && token.Length == 3 && token[1] == '=' && token[2] >= '1' && token[2] <= '9') return CoatCodes.Parse(token[0]);
             if (string.IsNullOrEmpty(token) || token.Length > 2 || (token.Length == 2 && token[1] != '?' && token[1] != '2' && token[1] != '>' && token[1] != '<'))
                 throw new FormatException($"Invalid basket token '{token}'.");
@@ -139,6 +146,11 @@ namespace CatConveyor.Core
             if (Moving.Count != Baskets.Count || Moving.Where((col, c) => col.Count != Baskets[c].Count || col.Where((w, k) =>
                     w < -1 || w > 1 || w != 0 && (Covered[c][k] || Doubled[c][k] || Chained[c][k] > 0)).Any()).Any())
                 throw new ArgumentException("A moving basket goes one column at a time, with nothing else on it.");
+            if (Rainbow.Count != Baskets.Count || Rainbow.Where((col, c) => col.Count != Baskets[c].Count || col.Where((r, k) =>
+                    r && (Covered[c][k] || Doubled[c][k] || Chained[c][k] > 0 || Moving[c][k] != 0)).Any()).Any())
+                throw new ArgumentException("A rainbow basket has nothing else on it.");
+            if (Rainbow.Any(col => col.Any(r => r)) && Crates.Any(col => col.Any(s => s.Chameleon)))
+                throw new ArgumentException("A rainbow basket never shares a level with a chameleon crate.");
             foreach (var column in Crates)
             {
                 var piled = column.TakeWhile(c => c.Piled).Count();
@@ -163,8 +175,8 @@ namespace CatConveyor.Core
                 if (!Plain(tied[0].spec) || !Plain(right) || right.Tied) throw new ArgumentException("Tied crates are plain, two at most.");
             }
             var crateCounts = Crates.SelectMany(c => c).GroupBy(c => c.Coat).ToDictionary(g => g.Key, g => g.Count());
-            // A double basket counts as two.
-            var basketCounts = Baskets.SelectMany((col, c) => col.SelectMany((coat, k) => Enumerable.Repeat(coat, Doubled[c][k] ? 2 : 1)))
+            // A double basket counts as two, a rainbow one as none: it takes what the others leave.
+            var basketCounts = Baskets.SelectMany((col, c) => col.SelectMany((coat, k) => Enumerable.Repeat(coat, Rainbow[c][k] ? 0 : Doubled[c][k] ? 2 : 1)))
                 .GroupBy(c => c).ToDictionary(g => g.Key, g => g.Count());
             foreach (Coat coat in Enum.GetValues(typeof(Coat)))
             {

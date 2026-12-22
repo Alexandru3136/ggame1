@@ -39,6 +39,8 @@ namespace CatConveyor.LevelAudit
             if (generated && chained != Math.Min(p.Chains, d.Baskets.Count(col => col.Count > 1))) e.Add($"{chained} chained baskets for {p.Chains} asked");
             var moving = d.Moving.Sum(col => col.Count(w => w != 0));
             if (generated && moving != Math.Min(p.Movers, d.Baskets.Count(col => col.Count > 1))) e.Add($"{moving} moving baskets for {p.Movers} asked");
+            var rainbows = d.Rainbow.Sum(col => col.Count(r => r));
+            if (generated && rainbows != p.Rainbows) e.Add($"{rainbows} rainbow baskets for {p.Rainbows} asked");
             for (var c = 0; c < cols.Count; c++)
                 for (var k = 0; k < cols[c].Count; k++)
                 {
