@@ -164,6 +164,7 @@ namespace CatConveyor.Game
             if (data.Key) CrateMark.Key(box.transform, Height, Width / 2);
             if (data.Twin > 0) CrateMark.Twin(box.transform, Height, Width / 2, data.Twin);
             if (data.Turn) CrateMark.Turn(box.transform, Height, Width / 2);
+            if (data.Portal > 0) CrateMark.Portal(box.transform, Height, Width / 2, data.Portal - 1 - column);
             var next = front ? current.NextCoat(column) : null;
             if (next != null) CrateMark.Chameleon(box.transform, Height, Palette.Of(next.Value), Width / 2);
             var cat = data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);

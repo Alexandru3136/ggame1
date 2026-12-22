@@ -70,7 +70,7 @@ namespace CatConveyor.Core
             return new LevelData(capacity, crateColumns, basketColumns, covered, doubled, chained, moving, rainbow, locked, blinking, shifting);
         }
 
-        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon && !spec.Key && spec.Twin == 0 && !spec.Turn && !spec.Glass;
+        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon && !spec.Key && spec.Twin == 0 && !spec.Turn && !spec.Glass && spec.Portal == 0;
 
         // "R", "R?" for a covered basket, "R2" for a double one, "R=3" for one chained for 3 baskets "R>" ("R<") for one moving right (left), "*" for a rainbow one "R%" for a locked one "R^" for a blinking one or "R@" for a color one.
         private static Coat ParseBasket(string token)
@@ -127,6 +127,9 @@ namespace CatConveyor.Core
             if (Crates.SelectMany(col => col).Any(s => s.Glass && (s.Hidden || s.Sleepy || s.Lock > 0 || s.Piled || s.Tied || s.Frozen || s.Fuse > 0
                     || s.Chameleon || s.Key || s.Twin > 0 || s.Turn)) || Crates.Count < 2 && Crates.Any(col => col.Any(s => s.Glass)))
                 throw new ArgumentException("A glass crate is in sight, with nothing else on it, beside another column.");
+            if (Crates.Where((col, c) => col.Any(s => s.Portal > 0 && (s.Portal > Crates.Count || s.Portal == c + 1 || s.Hidden || s.Sleepy || s.Lock > 0
+                    || s.Piled || s.Tied || s.Frozen || s.Fuse > 0 || s.Chameleon || s.Key || s.Twin > 0 || s.Turn || s.Glass))).Any())
+                throw new ArgumentException("A portal crate is in sight, with nothing else on it, and points to another column.");
             foreach (var column in Crates)
             {
                 var piled = column.TakeWhile(c => c.Piled).Count();

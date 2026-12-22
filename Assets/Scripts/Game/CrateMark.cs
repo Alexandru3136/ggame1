@@ -5,7 +5,7 @@ using static CatConveyor.Game.Shapes;
 namespace CatConveyor.Game
 {
     /// <summary>Raised marks printed on top of a crate: a "?", a padlock, ice, a fuse, a chameleon's next color, a key, a twin's sign and a turn sign, and the rope of a tied crate.</summary>
-    public static class CrateMark
+    public static partial class CrateMark
     {
         private const float Radius = .13f, Tube = .05f, CentreZ = -.1f;
         private static Mesh hook, ice;

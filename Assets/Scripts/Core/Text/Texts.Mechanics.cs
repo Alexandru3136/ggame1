@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.PortalCrate: return L("Cutie portal", "Portal crate", "Caja portal", "Caixa portal", "Portalkiste", "Caisse portail");
                 case Tutorial.GlassCrate: return L("Cutie de sticlă", "Glass crate", "Caja de cristal", "Caixa de vidro", "Glaskiste", "Caisse en verre");
                 case Tutorial.ColorBasket: return L("Coș care își schimbă culoarea", "Color-changing basket", "Cesta que cambia de color", "Cesta que muda de cor", "Farbwechselkorb", "Panier caméléon");
                 case Tutorial.TurnCrate: return L("Bandă care se întoarce", "Turning belt", "Cinta que gira al revés", "Esteira que inverte", "Wendeband", "Tapis qui fait demi-tour");
@@ -50,6 +51,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.PortalCrate:
+                    return L("Cutia cu inel violet are un portal: când o deschizi, se deschide și cutia din față a coloanei spre care arată săgețile, orice ar ține-o închisă.",
+                        "The crate with a violet ring holds a portal: open it and the front crate of the column its arrows point to opens too, whatever keeps it shut.",
+                        "La caja con un anillo violeta tiene un portal: al abrirla se abre también la caja delantera de la columna a la que apuntan sus flechas.",
+                        "A caixa com um anel violeta tem um portal: ao abri-la, abre também a caixa da frente da coluna para onde apontam as setas.",
+                        "Die Kiste mit dem violetten Ring hat ein Portal: Öffnest du sie, öffnet sich auch die vordere Kiste der Spalte, auf die ihre Pfeile zeigen.",
+                        "La caisse à l'anneau violet a un portail : quand tu l'ouvres, la caisse de devant de la colonne vers laquelle pointent ses flèches s'ouvre aussi.");
                 case Tutorial.GlassCrate:
                     return L("Cutia de sticlă nu se deschide dacă o atingi. Deschide o cutie dintr-o coloană vecină și sticla se sparge; apoi o deschizi dintr-o atingere.",
                         "A glass crate won't open when you tap it. Open a crate in a column next to it and the glass breaks; then one tap opens it.",

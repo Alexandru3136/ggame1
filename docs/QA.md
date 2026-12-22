@@ -115,6 +115,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Glass crate (level 292):** two crates carry a pale frame with white glints; a card ("Cutie de sticlă") points
       at one once. A tap on one only wobbles it; opening a crate in a column next to it breaks the glass, then one tap
       opens it.
+- [ ] **Portal crate (level 312):** two crates carry a violet ring and white chevrons; a card ("Cutie portal") points at
+      one once. Opening one also opens the front crate of the column the chevrons point to, and both crates' cats pour
+      into the funnel together.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with
