@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using CatConveyor.Machine;
 using NUnit.Framework;
@@ -88,5 +89,30 @@ namespace CatConveyor.Core.Tests
             }
             Assert.That(DifficultyCurve.For(75, LevelTier.Normal).Doubles, Is.Zero, "a level that falls back to another tier is plain");
         }
+
+        [Test]
+        public void TheBasketTutorialsPointAtTheBasketNearestTheFront()
+        {
+            var (shown, inSight) = (0, 0);
+            for (var level = 21; level <= 400; level++)
+                foreach (var tutorial in new[] { Tutorial.CoveredBasket, Tutorial.DoubleBasket })
+                {
+                    var session = new GameSession(LevelCatalog.Get(level).Data, BeltLayout.Default);
+                    var hint = Tutorials.Due(session, level, new HashSet<Tutorial>(Tutorials.All.Where(t => t != tutorial)));
+                    if (hint == null) continue;
+                    shown++;
+                    // The rows down to the first such basket of each column, a double one taking two, as on the screen.
+                    var rows = Enumerable.Range(0, session.BasketColumnCount).Select(c => session.BasketColumn(c))
+                        .Select(col => col.Any(b => Such(b, tutorial))
+                            ? col.TakeWhile(b => !Such(b, tutorial)).Sum(b => b.Double ? 2 : 1) + (tutorial == Tutorial.DoubleBasket ? 2 : 1)
+                            : int.MaxValue).ToList();
+                    Assert.That(rows[hint.Value.Column], Is.EqualTo(rows.Min()), $"level {level}, {tutorial}");
+                    if (rows.Min() <= MachineGeometry.BasketRowZ.Length) inSight++;
+                }
+            Assert.That(shown, Is.GreaterThan(20));
+            Assert.That(inSight, Is.GreaterThan(20));
+        }
+
+        private static bool Such(Basket basket, Tutorial tutorial) => tutorial == Tutorial.DoubleBasket ? basket.Double : basket.Covered;
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -67,8 +68,10 @@ namespace CatConveyor.Core
                 if (tied != null) return tied;
             }
             if (!seen.Contains(Tutorial.CoveredBasket))
-                for (var c = 0; c < session.BasketColumnCount; c++)
-                    if (session.BasketColumn(c).Any(b => b.Covered)) return new TutorialHint(Tutorial.CoveredBasket, c, TutorialHint.Basket);
+            {
+                var covered = Nearest(session, Tutorial.CoveredBasket, TutorialHint.Basket, b => b.Covered);
+                if (covered != null) return covered;
+            }
             if (!seen.Contains(Tutorial.FrozenCrate))
             {
                 // A frozen crate at the front shows the rule best: the player can crack it now.
@@ -77,9 +80,21 @@ namespace CatConveyor.Core
                 if (frozen != null) return frozen;
             }
             if (!seen.Contains(Tutorial.DoubleBasket))
-                for (var c = 0; c < session.BasketColumnCount; c++)
-                    if (session.BasketColumn(c).Any(b => b.Double)) return new TutorialHint(Tutorial.DoubleBasket, c, TutorialHint.Double);
+                return Nearest(session, Tutorial.DoubleBasket, TutorialHint.Double, b => b.Double);
             return null;
+        }
+
+        // The column whose first such basket is nearest the front, so its arrow has a basket in sight
+        // (a column's later baskets are off the screen); the leftmost of equals. Null if there is none.
+        private static TutorialHint? Nearest(GameSession session, Tutorial tutorial, int index, Func<Basket, bool> such)
+        {
+            var (best, depth) = (-1, int.MaxValue);
+            for (var c = 0; c < session.BasketColumnCount; c++)
+            {
+                var at = session.BasketColumn(c).TakeWhile(b => !such(b)).Count();
+                if (at < session.BasketColumn(c).Count && at < depth) (best, depth) = (c, at);
+            }
+            return best < 0 ? (TutorialHint?)null : new TutorialHint(tutorial, best, index);
         }
 
         /// <summary>
