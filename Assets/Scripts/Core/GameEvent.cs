@@ -23,6 +23,8 @@ namespace CatConveyor.Core
         BasketBlinked,
         /// <summary>A turn crate opened: the belt runs the other way round (<see cref="Belt.Reversed"/>).</summary>
         BeltReversed,
+        /// <summary>An empty color basket took the next color (<see cref="Basket.Shift"/>).</summary>
+        BasketShifted,
         /// <summary>A tap cracked a frozen front crate's ice; the next tap opens it.</summary>
         CrateThawed,
         /// <summary>A front crate's fuse burned a step, or a Continue lit it again (<see cref="GameSession.FuseRelight"/>).</summary>

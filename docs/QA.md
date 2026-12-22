@@ -109,6 +109,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Turning belt (level 252):** two crates carry a white ring with a dark head; a card ("Bandă care se întoarce")
       points at one once. Opening it turns the belt the other way with no jump of the cats or pockets; the next one turns
       it back.
+- [ ] **Color basket (level 272):** one basket behind the front carries white swirls; a card ("Coș care își schimbă
+      culoarea") points at it once. Each crate opened turns it to the next color while it is empty; its first cat fixes
+      the color and the swirls go. The level still ends with every basket cleared.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

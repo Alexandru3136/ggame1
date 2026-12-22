@@ -107,13 +107,14 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 | Twin crates | Two crates in different columns with the same sign at their top right corner: a white diamond with one dot for the first pair, two for the second. Opening one at the front opens the other too, wherever it is: a twin behind its column's front crate is pulled out, and both crates' cats come into the funnel at once, so a tap needs room for 18. One of each pair is a front crate, the other where it can be behind. | 212 |
 | Blinking basket | A basket with an eye, second or third in its column, open at the start. Each tap that opens a crate shuts every blinking basket that is open and opens every one that is shut; a shut one shows a closed eye under a grey shutter and takes no cat, so its color's cats go round the belt until it opens. With no crate left, or with every active basket stuck, the shut ones open for good. | 232 |
 | Turning belt | Crates with a turn sign at their top right corner, a white ring of beads with a dark head, at the front or right behind it. Opening one turns the belt the other way round, its cats where they are, until the next turn crate turns it back, so the cats reach the baskets in the other order. | 252 |
+| Color basket | A basket with a white swirl at each end, second or third in its column. While it is empty, each crate opened gives it the next color still in the level; its first cat fixes the color and the swirls go. It counts for no color, so, as with a rainbow basket, the basket of that color it takes from clears short once no cat of its color is left. | 272 |
 
 Every ball follows the same rules: there are no special ball shapes. Difficulty and variety
 come from how the generator builds levels (see Level design).
 
 Each crate kind gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
 on the first crate to tap on level 1, then a short panel with an arrow the first time a level
-has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41, a frozen crate at 52, a double basket at 75, a fuse crate at 92, a chameleon crate at 112, a chained basket at 132, a moving basket at 152, a rainbow basket at 172, a key crate at 192, twin crates at 212, a blinking basket at 232, a turn crate at 252), whatever the level number. The loss rule
+has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41, a frozen crate at 52, a double basket at 75, a fuse crate at 92, a chameleon crate at 112, a chained basket at 132, a moving basket at 152, a rainbow basket at 172, a key crate at 192, twin crates at 212, a blinking basket at 232, a turn crate at 252, a color basket at 272), whatever the level number. The loss rule
 gets a card the first time a full belt starts its last lap. Each booster gets an arrow the first
 time it would help, and that first use is free. The collection, capsules, missions and store
 get an arrow on their button when they first matter. Each lesson learned is logged once as
@@ -329,8 +330,8 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   without easing anything else. Key crates join as an eleventh from level 192, with half the hidden crates and no
   sleepy ones. Twin crates join as a twelfth from level 212, two pairs a level, with half the hidden crates and no sleepy
   ones. Blinking baskets join as a thirteenth from level 232, two a level, with half the hidden crates and no sleepy
-  ones. Turn crates join as a fourteenth from level 252, two a level, with half the hidden crates and no sleepy ones;
-  from then on eleven blocks in a row show all fourteen. Double
+  ones. Turn crates join as a fourteenth from level 252, two a level, with half the hidden crates and no sleepy ones.
+  Color baskets join as a fifteenth from level 272, one a level; from then on twelve blocks in a row show all fifteen. Double
   baskets, on the hard x5 levels from 75 (a level that falls back to another tier is plain): up to three
   baskets each take over a basket of their color from another column, met at about the same time, and hold
   both baskets' cats; that column gets one basket shorter. The hard band picks the seed as before. Spikes and relief stay plain, so their calibration holds, and a

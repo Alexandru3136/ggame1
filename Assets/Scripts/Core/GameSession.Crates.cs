@@ -89,6 +89,7 @@ namespace CatConveyor.Core
             }
             Recolor();
             if (front.Key) Unlock();
+            Shift();
             if (!front.Turn) return;
             Belt.Reverse();
             events.Add(new GameEvent(GameEventType.BeltReversed));
