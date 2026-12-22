@@ -19,6 +19,8 @@ namespace CatConveyor.Core
         BasketMoved,
         /// <summary>A key crate opened the padlock of a basket in <see cref="GameEvent.Column"/> (<see cref="Basket.Locked"/>).</summary>
         BasketUnlocked,
+        /// <summary>Blinking baskets shut or opened (<see cref="Basket.Shut"/>).</summary>
+        BasketBlinked,
         /// <summary>A tap cracked a frozen front crate's ice; the next tap opens it.</summary>
         CrateThawed,
         /// <summary>A front crate's fuse burned a step, or a Continue lit it again (<see cref="GameSession.FuseRelight"/>).</summary>

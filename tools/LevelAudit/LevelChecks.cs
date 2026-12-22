@@ -45,6 +45,8 @@ namespace CatConveyor.LevelAudit
             if (generated && keys != p.Keys) e.Add($"{keys} key crates for {p.Keys} asked");
             var twins = d.Crates.Sum(col => col.Count(s => s.Twin > 0));
             if (generated && twins != 2 * p.Twins) e.Add($"{twins} twin crates for {p.Twins} pairs asked");
+            var blinkers = d.Blinking.Sum(col => col.Count(b => b));
+            if (generated && blinkers != p.Blinkers) e.Add($"{blinkers} blinking baskets for {p.Blinkers} asked");
             for (var c = 0; c < cols.Count; c++)
                 for (var k = 0; k < cols[c].Count; k++)
                 {

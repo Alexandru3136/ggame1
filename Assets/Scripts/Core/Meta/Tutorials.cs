@@ -8,7 +8,7 @@ namespace CatConveyor.Core
     /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
     /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
     /// </summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate, ChameleonCrate, ChainedBasket, MovingBasket, RainbowBasket, KeyCrate, TwinCrates }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate, ChameleonCrate, ChainedBasket, MovingBasket, RainbowBasket, KeyCrate, TwinCrates, BlinkingBasket }
 
     /// <summary>
     /// A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column,
@@ -114,7 +114,12 @@ namespace CatConveyor.Core
                 var key = Find(session, Tutorial.KeyCrate, (crate, front) => crate.Key);
                 if (key != null) return key;
             }
-            return seen.Contains(Tutorial.TwinCrates) ? null : Find(session, Tutorial.TwinCrates, (crate, front) => crate.Twin > 0 && front);
+            if (!seen.Contains(Tutorial.TwinCrates))
+            {
+                var twin = Find(session, Tutorial.TwinCrates, (crate, front) => crate.Twin > 0 && front);
+                if (twin != null) return twin;
+            }
+            return seen.Contains(Tutorial.BlinkingBasket) ? null : Nearest(session, Tutorial.BlinkingBasket, TutorialHint.Basket, b => b.Blink);
         }
 
         // The column whose first such basket is nearest the front, so its arrow has a basket in sight

@@ -40,7 +40,7 @@ namespace CatConveyor.Core
             Capacity = Math.Min(level.Capacity, layout.SlotCount);
             crates = level.Crates.Select(col => col.Where(spec => !spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
             piles = level.Crates.Select(col => col.Where(spec => spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
-            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k], level.Rainbow[c][k]) { Covered = level.Covered[c][k], Chain = level.Chained[c][k], Way = level.Moving[c][k], Locked = level.Locked[c][k] }).ToList()).ToList();
+            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k], level.Rainbow[c][k]) { Covered = level.Covered[c][k], Chain = level.Chained[c][k], Way = level.Moving[c][k], Locked = level.Locked[c][k], Blink = level.Blinking[c][k] }).ToList()).ToList();
             Tie(level);
         }
 
@@ -124,7 +124,7 @@ namespace CatConveyor.Core
                 var slot = Layout.DropSlots[column];
                 var cat = Belt[slot];
                 var basket = ActiveBasket(column);
-                if (cat == null || basket == null || basket.IsFull || basket.Chain > 0 || basket.Locked || !Takes(basket, cat)) continue;
+                if (cat == null || basket == null || basket.IsFull || basket.Chain > 0 || basket.Locked || basket.Shut || !Takes(basket, cat)) continue;
                 DropIntoBasket(slot, column);
                 dropped = true;
             }

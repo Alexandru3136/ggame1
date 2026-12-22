@@ -37,6 +37,10 @@ namespace CatConveyor.Core
         public bool Rainbow { get; }
         /// <summary>Under a padlock: it takes no cat until a key crate opens (GameSession.Unlock).</summary>
         public bool Locked { get; internal set; }
+        /// <summary>A blinking basket: each tap that opens crates shuts it if open and opens it if shut (GameSession.Blink).</summary>
+        public bool Blink { get; internal set; }
+        /// <summary>A blinking basket, shut for now: it takes no cat until the next tap that opens crates.</summary>
+        public bool Shut { get; internal set; }
         public int Holes => Double ? 2 * Size : Size;
         public int Count { get; internal set; }
         public bool IsFull => Count >= Holes;

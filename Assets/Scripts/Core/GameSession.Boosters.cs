@@ -19,7 +19,7 @@ namespace CatConveyor.Core
                     var cat = Belt[slot];
                     if (cat == null) continue;
                     for (var column = 0; column < baskets.Count; column++)
-                        if (ActiveBasket(column)?.Coat == cat.Coat && ActiveBasket(column).Chain == 0 && !ActiveBasket(column).Rainbow && !ActiveBasket(column).Locked) return true;
+                        if (ActiveBasket(column)?.Coat == cat.Coat && ActiveBasket(column).Chain == 0 && !ActiveBasket(column).Rainbow && !ActiveBasket(column).Locked && !ActiveBasket(column).Shut) return true;
                 }
                 return false;
             }
@@ -76,7 +76,7 @@ namespace CatConveyor.Core
                 for (var slot = 0; slot < Belt.SlotCount && ActiveBasket(column) != null; slot++)
                 {
                     var basket = ActiveBasket(column);
-                    if (basket.Chain > 0 || basket.Rainbow || basket.Locked) break;
+                    if (basket.Chain > 0 || basket.Rainbow || basket.Locked || basket.Shut) break;
                     var cat = Belt[slot];
                     if (cat == null || cat.Coat != basket.Coat) continue;
                     DropIntoBasket(slot, column);

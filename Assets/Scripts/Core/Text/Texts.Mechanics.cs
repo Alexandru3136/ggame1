@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.BlinkingBasket: return L("Coș care clipește", "Blinking basket", "Cesta que parpadea", "Cesta que pisca", "Blinzelnder Korb", "Panier qui cligne");
                 case Tutorial.TwinCrates: return L("Cutii gemene", "Twin crates", "Cajas gemelas", "Caixas gêmeas", "Zwillingskisten", "Caisses jumelles");
                 case Tutorial.KeyCrate: return L("Cutie cu cheie", "Key crate", "Caja con llave", "Caixa com chave", "Kiste mit Schlüssel", "Caisse à clé");
                 case Tutorial.RainbowBasket: return L("Coș curcubeu", "Rainbow basket", "Cesta arcoíris", "Cesta arco-íris", "Regenbogenkorb", "Panier arc-en-ciel");
@@ -46,6 +47,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.BlinkingBasket:
+                    return L("Coșul cu ochi clipește: la fiecare cutie deschisă se închide sau se deschide. Cât e închis nu ia pisici, așa că alege bine când deschizi.",
+                        "The basket with an eye blinks: each crate you open shuts it or opens it. While shut it takes no cats, so pick your moment.",
+                        "La cesta con un ojo parpadea: cada caja que abres la cierra o la abre. Cerrada no acepta gatos, así que elige bien el momento.",
+                        "A cesta com um olho pisca: cada caixa que você abre a fecha ou a abre. Fechada, não aceita gatos, então escolha bem a hora.",
+                        "Der Korb mit dem Auge blinzelt: Jede Kiste, die du öffnest, schließt oder öffnet ihn. Geschlossen nimmt er keine Katzen, also wähle den Moment gut.",
+                        "Le panier à l'œil cligne : chaque caisse ouverte le ferme ou l'ouvre. Fermé, il ne prend aucun chat, alors choisis bien ton moment.");
                 case Tutorial.TwinCrates:
                     return L("Cutiile cu același semn sunt gemene: deschizi una și se deschide și cealaltă, chiar dacă e mai în spate. Fă loc pentru pisicile amândurora.",
                         "Crates with the same sign are twins: open one and the other opens too, even from further back. Make room for both crates' cats.",
