@@ -10,7 +10,7 @@ namespace CatConveyor.Game
     /// The daily missions (<see cref="Missions"/>): a lavender row for each, with its progress bar
     /// and its coins, claimed with a tap once finished; then the day's chest, which opens when all
     /// three are claimed. Under them, the paw week (MissionsScreen.Paws.cs) and, in its season, the
-    /// winter festival (MissionsScreen.Winter.cs). Rewards go straight into
+    /// season festival (MissionsScreen.Festival.cs). Rewards go straight into
     /// the profile.
     /// </summary>
     public sealed partial class MissionsScreen : MetaScreen
@@ -65,7 +65,7 @@ namespace CatConveyor.Game
             body.Add(chest);
             body.Add(what);
             AddPawWeek();
-            AddWinter();
+            AddFestival();
         }
 
         private void Take(int coins, Booster? booster)

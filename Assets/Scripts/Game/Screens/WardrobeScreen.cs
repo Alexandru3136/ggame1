@@ -10,8 +10,8 @@ namespace CatConveyor.Game
     /// <summary>
     /// The wardrobe (<see cref="Wardrobe"/>), opened from the collection: a card for each accessory, and
     /// one for wearing nothing, two to a row. Each shows the first color's cat wearing it, its name and
-    /// one button: its price in coins, Wear once bought, or Worn. Buying puts it on at once. The winter
-    /// festival's accessories show once won, or while the festival is on, as its prizes.
+    /// one button: its price in coins, Wear once bought, or Worn. Buying puts it on at once. The season
+    /// festivals' accessories show once won, or while their festival is on, as its prizes.
     /// </summary>
     public sealed class WardrobeScreen : MetaScreen
     {
@@ -50,9 +50,10 @@ namespace CatConveyor.Game
             var breed = profile.Collection.EquippedOn(Collection.AllCoats[0]);
             grid.Add(Card(Accessory.None, breed));
             foreach (var accessory in Wardrobe.ForSale) grid.Add(Card(accessory, breed));
-            profile.Winter.Roll(profile.Now);
+            var fest = profile.Festival;
+            fest.Roll(profile.Now);
             foreach (var accessory in Wardrobe.Won)
-                if (profile.Wardrobe.Owns(accessory) || profile.Winter.On) grid.Add(Card(accessory, breed));
+                if (profile.Wardrobe.Owns(accessory) || fest.On && Festivals.Of(accessory) == fest.Fest) grid.Add(Card(accessory, breed));
             body.Add(grid);
         }
 
@@ -64,7 +65,7 @@ namespace CatConveyor.Game
             var bought = !wardrobe.Owns(accessory);
             if (bought && Wardrobe.Won.Contains(accessory))
             {
-                toast(Texts.WinterHow);
+                toast(Texts.FestHow(Festivals.Of(accessory) ?? Fest.Winter));
                 return;
             }
             if (bought && !wardrobe.Buy(accessory, profile.Wallet))
@@ -103,7 +104,8 @@ namespace CatConveyor.Game
             button.style.height = 40;
             button.style.minWidth = 104;
             button.style.paddingLeft = button.style.paddingRight = 10;
-            if (worn || owned || prize) button.Add(Text(worn ? Texts.Worn : owned ? Texts.Wear : Texts.WinterPrizeTag, DisplayFont, 16));
+            var tag = Texts.FestPrizeTag(Festivals.Of(accessory) ?? Fest.Winter);
+            if (worn || owned || prize) button.Add(Text(worn ? Texts.Worn : owned ? Texts.Wear : tag, DisplayFont, prize ? 13 : 16));
             else
             {
                 button.Add(Icon(HudIcon.Coin, 18));
@@ -112,7 +114,7 @@ namespace CatConveyor.Game
                 button.Add(price);
             }
             Speech.Name(button, () => Texts.AccessoryName(accessory) + ", " + (worn ? Texts.Worn : owned ? Texts.Wear
-                : prize ? Texts.WinterPrizeTag : Texts.Coins(Wardrobe.Price(accessory))));
+                : prize ? tag : Texts.Coins(Wardrobe.Price(accessory))));
             card.Add(button);
             return card;
         }

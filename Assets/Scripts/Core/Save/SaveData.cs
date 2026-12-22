@@ -79,8 +79,8 @@ namespace CatConveyor.Core
         public MissionLog Missions { get; set; } = new MissionLog();
         /// <summary>This week's paws and the prizes taken (<see cref="PawWeek"/>).</summary>
         public PawLog PawWeek { get; set; } = new PawLog();
-        /// <summary>The last winter festival's snowflakes and the prizes taken (<see cref="WinterFest"/>).</summary>
-        public FestLog Winter { get; set; } = new FestLog();
+        /// <summary>The last season festival's points and the prizes taken (<see cref="Festivals"/>).</summary>
+        public FestLog Festival { get; set; } = new FestLog();
         /// <summary>The chapter prizes taken on the cat road (<see cref="Chapters"/>), in order.</summary>
         public int ChapterPrizes { get; set; }
         /// <summary>Capsules won on the cat road and not opened yet.</summary>

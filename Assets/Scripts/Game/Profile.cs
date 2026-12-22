@@ -49,8 +49,8 @@ namespace CatConveyor.Game
         public MissionLog Missions { get; private set; }
         /// <summary>This week's paw event; <see cref="PawLog.Roll"/> moves it to a new week.</summary>
         public PawLog PawWeek { get; private set; }
-        /// <summary>The winter festival; <see cref="FestLog.Roll"/> opens and shuts it by the date.</summary>
-        public FestLog Winter { get; private set; }
+        /// <summary>The season festival; <see cref="FestLog.Roll"/> opens and shuts it by the date.</summary>
+        public FestLog Festival { get; private set; }
         /// <summary>The chapter prizes taken on the cat road (<see cref="Chapters"/>).</summary>
         public int ChapterPrizes { get; set; }
         /// <summary>Capsules won on the cat road, waiting in the capsule machine.</summary>
@@ -110,7 +110,7 @@ namespace CatConveyor.Game
                 RemindersAsked = save.RemindersAsked,
                 Missions = save.Missions,
                 PawWeek = save.PawWeek,
-                Winter = save.Winter,
+                Festival = save.Festival,
                 ChapterPrizes = save.ChapterPrizes,
                 GiftCapsules = save.GiftCapsules,
                 Wardrobe = save.Wardrobe,
@@ -132,7 +132,7 @@ namespace CatConveyor.Game
             save.RemindersAsked = RemindersAsked;
             save.Missions = Missions;
             save.PawWeek = PawWeek;
-            save.Winter = Winter;
+            save.Festival = Festival;
             save.ChapterPrizes = ChapterPrizes;
             save.GiftCapsules = GiftCapsules;
             save.Wardrobe = Wardrobe;

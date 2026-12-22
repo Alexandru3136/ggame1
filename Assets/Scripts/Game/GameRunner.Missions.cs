@@ -6,11 +6,11 @@ namespace CatConveyor.Game
     {
         private MissionsScreen missionsScreen;
 
-        // The daily missions, the paw week and the winter festival: their screen, opened from the top bar,
+        // The daily missions, the paw week and the season festivals: their screen, opened from the top bar,
         // and what counts towards them.
         private void SetUpMissions()
         {
-            profile.Winter.Roll(profile.Now);
+            profile.Festival.Roll(profile.Now);
             missionsScreen = new MissionsScreen(profile, screens.Toast);
             hud.OpenMissions += () => Open(missionsScreen);
             missionsScreen.Claimed += booster =>
@@ -27,7 +27,7 @@ namespace CatConveyor.Game
             };
             missionsScreen.FestPrizeTaken += (step, prize) =>
             {
-                analytics.Log(Analytics.WinterPrize(step, profile.Winter.Flakes));
+                analytics.Log(Analytics.FestPrize(profile.Festival.Fest, step, profile.Festival.Points));
                 feedback.Buzz(Haptic.Success, profile);
                 if (prize.Gift != Accessory.None) Dress();
                 Persist();
@@ -52,15 +52,15 @@ namespace CatConveyor.Game
             }
         }
 
-        // Paws for a won level, and snowflakes in the winter festival, once missions are open; a prize
+        // Paws for a won level, and points in a season festival, once missions are open; a prize
         // that became ready is told.
         private void CountPaws(LevelTier tier)
         {
             if (!Missions.Open(profile.Reached)) return;
             profile.PawWeek.Roll(profile.Now);
             if (profile.PawWeek.Add(PawWeek.Paws(tier))) screens.Toast(Texts.PawPrizeReady);
-            profile.Winter.Roll(profile.Now);
-            if (profile.Winter.Add(WinterFest.Flakes(tier))) screens.Toast(Texts.WinterPrizeReady);
+            profile.Festival.Roll(profile.Now);
+            if (profile.Festival.Add(Festivals.Points(tier))) screens.Toast(Texts.FestPrizeReady(profile.Festival.Fest));
         }
 
         // Counts towards today's missions, once they are open; a finished one is told and logged.
