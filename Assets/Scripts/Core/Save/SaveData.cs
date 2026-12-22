@@ -81,6 +81,8 @@ namespace CatConveyor.Core
         public PawLog PawWeek { get; set; } = new PawLog();
         /// <summary>The chapter prizes taken on the cat road (<see cref="Chapters"/>), in order.</summary>
         public int ChapterPrizes { get; set; }
+        /// <summary>The accessories bought and the one the cats wear (<see cref="Core.Wardrobe"/>).</summary>
+        public Wardrobe Wardrobe { get; set; } = new Wardrobe();
         /// <summary>The player's US-state "do not sell or share" choice for ads; null until they chose.</summary>
         public bool? DoNotSell { get; set; }
         /// <summary>The remote tuning last received, played with from the next launch.</summary>

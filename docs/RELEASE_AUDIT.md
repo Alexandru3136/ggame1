@@ -86,7 +86,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M10 | MAJOR | IAP | Done: the store reconnects after 2, 4, 8 … seconds, up to a minute, and when the store screen opens (`UnityPurchaseService`) | Dev | S |
 | M11 | MAJOR | IAP | Done locally: Play receipts are checked against the license key (`ReceiptCheck`, `docs/BILLING.md`). No server validation | Dev | M |
 | M12 | MAJOR | Data | Done for the backup: a load tries the save, then `save.bak`, then the temporary file, and keeps an unreadable save aside (`SaveFiles`). No cloud save | Dev | S (backup) / L (cloud) |
-| M13 | MAJOR | Retention | Thin long-term loop: 6 crate mechanics (the padlock at level 23, the crate pile at 27, tied crates at 34, frozen crates at 52), covered baskets at 41 and double baskets at 75, 24 breeds (a daily gift, daily missions, a weekly paw event, the cat road's chapters and local reminders are in: `DailyReward`, `Missions`, `PawWeek`, `Chapters`, `Reminders`) | Owner + Dev | L |
+| M13 | MAJOR | Retention | Thin long-term loop: 6 crate mechanics (the padlock at level 23, the crate pile at 27, tied crates at 34, frozen crates at 52), covered baskets at 41 and double baskets at 75, 24 breeds, 6 accessories to buy (a daily gift, daily missions, a weekly paw event, the cat road's chapters and local reminders are in: `DailyReward`, `Missions`, `PawWeek`, `Chapters`, `Reminders`) | Owner + Dev | L |
 | M14 | MAJOR | Economy | A coin-priced Continue is in, and the economy values are remote configs (M3). Open: tune them with closed-test data | Owner + Dev | S |
 | M15 | MAJOR | Ads | Ad-revenue (ILRD) tracking is in (`AdRevenue`, `ad_revenue`). Open: MAX has AppLovin demand only; adding networks and their adapters needs the owner's accounts | Owner + Dev | M |
 | M16 | MAJOR | Legal | Paid loot boxes: decided to leave Belgium out of both stores (docs/RELEASE.md, *Countries*); the owner sets it in the consoles | Owner | S |
@@ -465,7 +465,8 @@ have each one reviewed, and check on a phone that the German and French texts fi
 - The meta has 17 breeds (`Breeds.cs`). Collecting them all takes roughly 100+ capsules (each
   legendary is 1%), about 100 levels. After that, capsules give only duplicates and coins have few sinks.
   **Status:** 24 breeds now (7 added, all from capsules); a full collection takes about 307 capsules on
-  average instead of 180, and each legendary is 0.67%.
+  average instead of 180, and each legendary is 0.67%. A coin sink is in too: six accessories
+  every cat wears, 11,200 coins in all (`Wardrobe`, `WardrobeScreen`).
 - No lives or leaderboards (daily missions, a weekly event and local reminders are in; see below). The free capsule and free coins
   exist only through rewarded ads. **Status:** a daily gift is in (`DailyReward`, `DailyCard`): a
   7-day week of growing coins, with a Magnet on day 7. Local reminders are in too (`Reminders`):

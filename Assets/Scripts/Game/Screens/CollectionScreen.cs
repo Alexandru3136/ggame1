@@ -12,6 +12,7 @@ namespace CatConveyor.Game
     /// The collection, as in the mockup: every breed grouped by rarity, four to a row. Tapping an
     /// owned cat opens a chooser with the five ball colors; dots on a cat show the colors it is on.
     /// Breeds not owned yet show as dark silhouettes, so the player sees what capsules can bring.
+    /// A button on top goes to the wardrobe.
     /// </summary>
     public sealed class CollectionScreen : MetaScreen
     {
@@ -41,9 +42,20 @@ namespace CatConveyor.Game
         /// <summary>Raised after a breed was put on a color.</summary>
         public event Action Equipped;
 
+        /// <summary>Raised as the screen closes for the wardrobe.</summary>
+        public event Action OpenWardrobe;
+
         protected override VisualElement Build()
         {
             var root = ScreenKit.Panel(Texts.MyCollection, Close, out subtitle, out var body);
+            var wardrobe = ScreenKit.BigButton(Purple, () =>
+            {
+                Close();
+                OpenWardrobe?.Invoke();
+            }, 44);
+            wardrobe.style.marginBottom = 10;
+            wardrobe.Add(Text(Texts.AccessoriesButton, DisplayFont, 18));
+            body.Add(wardrobe);
             body.Add(Chooser());
             foreach (Rarity rarity in Enum.GetValues(typeof(Rarity)))
             {
