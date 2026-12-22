@@ -188,6 +188,16 @@ Buy each product: the three coin packs, No Ads and the starter pack.
       level number fits its dot. Each language's place names fit the card.
 - [ ] **Save:** a taken prize stays taken after closing the game from the recent apps.
 
+### Wardrobe
+
+- [ ] **Open:** the collection's "Accessories" button closes it and opens "Wardrobe": seven cards
+      (Nothing worn, then the six accessories with their prices), two to a row.
+- [ ] **Buy:** with 600 coins, tapping the bow's price takes 600 coins and puts a bow on every cat:
+      the balls on the belt, the baskets and a sleeping crate. Too few coins shows how many are missing.
+- [ ] **Look:** each accessory reads on light, dark and striped fur; the party hat and crown are not
+      cut at the top of the ball. "Wear" on another bought one swaps it; "Nothing" takes it off.
+- [ ] **Save:** bought and worn accessories stay after closing the game from the recent apps.
+
 ### Notifications
 
 - [ ] **Ask:** a fresh install does not ask for notifications at launch. Taking the first daily gift

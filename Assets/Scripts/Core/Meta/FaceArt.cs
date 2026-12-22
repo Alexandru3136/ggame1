@@ -4,7 +4,8 @@ namespace CatConveyor.Core
 {
     /// <summary>
     /// Placeholder breed faces drawn from code until the real art exists: a round sticker with a
-    /// white rim, the breed's fur and markings, eyes, nose and whiskers, in each <see cref="Mood"/>.
+    /// white rim, the breed's fur and markings, eyes, nose and whiskers, in each <see cref="Mood"/>,
+    /// with the accessory the cats wear over it (<see cref="AccessoryArt"/>).
     /// Engine-free, so tests can check it; the game turns the pixels into a texture.
     /// </summary>
     public static class FaceArt
@@ -13,9 +14,9 @@ namespace CatConveyor.Core
 
         /// <summary>
         /// The face of a breed, <paramref name="size"/> x <paramref name="size"/> pixels, rows top to
-        /// bottom, each pixel 0xRRGGBBAA. Outside the sticker the pixels are fully transparent.
+        /// bottom, each pixel 0xRRGGBBAA. Outside the sticker the pixels are fully transparent, but for a hat.
         /// </summary>
-        public static uint[] Pixels(Breed breed, int size, Mood mood = Mood.Normal)
+        public static uint[] Pixels(Breed breed, int size, Mood mood = Mood.Normal, Accessory worn = Accessory.None)
         {
             if (size < 8) throw new ArgumentOutOfRangeException(nameof(size), "A face is at least 8 pixels wide.");
             var look = FaceLooks.Of(breed.Id);
@@ -29,7 +30,7 @@ namespace CatConveyor.Core
                 {
                     var x = ((col + (sx + .5) / Samples) / size) * 2 - 1;
                     var y = 1 - ((row + (sy + .5) / Samples) / size) * 2;
-                    var c = Sample(look, mood, x, y);
+                    var c = AccessoryArt.Sample(worn, x, y) ?? Sample(look, mood, x, y);
                     if (c == null) continue;
                     r += c.Value.R;
                     g += c.Value.G;

@@ -176,6 +176,15 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   shows a toast and a red dot on the level pill; the first time, an arrow points at it. Prizes
   are taken in order and kept in the save (`chapter_prizes`). In code: `Chapters` in `Core`,
   `RoadScreen` in `Game`; `chapter_prize` in analytics.
+- **Wardrobe:** accessories bought once with coins and worn by every cat, one at a time or none:
+  a bow (600), a flower (900), glasses (1,200), a bow tie (1,500), a party hat (2,000) and a crown
+  (5,000), 11,200 coins in all, about 40 levels' worth. A sink for coins once the collection is
+  full. Drawn over the faces in the same flat style with a dark outline, so they show on the
+  balls, the baskets and sleeping crates (not on the collection's portraits, which show the
+  breeds). The "Accessories" button at the top of the collection opens the wardrobe: a card for
+  each, with the first color's cat wearing it and its price, Wear or Worn; buying puts it on. In
+  code: `Wardrobe` and `AccessoryArt` in `Core`, `WardrobeScreen` in `Game`; `accessory_bought` in
+  analytics; `accessories` and `accessory` in the save.
 - **Reminders:** local phone notifications, left on the phone when the player puts the game
   away and taken off when they come back, all at 18:00 local time: the daily gift (from level 3:
   today if it still waits and 18:00 has not come, else tomorrow, with that day's coins) and a

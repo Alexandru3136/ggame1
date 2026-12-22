@@ -103,7 +103,8 @@ namespace CatConveyor.Game
             tutorials = new TutorialFlow(profile, view, screens);
             SetUpMissions();
             SetUpRoad();
-            balls.FaceOf = board.FaceOf = (coat, mood) => faces.Of(profile.Collection.EquippedOn(coat), mood);
+            SetUpWardrobe();
+            balls.FaceOf = board.FaceOf = (coat, mood) => faces.Of(profile.Collection.EquippedOn(coat), mood, profile.Wardrobe.Worn);
             collectionScreen.Equipped += () => { board.Reset(); board.Rebuild(driver.Session); }; // Crate faces show the new breed.
         }
 

@@ -51,6 +51,8 @@ namespace CatConveyor.Game
         public PawLog PawWeek { get; private set; }
         /// <summary>The chapter prizes taken on the cat road (<see cref="Chapters"/>).</summary>
         public int ChapterPrizes { get; set; }
+        /// <summary>The accessories bought and the one every cat wears.</summary>
+        public Wardrobe Wardrobe { get; private set; }
         /// <summary>The US-state "do not sell or share" setting for ads; null until the player chose.</summary>
         public bool? DoNotSell { get; set; }
         /// <summary>The remote tuning last received; this session plays with <see cref="Core.Tuning.Current"/>.</summary>
@@ -105,6 +107,7 @@ namespace CatConveyor.Game
                 Missions = save.Missions,
                 PawWeek = save.PawWeek,
                 ChapterPrizes = save.ChapterPrizes,
+                Wardrobe = save.Wardrobe,
                 DoNotSell = save.DoNotSell,
                 Tuning = save.Tuning,
             };
@@ -124,6 +127,7 @@ namespace CatConveyor.Game
             save.Missions = Missions;
             save.PawWeek = PawWeek;
             save.ChapterPrizes = ChapterPrizes;
+            save.Wardrobe = Wardrobe;
             save.DoNotSell = DoNotSell;
             save.Tuning = Tuning;
             SaveStore.Save(save);

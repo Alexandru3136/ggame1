@@ -15,6 +15,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 - Paw week: a weekly event where won levels give paws (hard ones more) towards five prizes.
 - Cat road: the levels in chapters named after the places the cats pass through, each with a prize
   at its end; tap the level to see the road.
+- Wardrobe: six accessories to buy with coins (a bow up to a crown), worn by every cat.
 - Continue for coins or a rewarded ad on the lost card.
 - Tutorials for the first tap and each crate kind.
 
