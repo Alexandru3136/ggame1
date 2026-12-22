@@ -82,19 +82,23 @@ namespace CatConveyor.Game
         }
 
         /// <summary>
-        /// A lit fuse down the right edge of a fuse crate, beside its cats: a dark dot for each step left, from the bottom
-        /// up, and a yellow spark on the top one, so it reads shorter with every crate opened elsewhere.
+        /// A lit fuse down the right edge of a fuse crate, past its cats: a dark dot in a cream ring for each step left,
+        /// from the bottom up, and a yellow spark on the top one, so it reads shorter with every crate opened elsewhere.
         /// </summary>
         public static void Fuse(Transform crate, float top, int left, float halfWidth)
         {
-            const float gap = .13f, bottom = .33f; // +z is down on the screen.
-            var x = halfWidth - .07f;
+            const float gap = .155f, bottom = .34f; // +z is down on the screen.
+            var x = halfWidth - .04f; // Out on the rim, clear of the cats' outer column.
             var y = top + Tube * .6f;
             for (var i = 0; i < left; i++)
-                Make(PrimitiveType.Sphere, crate, World(new P2(x, bottom - i * gap), y), Vector3.one * .075f, new Color(.32f, .22f, .16f));
-            var spark = World(new P2(x, bottom - (left - 1) * gap), y + .03f);
-            Make(PrimitiveType.Sphere, crate, spark, Vector3.one * .12f, new Color(1f, .55f, .15f));
-            Make(PrimitiveType.Sphere, crate, spark + Vector3.up * .03f, Vector3.one * .07f, new Color(1f, .93f, .4f));
+            {
+                var at = World(new P2(x, bottom - i * gap), y);
+                Make(PrimitiveType.Sphere, crate, at, new Vector3(.14f, .04f, .14f), new Color(1f, .94f, .8f));
+                Make(PrimitiveType.Sphere, crate, at + Vector3.up * .02f, Vector3.one * .1f, new Color(.32f, .22f, .16f));
+            }
+            var spark = World(new P2(x, bottom - (left - 1) * gap), y + .05f);
+            Make(PrimitiveType.Sphere, crate, spark, Vector3.one * .17f, new Color(1f, .55f, .15f));
+            Make(PrimitiveType.Sphere, crate, spark + Vector3.up * .04f, Vector3.one * .1f, new Color(1f, .93f, .4f));
         }
 
         /// <summary>
