@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.TwinCrates: return L("Cutii gemene", "Twin crates", "Cajas gemelas", "Caixas gêmeas", "Zwillingskisten", "Caisses jumelles");
                 case Tutorial.KeyCrate: return L("Cutie cu cheie", "Key crate", "Caja con llave", "Caixa com chave", "Kiste mit Schlüssel", "Caisse à clé");
                 case Tutorial.RainbowBasket: return L("Coș curcubeu", "Rainbow basket", "Cesta arcoíris", "Cesta arco-íris", "Regenbogenkorb", "Panier arc-en-ciel");
                 default: return null;
@@ -45,6 +46,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.TwinCrates:
+                    return L("Cutiile cu același semn sunt gemene: deschizi una și se deschide și cealaltă, chiar dacă e mai în spate. Fă loc pentru pisicile amândurora.",
+                        "Crates with the same sign are twins: open one and the other opens too, even from further back. Make room for both crates' cats.",
+                        "Las cajas con el mismo signo son gemelas: abres una y se abre también la otra, aunque esté más atrás. Haz sitio para los gatos de las dos.",
+                        "Caixas com o mesmo sinal são gêmeas: abra uma e a outra abre também, mesmo lá atrás. Deixe espaço para os gatos das duas.",
+                        "Kisten mit demselben Zeichen sind Zwillinge: Öffnest du eine, öffnet sich auch die andere, selbst weiter hinten. Mach Platz für die Katzen beider.",
+                        "Les caisses au même signe sont jumelles : ouvre l'une et l'autre s'ouvre aussi, même plus loin derrière. Fais de la place pour les chats des deux.");
                 case Tutorial.KeyCrate:
                     return L("Coșurile cu lacăt nu iau pisici. Deschide cutia cu cheie și se descuie coșul cu lacăt cel mai din față.",
                         "Baskets with a padlock take no cats. Open the key crate and the padlocked basket nearest the front unlocks.",

@@ -56,13 +56,18 @@ namespace CatConveyor.Core.Tests
             rotating.Add(LevelPattern.Rainbows);
             for (var block = LevelPatterns.FirstRainbows / 10; block < LevelPatterns.FirstKeys / 10; block++)
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With key crates, a block shows four of the eleven and eight blocks in a row show all eleven.
+            // With key crates, a block shows four of the eleven.
             rotating.Add(LevelPattern.Keys);
-            for (var block = LevelPatterns.FirstKeys / 10; block < 100; block++)
+            for (var block = LevelPatterns.FirstKeys / 10; block < LevelPatterns.FirstTwins / 10; block++)
+                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
+            // With twin crates, a block shows four of the twelve and nine blocks in a row show all twelve.
+            rotating.Add(LevelPattern.Twins);
+            for (var block = LevelPatterns.FirstTwins / 10; block < 100; block++)
             {
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-                Assert.That(Enumerable.Range(block, 8).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 8}0");
+                Assert.That(Enumerable.Range(block, 9).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 9}0");
             }
+            Assert.That(DifficultyCurve.For(LevelPatterns.FirstTwins).Pattern, Is.EqualTo(LevelPattern.Twins));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstKeys).Pattern, Is.EqualTo(LevelPattern.Keys));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstRainbows).Pattern, Is.EqualTo(LevelPattern.Rainbows));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstMovers).Pattern, Is.EqualTo(LevelPattern.Movers));

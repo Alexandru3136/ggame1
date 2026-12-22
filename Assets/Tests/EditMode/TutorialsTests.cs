@@ -33,7 +33,7 @@ namespace CatConveyor.Core.Tests
         {
             var seen = new HashSet<Tutorial>();
             var shown = new Dictionary<Tutorial, int>();
-            for (var number = 1; number <= 200; number++)
+            for (var number = 1; number <= 220; number++)
             {
                 var session = Start(number);
                 var hint = Tutorials.Due(session, number, seen);
@@ -65,6 +65,8 @@ namespace CatConveyor.Core.Tests
                     Assert.That(seen, Does.Contain(Tutorial.RainbowBasket), $"level {number}");
                 if (Enumerable.Range(0, session.CrateColumnCount).Any(c => session.CrateColumn(c).Any(crate => crate.Key)))
                     Assert.That(seen, Does.Contain(Tutorial.KeyCrate), $"level {number}");
+                if (Enumerable.Range(0, session.CrateColumnCount).Any(c => session.CrateColumn(c).Any(crate => crate.Twin > 0)))
+                    Assert.That(seen, Does.Contain(Tutorial.TwinCrates), $"level {number}");
             }
             Assert.That(shown, Is.EqualTo(new Dictionary<Tutorial, int>
                 { [Tutorial.FirstTap] = 1, [Tutorial.HiddenCrate] = 8, [Tutorial.SleepyCrate] = 13, [Tutorial.LockedCrate] = 23,
@@ -74,7 +76,8 @@ namespace CatConveyor.Core.Tests
                     [Tutorial.ChameleonCrate] = LevelPatterns.FirstChameleons, [Tutorial.ChainedBasket] = LevelPatterns.FirstChains,
                     [Tutorial.MovingBasket] = LevelPatterns.FirstMovers,
                     [Tutorial.RainbowBasket] = LevelPatterns.FirstRainbows,
-                    [Tutorial.KeyCrate] = LevelPatterns.FirstKeys }));
+                    [Tutorial.KeyCrate] = LevelPatterns.FirstKeys,
+                    [Tutorial.TwinCrates] = LevelPatterns.FirstTwins }));
         }
 
         [Test]
@@ -123,7 +126,7 @@ namespace CatConveyor.Core.Tests
         public void SaveNamesRoundTrip()
         {
             Assert.That(Tutorials.All.Select(Tutorials.Key), Is.EqualTo(new[] { "first_tap", "hidden_crate", "sleepy_crate", "full_belt",
-                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store", "screen_missions", "locked_crate", "crate_pile", "tied_crates", "covered_basket", "frozen_crate", "double_basket", "screen_road", "fuse_crate", "chameleon_crate", "chained_basket", "moving_basket", "rainbow_basket", "key_crate" }));
+                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store", "screen_missions", "locked_crate", "crate_pile", "tied_crates", "covered_basket", "frozen_crate", "double_basket", "screen_road", "fuse_crate", "chameleon_crate", "chained_basket", "moving_basket", "rainbow_basket", "key_crate", "twin_crates" }));
             Assert.That(Tutorials.Parse(Tutorials.All.Select(Tutorials.Key)), Is.EquivalentTo(Tutorials.All));
         }
     }
