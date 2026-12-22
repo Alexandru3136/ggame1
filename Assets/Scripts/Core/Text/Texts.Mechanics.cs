@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.TurnCrate: return L("Bandă care se întoarce", "Turning belt", "Cinta que gira al revés", "Esteira que inverte", "Wendeband", "Tapis qui fait demi-tour");
                 case Tutorial.BlinkingBasket: return L("Coș care clipește", "Blinking basket", "Cesta que parpadea", "Cesta que pisca", "Blinzelnder Korb", "Panier qui cligne");
                 case Tutorial.TwinCrates: return L("Cutii gemene", "Twin crates", "Cajas gemelas", "Caixas gêmeas", "Zwillingskisten", "Caisses jumelles");
                 case Tutorial.KeyCrate: return L("Cutie cu cheie", "Key crate", "Caja con llave", "Caixa com chave", "Kiste mit Schlüssel", "Caisse à clé");
@@ -47,6 +48,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.TurnCrate:
+                    return L("Cutia cu săgeată rotundă întoarce banda: după ce o deschizi, pisicile merg în sens invers până la următoarea astfel de cutie.",
+                        "The crate with a round arrow turns the belt: once you open it, the cats ride the other way until the next such crate.",
+                        "La caja con la flecha redonda gira la cinta: al abrirla, los gatos van en sentido contrario hasta la siguiente caja así.",
+                        "A caixa com a seta redonda inverte a esteira: ao abri-la, os gatos andam no sentido contrário até a próxima caixa assim.",
+                        "Die Kiste mit dem runden Pfeil dreht das Band um: Öffnest du sie, fahren die Katzen andersherum bis zur nächsten solchen Kiste.",
+                        "La caisse à la flèche ronde fait tourner le tapis : une fois ouverte, les chats roulent dans l'autre sens jusqu'à la prochaine.");
                 case Tutorial.BlinkingBasket:
                     return L("Coșul cu ochi clipește: la fiecare cutie deschisă se închide sau se deschide. Cât e închis nu ia pisici, așa că alege bine când deschizi.",
                         "The basket with an eye blinks: each crate you open shuts it or opens it. While shut it takes no cats, so pick your moment.",

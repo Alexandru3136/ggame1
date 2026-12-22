@@ -43,7 +43,9 @@ namespace CatConveyor.Core
         /// <summary>Pairs of twin crates, opening together (<see cref="CrateSpec.Twin"/>).</summary>
         Twins,
         /// <summary>Blinking baskets, shut every other tap (<see cref="Basket.Blink"/>).</summary>
-        Blinkers
+        Blinkers,
+        /// <summary>Turn crates, turning the belt the other way round (<see cref="CrateSpec.Turn"/>).</summary>
+        Turns
     }
 
     public static class LevelPatterns
@@ -55,7 +57,7 @@ namespace CatConveyor.Core
             (FirstFrozen, LevelPattern.Frozen), (FirstFuses, LevelPattern.Fuses), (FirstChameleons, LevelPattern.Chameleons),
             (FirstChains, LevelPattern.Chains), (FirstMovers, LevelPattern.Movers),
             (FirstRainbows, LevelPattern.Rainbows), (FirstKeys, LevelPattern.Keys), (FirstTwins, LevelPattern.Twins),
-            (FirstBlinkers, LevelPattern.Blinkers)
+            (FirstBlinkers, LevelPattern.Blinkers), (FirstTurns, LevelPattern.Turns)
         };
         /// <summary>The first level with piles.</summary>
         public const int FirstPiles = 27;
@@ -83,6 +85,8 @@ namespace CatConveyor.Core
         public const int FirstTwins = 212;
         /// <summary>The first level with blinking baskets: the first rotating slot of its block.</summary>
         public const int FirstBlinkers = 232;
+        /// <summary>The first level with turn crates: the first rotating slot of its block.</summary>
+        public const int FirstTurns = 252;
 
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
@@ -97,7 +101,8 @@ namespace CatConveyor.Core
         /// and from <see cref="FirstRainbows"/> on a rainbow basket as a tenth
         /// and from <see cref="FirstKeys"/> on key crates as an eleventh
         /// and from <see cref="FirstTwins"/> on twin crates as a twelfth
-        /// and from <see cref="FirstBlinkers"/> on blinking baskets as a thirteenth. The hard x5 levels from <see cref="FirstDoubles"/> on have double
+        /// and from <see cref="FirstBlinkers"/> on blinking baskets as a thirteenth
+        /// and from <see cref="FirstTurns"/> on turn crates as a fourteenth. The hard x5 levels from <see cref="FirstDoubles"/> on have double
         /// baskets; a level that falls back to another tier is plain.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)

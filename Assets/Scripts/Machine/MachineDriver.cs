@@ -31,8 +31,11 @@ namespace CatConveyor.Machine
         /// <summary>How far the belt has moved toward the next tick, 0..1, for smooth drawing.</summary>
         public float Phase => clock / TickSeconds;
 
-        /// <summary>Where slot <paramref name="slot"/> is drawn right now: one slot back, moving forward.</summary>
-        public P2 SlotPoint(int slot) => BeltPoint(slot - 1 + Phase);
+        /// <summary>
+        /// Where slot <paramref name="slot"/> is drawn right now: one slot back, moving forward; on a reversed belt one
+        /// slot ahead, moving back.
+        /// </summary>
+        public P2 SlotPoint(int slot) => Session.Belt.Reversed ? BeltPoint(slot - Phase) : BeltPoint(slot - 1 + Phase);
 
         /// <summary>
         /// Taps a crate; its cats jump out of the crate's 3 x 3 grid one by one, the row nearest the
@@ -46,8 +49,10 @@ namespace CatConveyor.Machine
             var crates = tied >= 0 ? new[] { Front(column), Front(tied) }
                 : twin.Column >= 0 ? new[] { Front(column), CratePoint(twin.Column, twin.Index, Session.CrateColumn(twin.Column).Count) }
                 : new[] { Front(column) };
+            var reversed = Session.Belt.Reversed;
             var result = Session.TapCrate(column);
             if (result != TapResult.Opened) return result;
+            if (Session.Belt.Reversed != reversed) clock = TickSeconds - clock; // Each cat turns back from where it is drawn.
             var poured = Session.Waiting.Skip(Session.Waiting.Count - crates.Length * Crate.CatCount).ToList();
             for (var i = 0; i < poured.Count; i++)
             {

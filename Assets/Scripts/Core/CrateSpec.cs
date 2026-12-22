@@ -5,8 +5,9 @@ namespace CatConveyor.Core
     public readonly struct CrateSpec
     {
         public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, int locked = 0, bool piled = false, bool tied = false, bool frozen = false,
-            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0)
+            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0, bool turn = false)
         {
+            Turn = turn;
             Twin = twin;
             Key = key;
             Chameleon = chameleon;
@@ -52,10 +53,12 @@ namespace CatConveyor.Core
         /// opens too, wherever it is in its column. 0 for none. In sight, with nothing else on it.
         /// </summary>
         public int Twin { get; }
+        /// <summary>A turn sign: opening it turns the belt the other way round (<see cref="Belt.Reversed"/>). In sight, with nothing else on it.</summary>
+        public bool Turn { get; }
 
         /// <summary>
         /// Parses "R", "R?" (hidden), "R*" (sleepy), "R3" (locked for 3 crates) "R+" (piled), "R~" (tied to the next column's
-        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) or "R&1" (a twin of pair 1).
+        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) "R&1" (a twin of pair 1) or "R/" (a turn sign).
         /// </summary>
         public static CrateSpec Parse(string token)
         {
@@ -69,9 +72,9 @@ namespace CatConveyor.Core
             var modifier = token.Length == 2 ? token[1] : ' ';
             var locked = modifier >= '1' && modifier <= '9' ? modifier - '0' : 0;
             if (modifier != ' ' && modifier != '?' && modifier != '*' && modifier != '+' && modifier != '~' && modifier != '#' && modifier != '@' && modifier != '%'
-                && locked == 0)
+                && modifier != '/' && locked == 0)
                 throw new FormatException($"Invalid crate modifier in '{token}'.");
-            return new CrateSpec(coat, modifier == '?', modifier == '*', locked, modifier == '+', modifier == '~', modifier == '#', chameleon: modifier == '@', key: modifier == '%');
+            return new CrateSpec(coat, modifier == '?', modifier == '*', locked, modifier == '+', modifier == '~', modifier == '#', chameleon: modifier == '@', key: modifier == '%', turn: modifier == '/');
         }
     }
 }
