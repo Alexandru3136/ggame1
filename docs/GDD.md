@@ -191,15 +191,18 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   taking it closes the road and opens the capsule machine, whose free button opens the capsules
   won ("road gift · 1") without an ad, before the daily one. Kept in the save until opened
   (`gift_capsules`); `chapter_prize` says whether a capsule came (`capsule`).
-- **Wardrobe:** accessories bought once with coins and worn by every cat, one at a time or none:
+- **Wardrobe:** accessories bought once with coins, one worn (or none) by the cats of each ball
+  color, the same on all or a different one on each:
   a bow (600), a flower (900), glasses (1,200), a bow tie (1,500), a party hat (2,000) and a crown
   (5,000), 11,200 coins in all, about 40 levels' worth. A sink for coins once the collection is
   full. Drawn over the faces in the same flat style with a dark outline, so they show on the
   balls, the baskets and sleeping crates (not on the collection's portraits, which show the
-  breeds). The "Accessories" button at the top of the collection opens the wardrobe: a card for
-  each, with the first color's cat wearing it and its price, Wear or Worn; buying puts it on. In
-  code: `Wardrobe` and `AccessoryArt` in `Core`, `WardrobeScreen` in `Game`; `accessory_bought` in
-  analytics; `accessories` and `accessory` in the save.
+  breeds). The "Accessories" button at the top of the collection opens the wardrobe: a row to
+  pick the balls ("All", or one of the five colors), then a card for each accessory, with that
+  color's cat wearing it and its price, Wear or Worn; buying puts it on those balls' cats, and
+  a festival prize goes on every cat. In code: `Wardrobe` and `AccessoryArt` in `Core`,
+  `WardrobeScreen` in `Game`; `accessory_bought` in analytics; `accessories` and `accessory_on`
+  (by color) in the save.
 - **Reminders:** local phone notifications, left on the phone when the player puts the game
   away and taken off when they come back, all at 18:00 local time: the daily gift (from level 3:
   today if it still waits and 18:00 has not come, else tomorrow, with that day's coins) and a

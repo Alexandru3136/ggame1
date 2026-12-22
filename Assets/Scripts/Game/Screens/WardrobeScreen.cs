@@ -8,10 +8,11 @@ using static CatConveyor.Game.HudStyle;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// The wardrobe (<see cref="Wardrobe"/>), opened from the collection: a card for each accessory, and
-    /// one for wearing nothing, two to a row. Each shows the first color's cat wearing it, its name and
-    /// one button: its price in coins, Wear once bought, or Worn. Buying puts it on at once. The season
-    /// festivals' accessories show once won, or while their festival is on, as its prizes.
+    /// The wardrobe (<see cref="Wardrobe"/>), opened from the collection: a row to pick the balls, all of
+    /// them or one color, then a card for each accessory, and one for wearing nothing, two to a row. Each
+    /// shows the picked color's cat wearing it, its name and one button: its price in coins, Wear once
+    /// bought, or Worn. Buying puts it on those balls' cats at once. The season festivals' accessories
+    /// show once won, or while their festival is on, as its prizes.
     /// </summary>
     public sealed class WardrobeScreen : MetaScreen
     {
@@ -22,6 +23,7 @@ namespace CatConveyor.Game
         private readonly FaceSprites faces;
         private readonly Action<string> toast;
         private ScrollView body;
+        private Coat? on; // The balls picked: one color, or all when null.
 
         public WardrobeScreen(Profile profile, FaceSprites faces, Action<string> toast)
         {
@@ -30,8 +32,8 @@ namespace CatConveyor.Game
             this.toast = toast;
         }
 
-        /// <summary>Raised after the cats' accessory changed; true when it was just bought.</summary>
-        public event Action<bool> Changed;
+        /// <summary>Raised after an accessory was put on, with true when it was just bought.</summary>
+        public event Action<Accessory, bool> Changed;
 
         protected override VisualElement Build()
         {
@@ -43,11 +45,12 @@ namespace CatConveyor.Game
         protected override void Refresh()
         {
             body.Clear();
+            body.Add(Colors());
             var grid = new VisualElement();
             grid.style.flexDirection = FlexDirection.Row;
             grid.style.flexWrap = Wrap.Wrap;
             grid.style.justifyContent = Justify.SpaceBetween;
-            var breed = profile.Collection.EquippedOn(Collection.AllCoats[0]);
+            var breed = profile.Collection.EquippedOn(on ?? Collection.AllCoats[0]);
             grid.Add(Card(Accessory.None, breed));
             foreach (var accessory in Wardrobe.ForSale) grid.Add(Card(accessory, breed));
             var fest = profile.Festival;
@@ -61,21 +64,21 @@ namespace CatConveyor.Game
         private void Pick(Accessory accessory)
         {
             var wardrobe = profile.Wardrobe;
-            if (wardrobe.Worn == accessory) return;
+            if (Worn(accessory)) return;
             var bought = !wardrobe.Owns(accessory);
             if (bought && Wardrobe.Won.Contains(accessory))
             {
                 toast(Texts.FestHow(Festivals.Of(accessory) ?? Fest.Winter));
                 return;
             }
-            if (bought && !wardrobe.Buy(accessory, profile.Wallet))
+            if (bought && !wardrobe.Buy(accessory, profile.Wallet, on))
             {
                 toast(Texts.AccessoryShort(Wardrobe.Price(accessory) - profile.Wallet.Coins));
                 return;
             }
-            if (!bought) wardrobe.Wear(accessory);
-            toast(Texts.AccessoryOn(accessory));
-            Changed?.Invoke(bought);
+            if (!bought) wardrobe.Wear(accessory, on);
+            toast(Texts.AccessoryOn(accessory, on));
+            Changed?.Invoke(accessory, bought);
             Refresh();
         }
 
@@ -83,7 +86,7 @@ namespace CatConveyor.Game
         private VisualElement Card(Accessory accessory, string breed)
         {
             var wardrobe = profile.Wardrobe;
-            var (worn, owned) = (wardrobe.Worn == accessory, wardrobe.Owns(accessory));
+            var (worn, owned) = (Worn(accessory), wardrobe.Owns(accessory));
             var card = Pill(new VisualElement(), worn ? Gold : Lavender, 16, 4);
             card.style.width = Length.Percent(48.5f);
             card.style.marginBottom = 12;
@@ -117,6 +120,43 @@ namespace CatConveyor.Game
                 : prize ? tag : Texts.Coins(Wardrobe.Price(accessory))));
             card.Add(button);
             return card;
+        }
+
+        // Worn by the cats of the balls picked: by every one of them when all are.
+        private bool Worn(Accessory accessory) => on is Coat coat ? profile.Wardrobe.WornOn(coat) == accessory : profile.Wardrobe.Worn == accessory;
+
+        // The row that picks the balls: "All", then a swatch of each color, the picked one ringed in white.
+        private VisualElement Colors()
+        {
+            var row = new VisualElement();
+            row.style.flexDirection = FlexDirection.Row;
+            row.style.alignItems = Align.Center;
+            row.style.marginBottom = 12;
+            var all = Pill(Button(() => Show(null)), on == null ? Gold : Lavender, 12, 4);
+            all.style.height = 40;
+            all.style.paddingLeft = all.style.paddingRight = 14;
+            all.style.justifyContent = Justify.Center;
+            all.Add(Text(Texts.AllColors, DisplayFont, 16, Ink));
+            row.Add(all);
+            foreach (var coat in Collection.AllCoats)
+            {
+                var swatch = Speech.Name(Button(() => Show(coat)), () => Texts.ColorName(coat));
+                swatch.style.width = swatch.style.height = 40;
+                swatch.style.marginLeft = 10;
+                swatch.style.backgroundColor = Palette.Of(coat);
+                var ring = on == coat ? 4 : 0;
+                swatch.style.borderTopWidth = swatch.style.borderBottomWidth = swatch.style.borderLeftWidth = swatch.style.borderRightWidth = ring;
+                swatch.style.borderTopColor = swatch.style.borderBottomColor = swatch.style.borderLeftColor = swatch.style.borderRightColor = Color.white;
+                Radius(swatch, 20);
+                row.Add(swatch);
+            }
+            return row;
+        }
+
+        private void Show(Coat? balls)
+        {
+            on = balls;
+            Refresh();
         }
     }
 }
