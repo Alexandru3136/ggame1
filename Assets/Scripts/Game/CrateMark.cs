@@ -68,6 +68,23 @@ namespace CatConveyor.Game
         /// A pale block of ice over a frozen crate's pockets, with a few white glints on it: the crate's own color
         /// still shows around it, so the player knows which cats wait inside.
         /// </summary>
+        /// <summary>
+        /// The glass over a glass crate (<see cref="CrateSpec.Glass"/>): a pale frame around the top with two white glints
+        /// across it, the cats still showing through.
+        /// </summary>
+        public static void Glass(Transform crate, float top, float width, float depth)
+        {
+            var frame = new Color(.82f, .94f, 1f);
+            var (w, d) = (width * .86f, depth * .84f);
+            foreach (var (x, z, sx, sz) in new[] { (0f, d / 2, w, .05f), (0f, -d / 2, w, .05f), (w / 2, 0f, .05f, d), (-w / 2, 0f, .05f, d) })
+                Make(PrimitiveType.Cube, crate, World(new P2(x, z), top), new Vector3(sx, .05f, sz), frame);
+            foreach (var (x, z, length) in new[] { (-.12f, .05f, .3f), (.12f, -.08f, .18f) })
+            {
+                var glint = Make(PrimitiveType.Capsule, crate, World(new P2(x, z), top + .03f), new Vector3(.04f, length, .02f), Color.white);
+                glint.transform.localRotation = Quaternion.Euler(90, 40, 0);
+            }
+        }
+
         public static void Ice(Transform crate, float top, float width, float depth)
         {
             const float thick = .12f;

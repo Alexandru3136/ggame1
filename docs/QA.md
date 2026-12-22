@@ -112,6 +112,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Color basket (level 272):** one basket behind the front carries white swirls; a card ("Coș care își schimbă
       culoarea") points at it once. Each crate opened turns it to the next color while it is empty; its first cat fixes
       the color and the swirls go. The level still ends with every basket cleared.
+- [ ] **Glass crate (level 292):** two crates carry a pale frame with white glints; a card ("Cutie de sticlă") points
+      at one once. A tap on one only wobbles it; opening a crate in a column next to it breaks the glass, then one tap
+      opens it.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

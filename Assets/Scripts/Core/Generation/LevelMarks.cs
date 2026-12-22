@@ -5,7 +5,7 @@ using System.Linq;
 namespace CatConveyor.Core
 {
     /// <summary>
-    /// Puts a sign on plain crates in sight (a turn sign, <see cref="CrateSpec.Turn"/>): each at the front of its column or
+    /// Puts a sign on plain crates in sight (a turn sign, <see cref="CrateSpec.Turn"/>, or glass, <see cref="CrateSpec.Glass"/>): each at the front of its column or
     /// right behind it, one a column, so the player sees it coming.
     /// </summary>
     public static class LevelMarks
@@ -27,6 +27,6 @@ namespace CatConveyor.Core
         }
 
         private static bool Plain(CrateSpec s) =>
-            !s.Hidden && !s.Sleepy && s.Lock == 0 && !s.Piled && !s.Tied && !s.Frozen && s.Fuse == 0 && !s.Chameleon && !s.Key && s.Twin == 0 && !s.Turn;
+            !s.Hidden && !s.Sleepy && s.Lock == 0 && !s.Piled && !s.Tied && !s.Frozen && s.Fuse == 0 && !s.Chameleon && !s.Key && s.Twin == 0 && !s.Turn && !s.Glass;
     }
 }

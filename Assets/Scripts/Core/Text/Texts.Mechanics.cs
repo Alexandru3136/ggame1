@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.GlassCrate: return L("Cutie de sticlă", "Glass crate", "Caja de cristal", "Caixa de vidro", "Glaskiste", "Caisse en verre");
                 case Tutorial.ColorBasket: return L("Coș care își schimbă culoarea", "Color-changing basket", "Cesta que cambia de color", "Cesta que muda de cor", "Farbwechselkorb", "Panier caméléon");
                 case Tutorial.TurnCrate: return L("Bandă care se întoarce", "Turning belt", "Cinta que gira al revés", "Esteira que inverte", "Wendeband", "Tapis qui fait demi-tour");
                 case Tutorial.BlinkingBasket: return L("Coș care clipește", "Blinking basket", "Cesta que parpadea", "Cesta que pisca", "Blinzelnder Korb", "Panier qui cligne");
@@ -49,6 +50,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.GlassCrate:
+                    return L("Cutia de sticlă nu se deschide dacă o atingi. Deschide o cutie dintr-o coloană vecină și sticla se sparge; apoi o deschizi dintr-o atingere.",
+                        "A glass crate won't open when you tap it. Open a crate in a column next to it and the glass breaks; then one tap opens it.",
+                        "La caja de cristal no se abre al tocarla. Abre una caja de una columna vecina y el cristal se rompe; luego se abre con un toque.",
+                        "A caixa de vidro não abre ao tocá-la. Abra uma caixa de uma coluna vizinha e o vidro quebra; depois, um toque a abre.",
+                        "Die Glaskiste öffnet sich nicht beim Antippen. Öffne eine Kiste in einer Nachbarspalte, dann zerbricht das Glas; danach öffnet sie ein Tippen.",
+                        "La caisse en verre ne s'ouvre pas quand on la touche. Ouvre une caisse d'une colonne voisine et le verre se brise ; un toucher l'ouvre alors.");
                 case Tutorial.ColorBasket:
                     return L("Coșul cu vârtejuri își schimbă culoarea cât e gol: la fiecare cutie deschisă trece la culoarea următoare. Prima pisică primită îi fixează culoarea.",
                         "The basket with swirls changes color while empty: each crate you open moves it to the next color. The first cat it takes fixes its color.",

@@ -5,8 +5,9 @@ namespace CatConveyor.Core
     public readonly struct CrateSpec
     {
         public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, int locked = 0, bool piled = false, bool tied = false, bool frozen = false,
-            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0, bool turn = false)
+            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0, bool turn = false, bool glass = false)
         {
+            Glass = glass;
             Turn = turn;
             Twin = twin;
             Key = key;
@@ -55,10 +56,15 @@ namespace CatConveyor.Core
         public int Twin { get; }
         /// <summary>A turn sign: opening it turns the belt the other way round (<see cref="Belt.Reversed"/>). In sight, with nothing else on it.</summary>
         public bool Turn { get; }
+        /// <summary>
+        /// Under glass: a tap on it does nothing; a crate opened in a column next to it breaks the glass while it is at the
+        /// front, and so does running out of crates next to it. In sight, with nothing else on it.
+        /// </summary>
+        public bool Glass { get; }
 
         /// <summary>
         /// Parses "R", "R?" (hidden), "R*" (sleepy), "R3" (locked for 3 crates) "R+" (piled), "R~" (tied to the next column's
-        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) "R&1" (a twin of pair 1) or "R/" (a turn sign).
+        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) "R&1" (a twin of pair 1) "R/" (a turn sign) or "R$" (under glass).
         /// </summary>
         public static CrateSpec Parse(string token)
         {
@@ -72,9 +78,9 @@ namespace CatConveyor.Core
             var modifier = token.Length == 2 ? token[1] : ' ';
             var locked = modifier >= '1' && modifier <= '9' ? modifier - '0' : 0;
             if (modifier != ' ' && modifier != '?' && modifier != '*' && modifier != '+' && modifier != '~' && modifier != '#' && modifier != '@' && modifier != '%'
-                && modifier != '/' && locked == 0)
+                && modifier != '/' && modifier != '$' && locked == 0)
                 throw new FormatException($"Invalid crate modifier in '{token}'.");
-            return new CrateSpec(coat, modifier == '?', modifier == '*', locked, modifier == '+', modifier == '~', modifier == '#', chameleon: modifier == '@', key: modifier == '%', turn: modifier == '/');
+            return new CrateSpec(coat, modifier == '?', modifier == '*', locked, modifier == '+', modifier == '~', modifier == '#', chameleon: modifier == '@', key: modifier == '%', turn: modifier == '/', glass: modifier == '$');
         }
     }
 }
