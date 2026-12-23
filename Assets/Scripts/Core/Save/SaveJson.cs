@@ -53,6 +53,7 @@ namespace CatConveyor.Core
                 Pair("missions", save.Missions.Write()),
                 Pair("paw_week", save.PawWeek.Write()),
                 Pair("festival", save.Festival.Write()),
+                Pair("daily_level", save.DailyPlay.Write()),
                 Pair("chapter_prizes", save.ChapterPrizes),
                 Pair("gift_capsules", save.GiftCapsules),
                 Pair("accessories", save.Wardrobe.Owned.Select(Wardrobe.Key).Cast<object>().ToList()),
@@ -116,6 +117,7 @@ namespace CatConveyor.Core
             save.Missions = MissionLog.Read(root.TryGetValue("missions", out var missions) ? missions : null);
             save.PawWeek = PawLog.Read(root.TryGetValue("paw_week", out var paws) ? paws : null);
             save.Festival = FestLog.Read(root.TryGetValue("festival", out var festival) ? festival : null);
+            save.DailyPlay = DailyLevelLog.Read(root.TryGetValue("daily_level", out var dailyLevel) ? dailyLevel : null);
             return save;
         }
 

@@ -132,7 +132,7 @@ namespace CatConveyor.Game
             if (driver == null) return;
             if (Input.GetKeyDown(KeyCode.Escape)) Back(); // Android's back button.
             feedback.Music(profile, ads.Showing);
-            ads.SetBanner(screen == null && AdRules.Banner(level.Number, profile.NoAds));
+            ads.SetBanner(screen == null && AdRules.Banner(OnDaily ? profile.Reached : level.Number, profile.NoAds));
             CameraRig.Fit(view, ads.BannerHeight); // The machine stays above the banner.
             Backdrop.Fit(backdrop, view);
             simulatedAds.Tick(Time.unscaledDeltaTime);
@@ -158,25 +158,6 @@ namespace CatConveyor.Game
             machine.Follow(driver);
             balls.Follow(driver, idle);
             hud.Refresh(driver.Session, level.Number, level.Tier, profile, purse.Pending, ads, view);
-        }
-
-        private void Load(int number)
-        {
-            level = TakeLevel(number);
-            profile.Reached = number;
-            Persist();
-            driver = new MachineDriver(level.Data, number);
-            continues = 0;
-            purse = new LevelPurse(level.Tier);
-            idle = 0;
-            analytics.Log(Analytics.LevelStart(number, level.Tier));
-            balls.ResetAll();
-            machine.Follow(driver); // Update skips it while a panel pauses the level's first frames.
-            board.Reset();
-            board.Rebuild(driver.Session);
-            baskets.Reset();
-            baskets.Rebuild(driver.Session);
-            Open(tutorials.Start(driver.Session, number));
         }
 
         // Shows a screen now, or after the one open closes.

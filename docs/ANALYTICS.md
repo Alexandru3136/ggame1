@@ -11,6 +11,8 @@ keeps only its local log (`analytics.jsonl`).
 The events in `Analytics`, mapped by `GaMapping` (`docs/GDD.md`, *Analytics*):
 
 - level start, win and lose as progression events (`level_0012`): level funnels, D1/D7 retention;
+- the level of the day as `daily_level:start`, `:win` and `:lose`, outside the level funnel; boosters used in it carry its
+  number, over 1,000,000, as their level;
 - boosters, ads shown, ad revenue, capsules, purchases, missions, paw prizes and tutorials as design
   events (`booster:magnet`, `ad_revenue:rewarded` with the dollars as its value, `tutorial:store`);
 - each real-money sale as a business event: the product (`no_ads`), its price in cents and the

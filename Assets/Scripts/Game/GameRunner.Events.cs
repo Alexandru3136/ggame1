@@ -61,11 +61,18 @@ namespace CatConveyor.Game
                     baskets.Rebuild(session, e.Column);
                     Cheer(e);
                     break;
+                case GameEventType.Won when OnDaily:
+                    DailyWon(paid);
+                    break;
+                case GameEventType.Lost when OnDaily:
+                    DailyLost();
+                    break;
                 case GameEventType.Won:
                     hud.Paid(paid, WonExtras());
                     analytics.Log(Analytics.LevelWin(level.Number, level.Tier, session, continues));
                     profile.Reached = level.Number + 1;
                     ChapterEnded(level.Number);
+                    if (profile.Reached == DailyLevel.FirstLevel) screens.Toast(Texts.DailyLevelOpen, 3.5f);
                     Persist();
                     break;
                 case GameEventType.Lost:

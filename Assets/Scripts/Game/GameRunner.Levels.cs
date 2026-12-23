@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using CatConveyor.Core;
+using CatConveyor.Machine;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
@@ -18,6 +19,31 @@ namespace CatConveyor.Game
             ApplyMarks();
             Texts.Language = Texts.Pick(profile.Language, Application.systemLanguage.ToString());
             levels.Warm(profile.Reached);
+        }
+
+        // Starts a level: one of the player's own, which is then the one reached, or the day's.
+        private void Load(int number)
+        {
+            if (DailyLevel.Is(number)) level = TakeDaily();
+            else
+            {
+                level = TakeLevel(number);
+                profile.Reached = number;
+            }
+            Persist();
+            driver = new MachineDriver(level.Data, level.Number);
+            continues = 0;
+            purse = new LevelPurse(level.Tier);
+            idle = 0;
+            analytics.Log(OnDaily ? Analytics.DailyLevel("start", profile.DailyPlay.Like) : Analytics.LevelStart(number, level.Tier));
+            balls.ResetAll();
+            machine.Follow(driver); // Update skips it while a panel pauses the level's first frames.
+            board.Reset();
+            board.Rebuild(driver.Session);
+            baskets.Reset();
+            baskets.Rebuild(driver.Session);
+            balls.Follow(driver, 0); // The puppy stands on the belt under its lesson card.
+            Open(tutorials.Start(driver.Session, level.Number));
         }
 
         // Ready at once when it was built ahead; test builds log how long the level took.

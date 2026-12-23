@@ -86,6 +86,9 @@ namespace CatConveyor.Core
         public static AnalyticsEvent BreedBought(Breed breed) =>
             Make("breed_bought", ("breed", breed.Id), ("rarity", breed.Rarity), ("coins", Breeds.Price(breed.Rarity)));
 
+        /// <summary>The level of the day: "start", "win" or "lose", and the level it is built like.</summary>
+        public static AnalyticsEvent DailyLevel(string result, int like) => Make("daily_level", ("result", result), ("like", like));
+
         /// <summary>The prize of a full rarity of the collection.</summary>
         public static AnalyticsEvent SetPrize(Rarity rarity) =>
             Make("set_prize", ("rarity", rarity), ("coins", CollectionSets.Coins(rarity)), ("accessory", Wardrobe.Key(CollectionSets.Gift(rarity))));

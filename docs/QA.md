@@ -237,6 +237,10 @@ Buy each product: the three coin packs, No Ads and the starter pack.
       count a level won after a booster or a Continue. Buying an accessory changes tomorrow's missions, not today's.
 - [ ] **Claim:** "Claim +N" adds the coins once; the row says "Claimed". With all three claimed the chest
       gives 100 coins and the booster it names.
+- [ ] **Level of the day:** winning level 24 says it is open. Its gold row under the chest starts it; the level pill says
+      "Nivelul zilei". Winning pays the coins shown, +150 among them; Continue goes back to the player's own level, from its
+      start. Lost, it can be retried, or left with Back in Missions; the win streak stays. Once won, the row says so
+      until midnight. Closing the game during it opens the player's own level.
 - [ ] **New day:** the next day brings three new missions, empty. Turning the clock back a day brings none.
 - [ ] **Save:** progress and claims stay after closing the game from the recent apps.
 
