@@ -8,7 +8,7 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// Capsules, as in the mockup: the globe (<see cref="CapsuleMachine"/>), the published odds of
-    /// each rarity, opening one for coins or the daily free one after a rewarded ad (or, first, one
+    /// each rarity, opening one for yarn balls or the daily free one after a rewarded ad (or, first, one
     /// won on the cat road, without an ad), and what came out: a new breed, or a duplicate turned
     /// into coins.
     /// </summary>
@@ -50,7 +50,7 @@ namespace CatConveyor.Game
             body.Add(Odds());
             buy = ScreenKit.BigButton(Pink, Buy);
             buy.style.marginTop = 12;
-            buy.Add(Icon(HudIcon.Coin, 24));
+            buy.Add(Icon(HudIcon.Yarn, 24));
             var price = Text(Capsule.Cost.ToString(), DisplayFont, 21);
             price.style.marginLeft = 4;
             buy.Add(price);
@@ -78,10 +78,10 @@ namespace CatConveyor.Game
 
         protected override void Refresh()
         {
-            subtitle.text = Texts.CapsulesSubtitle(profile.Wallet.Coins);
+            subtitle.text = Texts.CapsulesSubtitle(profile.Wallet.Yarn);
             if (!shown) machine.Idle();
             back.style.display = shown ? DisplayStyle.Flex : DisplayStyle.None;
-            ScreenKit.Usable(buy, !opening && profile.Wallet.CanAfford(Capsule.Cost));
+            ScreenKit.Usable(buy, !opening && profile.Wallet.Yarn >= Capsule.Cost);
             var (gifts, today) = (profile.GiftCapsules, profile.FreeCapsuleToday);
             ScreenKit.Usable(free, !opening && (gifts > 0 || today && ads.RewardedReady));
             freeText.text = gifts > 0 ? Texts.RoadCapsules(gifts) : today ? Texts.OneFreeADay : Texts.BackTomorrow;

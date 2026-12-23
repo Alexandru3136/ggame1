@@ -20,14 +20,11 @@ namespace CatConveyor.Core
     /// </summary>
     public sealed class Purchases
     {
-        private readonly Rng rng;
         private readonly IBuyer profile;
 
-        /// <param name="rng">Picks the starter pack's breed; by default seeded from the clock.</param>
-        public Purchases(IBuyer profile, IPurchaseService store, Rng rng = null)
+        public Purchases(IBuyer profile, IPurchaseService store)
         {
             this.profile = profile;
-            this.rng = rng ?? new Rng((ulong)DateTime.Now.Ticks);
             store.Paid += Deliver;
             store.Revoked += TakeBack;
         }
@@ -50,7 +47,7 @@ namespace CatConveyor.Core
             if (Owned(product)) return;
             if (product == Product.NoAds) profile.NoAds = true;
             if (product == Product.Starter) profile.StarterBought = true;
-            Delivered?.Invoke(Store.Grant(product, profile.Wallet, profile.Collection, profile.Boosters, rng));
+            Delivered?.Invoke(Store.Grant(product, profile.Wallet, profile.Collection, profile.Boosters));
         }
 
         private void TakeBack(Product product)

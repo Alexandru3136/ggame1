@@ -50,17 +50,17 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
-        public void TheCapsulesComeAfterAWinWhenTheCoinsPayForOne()
+        public void TheCapsulesComeAfterAWinWhenTheYarnPaysForOne()
         {
-            Assert.That(Due(Start(2), 2, new Wallet(Capsule.Cost)), Is.EqualTo(Tutorial.Capsules));
-            Assert.That(Due(Start(2), 2, new Wallet(Capsule.Cost - 1)), Is.Null, "too few coins");
-            Assert.That(Due(Start(2), 2, new Wallet(Capsule.Cost), seen: new[] { Tutorial.Capsules }), Is.Null, "once");
+            Assert.That(Due(Start(2), 2, new Wallet(0, Capsule.Cost)), Is.EqualTo(Tutorial.Capsules));
+            Assert.That(Due(Start(2), 2, new Wallet(5000, Capsule.Cost - 1)), Is.Null, "coins do not count");
+            Assert.That(Due(Start(2), 2, new Wallet(0, Capsule.Cost), seen: new[] { Tutorial.Capsules }), Is.Null, "once");
         }
 
         [Test]
         public void TheCollectionComesFirstOnceANewBreedJoinedIt()
         {
-            Assert.That(Due(Start(2), 2, new Wallet(Capsule.Cost), WithANewBreed()), Is.EqualTo(Tutorial.Collection));
+            Assert.That(Due(Start(2), 2, new Wallet(0, Capsule.Cost), WithANewBreed()), Is.EqualTo(Tutorial.Collection));
             Assert.That(Due(Start(2), 2, new Wallet(0), WithANewBreed(), seen: new[] { Tutorial.Collection }), Is.Null, "once");
         }
 
@@ -97,7 +97,7 @@ namespace CatConveyor.Core.Tests
                 return session.Status != GameStatus.Playing;
             }, 20000);
             Assert.That(session.Status, Is.Not.EqualTo(GameStatus.Playing));
-            Assert.That(Due(session, 2, new Wallet(Capsule.Cost), WithANewBreed()), Is.Null);
+            Assert.That(Due(session, 2, new Wallet(0, Capsule.Cost), WithANewBreed()), Is.Null);
         }
     }
 }

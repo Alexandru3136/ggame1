@@ -34,6 +34,8 @@ namespace CatConveyor.Core
         /// <summary>The level the player is on (the next one to play).</summary>
         public int Level { get; set; } = 1;
         public int Coins { get; set; } = Economy.StartCoins;
+        /// <summary>The yarn balls that open capsules; a save from before them starts as a new player's.</summary>
+        public int Yarn { get; set; } = Capsule.StartYarn;
         public List<string> Owned { get; set; } = new Collection().Owned.ToList();
         public Dictionary<Coat, string> Equipped { get; set; } = Collection.AllCoats.ToDictionary(c => c, new Collection().EquippedOn);
         public bool Sound { get; set; } = true;
@@ -100,6 +102,7 @@ namespace CatConveyor.Core
         {
             Level = level,
             Coins = wallet.Coins,
+            Yarn = wallet.Yarn,
             Owned = collection.Owned.OrderBy(id => id, StringComparer.Ordinal).ToList(),
             Equipped = Collection.AllCoats.ToDictionary(c => c, collection.EquippedOn),
             Sound = sound,
@@ -127,7 +130,7 @@ namespace CatConveyor.Core
         /// <summary>The saved store state.</summary>
         public StoreState ToStore() => new StoreState(NoAds, StarterBought, FreeCoinsDay, FreeCoinsTaken);
 
-        public Wallet ToWallet() => new Wallet(Coins);
+        public Wallet ToWallet() => new Wallet(Coins, Yarn);
 
         /// <summary>The saved collection; a save with no known breed left falls back to a new player's.</summary>
         public Collection ToCollection()

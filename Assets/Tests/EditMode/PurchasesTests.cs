@@ -42,7 +42,7 @@ namespace CatConveyor.Core.Tests
         {
             buyer = new Buyer();
             store = new StoreEvents();
-            purchases = new Purchases(buyer, store, new Rng(7));
+            purchases = new Purchases(buyer, store);
             delivered = new List<PurchaseResult>();
             tookBack = 0;
             purchases.Delivered += delivered.Add;

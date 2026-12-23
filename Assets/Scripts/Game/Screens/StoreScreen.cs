@@ -42,7 +42,7 @@ namespace CatConveyor.Game
 
         /// <summary>A product's name in the store and on the purchase sheet.</summary>
         public static string Title(Product product) =>
-            Texts.ProductName(product, product == Product.Starter ? Store.StarterCoins : Store.Coins(product), Store.StarterBoosters);
+            Texts.ProductName(product, Store.Coins(product));
 
         /// <summary>Call every frame: prices show once the store answers, even with the screen open.</summary>
         public void Tick()
@@ -53,7 +53,7 @@ namespace CatConveyor.Game
         protected override VisualElement Build()
         {
             var root = ScreenKit.Panel(Texts.StoreTitle, Close, out subtitle, out var body);
-            starter = Offer(Pink, Product.Starter, Texts.StarterPack, $"{Texts.StarterContents(Store.StarterCoins, Store.StarterBoosters)} · {Texts.OneTimeOnly}");
+            starter = Offer(Pink, Product.Starter, Texts.StarterPack, StarterLine());
             body.Add(starter);
             free = ScreenKit.BigButton(Green, Free);
             free.style.marginTop = 12;
@@ -88,6 +88,7 @@ namespace CatConveyor.Game
         protected override void Refresh()
         {
             subtitle.text = Texts.YouHave(profile.Wallet.Coins);
+            starter.Query<Label>().AtIndex(1).text = StarterLine(); // A capsule may have brought its cat since.
             starter.style.display = Store.StarterOffered(profile.Reached, profile.StarterBought) ? DisplayStyle.Flex : DisplayStyle.None;
             var left = profile.FreeCoinsLeft;
             ScreenKit.Usable(free, left > 0 && ads.RewardedReady);
@@ -102,6 +103,14 @@ namespace CatConveyor.Game
                 pair.Value.Text.text = owned ? Texts.Active : store.Price(pair.Key) ?? Texts.Unavailable;
             }
             restore.style.display = store.CanRestore ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        // Names the pack's cat; with every rare one owned, its coins are in the sum instead.
+        private string StarterLine()
+        {
+            var cat = Store.StarterBreed(profile.Collection);
+            var coins = Store.StarterCoins + (cat == null ? Breeds.DuplicateCoins(Rarity.Rare) : 0);
+            return $"{Texts.StarterContents(coins, Store.StarterBoosters, cat?.Id)} · {Texts.OneTimeOnly}";
         }
 
         // What the purchase gives comes from Purchases, when the store says it was paid.

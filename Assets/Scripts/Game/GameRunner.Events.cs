@@ -62,7 +62,7 @@ namespace CatConveyor.Game
                     Cheer(e);
                     break;
                 case GameEventType.Won:
-                    hud.Paid(paid, StreakGift());
+                    hud.Paid(paid, WonExtras());
                     analytics.Log(Analytics.LevelWin(level.Number, level.Tier, session, continues));
                     profile.Reached = level.Number + 1;
                     ChapterEnded(level.Number);
@@ -92,6 +92,13 @@ namespace CatConveyor.Game
             var result = driver.Tap(column);
             feedback.Tapped(result, profile);
             if (result == TapResult.Sleeping || result == TapResult.FunnelFull || result == TapResult.Locked) board.Wobble(driver.Session, column);
+        }
+
+        // The won card's lines under the coins: the level's yarn, and the streak's booster if it brought one.
+        private string WonExtras()
+        {
+            var yarn = Texts.YarnWon(profile.Wallet.WinYarn(level.Tier));
+            return StreakGift() is string gift ? yarn + "\n" + gift : yarn;
         }
 
         // Counts the win; every third in a row puts a booster in the inventory. Returns the won card's line for it.

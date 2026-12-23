@@ -18,12 +18,18 @@ namespace CatConveyor.Core
     /// <summary>Opens a capsule: a rarity by the published odds, then any breed of it with equal chance.</summary>
     public static class Capsule
     {
-        public const int Cost = 300;
+        /// <summary>The price in yarn balls, which only won levels give (<see cref="Wallet"/>): never in coins, which are sold.</summary>
+        public const int Cost = 2;
+        /// <summary>A new player's yarn: the first won level completes the first capsule.</summary>
+        public const int StartYarn = 1;
 
-        /// <summary>Pays <see cref="Cost"/> and opens a capsule; a duplicate's coins go to the wallet. Null if the coins are not there.</summary>
+        /// <summary>The yarn balls a won level gives: 1, 2 on a hard one, 3 on a super hard one.</summary>
+        public static int YarnFor(LevelTier tier) => tier == LevelTier.SuperHard ? 3 : tier == LevelTier.Hard ? 2 : 1;
+
+        /// <summary>Pays <see cref="Cost"/> and opens a capsule; a duplicate's coins go to the wallet. Null if the yarn is not there.</summary>
         public static CapsuleResult? Buy(Wallet wallet, Collection collection, Rng rng)
         {
-            if (!wallet.TrySpend(Cost)) return null;
+            if (!wallet.TrySpendYarn(Cost)) return null;
             return OpenFree(wallet, collection, rng);
         }
 
