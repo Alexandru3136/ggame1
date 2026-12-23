@@ -14,7 +14,7 @@ namespace CatConveyor.Core.Tests
             collection.Add("siamese");
             collection.Equip(Coat.Blue, "galaxy");
             collection.Equip(Coat.Purple, "galaxy");
-            return SaveData.Capture(42, new Wallet(1234), collection, sound: false, haptics: true, freeCapsuleDay: "2026-12-06",
+            return SaveData.Capture(42, new Wallet(1234, 7), collection, sound: false, haptics: true, freeCapsuleDay: "2026-12-06",
                 tutorials: new[] { Tutorial.SleepyCrate, Tutorial.FirstTap }, analyticsConsent: false,
                 store: new StoreState(noAds: true, starterBought: true, freeCoinsDay: "2026-12-10", freeCoinsTaken: 2),
                 boosters: new BoosterInventory(new Dictionary<Booster, int> { [Booster.Magnet] = 2, [Booster.Shuffle] = 1 }), winStreak: 2, music: false,
@@ -39,6 +39,9 @@ namespace CatConveyor.Core.Tests
 
             Assert.That(back.Level, Is.EqualTo(42));
             Assert.That(back.ToWallet().Coins, Is.EqualTo(1234));
+            Assert.That(back.ToWallet().Yarn, Is.EqualTo(7));
+            Assert.That(SaveJson.Read("{\"coins\": 5}").ToWallet().Yarn, Is.EqualTo(Capsule.StartYarn), "a save from before yarn");
+            Assert.That(SaveJson.Read("{\"yarn\": -3}").ToWallet().Yarn, Is.Zero);
             var collection = back.ToCollection();
             Assert.That(collection.Owned.Count, Is.EqualTo(7));
             Assert.That(collection.EquippedOn(Coat.Blue), Is.EqualTo("galaxy"));
@@ -90,7 +93,7 @@ namespace CatConveyor.Core.Tests
             StringAssert.Contains("\"blue\": \"galaxy\"", json);
             StringAssert.Contains("\"sound\": false", json);
             var root = (Dictionary<string, object>)MiniJson.Parse(json);
-            Assert.That(root.Keys, Is.EqualTo(new[] { "version", "level", "coins", "owned", "equipped", "sound", "haptics", "free_capsule_day", "tutorials", "analytics_consent",
+            Assert.That(root.Keys, Is.EqualTo(new[] { "version", "level", "coins", "yarn", "owned", "equipped", "sound", "haptics", "free_capsule_day", "tutorials", "analytics_consent",
                 "no_ads", "starter_bought", "free_coins_day", "free_coins_taken", "boosters", "win_streak", "language", "graphics", "music", "review_asked_in", "daily_day", "daily_week_day", "color_marks", "calm_motion", "large_text",
                 "clock_utc_ticks", "clock_boot_ms", "reminders", "reminders_asked", "missions", "paw_week", "festival", "chapter_prizes", "gift_capsules", "accessories", "accessory_on", "do_not_sell", "tuning" }));
             StringAssert.Contains("\"magnet\": 2", json);

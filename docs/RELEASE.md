@@ -128,10 +128,9 @@ The build pins `targetSdkVersion` 36, which Play requires since 31 August 2026, 
 
 ## Countries: not Belgium
 
-Capsules open with any coins, bought ones too. Belgium's Gaming Commission treats loot boxes
-paid for with bought currency as illegal gambling, so the game is not offered there
-(docs/RELEASE_AUDIT.md, M16). The Netherlands stays in: since 2022 its highest administrative
-court has not treated such packs as gambling. This is not legal advice; check again before launch.
+Belgium was left out because its Gaming Commission treats loot boxes paid for with bought currency
+as illegal gambling. Capsules now open only with yarn won in levels, and nothing random is sold
+([AGE_RATING.md](AGE_RATING.md)), so that reason is gone. Keep Belgium out until a lawyer confirms it.
 
 - **Play Console:** *Production > Countries / regions*: add every country you want except
   Belgium. Each testing track has its own list; leave Belgium out there too.

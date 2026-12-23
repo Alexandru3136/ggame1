@@ -359,7 +359,7 @@ Steps listed in `docs/ADS.md` and `docs/BILLING.md`, none done yet:
   - no AAID or IDFA;
   - a neutral age screen.
 - The age-rating questionnaires also ask about in-app purchases with random items. Capsules are bought
-  with coins, which are sold, so they count.
+  with coins, which are sold, so they count (no longer: see M16).
 - The answers for both consoles, and the 2026 rules on paid random items, are in
   [AGE_RATING.md](AGE_RATING.md).
 - **Owner decision:**
@@ -391,6 +391,9 @@ Bought coins and earned coins are not tracked separately (`Wallet` holds one num
 regional rule. Decided on 2026-12-20: Belgium is left out of both stores. The Netherlands stays in,
 since its Council of State ruled in 2022 that such packs are not gambling. docs/RELEASE.md
 (*Countries*) has the console steps; the owner sets them before the first release.
+
+**Update, 2026-12-23:** capsules open only with yarn won in levels, never with coins, and the starter
+pack names its cat, so nothing random is sold ([AGE_RATING.md](AGE_RATING.md)).
 
 ## 3. Game content and feel
 

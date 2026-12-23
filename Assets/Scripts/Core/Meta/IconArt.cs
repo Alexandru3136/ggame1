@@ -3,7 +3,7 @@ using System;
 namespace CatConveyor.Core
 {
     /// <summary>The HUD's icons, as in the mockup.</summary>
-    public enum HudIcon { Slots, Magnet, Shuffle, Coin, Gear, Paw, Capsule, Missions }
+    public enum HudIcon { Slots, Magnet, Shuffle, Coin, Gear, Paw, Capsule, Missions, Yarn }
 
     /// <summary>
     /// The HUD icons drawn from code, like <see cref="FaceArt"/>: flat layered shapes on a 40 x 40
@@ -97,6 +97,14 @@ namespace CatConveyor.Core
                     {
                         new Layer(Box(8, 6, 24, 31, 4), 0xffffff), new Layer(Box(14, 3, 12, 7, 2.5), 0xc9cfe0),
                         new Layer(Poly(4.5, 13, 21.5, 18, 26.5, 27, 16), 0x2fb455)
+                    };
+                case HudIcon.Yarn: // A blue ball of yarn, its threads in two directions and a loose end.
+                    Shape ball = Circle(19, 18, 15);
+                    return new[]
+                    {
+                        new Layer(Poly(3, 19, 32, 27, 36, 36, 34), 0x3d8bff), new Layer(ball, 0xa9e2ff),
+                        new Layer((x, y) => ball(x, y) && x + y < 40 && Math.IEEERemainder(Dist(x, y, 2, 1), 7) > 1.5, 0x3d8bff),
+                        new Layer((x, y) => ball(x, y) && x + y >= 40 && Math.IEEERemainder(Dist(x, y, 40, 4), 7) > 1.5, 0x3d8bff)
                     };
                 default:
                     throw new ArgumentOutOfRangeException(nameof(icon), icon, null);

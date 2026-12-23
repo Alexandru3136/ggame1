@@ -100,11 +100,18 @@ namespace CatConveyor.Core
         public static bool StarterOffered(int reachedLevel, bool bought) => !bought && reachedLevel > StarterAfterLevel;
 
         /// <summary>
+        /// The cat in the starter pack: the first rare breed the player lacks, so the store names it before the
+        /// payment and nothing in it is left to chance; null when they own them all (its coins come instead).
+        /// </summary>
+        public static Breed StarterBreed(Collection collection) =>
+            Breeds.OfRarity(Rarity.Rare).FirstOrDefault(b => !collection.Owns(b.Id));
+
+        /// <summary>
         /// Gives what a paid product holds: its coins and, for the starter pack, <see cref="StarterBoosters"/>
         /// of each booster and a rare breed the player does not own (its duplicate coins if they own
         /// every rare one). No Ads is a flag the caller keeps.
         /// </summary>
-        public static PurchaseResult Grant(Product product, Wallet wallet, Collection collection, BoosterInventory boosters, Rng rng)
+        public static PurchaseResult Grant(Product product, Wallet wallet, Collection collection, BoosterInventory boosters)
         {
             var coins = Coins(product);
             Breed breed = null;
@@ -113,12 +120,8 @@ namespace CatConveyor.Core
             {
                 given = StarterBoosters;
                 foreach (var booster in BoosterInventory.All) boosters.Add(booster, given);
-                var missing = Breeds.OfRarity(Rarity.Rare).Where(b => !collection.Owns(b.Id)).ToList();
-                if (missing.Count > 0)
-                {
-                    breed = missing[rng.Next(missing.Count)];
-                    collection.Add(breed.Id);
-                }
+                breed = StarterBreed(collection);
+                if (breed != null) collection.Add(breed.Id);
                 else coins += Breeds.DuplicateCoins(Rarity.Rare);
             }
             wallet.Add(coins);

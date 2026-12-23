@@ -137,6 +137,9 @@ Tick each line, and note the phone and the build next to anything that fails.
   - Every third win in a row gives a booster.
   - Losing ends the streak, even if the app is closed on the lost card; Continue keeps it.
 - [ ] **Boosters:** each one works, with and without enough coins (without coins it offers an ad).
+- [ ] **Yarn:** a new player starts with 1 ball; winning level 1 shows "+1" on the won card and pays for
+      the first capsule. Buying coins leaves the capsule button as it was.
+- [ ] **Starter pack:** the store names its cat, and that cat joins the collection.
 - [ ] **Capsules and Collection:** opening a capsule adds the cat, and equipping it changes that
       color's faces.
 

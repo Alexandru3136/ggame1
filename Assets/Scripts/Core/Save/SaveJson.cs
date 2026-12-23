@@ -22,6 +22,7 @@ namespace CatConveyor.Core
                 Pair("version", save.Version),
                 Pair("level", save.Level),
                 Pair("coins", save.Coins),
+                Pair("yarn", save.Yarn),
                 Pair("owned", save.Owned.Cast<object>().ToList()),
                 Pair("equipped", equipped),
                 Pair("sound", save.Sound),
@@ -70,6 +71,7 @@ namespace CatConveyor.Core
             if (Int(root, "version") is int version) save.Version = version;
             if (Int(root, "level") is int level) save.Level = Math.Max(1, level);
             if (Int(root, "coins") is int coins) save.Coins = Math.Max(0, coins);
+            if (Int(root, "yarn") is int yarn) save.Yarn = Math.Max(0, yarn);
             if (root.TryGetValue("owned", out var owned) && owned is List<object> list)
                 save.Owned = list.OfType<string>().Distinct().ToList();
             if (root.TryGetValue("equipped", out var equipped) && equipped is Dictionary<string, object> map)

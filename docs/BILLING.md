@@ -14,7 +14,7 @@ store accounts and products below, which only the owner of the game can create.
   | `coins_medium` | consumable | 3,000 coins |
   | `coins_large` | consumable | 8,000 coins |
   | `no_ads` | non-consumable | no interstitials (rewarded ads stay) |
-  | `starter` | non-consumable | 1,500 coins, a rare breed, 2 of each booster; offered from level 6 |
+  | `starter` | non-consumable | 1,500 coins, 2 of each booster and a rare breed, named in the store; offered from level 6 |
 
 - Prices come from the store, in the player's currency. The prices the game was planned with
   (9,99 / 24,99 / 49,99 lei for the coin packs, 24,99 lei for No Ads, 9,99 lei for the starter

@@ -7,10 +7,13 @@ namespace CatConveyor.Core
         public static string YouHave(int coins) => L($"Ai {Coins(coins)}", $"You have {Coins(coins)}",
             $"Tienes {Coins(coins)}", $"Você tem {Coins(coins)}", $"Du hast {Coins(coins)}", $"Tu as {Coins(coins)}");
         public static string StarterPack => L("Pachet de start", "Starter pack", "Pack de inicio", "Pacote inicial", "Startpaket", "Pack de départ");
-        public static string StarterContents(int coins, int boosters) => L(
-            $"{Coins(coins)}, o pisică rară și {boosters} din fiecare booster", $"{Coins(coins)}, a rare cat and {boosters} of each booster",
-            $"{Coins(coins)}, un gato raro y {boosters} de cada booster", $"{Coins(coins)}, um gato raro e {boosters} de cada booster",
-            $"{Coins(coins)}, eine seltene Katze und {boosters} von jedem Booster", $"{Coins(coins)}, un chat rare et {boosters} de chaque booster");
+        /// <summary>What the starter pack holds, its cat by name; <paramref name="breedId"/> null when it brings none.</summary>
+        public static string StarterContents(int coins, int boosters, string breedId)
+        {
+            var given = Coins(coins) + (breedId == null ? "" : ", " + BreedName(breedId));
+            return L($"{given} și {boosters} din fiecare booster", $"{given} and {boosters} of each booster", $"{given} y {boosters} de cada booster",
+                $"{given} e {boosters} de cada booster", $"{given} und {boosters} von jedem Booster", $"{given} et {boosters} de chaque booster");
+        }
         public static string OneTimeOnly => L("o singură dată", "one time only", "solo una vez", "só uma vez", "nur einmal", "une seule fois");
         public static string CoinsHeading => L("Monede", "Coins", "Monedas", "Moedas", "Münzen", "Pièces");
         public static string PopularTag => L("Popular", "Popular", "Popular", "Popular", "Beliebt", "Populaire");
@@ -43,9 +46,9 @@ namespace CatConveyor.Core
             $"Has recibido {Coins(coins)}.", $"Você recebeu {Coins(coins)}.", $"Du hast {Coins(coins)} bekommen.", $"Tu as reçu {Coins(coins)}.");
 
         /// <summary>A product's name, as the simulated purchase card shows it.</summary>
-        public static string ProductName(Product product, int coins, int boosters) =>
+        public static string ProductName(Product product, int coins) =>
             product == Product.NoAds ? NoAds
-            : product == Product.Starter ? $"{StarterPack}{L(":", ":", ":", ":", ":", " :")} {StarterContents(coins, boosters)}"
+            : product == Product.Starter ? StarterPack
             : Coins(coins);
 
         public static string NoAdsBought => L(

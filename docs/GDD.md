@@ -131,10 +131,10 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
 ## Meta
 
 - **Coins:** earned per basket (more with the combo) and per won level, all paid only when
-  the level is won: a loss keeps them for a Continue, a retry drops them. Spent on capsules and
-  boosters. A basket pays 3, plus 1 per combo step up to 6, and a double one twice that (combos chain long, 7-9 on
+  the level is won: a loss keeps them for a Continue, a retry drops them. Spent on boosters,
+  Continue and accessories. A basket pays 3, plus 1 per combo step up to 6, and a double one twice that (combos chain long, 7-9 on
   average, so an uncapped multiplier would pay thousands per level). A win pays 100, x2 on
-  hard and x3 on super hard. A normal level pays about 250-300. Prices: capsule 300, +4 slots
+  hard and x3 on super hard. A normal level pays about 250-300. Prices: +4 slots
   150, Magnet 200, Shuffle 100, Continue 250 then 500 and 1,000 in the same level; a new player
   starts with 300. In code: `Economy`,
   `LevelPurse` and `Wallet` in `Core`.
@@ -155,11 +155,15 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   The odds are per rarity, so a breed is rarer when its rarity has more of them. A full collection takes
   about 307 capsules on average (it took 180 with 17 breeds).
 
-- **Capsules:** 300 coins, or one free per day with a rewarded ad. Odds: common 60%,
-  rare 28%, epic 10%, legendary 2%. A duplicate converts to coins (25 / 60 / 150 / 500).
-  Odds are shown in the capsule screen (Google Play requirement for randomized items
-  tied to purchasable currency). Capsules open with any coins, bought ones too, so the game is
-  not offered in Belgium, which bans paid loot boxes (docs/RELEASE.md, *Countries*; M16).
+- **Yarn:** the balls of yarn that open capsules. Only won levels give them: 1, 2 on a hard level, 3 on
+  a super hard one, about 13 in ten levels, shown on the won card. A new player starts with 1, so the
+  first win completes the first capsule. Yarn is never sold, for money or for coins. In code:
+  `Wallet.Yarn` and `Capsule.YarnFor` in `Core`; `yarn` in the save.
+- **Capsules:** 2 balls of yarn, or one free per day with a rewarded ad. Odds: common 60%,
+  rare 28%, epic 10%, legendary 2%, shown in the capsule screen. A duplicate converts to coins
+  (25 / 60 / 150 / 500). No random item can be bought: coins open no capsule, and the starter pack
+  names its cat. Decided on 2026-12-23, since PEGI rates paid random items 16
+  ([AGE_RATING.md](AGE_RATING.md)).
 - **Win streak:** every third level won in a row puts a booster, at random, in the inventory;
   the won card says which. Retrying a level ends the streak; a Continue that wins keeps it.
 - **Daily gift:** from level 3, the first start of each calendar day (or coming back to the
@@ -253,10 +257,10 @@ Reference: in Marble Sort! (Voodoo), about 85% of in-app revenue comes from a si
 pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 
 - IAP: a cheap starter pack (coins, one rare breed and 2 of each booster) shown after level 5;
-  coin packs for capsules; No Ads at $4.99 (removes interstitials and the banner; rewarded stays).
+  coin packs for boosters, Continue and accessories; No Ads at $4.99 (removes interstitials and the banner; rewarded stays).
 - Store (the coins "+"): coin packs of 1,000 / 3,000 / 8,000; No Ads; a one-time starter pack
-  from level 6 (1,500 coins, 2 of each booster and a rare breed the player lacks; its duplicate
-  coins if they own every rare one); 100 free coins for a rewarded ad, 3 times a day. Purchases
+  from level 6 (1,500 coins, 2 of each booster and the first rare breed the player lacks, named in the
+  store; its duplicate coins if they own every rare one); 100 free coins for a rewarded ad, 3 times a day. Purchases
   go through Unity IAP (Google Play Billing, StoreKit), with prices from the store in the
   player's currency; a purchase is given and saved before the store is told it was delivered,
   and one-time products the store says are owned come back on a new install. Test builds fall
@@ -463,7 +467,7 @@ Designed on purpose, each must work as a 10-second clip:
 - Core rules, hidden and sleepy crates.
 - 40 levels, generated and verified by the solver.
 - 3 boosters (coins only, ads stubbed), Continue.
-- Collection with 17 breeds, equip per color, capsules (coins and stubbed rewarded ad).
+- Collection with 17 breeds, equip per color, capsules (yarn and stubbed rewarded ad).
 - Sound and haptics: ball click, drop into basket, basket lid, combo, loss.
 - Analytics events logged locally.
 

@@ -25,8 +25,8 @@ at store sizes, screenshots and the feature graphic (RELEASE_AUDIT.md, B8 and M8
 | French | French (France) | French |
 
 **Before publishing**
-- The last paragraph of each description names the ads and the random items. If capsules stop taking
-  bought coins ([AGE_RATING.md](AGE_RATING.md)), change that paragraph in every language.
+- The last paragraph of each description says that capsules are not sold. Keep it true: nothing random
+  may be bought with money or coins ([AGE_RATING.md](AGE_RATING.md)).
 - Have a native speaker read Spanish, Portuguese, German and French: nobody has yet.
 - Do not add rankings, prices or words like "best" or "free" to the title, the short text or the
   icon: Play's metadata policy refuses them.
@@ -81,7 +81,7 @@ PLAY YOUR WAY
 • Daily missions, a weekly event and a festival every season.
 • Magnet, Shuffle and extra slots help when the belt gets crowded.
 
-Purrloop shows ads and offers optional in-app purchases, including random items: capsules open with coins, and coins can be bought. The odds are shown in the game.
+Purrloop shows ads and offers optional in-app purchases. Capsules with random cats open with yarn won in levels; they are not sold.
 ```
 
 ## Romanian
@@ -133,7 +133,7 @@ JOACĂ ÎN RITMUL TĂU
 • Misiuni zilnice, un eveniment săptămânal și câte un festival în fiecare anotimp.
 • Magnetul, amestecarea coșurilor și locurile în plus te ajută când banda se aglomerează.
 
-Purrloop conține reclame și cumpărături opționale în aplicație, inclusiv articole aleatorii: capsulele se deschid cu monede, iar monedele se pot cumpăra. Șansele sunt afișate în joc.
+Purrloop conține reclame și cumpărături opționale în aplicație. Capsulele cu pisici la întâmplare se deschid cu gheme câștigate în niveluri; nu sunt de vânzare.
 ```
 
 ## Spanish
@@ -185,7 +185,7 @@ JUEGA A TU MANERA
 • Misiones diarias, un evento semanal y un festival en cada estación.
 • Potenciadores que ayudan cuando la cinta se llena.
 
-Purrloop contiene anuncios y compras opcionales en la aplicación, incluidos artículos aleatorios: las cápsulas se abren con monedas, y las monedas se pueden comprar. Las probabilidades se muestran en el juego.
+Purrloop contiene anuncios y compras opcionales en la aplicación. Las cápsulas con gatos al azar se abren con ovillos ganados en los niveles; no se venden.
 ```
 
 ## Portuguese
@@ -237,7 +237,7 @@ JOGUE DO SEU JEITO
 • Missões diárias, um evento semanal e um festival em cada estação.
 • Reforços que ajudam quando a esteira enche.
 
-Purrloop contém anúncios e compras opcionais no aplicativo, incluindo itens aleatórios: as cápsulas são abertas com moedas, e as moedas podem ser compradas. As chances são mostradas no jogo.
+Purrloop contém anúncios e compras opcionais no aplicativo. As cápsulas com gatos aleatórios são abertas com novelos ganhos nos níveis; elas não são vendidas.
 ```
 
 ## German
@@ -289,7 +289,7 @@ SPIEL, WIE DU WILLST
 • Tägliche Missionen, ein Wochenevent und ein Festival in jeder Jahreszeit.
 • Booster helfen, wenn es auf dem Band eng wird.
 
-Purrloop enthält Werbung und optionale In-App-Käufe, darunter zufällige Gegenstände: Kapseln werden mit Münzen geöffnet, und Münzen können gekauft werden. Die Chancen stehen im Spiel.
+Purrloop enthält Werbung und optionale In-App-Käufe. Kapseln mit zufälligen Katzen öffnest du mit Wollknäueln, die du in Leveln gewinnst; sie werden nicht verkauft.
 ```
 
 ## French
@@ -341,5 +341,5 @@ JOUE À TON RYTHME
 • Des missions chaque jour, un événement chaque semaine et un festival à chaque saison.
 • Des bonus t'aident quand le tapis se remplit.
 
-Purrloop contient des publicités et des achats intégrés facultatifs, dont des objets aléatoires : les capsules s'ouvrent avec des pièces, et les pièces peuvent être achetées. Les probabilités sont affichées dans le jeu.
+Purrloop contient des publicités et des achats intégrés facultatifs. Les capsules avec des chats au hasard s'ouvrent avec des pelotes gagnées dans les niveaux ; elles ne sont pas vendues.
 ```

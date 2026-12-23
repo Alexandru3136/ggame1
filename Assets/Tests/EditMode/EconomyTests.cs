@@ -119,20 +119,32 @@ namespace CatConveyor.Core.Tests
         public void CapsulePurchaseSpendsAndRefundsDuplicates()
         {
             var collection = new Collection();
-            var poor = new Wallet(Capsule.Cost - 1);
-            Assert.That(Capsule.Buy(poor, collection, new Rng(1)), Is.Null);
-            Assert.That(poor.Coins, Is.EqualTo(Capsule.Cost - 1));
+            var poor = new Wallet(100000, Capsule.Cost - 1);
+            Assert.That(Capsule.Buy(poor, collection, new Rng(1)), Is.Null, "coins do not count");
+            Assert.That((poor.Coins, poor.Yarn), Is.EqualTo((100000, Capsule.Cost - 1)));
             Assert.That(collection.Owned.Count, Is.EqualTo(5));
 
-            var wallet = new Wallet(100 * Capsule.Cost);
+            var wallet = new Wallet(0, 40 * Capsule.Cost);
             var rng = new Rng(7);
             for (var i = 0; i < 40; i++)
             {
-                var before = wallet.Coins;
+                var (coins, yarn) = (wallet.Coins, wallet.Yarn);
                 var result = Capsule.Buy(wallet, collection, rng).Value;
-                Assert.That(wallet.Coins, Is.EqualTo(before - Capsule.Cost + result.Coins));
+                Assert.That((wallet.Coins, wallet.Yarn), Is.EqualTo((coins + result.Coins, yarn - Capsule.Cost)));
                 Assert.That(result.Coins, Is.EqualTo(result.IsNew ? 0 : Breeds.DuplicateCoins(result.Breed.Rarity)));
             }
+            Assert.That(wallet.Yarn, Is.Zero);
+        }
+
+        [Test]
+        public void WonLevelsGiveYarnAndTheFirstOneCompletesACapsule()
+        {
+            var wallet = new Wallet();
+            Assert.That(wallet.Yarn, Is.LessThan(Capsule.Cost));
+            Assert.That(wallet.WinYarn(LevelTier.Normal), Is.EqualTo(1));
+            Assert.That(wallet.Yarn, Is.EqualTo(Capsule.Cost));
+            Assert.That(new[] { LevelTier.Hard, LevelTier.SuperHard }.Select(wallet.WinYarn), Is.EqualTo(new[] { 2, 3 }));
+            Assert.That(wallet.TrySpendYarn(-1), Is.False);
         }
 
         [Test]

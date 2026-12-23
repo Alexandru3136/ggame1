@@ -155,7 +155,7 @@ namespace CatConveyor.Core.Tests
                 yield return Analytics.TutorialDone(lesson, 13);
             foreach (var product in (Product[])Enum.GetValues(typeof(Product)))
             {
-                yield return Analytics.Purchased(Store.Grant(product, new Wallet(), new Collection(), new BoosterInventory(), rng));
+                yield return Analytics.Purchased(Store.Grant(product, new Wallet(), new Collection(), new BoosterInventory()));
                 yield return Analytics.Sold(new Sale(product, 9.99m, "EUR"));
             }
         }
