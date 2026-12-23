@@ -52,9 +52,11 @@ namespace CatConveyor.Machine
                 : twin.Column >= 0 ? new[] { Front(column), CratePoint(twin.Column, twin.Index, Session.CrateColumn(twin.Column).Count) }
                 : portal >= 0 ? new[] { Front(column), Front(portal) }
                 : new[] { Front(column) };
+            var counts = Enumerable.Range(0, Session.CrateColumnCount).Select(c => Session.CrateColumn(c).Count).ToArray();
             var reversed = Session.Belt.Reversed;
             var result = Session.TapCrate(column);
             if (result != TapResult.Opened) return result;
+            crates = crates.Concat(Session.Rang.Select(c => CratePoint(c, counts[c] - 1, counts[c]))).ToArray(); // Clock crates that rang.
             if (Session.Belt.Reversed != reversed) clock = TickSeconds - clock; // Each cat turns back from where it is drawn.
             var poured = Session.Waiting.Skip(Session.Waiting.Count - crates.Length * Crate.CatCount).ToList();
             for (var i = 0; i < poured.Count; i++)

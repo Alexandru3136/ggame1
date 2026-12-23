@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.ClockCrate: return L("Cutie cu ceas", "Clock crate", "Caja con reloj", "Caixa com relógio", "Uhrkiste", "Caisse à horloge");
                 case Tutorial.TwoColorCrate: return L("Cutie bicoloră", "Two-color crate", "Caja bicolor", "Caixa bicolor", "Zweifarbige Kiste", "Caisse bicolore");
                 case Tutorial.PortalCrate: return L("Cutie portal", "Portal crate", "Caja portal", "Caixa portal", "Portalkiste", "Caisse portail");
                 case Tutorial.GlassCrate: return L("Cutie de sticlă", "Glass crate", "Caja de cristal", "Caixa de vidro", "Glaskiste", "Caisse en verre");
@@ -52,6 +53,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.ClockCrate:
+                    return L("Ceasul scade cu fiecare cutie deschisă în altă parte. La zero, cutia se deschide singură, dacă pâlnia are loc pentru pisicile ei.",
+                        "The clock counts down with each crate opened elsewhere. At zero the crate opens by itself, if the funnel has room for its cats.",
+                        "El reloj baja con cada caja abierta en otro lugar. En cero, la caja se abre sola si el embudo tiene sitio para sus gatos.",
+                        "O relógio diminui a cada caixa aberta em outro lugar. No zero, a caixa abre sozinha, se o funil tiver espaço para os gatos.",
+                        "Die Uhr zählt mit jeder anderswo geöffneten Kiste herunter. Bei null öffnet sich die Kiste von selbst, wenn der Trichter Platz hat.",
+                        "L'horloge descend à chaque caisse ouverte ailleurs. À zéro, la caisse s'ouvre seule si l'entonnoir a de la place pour ses chats.");
                 case Tutorial.TwoColorCrate:
                     return L("Cutia bicoloră are două culori: rândul de pisici dinspre pâlnie e de altă culoare. Când o deschizi, cad amândouă culorile.",
                         "A two-color crate holds two colors: the row of cats nearest the funnel is another color. Open it and both colors pour out.",

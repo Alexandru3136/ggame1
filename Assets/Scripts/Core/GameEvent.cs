@@ -27,6 +27,8 @@ namespace CatConveyor.Core
         BasketShifted,
         /// <summary>The glass on a front crate broke (<see cref="CrateSpec.Glass"/>): a tap opens it now.</summary>
         GlassBroken,
+        /// <summary>A front clock crate counted down (<see cref="CrateSpec.Clock"/>).</summary>
+        ClockChanged,
         /// <summary>A tap cracked a frozen front crate's ice; the next tap opens it.</summary>
         CrateThawed,
         /// <summary>A front crate's fuse burned a step, or a Continue lit it again (<see cref="GameSession.FuseRelight"/>).</summary>

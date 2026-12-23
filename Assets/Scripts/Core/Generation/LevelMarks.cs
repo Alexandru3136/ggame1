@@ -36,6 +36,7 @@ namespace CatConveyor.Core
             if (p.Turns > 0) return Mark(crates, p.Turns, rng, s => new CrateSpec(s.Coat, turn: true));
             if (p.Glass > 0) return Mark(crates, p.Glass, rng, s => new CrateSpec(s.Coat, glass: true));
             if (p.TwoColor > 0) return TwoColor(crates, p.TwoColor, rng);
+            if (p.Clocks > 0) return Mark(crates, p.Clocks, rng, s => new CrateSpec(s.Coat, clock: 3 + rng.Next(3)));
             if (p.Portals > 0 && crates.Count > 1)
                 return Mark(crates, p.Portals, rng, (s, c) => new CrateSpec(s.Coat, portal: 1 + (c + 1 + rng.Next(crates.Count - 1)) % crates.Count));
             return crates;
@@ -68,6 +69,6 @@ namespace CatConveyor.Core
         }
 
         private static bool Plain(CrateSpec s) =>
-            !s.Hidden && !s.Sleepy && s.Lock == 0 && !s.Piled && !s.Tied && !s.Frozen && s.Fuse == 0 && !s.Chameleon && !s.Key && s.Twin == 0 && !s.Turn && !s.Glass && s.Portal == 0 && s.Second == null;
+            !s.Hidden && !s.Sleepy && s.Lock == 0 && !s.Piled && !s.Tied && !s.Frozen && s.Fuse == 0 && !s.Chameleon && !s.Key && s.Twin == 0 && !s.Turn && !s.Glass && s.Portal == 0 && s.Second == null && s.Clock == 0;
     }
 }
