@@ -59,6 +59,8 @@ namespace CatConveyor.LevelAudit
             if (generated && clocks != p.Clocks) e.Add($"{clocks} clock crates for {p.Clocks} asked");
             var impatient = d.Impatient.Sum(col => col.Count(s => s));
             if (generated && impatient != p.Impatient) e.Add($"{impatient} impatient baskets for {p.Impatient} asked");
+            var layers = d.Crates.Sum(col => col.Count(s => s.Under != null));
+            if (generated && layers != p.Layers) e.Add($"{layers} two-layer crates for {p.Layers} asked");
             var linked = d.Linked.Sum(col => col.Count(n => n > 0));
             if (generated && linked != 2 * p.Linked) e.Add($"{linked} linked baskets for {p.Linked} pairs asked");
             var mixed = d.Mixed.Sum(col => col.Count(m => m != null));
@@ -92,7 +94,7 @@ namespace CatConveyor.LevelAudit
 
             if (generated)
             {
-                var coats = cols.SelectMany(c => c).Select(s => s.Coat).ToList();
+                var coats = cols.SelectMany(c => c).SelectMany(s => s.Under is Coat under ? new[] { s.Coat, under } : new[] { s.Coat }).ToList();
                 if (coats.Distinct().Count() != p.Colors) e.Add($"colors {coats.Distinct().Count()} != {p.Colors}");
                 if (coats.Count != p.Crates) e.Add($"crates {coats.Count} != {p.Crates}");
                 if (d.Capacity != p.Capacity) e.Add($"capacity {d.Capacity} != {p.Capacity}");

@@ -130,6 +130,8 @@ Tick each line, and note the phone and the build next to anything that fails.
       points at one once. At the front, each cat lands in a hole of its own color, and one whose holes are taken rides on.
 - [ ] **Linked baskets (level 412):** two baskets side by side behind the front share a pink bow; a card
       ("Coșuri legate") points at one once. The first one filled stays until the other is full, then both leave together.
+- [ ] **Two-layer crate (level 432):** two crates show another color under them and in a corner; a card ("Cutie cu două
+      straturi") points at one once. A tap pours the top cats and the lower layer comes up; a second tap pours it.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

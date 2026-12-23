@@ -61,7 +61,9 @@ namespace CatConveyor.Core
         /// <summary>Mixed baskets, each hole of its own color (<see cref="Basket.Mix"/>).</summary>
         Mixed,
         /// <summary>Linked baskets, two that leave only together (<see cref="Basket.Partner"/>).</summary>
-        Linked
+        Linked,
+        /// <summary>Two-layer crates, opened twice (<see cref="CrateSpec.Under"/>).</summary>
+        Layers
     }
 
     public static class LevelPatterns
@@ -81,7 +83,8 @@ namespace CatConveyor.Core
             (FirstClocks, LevelPattern.Clocks),
             (FirstImpatient, LevelPattern.Impatient),
             (FirstMixed, LevelPattern.Mixed),
-            (FirstLinked, LevelPattern.Linked)
+            (FirstLinked, LevelPattern.Linked),
+            (FirstLayers, LevelPattern.Layers)
         };
         /// <summary>The first level with piles.</summary>
         public const int FirstPiles = 27;
@@ -127,6 +130,8 @@ namespace CatConveyor.Core
         public const int FirstMixed = 392;
         /// <summary>The first level with linked baskets: the first rotating slot of its block.</summary>
         public const int FirstLinked = 412;
+        /// <summary>The first level with two-layer crates: the first rotating slot of its block.</summary>
+        public const int FirstLayers = 432;
 
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
@@ -150,7 +155,8 @@ namespace CatConveyor.Core
         /// and from <see cref="FirstClocks"/> on clock crates as a nineteenth
         /// and from <see cref="FirstImpatient"/> on impatient baskets as a twentieth
         /// and from <see cref="FirstMixed"/> on mixed baskets as a twenty-first
-        /// and from <see cref="FirstLinked"/> on linked baskets as a twenty-second. The hard x5 levels from <see cref="FirstDoubles"/> on have double
+        /// and from <see cref="FirstLinked"/> on linked baskets as a twenty-second
+        /// and from <see cref="FirstLayers"/> on two-layer crates as a twenty-third. The hard x5 levels from <see cref="FirstDoubles"/> on have double
         /// baskets; a level that falls back to another tier is plain.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)

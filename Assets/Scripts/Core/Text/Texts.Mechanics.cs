@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.LayeredCrate: return L("Cutie cu două straturi", "Two-layer crate", "Caja de dos capas", "Caixa de duas camadas", "Zweilagige Kiste", "Caisse à deux couches");
                 case Tutorial.LinkedBasket: return L("Coșuri legate", "Linked baskets", "Cestas unidas", "Cestas ligadas", "Verbundene Körbe", "Paniers liés");
                 case Tutorial.MixedBasket: return L("Coș mixt", "Mixed basket", "Cesta mixta", "Cesta mista", "Gemischter Korb", "Panier mixte");
                 case Tutorial.ImpatientBasket: return L("Coș nerăbdător", "Impatient basket", "Cesta impaciente", "Cesta impaciente", "Ungeduldiger Korb", "Panier impatient");
@@ -56,6 +57,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.LayeredCrate:
+                    return L("Cutia asta are două straturi de pisici. Prima atingere le varsă pe cele de sus, a doua pe cele de dedesubt, în culoarea din colț.",
+                        "This crate holds two layers of cats. The first tap pours the top one, the second the one below, in the color shown in the corner.",
+                        "Esta caja tiene dos capas de gatos. El primer toque vierte la de arriba y el segundo la de abajo, del color de la esquina.",
+                        "Esta caixa tem duas camadas de gatos. O primeiro toque despeja a de cima e o segundo a de baixo, da cor do canto.",
+                        "Diese Kiste hat zwei Lagen Katzen. Das erste Tippen schüttet die obere aus, das zweite die untere in der Farbe aus der Ecke.",
+                        "Cette caisse contient deux couches de chats. Le premier appui verse celle du haut, le second celle du bas, de la couleur du coin.");
                 case Tutorial.LinkedBasket:
                     return L("Coșurile legate cu o fundă pleacă doar împreună. Cel plin își așteaptă perechea, așa că umple-le pe amândouă.",
                         "Baskets tied with a bow leave only together. The full one waits for the other, so fill them both.",
