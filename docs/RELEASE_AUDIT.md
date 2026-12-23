@@ -71,7 +71,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | B5 | BLOCKER | iOS | Done in code: a release run signs the iPhone build with the Apple Distribution certificate and uploads it to TestFlight (`CiIosSigning`, `ci/ios-profile.py`, `docs/RELEASE.md`). Owner: the Apple Developer account, the certificate, profile and App Store Connect key, and their six secrets | Owner + Dev | M |
 | B6 | BLOCKER | Art | Done in code: `CiBranding` sets the icons, adaptive included, and draws a placeholder until `Assets/Branding/` has the art. Owner: the icon art | Owner | S |
 | B7 | BLOCKER | Legal | Done in code: Settings and the consent card link the policy and support from `PRIVACY_POLICY_URL` / `SUPPORT_EMAIL` (`CiLinks`). Owner: finish `docs/PRIVACY.md` (date, contact, GDPR check), publish it, set the variables | Owner | S |
-| B8 | BLOCKER | Store | Open: no store listings, console declarations, content rating or data-safety/privacy labels; new Play personal accounts need a 14-day closed test with 12 testers | Owner | L |
+| B8 | BLOCKER | Store | Listing texts and pictures are made (`docs/STORE_LISTING.md`). Open: no store listings, console declarations, content rating or data-safety/privacy labels; new Play personal accounts need a 14-day closed test with 12 testers | Owner | L |
 | B9 | BLOCKER | Monetization | Open: production ad and IAP back-ends (MAX key and units, AdMob UMP message, app-ads.txt, products, payment and tax agreements, `GOOGLE_PLAY_PUBLIC_KEY`) | Owner | M |
 | B10 | BLOCKER | Ads | Done: MAX 8.7.1 is in every build, and Builds on the default branch are green; real ads still to try on a device with the owner's MAX key | Dev | S |
 | M1 | MAJOR | Ops | Done in code: Sentry in every build, and release builds upload their native symbols (`docs/CRASHES.md`). Owner: `SENTRY_DSN`, and `SENTRY_AUTH_TOKEN` with `SENTRY_PROJECT` for the symbols | Dev + Owner | M |
@@ -272,7 +272,7 @@ None of these exist:
 
 - **Google Play:**
   - short and full description (written: [STORE_LISTING.md](STORE_LISTING.md));
-  - phone screenshots (2–8) and a 1024×500 feature graphic;
+  - phone screenshots (2–8) and a 1024×500 feature graphic (made: [store-pictures](store-pictures));
   - category, contact email and website (also needed for app-ads.txt, B9);
   - the IARC content-rating questionnaire;
   - target audience and content;
@@ -281,7 +281,7 @@ None of these exist:
   - for personal developer accounts created after Nov 2023, a **closed test with at least 12 testers
     for 14 consecutive days** before production access.
 - **App Store:**
-  - screenshots for 6.9"/6.5" iPhone, plus iPad 13" if the app stays Universal (see M17);
+  - screenshots for 6.9"/6.5" iPhone, plus iPad 13" if the app stays Universal (see M17) (made: [store-pictures](store-pictures));
   - description, keywords, support URL and privacy policy URL;
   - App Privacy "nutrition labels";
   - the age-rating questionnaire, which asks about loot boxes;
