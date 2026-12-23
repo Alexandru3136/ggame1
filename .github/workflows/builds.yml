@@ -3,7 +3,7 @@
 # default branch, and on pull requests that change code only Unity compiles. Needs the UNITY_*
 # secrets (docs/BUILDS.md), else it skips. Release builds (a v* tag, or "release" by hand) make an
 # AAB and an iPhone project without TEST_BUILD, which goes to TestFlight once the Apple secrets are
-# set (docs/RELEASE.md).
+# set (docs/RELEASE.md). "iphone" by hand makes only an unsigned test IPA for iPhones (docs/IPHONE.md).
 name: Builds
 
 on:
@@ -11,6 +11,10 @@ on:
     inputs:
       release:
         description: Release build (AAB and iPhone Xcode project, without TEST_BUILD)
+        type: boolean
+        default: false
+      iphone:
+        description: Only an unsigned test IPA for iPhones, to sign with your own Apple ID (docs/IPHONE.md)
         type: boolean
         default: false
       test_key:
@@ -44,6 +48,7 @@ jobs:
       ready: ${{ steps.check.outputs.ready }}
       release: ${{ steps.check.outputs.release }}
       signing: ${{ steps.check.outputs.signing }}
+      iphone: ${{ steps.check.outputs.iphone }}
     steps:
       - id: check
         env:
@@ -51,10 +56,13 @@ jobs:
           UPLOAD_KEY: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
           RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') || inputs.release == true }}
           TEST_KEY: ${{ inputs.test_key == true }}
+          IPHONE: ${{ inputs.iphone == true }}
         run: |
           if [ -n "$UNITY_LICENSE" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"
           else echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice::No UNITY_LICENSE secret: builds skipped (see docs/BUILDS.md)."; fi
+          if [ "$RELEASE" = true ] && [ "$IPHONE" = true ]; then echo "::error::Tick release or iphone, not both."; exit 1; fi
           echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          echo "iphone=$IPHONE" >> "$GITHUB_OUTPUT"
           # A release bundle is signed with the upload key; the test key only when the run asks for it.
           if [ "$RELEASE" != true ]; then echo "signing=test" >> "$GITHUB_OUTPUT"
           elif [ "$TEST_KEY" = true ]; then echo "signing=test" >> "$GITHUB_OUTPUT"; echo "::warning::Release bundle signed with the test key: not for upload."
@@ -70,15 +78,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: Android
-            test: CatConveyor.EditorTools.CiBuild.Android
-            release: CatConveyor.EditorTools.CiBuild.AndroidRelease
-          - platform: iOS
-            test: CatConveyor.EditorTools.CiBuild.IosSimulator
-            release: CatConveyor.EditorTools.CiBuild.IosRelease
+        platform: ${{ fromJSON(needs.license.outputs.iphone == 'true' && '["iOS"]' || '["Android", "iOS"]') }}
     env:
       RELEASE: ${{ needs.license.outputs.release == 'true' }}
+      IOS_TEST: ${{ needs.license.outputs.iphone == 'true' && 'IosDevice' || 'IosSimulator' }}
       UPLOAD: ${{ needs.license.outputs.signing == 'upload' }}
     steps:
       - uses: jlumbroso/free-disk-space@v1.3.1
@@ -117,7 +120,7 @@ jobs:
         with:
           unityVersion: ${{ env.UNITY_VERSION }}
           targetPlatform: ${{ matrix.platform }}
-          buildMethod: ${{ env.RELEASE == 'true' && matrix.release || matrix.test }}
+          buildMethod: CatConveyor.EditorTools.CiBuild.${{ matrix.platform == 'Android' && (env.RELEASE == 'true' && 'AndroidRelease' || 'Android') || (env.RELEASE == 'true' && 'IosRelease' || env.IOS_TEST) }}
           buildName: CatConveyor
           androidExportType: ${{ env.RELEASE == 'true' && 'androidAppBundle' || 'androidPackage' }}
           # GameCI writes the keystore; CiBuild signs with it. The license job checked the upload key.
@@ -165,7 +168,7 @@ jobs:
       - if: matrix.platform == 'iOS'
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.RELEASE == 'true' && 'iOS-release' || 'iOS' }}
+          name: ${{ env.RELEASE == 'true' && 'iOS-release' || env.IOS_TEST == 'IosDevice' && 'iOS-device' || 'iOS' }}
           path: iOS.tgz
           retention-days: 14
       - if: matrix.platform == 'Android' && env.RELEASE != 'true'
@@ -197,13 +200,14 @@ jobs:
 
   smoke: # Plays the APK on an Android emulator (ci/smoke-test.sh). A release run makes no APK.
     needs: [license, build]
-    if: needs.license.outputs.release != 'true'
+    if: needs.license.outputs.release != 'true' && needs.license.outputs.iphone != 'true'
     uses: ./.github/workflows/smoke.yml
 
   xcode:
     name: Xcode build for the iOS simulator
     needs: [license, build]
-    if: needs.license.outputs.release != 'true' # A release run makes an iPhone project (docs/RELEASE.md).
+    # A release run makes an iPhone project (docs/RELEASE.md), and an iphone run the IPA below.
+    if: needs.license.outputs.release != 'true' && needs.license.outputs.iphone != 'true'
     # Intel: free arm64 macOS runners are often short, and a job unassigned for 15 minutes is cancelled.
     runs-on: macos-26-intel
     timeout-minutes: 60
@@ -226,6 +230,46 @@ jobs:
           xcodebuild $project -scheme Unity-iPhone \
             -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO build
+
+  ipa: # No Apple account here: the IPA is unsigned, and an iPhone takes it only once its owner signs it.
+    name: Unsigned IPA for iPhones
+    needs: [license, build]
+    if: needs.license.outputs.iphone == 'true'
+    runs-on: macos-26-intel # As the simulator job.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: iOS-device
+      - name: Unpack the Xcode project and install its CocoaPods
+        run: |
+          mkdir xcode && tar -xzf iOS.tgz -C xcode
+          if [ -f xcode/CatConveyor/Podfile ]; then (cd xcode/CatConveyor && pod install --repo-update); fi
+      - name: Build without signing
+        run: |
+          if [ -d xcode/CatConveyor/Unity-iPhone.xcworkspace ]; then
+            project="-workspace xcode/CatConveyor/Unity-iPhone.xcworkspace"
+          else
+            project="-project xcode/CatConveyor/Unity-iPhone.xcodeproj"
+          fi
+          xcodebuild $project -scheme Unity-iPhone \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO build
+      # An IPA is a zip with the app in a folder named Payload.
+      - name: Pack the IPA
+        run: |
+          app=$(ls -d "$RUNNER_TEMP"/build/Build/Products/Release-iphoneos/*.app)
+          test -d "$app/Frameworks/UnityFramework.framework"
+          binary="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
+          test "$(lipo -archs "$binary")" = arm64
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleShortVersionString' "$app/Info.plist"
+          mkdir Payload && cp -R "$app" Payload/ && zip -qry Purrloop-unsigned.ipa Payload
+          ls -lh Purrloop-unsigned.ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          path: Purrloop-unsigned.ipa
+          archive: false
+          retention-days: 14
 
   testflight:
     name: Sign and upload to TestFlight

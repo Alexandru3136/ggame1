@@ -12,7 +12,7 @@ namespace CatConveyor.EditorTools
     /// Builds the game in CI (.github/workflows/builds.yml) from the scripts alone: it sets the player
     /// settings in code and builds one empty scene, where <c>Bootstrap</c> starts the game. GameCI
     /// passes the output path as <c>-customBuildPath</c>, the version, and the Android keystore when the
-    /// workflow has one. Test builds (<c>Android</c>, <c>IosSimulator</c>) carry TEST_BUILD; release
+    /// workflow has one. Test builds (<c>Android</c>, <c>IosSimulator</c>, <c>IosDevice</c>) carry TEST_BUILD; release
     /// builds (<c>AndroidRelease</c>, <c>IosRelease</c>) never do. Running it locally changes the
     /// project's player settings.
     /// </summary>
@@ -87,6 +87,14 @@ namespace CatConveyor.EditorTools
         {
             Common(NamedBuildTarget.iOS, release: false);
             PlayerSettings.iOS.sdkVersion = iOSSdkVersion.SimulatorSDK;
+            Build(BuildTarget.iOS);
+        }
+
+        /// <summary>A test Xcode project for iPhones, left unsigned: whoever installs the IPA signs it (docs/IPHONE.md).</summary>
+        public static void IosDevice()
+        {
+            Common(NamedBuildTarget.iOS, release: false);
+            PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
             Build(BuildTarget.iOS);
         }
 
