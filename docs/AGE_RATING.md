@@ -13,6 +13,8 @@ So on 2026-12-23 it was decided that nothing random can be bought:
 - **Capsules** open with yarn, which only won levels give, or free: one a day with an ad, and the ones
   from the cat road. Coins, which are sold, do not open them.
 - **The starter pack** names its cat before the payment.
+- **Cats for coins:** the collection sells the cat the player picks, at a fixed price, with its face and name shown
+  before paying. Nothing about it is random.
 - `StoreTests.NothingSoldGivesYarn` guards the first rule. A new random reward must stay out of reach of
   money and coins too, or every answer below has to be looked at again.
 
@@ -30,7 +32,7 @@ Category: **Game**. Answer "No" to everything not listed here.
 | Violence, blood, fear | No | Cats roll into baskets. A fuse crate only ends the level; nothing is hurt |
 | Sex, nudity, bad language, drugs, alcohol, tobacco | No | None |
 | Gambling, simulated gambling | No | No bets, no casino games, nothing to cash out |
-| Digital purchases | Yes | Coin packs, No Ads, starter pack |
+| Digital purchases | Yes | Coin packs, No Ads, starter pack. Coins buy boosters, Continue, accessories and cats picked by name |
 | Random items among them | No | Capsules take only yarn won in levels; the starter pack names its cat |
 | Players interact or share content | No | No chat, accounts, leaderboards or player content |
 | Shares the player's location with other players | No | Ad partners may work out a rough area from the IP address; that goes in Data safety |

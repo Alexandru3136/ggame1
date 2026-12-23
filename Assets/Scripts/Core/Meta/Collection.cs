@@ -13,7 +13,7 @@ namespace CatConveyor.Core
         private readonly HashSet<string> owned;
         private readonly Dictionary<Coat, string> equipped;
 
-        /// <summary>A new player: the first five commons, one on each color; the later commons come from capsules.</summary>
+        /// <summary>A new player: the first five commons, one on each color; the later commons come like the rest.</summary>
         public Collection() : this(Starters.Select(b => b.Id), Starters.Zip(AllCoats, (b, c) => (c, b.Id)).ToDictionary(p => p.c, p => p.Id))
         {
         }
@@ -41,6 +41,13 @@ namespace CatConveyor.Core
             if (!owned.Contains(breedId)) return false;
             equipped[coat] = breedId;
             return true;
+        }
+
+        /// <summary>Buys a breed the player picked for its <see cref="Breeds.Price"/>; false, changing nothing, if it is owned or the coins are short.</summary>
+        public bool Buy(string breedId, Wallet wallet)
+        {
+            var price = Breeds.Price(Breeds.Get(breedId).Rarity);
+            return !owned.Contains(breedId) && wallet.TrySpend(price) && owned.Add(breedId);
         }
 
         /// <summary>Adds a breed; returns false if it was already owned.</summary>

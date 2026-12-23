@@ -77,6 +77,53 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
+        public void ACatIsBoughtByNameOnceForItsFixedPrice()
+        {
+            var (collection, wallet) = (new Collection(), new Wallet(2000, 0));
+            Assert.That(collection.Buy("persian", wallet), Is.True);
+            Assert.That((wallet.Coins, wallet.Yarn), Is.EqualTo((500, 0)));
+            Assert.That(collection.Owned.Count, Is.EqualTo(6), "exactly the one picked");
+            Assert.That(collection.Owns("persian"), Is.True);
+            Assert.That(collection.Buy("persian", wallet), Is.False, "once");
+            Assert.That(collection.Buy("silver", wallet), Is.False, "coins short");
+            Assert.That(collection.Owns("silver"), Is.False);
+            Assert.That(wallet.Coins, Is.EqualTo(500), "nothing more spent");
+            Assert.Throws<System.ArgumentException>(() => collection.Buy("dog", new Wallet(100000)));
+        }
+
+        [Test]
+        public void PricesGrowWithRarityFarAboveADuplicate()
+        {
+            var prices = Enumerable.Range(0, 4).Select(r => Breeds.Price((Rarity)r)).ToList();
+            Assert.That(prices, Is.Ordered.Ascending);
+            for (var r = 0; r < 4; r++)
+                Assert.That(prices[r], Is.GreaterThanOrEqualTo(20 * Breeds.DuplicateCoins((Rarity)r)), ((Rarity)r).ToString());
+        }
+
+        [Test]
+        public void ABoughtCatIsSavedAndNamedInAnalytics()
+        {
+            var (collection, wallet) = (new Collection(), new Wallet(10000));
+            Assert.That(collection.Buy("galaxy", wallet), Is.True);
+            var back = SaveJson.Read(SaveJson.Write(SaveData.Capture(3, wallet, collection, true, true)));
+            Assert.That(back.ToCollection().Owns("galaxy"), Is.True);
+            Assert.That(back.ToWallet().Coins, Is.Zero);
+            Assert.That(GaMapping.Map(Analytics.BreedBought(Breeds.Get("galaxy"))).Id, Is.EqualTo("cat:galaxy"));
+        }
+
+        [Test]
+        public void TheOfferReadsWellInEveryLanguage()
+        {
+            foreach (Language language in System.Enum.GetValues(typeof(Language)))
+            {
+                Texts.Language = language;
+                Assert.That(Texts.CatForSale(Rarity.Epic), Does.StartWith(Texts.RarityName(Rarity.Epic)), language.ToString());
+                Assert.That(Texts.CatJoined("galaxy"), Does.StartWith(Texts.BreedName("galaxy")), language.ToString());
+            }
+            Texts.Language = Language.Romanian;
+        }
+
+        [Test]
         public void FirstCapsuleOfAFreshPlayerIsNewUnlessCommon()
         {
             var result = Capsule.Open(new Collection(), new Rng(7));

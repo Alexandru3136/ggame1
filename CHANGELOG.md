@@ -20,6 +20,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 - Cat road: the levels in chapters named after the places the cats pass through, each with a prize
   at its end; tap the level to see the road.
 - Cat road: every fourth chapter's prize brings a capsule, opened free without an ad.
+- Cats for coins: in the collection, any cat not owned yet can be bought by name at a fixed price, by rarity.
 - Wardrobe: six accessories to buy with coins (a bow up to a crown), worn by every cat or by the
   cats of one ball color.
 - Season festivals in spring (April), summer (July), autumn (October) and winter (December): won

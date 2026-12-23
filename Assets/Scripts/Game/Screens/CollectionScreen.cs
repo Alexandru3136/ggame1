@@ -11,7 +11,8 @@ namespace CatConveyor.Game
     /// <summary>
     /// The collection, as in the mockup: every breed grouped by rarity, four to a row. Tapping an
     /// owned cat opens a chooser with the five ball colors; dots on a cat show the colors it is on.
-    /// Breeds not owned yet show as dark silhouettes, so the player sees what capsules can bring.
+    /// Breeds not owned yet show as dark silhouettes with a price in coins; tapping one shows its face and
+    /// name and offers it (<see cref="CollectionOffer"/>). Capsules bring them too.
     /// A button on top goes to the wardrobe.
     /// </summary>
     public sealed class CollectionScreen : MetaScreen
@@ -19,6 +20,7 @@ namespace CatConveyor.Game
         private const float CellWidth = 77, Gap = 8;
         private static readonly Color Worn = Hex(0xffd23f); // The ring of a cat that is on some balls.
 
+        private readonly Profile profile;
         private readonly Collection collection;
         private readonly PortraitStudio portraits;
         private readonly Action<string> toast;
@@ -26,11 +28,14 @@ namespace CatConveyor.Game
         private readonly List<(Coat Coat, VisualElement Swatch)> swatches = new List<(Coat, VisualElement)>();
         private Label subtitle, pickName;
         private VisualElement chooser, pickPortrait;
+        private CollectionOffer offer;
+        private ScrollView body;
         private string picking;
 
-        public CollectionScreen(Collection collection, PortraitStudio portraits, Action<string> toast)
+        public CollectionScreen(Profile profile, PortraitStudio portraits, Action<string> toast)
         {
-            this.collection = collection;
+            this.profile = profile;
+            collection = profile.Collection;
             this.portraits = portraits;
             this.toast = toast;
             portraits.Ready += () =>
@@ -42,12 +47,15 @@ namespace CatConveyor.Game
         /// <summary>Raised after a breed was put on a color.</summary>
         public event Action Equipped;
 
+        /// <summary>Raised after a breed was bought with coins.</summary>
+        public event Action<Breed> Bought;
+
         /// <summary>Raised as the screen closes for the wardrobe.</summary>
         public event Action OpenWardrobe;
 
         protected override VisualElement Build()
         {
-            var root = ScreenKit.Panel(Texts.MyCollection, Close, out subtitle, out var body);
+            var root = ScreenKit.Panel(Texts.MyCollection, Close, out subtitle, out body);
             var wardrobe = ScreenKit.BigButton(Purple, () =>
             {
                 Close();
@@ -57,6 +65,8 @@ namespace CatConveyor.Game
             wardrobe.Add(Text(Texts.AccessoriesButton, DisplayFont, 18));
             body.Add(wardrobe);
             body.Add(Chooser());
+            offer = new CollectionOffer(Buy);
+            body.Add(offer.Root);
             foreach (Rarity rarity in Enum.GetValues(typeof(Rarity)))
             {
                 var tag = ScreenKit.RarityTag(rarity, 12);
@@ -72,6 +82,7 @@ namespace CatConveyor.Game
                 {
                     var id = breeds[i].Id;
                     var cell = new CollectionCell(CellWidth, () => Tapped(id));
+                    Speech.Name(cell.Root, () => collection.Owns(id) ? Texts.BreedName(id) : Spoken.Join(new[] { Texts.RarityName(Breeds.Get(id).Rarity), Texts.Coins(Price(id)) }));
                     cell.Root.style.marginRight = i % 4 == 3 ? 0 : Gap;
                     cell.Root.style.marginBottom = Gap;
                     cells[id] = cell;
@@ -89,11 +100,13 @@ namespace CatConveyor.Game
             {
                 var on = Collection.AllCoats.Where(c => collection.EquippedOn(c) == pair.Key).Select(Palette.Of);
                 var owned = collection.Owns(pair.Key);
-                pair.Value.Show(portraits.Of(pair.Key), owned ? Texts.BreedName(pair.Key) : "???", owned, on,
+                pair.Value.Show(portraits.Of(pair.Key), owned ? Texts.BreedName(pair.Key) : Texts.Number(Price(pair.Key)), owned, on,
                     picking == pair.Key ? Color.white : on.Any() ? Worn : Color.clear);
             }
-            chooser.style.display = picking == null ? DisplayStyle.None : DisplayStyle.Flex;
-            if (picking == null) return;
+            var selling = picking != null && !collection.Owns(picking);
+            offer.Show(selling ? picking : null, selling ? portraits.Of(picking) : null, profile.Wallet.Coins);
+            chooser.style.display = picking == null || selling ? DisplayStyle.None : DisplayStyle.Flex;
+            if (picking == null || selling) return;
             pickPortrait.style.backgroundImage = new StyleBackground(portraits.Of(picking));
             pickName.text = Texts.BreedName(picking);
             foreach (var (coat, swatch) in swatches)
@@ -105,14 +118,26 @@ namespace CatConveyor.Game
 
         private void Tapped(string id)
         {
-            if (!collection.Owns(id))
-            {
-                toast(Texts.FindInCapsules(Breeds.Get(id).Rarity));
-                return;
-            }
             picking = picking == id ? null : id;
+            if (picking != null && !collection.Owns(id)) body.scrollOffset = Vector2.zero; // The offer is at the top.
             Refresh();
         }
+
+        // Buys the cat on offer; it stays picked, so the row then asks which balls it goes on.
+        private void Buy()
+        {
+            if (picking == null || collection.Owns(picking)) return;
+            if (!collection.Buy(picking, profile.Wallet))
+            {
+                toast(Texts.AccessoryShort(Price(picking) - profile.Wallet.Coins));
+                return;
+            }
+            toast(Texts.CatJoined(picking));
+            Bought?.Invoke(Breeds.Get(picking));
+            Refresh();
+        }
+
+        private static int Price(string id) => Breeds.Price(Breeds.Get(id).Rarity);
 
         private void Put(Coat coat)
         {

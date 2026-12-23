@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CatConveyor.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static CatConveyor.Game.HudStyle;
@@ -7,14 +8,14 @@ using static CatConveyor.Game.HudStyle;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// One cat in the collection grid: its portrait (a dark silhouette while not owned), its name,
-    /// dots for the ball colors it is on, and a ring for the cat being placed or worn.
+    /// One cat in the collection grid: its portrait (a dark silhouette while not owned), its name
+    /// or, while not owned, its price in coins, dots for the ball colors it is on, and a ring for the cat being placed or worn.
     /// </summary>
     internal sealed class CollectionCell
     {
         public readonly Button Root;
-        private readonly VisualElement portrait, dots;
-        private readonly Label name;
+        private readonly VisualElement portrait, dots, price;
+        private readonly Label name, coins;
 
         public CollectionCell(float width, Action tapped)
         {
@@ -35,18 +36,29 @@ namespace CatConveyor.Game
             name.style.height = 26;
             name.style.paddingLeft = name.style.paddingRight = 2;
             Root.Add(name);
+            price = new VisualElement { pickingMode = PickingMode.Ignore };
+            price.style.flexDirection = FlexDirection.Row;
+            price.style.alignItems = Align.Center;
+            price.style.height = 26;
+            price.Add(Icon(HudIcon.Coin, 14));
+            coins = Text("", BodyFont, 12);
+            coins.style.marginLeft = 3;
+            price.Add(coins);
+            Root.Add(price);
             dots = new VisualElement { pickingMode = PickingMode.Ignore };
             Place(dots, null, 4, 4);
             dots.style.flexDirection = FlexDirection.Row;
             Root.Add(dots);
         }
 
-        /// <summary>Shows the cat: <paramref name="on"/> are the colors it is on; a clear <paramref name="ring"/> draws none.</summary>
+        /// <summary>Shows the cat, with <paramref name="text"/> as its name or, while not owned, its price; <paramref name="on"/> are the colors it is on; a clear <paramref name="ring"/> draws none.</summary>
         public void Show(Texture2D picture, string text, bool owned, IEnumerable<Color> on, Color ring)
         {
             portrait.style.backgroundImage = picture != null ? new StyleBackground(picture) : new StyleBackground();
             portrait.style.unityBackgroundImageTintColor = owned ? Color.white : new Color(0, 0, 0, .35f);
-            name.text = text;
+            (owned ? name : coins).text = text;
+            name.style.display = owned ? DisplayStyle.Flex : DisplayStyle.None;
+            price.style.display = owned ? DisplayStyle.None : DisplayStyle.Flex;
             dots.Clear();
             foreach (var color in on)
             {

@@ -41,6 +41,12 @@ namespace CatConveyor.Core
         /// <summary>Coins a duplicate converts to, by rarity.</summary>
         public static int DuplicateCoins(Rarity rarity) => new[] { 25, 60, 150, 500 }[(int)rarity];
 
+        /// <summary>
+        /// The fixed price of a breed bought by name in the collection, by rarity: far above what its duplicate
+        /// gives back. Fine to sell for coins, since nothing about it is random (docs/AGE_RATING.md).
+        /// </summary>
+        public static int Price(Rarity rarity) => new[] { 600, 1500, 4000, 10000 }[(int)rarity];
+
         public static Breed Get(string id) =>
             All.FirstOrDefault(b => b.Id == id) ?? throw new ArgumentException($"Unknown breed '{id}'.", nameof(id));
 

@@ -148,6 +148,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Yarn:** a new player starts with 1 ball; winning level 1 shows "+1" on the won card and pays for
       the first capsule. Buying coins leaves the capsule button as it was.
 - [ ] **Starter pack:** the store names its cat, and that cat joins the collection.
+- [ ] **Cats for coins:** in the collection, a cat not owned shows a dark shape and a price. A tap scrolls to the top
+      and shows its face, name and price button; nothing is spent yet. The button takes the coins once, adds that cat
+      and asks which balls it goes on. With too few coins a message says how many are missing.
 - [ ] **Capsules and Collection:** opening a capsule adds the cat, and equipping it changes that
       color's faces.
 
