@@ -10,6 +10,9 @@
 | `TEST_BUILD` | yes: simulated store and ads stand in when the real ones do not answer | **never**: the build fails if the define is there |
 | Android key | the CI test key (`ci-debug`) | the **upload key**; the build fails without it |
 
+*Run workflow* with **iphone** ticked makes neither: only `Purrloop-unsigned.ipa`, a test build to try on
+your own iPhone without a paid Apple account ([IPHONE.md](IPHONE.md)).
+
 The game writes `Purrloop <version>, test build.` or `... release build.` to the log when it
 starts (`adb logcat -s Unity`).
 
