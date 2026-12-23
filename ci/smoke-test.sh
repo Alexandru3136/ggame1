@@ -101,10 +101,11 @@ adb push "$(dirname "$0")/smoke-save.json" /sdcard/Android/data/$pkg/files/save.
 adb logcat -c
 start || fail "The game did not start again within 30 s."
 wait_for "Level 30 (was ready|waited)" 180
-# Past level 3 the game opens on the daily gift card; back takes the gift.
+# Past level 3 the game opens on the daily gift card; back takes the gift. The press comes within a second of
+# the card, and a slow emulator has answered it 10.6 s later, after its first frames: hence up to 30 s.
 wait_for "Daily gift: day 1 shown" 10
 adb shell input keyevent KEYCODE_BACK
-wait_for "Daily gift: day 1 taken" 10
+wait_for "Daily gift: day 1 taken" 30
 sleep 3
 for _ in 1 2 3 4 5 6; do
   for x in 228 383 540 696 853; do tap $x 990; sleep 0.4; done
@@ -142,7 +143,7 @@ wait_for "Daily gift: day 1 shown" 10
 wait_for "Text size x1.3" 10
 shot large-daily
 adb shell input keyevent KEYCODE_BACK
-wait_for "Daily gift: day 1 taken" 10
+wait_for "Daily gift: day 1 taken" 30
 sleep 3
 adb logcat -c
 back 1
