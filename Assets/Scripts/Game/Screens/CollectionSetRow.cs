@@ -40,6 +40,7 @@ namespace CatConveyor.Game
             prize.style.paddingLeft = prize.style.paddingRight = 8;
             words = Text("", BodyFont, 12);
             words.style.whiteSpace = WhiteSpace.Normal;
+            words.style.alignSelf = Align.Stretch; // At its own width, rounding can wrap a line that fits.
             prize.Add(words);
             Speech.Name(prize, () => words.text + ", " + (CollectionSets.Taken(profile.Wardrobe, rarity) ? Texts.SetPrize(rarity) : Texts.SetHow(rarity)));
             Root.Add(prize);
