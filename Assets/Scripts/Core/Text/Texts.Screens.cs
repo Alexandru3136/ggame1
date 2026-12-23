@@ -31,10 +31,15 @@ namespace CatConveyor.Core
             $"{owned} din {all} pisici · orice pisică pe orice culoare", $"{owned} of {all} cats · any cat on any color",
             $"{owned} de {all} gatos · cualquier gato en cualquier color", $"{owned} de {all} gatos · qualquer gato em qualquer cor",
             $"{owned} von {all} Katzen · jede Katze auf jeder Farbe", $"{owned} chats sur {all} · n'importe quel chat sur n'importe quelle couleur");
-        public static string FindInCapsules(Rarity rarity) => L(
-            $"{RarityName(rarity)}. O găsești în capsule.", $"{RarityName(rarity)}. Find it in capsules.",
-            $"{RarityName(rarity)}. La encuentras en las cápsulas.", $"{RarityName(rarity)}. Encontre nas cápsulas.",
-            $"{RarityName(rarity)}. Zu finden in Kapseln.", $"{RarityName(rarity)}. À trouver dans les capsules.");
+        /// <summary>Where a cat not owned yet comes from, beside its price in the collection.</summary>
+        public static string CatForSale(Rarity rarity) => L(
+            $"{RarityName(rarity)} · în capsule sau cu monede", $"{RarityName(rarity)} · in capsules or for coins",
+            $"{RarityName(rarity)} · en cápsulas o con monedas", $"{RarityName(rarity)} · em cápsulas ou com moedas",
+            $"{RarityName(rarity)} · in Kapseln oder für Münzen", $"{RarityName(rarity)} · en capsule ou contre des pièces");
+        public static string CatJoined(string breedId) => L(
+            $"{BreedName(breedId)} e în colecția ta", $"{BreedName(breedId)} joined your collection",
+            $"{BreedName(breedId)} ya está en tu colección", $"{BreedName(breedId)} entrou na sua coleção",
+            $"{BreedName(breedId)} ist jetzt in deiner Sammlung", $"{BreedName(breedId)} rejoint ta collection");
         public static string NowOnBalls(string breedId, Coat coat) => L(
             $"{BreedName(breedId)} apare acum pe toate bilele {Balls(coat)}.", $"{BreedName(breedId)} now shows on all the {Balls(coat)} balls.",
             $"{BreedName(breedId)} ahora aparece en todas las bolas {Balls(coat)}.", $"{BreedName(breedId)} agora aparece em todas as bolas {Balls(coat)}.",

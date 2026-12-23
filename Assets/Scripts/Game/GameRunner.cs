@@ -75,7 +75,7 @@ namespace CatConveyor.Game
                 Persist();
             };
             var portraits = PortraitStudio.Create(transform, faces, view);
-            collectionScreen = new CollectionScreen(profile.Collection, portraits, screens.Toast);
+            collectionScreen = new CollectionScreen(profile, portraits, screens.Toast);
             capsuleScreen = new CapsuleScreen(profile, ads, portraits);
             settingsScreen = new SettingsScreen(profile, ads);
             var store = Billing.Create(simulatedStore);

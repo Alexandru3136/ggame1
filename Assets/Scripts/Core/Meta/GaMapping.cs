@@ -56,6 +56,7 @@ namespace CatConveyor.Core
             ["mission_done"] = ("mission", "mission"),
             ["tutorial_done"] = ("tutorial", "tutorial"),
             ["chapter_prize"] = ("chapter", "chapter"),
+            ["breed_bought"] = ("cat", "breed"),
             ["accessory_bought"] = ("accessory", "accessory"),
             ["festival_prize"] = ("festival", "festival"),
         };

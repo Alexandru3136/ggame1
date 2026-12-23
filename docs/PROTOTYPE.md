@@ -30,7 +30,7 @@ with hidden crates (8) and with sleepy crates (13) opens a short panel, with an 
 crate, that pauses the game until "Am înțeles".
 
 **Colecție** (left, under the boosters) opens the collection: pick a color, then an owned
-breed to print on it; breeds not owned yet show only their rarity. **Capsule** (right) shows
+breed to print on it; breeds not owned yet show a price in coins and can be bought. **Capsule** (right) shows
 the odds and opens a capsule for 2 balls of yarn, or the daily free one after a rewarded ad; a
 duplicate turns into coins. The game pauses while either screen is open. Balls show the face
 of the breed equipped on their color in open crates, on the belt and in baskets, not in the

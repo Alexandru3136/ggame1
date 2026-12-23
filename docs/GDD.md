@@ -136,7 +136,7 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
 
 - **Coins:** earned per basket (more with the combo) and per won level, all paid only when
   the level is won: a loss keeps them for a Continue, a retry drops them. Spent on boosters,
-  Continue and accessories. A basket pays 3, plus 1 per combo step up to 6, and a double one twice that (combos chain long, 7-9 on
+  Continue, accessories and cats picked by name. A basket pays 3, plus 1 per combo step up to 6, and a double one twice that (combos chain long, 7-9 on
   average, so an uncapped multiplier would pay thousands per level). A win pays 100, x2 on
   hard and x3 on super hard. A normal level pays about 250-300. Prices: +4 slots
   150, Magnet 200, Shuffle 100, Continue 250 then 500 and 1,000 in the same level; a new player
@@ -144,7 +144,7 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   `LevelPurse` and `Wallet` in `Core`.
 - **Collection:** 24 breeds (17 in the first plan, 7 added: Silver Tabby, Cream, Maine Coon, Sphynx,
   Tortoiseshell, Turkish Van, Rainbow Cat). A new player owns the first five commons; the later
-  ones come from capsules like the rest. The player equips one breed per gameplay color, and
+  ones come from capsules or for coins, like the rest. The player equips one breed per gameplay color, and
   any breed can go on any color, even on several at once. Cosmetic only; it never changes
   difficulty. In code: `Breeds`, `Collection` and `Capsule` in `Core`; until the real art
   exists, `FaceArt` draws a placeholder face per breed from code (fur, markings, eyes).
@@ -168,6 +168,11 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   (25 / 60 / 150 / 500). No random item can be bought: coins open no capsule, and the starter pack
   names its cat. Decided on 2026-12-23, since PEGI rates paid random items 16
   ([AGE_RATING.md](AGE_RATING.md)).
+- **Cats for coins:** in the collection, a cat not owned yet shows its price instead of its name. A tap shows its
+  face, name and rarity with a button to buy it: common 600, rare 1,500, epic 4,000, legendary 10,000. The 19 cats a
+  new player lacks cost 69,700 coins in all, about 250 levels' worth, so capsules stay the main way. It is not a random
+  item: the player sees the cat before paying ([AGE_RATING.md](AGE_RATING.md)). In code: `Breeds.Price` and
+  `Collection.Buy` in `Core`, `CollectionOffer` in `Game`; `breed_bought` in analytics.
 - **Win streak:** every third level won in a row puts a booster, at random, in the inventory;
   the won card says which. Retrying a level ends the streak; a Continue that wins keeps it.
 - **Daily gift:** from level 3, the first start of each calendar day (or coming back to the
@@ -261,7 +266,7 @@ Reference: in Marble Sort! (Voodoo), about 85% of in-app revenue comes from a si
 pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 
 - IAP: a cheap starter pack (coins, one rare breed and 2 of each booster) shown after level 5;
-  coin packs for boosters, Continue and accessories; No Ads at $4.99 (removes interstitials and the banner; rewarded stays).
+  coin packs for boosters, Continue, accessories and named cats; No Ads at $4.99 (removes interstitials and the banner; rewarded stays).
 - Store (the coins "+"): coin packs of 1,000 / 3,000 / 8,000; No Ads; a one-time starter pack
   from level 6 (1,500 coins, 2 of each booster and the first rare breed the player lacks, named in the
   store; its duplicate coins if they own every rare one); 100 free coins for a rewarded ad, 3 times a day. Purchases
