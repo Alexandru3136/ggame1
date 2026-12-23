@@ -260,6 +260,10 @@ jobs:
         run: |
           app=$(ls -d "$RUNNER_TEMP"/build/Build/Products/Release-iphoneos/*.app)
           test -d "$app/Frameworks/UnityFramework.framework"
+          # The app closes at once on a phone when a framework it loads is not inside it.
+          for lib in $(otool -L "$app/Frameworks/UnityFramework.framework/UnityFramework" | awk '$1 ~ /^@rpath\// && $1 !~ /libswift/ {print substr($1, 8)}'); do
+            test -e "$app/Frameworks/$lib" || { echo "::error::$lib is not in the app."; exit 1; }
+          done
           binary="$app/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")"
           test "$(lipo -archs "$binary")" = arm64
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' -c 'Print :CFBundleShortVersionString' "$app/Info.plist"

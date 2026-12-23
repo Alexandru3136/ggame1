@@ -31,6 +31,7 @@ namespace CatConveyor.EditorTools
                 return;
             }
             CiBuild.AddDefine(target, "APPLOVIN_MAX");
+            if (target == NamedBuildTarget.iOS) EmbedIosFrameworks();
             var key = Setting("maxSdkKey");
             var privacy = Setting("privacyPolicyUrl");
             var units = new[] { Setting("maxRewarded"), Setting("maxInterstitial"), Setting("maxBanner") };
@@ -60,6 +61,16 @@ namespace CatConveyor.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log(on ? "CiAds: MAX is on, with its consent flow." : "CiAds: MAX is installed but off (no SDK key, privacy policy link or ad unit ids).");
+        }
+
+        // The SDK is a dynamic framework, and the app closes at once without it inside. MAX embeds it
+        // only when the pods are there at export, but ours are installed later, on a Mac. Without
+        // static linking in the Podfile, CocoaPods embeds it itself.
+        private static void EmbedIosFrameworks()
+        {
+            var linking = Type("Google.IOSResolver")?.GetProperty("PodfileStaticLinkFrameworks", BindingFlags.Public | BindingFlags.Static);
+            if (linking == null) throw new Exception("CiAds: MAX is installed but the iOS Resolver's linking setting was not found.");
+            linking.SetValue(null, false);
         }
 
         /// <summary>Puts the SDK's Android libraries in the build (External Dependency Manager's Android Resolver).</summary>
