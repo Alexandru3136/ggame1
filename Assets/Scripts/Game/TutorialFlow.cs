@@ -80,7 +80,8 @@ namespace CatConveyor.Game
             }
             if (explained?.Index == TutorialHint.Puppy)
             {
-                host.Hint("", Shapes.World(MachineGeometry.BeltPoint(session.PuppySlot), MachineView.BeltTop), camera);
+                // As MachineDriver.SlotPoint before the belt moves: the card opens at the level's start.
+                host.Hint("", Shapes.World(MachineGeometry.BeltPoint(session.PuppySlot - 1), MachineView.BeltTop), camera);
                 return;
             }
             var hint = explained ?? (free ? firstTap : null);

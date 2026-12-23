@@ -34,8 +34,8 @@ namespace CatConveyor.Core
             : L("Pisicile poartă acum: ", "Your cats now wear: ", "Tus gatos llevan ahora: ", "Seus gatos agora usam: ",
                 "Deine Katzen tragen jetzt: ", "Tes chats portent maintenant\u00a0: ") + AccessoryName(accessory);
 
-        public static string AccessoryShort(int missing) => L($"Îți mai trebuie {missing} monede", $"You need {missing} more coins",
-            $"Te faltan {missing} monedas", $"Faltam {missing} moedas", $"Dir fehlen {missing} Münzen", $"Il te manque {missing} pièces");
+        public static string AccessoryShort(int missing) => L($"Îți mai trebuie {Coins(missing)}", $"You need {Number(missing)} more coins",
+            $"Te faltan {Coins(missing)}", $"Faltam {Coins(missing)}", $"Dir fehlen {Coins(missing)}", $"Il te manque {Coins(missing)}");
 
         public static string AccessoryName(Accessory accessory)
         {
