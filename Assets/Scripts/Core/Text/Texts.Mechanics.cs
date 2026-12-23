@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.BeltPuppy: return L("Cățel pe bandă", "Puppy on the belt", "Cachorro en la cinta", "Cachorrinho na esteira", "Welpe auf dem Band", "Chiot sur le tapis");
                 case Tutorial.LayeredCrate: return L("Cutie cu două straturi", "Two-layer crate", "Caja de dos capas", "Caixa de duas camadas", "Zweilagige Kiste", "Caisse à deux couches");
                 case Tutorial.LinkedBasket: return L("Coșuri legate", "Linked baskets", "Cestas unidas", "Cestas ligadas", "Verbundene Körbe", "Paniers liés");
                 case Tutorial.MixedBasket: return L("Coș mixt", "Mixed basket", "Cesta mixta", "Cesta mista", "Gemischter Korb", "Panier mixte");
@@ -57,6 +58,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.BeltPuppy:
+                    return L("Un cățel se plimbă pe bandă și ocupă un loc. Fiecare coș umplut îi ia un punct de deasupra capului. Fără puncte, coboară.",
+                        "A puppy rides the belt and takes up one place. Each basket you fill removes a dot above its head. With no dots left, it gets off.",
+                        "Un cachorro pasea por la cinta y ocupa un sitio. Cada cesta llena le quita un punto de encima. Sin puntos, se baja.",
+                        "Um cachorrinho passeia na esteira e ocupa um lugar. Cada cesta cheia tira um ponto acima dele. Sem pontos, ele desce.",
+                        "Ein Welpe fährt auf dem Band mit und belegt einen Platz. Jeder volle Korb nimmt ihm einen Punkt über dem Kopf. Ohne Punkte steigt er ab.",
+                        "Un chiot se promène sur le tapis et prend une place. Chaque panier rempli lui enlève un point au-dessus de la tête. Sans point, il descend.");
                 case Tutorial.LayeredCrate:
                     return L("Cutia asta are două straturi de pisici. Prima atingere le varsă pe cele de sus, a doua pe cele de dedesubt, în culoarea din colț.",
                         "This crate holds two layers of cats. The first tap pours the top one, the second the one below, in the color shown in the corner.",

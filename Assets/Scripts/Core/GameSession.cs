@@ -43,6 +43,7 @@ namespace CatConveyor.Core
             baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k], level.Rainbow[c][k]) { Covered = level.Covered[c][k], Chain = level.Chained[c][k], Way = level.Moving[c][k], Locked = level.Locked[c][k], Blink = level.Blinking[c][k], Shift = level.Shifting[c][k], Patience = level.Impatient[c][k] ? Patience : 0, Mix = level.Mixed[c][k] }).ToList()).ToList();
             Tie(level);
             Link(level);
+            Seat(level);
         }
 
         public BeltLayout Layout { get; }
@@ -90,7 +91,7 @@ namespace CatConveyor.Core
             ClearFullBaskets();
             TrySpawn();
             // Counts only full-belt ticks: the level is lost after a whole rotation at capacity with no drop.
-            TicksWithoutDrop = dropped || Belt.Count < Capacity ? 0 : TicksWithoutDrop + 1;
+            TicksWithoutDrop = dropped || Load < Capacity ? 0 : TicksWithoutDrop + 1;
             CheckEnd();
         }
 
@@ -154,6 +155,7 @@ namespace CatConveyor.Core
                 Uncover(column);
                 CountDownChains(column);
                 MoveBaskets(column);
+                CountPuppy();
             }
             Unchain();
         }
@@ -181,7 +183,7 @@ namespace CatConveyor.Core
                 Status = GameStatus.Won;
                 events.Add(new GameEvent(GameEventType.Won));
             }
-            else if (Belt.Count >= Capacity && TicksWithoutDrop >= Belt.SlotCount) Lose();
+            else if (Load >= Capacity && TicksWithoutDrop >= Belt.SlotCount) Lose();
         }
     }
 }

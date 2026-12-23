@@ -10,8 +10,8 @@ namespace CatConveyor.Core
     /// </summary>
     public static class LevelText
     {
-        public static LevelData Parse(int capacity, string crates, string baskets) =>
-            LevelData.Parse(capacity, Split(crates), Split(baskets));
+        public static LevelData Parse(int capacity, string crates, string baskets, int puppy = 0) =>
+            LevelData.Parse(capacity, Split(crates), Split(baskets), puppy);
 
         public static string FormatCrates(LevelData level) =>
             string.Join("|", level.Crates.Select(col => string.Join(" ", col.Select(FormatCrate))));

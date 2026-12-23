@@ -33,8 +33,8 @@ namespace CatConveyor.Core
             return true;
         }
 
-        /// <summary>Whether a cat can go into <paramref name="slot"/> now: an empty, open pocket.</summary>
-        public bool Free(int slot) => Belt[slot] == null && IsOpen(slot);
+        /// <summary>Whether a cat can go into <paramref name="slot"/> now: an empty, open pocket, without the puppy.</summary>
+        public bool Free(int slot) => Belt[slot] == null && IsOpen(slot) && slot != PuppySlot;
 
         // Fills every free slot under the neck, in the layout's order.
         private void TrySpawn()

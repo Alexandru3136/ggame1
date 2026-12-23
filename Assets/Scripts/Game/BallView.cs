@@ -45,6 +45,7 @@ namespace CatConveyor.Game
                 CatBall.Show(ball, false); // Faces show on the belt and in baskets only (GDD).
             }
             Ride(driver);
+            RidePuppy(driver);
             foreach (var column in flights) foreach (var f in column.ToList()) Fly(f, column);
             TurnFaces(driver.Session, idleSeconds);
         }
@@ -52,6 +53,7 @@ namespace CatConveyor.Game
         public void ResetAll()
         {
             ReleaseAll();
+            ForgetPuppy();
             live.Clear();
             faces.Clear();
             shown.Clear();

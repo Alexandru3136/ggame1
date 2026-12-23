@@ -40,13 +40,13 @@ namespace CatConveyor.Core
             var minFree = session.Capacity;
             while (session.Status == GameStatus.Playing && session.TickCount < MaxTicks)
             {
-                var free = session.Capacity - session.Belt.Count;
+                var free = session.Capacity - session.Load;
                 if (session.PendingCount == 0 && (free >= Crate.CatCount || idle >= layout.SlotCount))
                     if (TapChoice(session, rng, noise)) idle = 0;
                 session.Tick();
                 var dropped = session.DrainEvents().Any(e => e.Type == GameEventType.CatDropped);
                 idle = dropped ? 0 : idle + 1;
-                if (session.PendingCount > 0) minFree = System.Math.Min(minFree, session.Capacity - session.Belt.Count);
+                if (session.PendingCount > 0) minFree = System.Math.Min(minFree, session.Capacity - session.Load);
             }
             var status = session.Status == GameStatus.Won ? GameStatus.Won : GameStatus.Lost;
             return new BotResult(status, session.TickCount, minFree);

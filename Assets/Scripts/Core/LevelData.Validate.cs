@@ -12,6 +12,8 @@ namespace CatConveyor.Core
         private void Validate()
         {
             if (Capacity <= 0) throw new ArgumentException("Capacity must be positive.");
+            if (Puppy < 0 || Puppy > 0 && (Capacity < 2 || Puppy >= Baskets.Sum(col => col.Count)))
+                throw new ArgumentException("A puppy leaves room on the belt, and gets off before the last basket.");
             if (Covered.Count != Baskets.Count || Covered.Where((col, c) => col.Count != Baskets[c].Count).Any())
                 throw new ArgumentException("Covered must match the baskets.");
             if (Covered.Any(col => col.Count > 0 && col[0])) throw new ArgumentException("The active basket is never covered.");

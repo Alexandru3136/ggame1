@@ -112,6 +112,7 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 | Portal crate | A crate with a violet ring in a corner and white chevrons pointing to another column, one chevron a column away (up to three), at the front of its column or right behind it. Opening it at the front opens that column's front crate too, whatever holds it shut (sleep, a padlock, ice, glass, a fuse); both pour into the funnel at once, so it needs room for both. A tied crate, a twin or another portal at that front stays put. | 312 |
 | Two-color crate | A crate whose last row of cats, the one nearest the funnel, is another color: six cats of its color and three of the second, both seen. They come in pairs, red with a row of green beside green with a row of red, so each color keeps its cats; opening one pours both colors, the second row first. | 332 |
 | Two-layer crate | A crate with nine cats over nine more of another color, whose color shows under it and in a corner. The first tap pours the top layer and leaves the crate in place, the second pours the lower one; each needs room in the funnel and counts as a crate opened for padlocks. Two a level, each made of two of its crates, so the board has two crates fewer. | 432 |
+| Puppy on the belt | A puppy sits in one pocket of the belt from the start and rides along, so there is room for one cat fewer. An arc of six dots over its head loses one with each basket cleared; with none left it gets off and the pocket is free. Nothing else touches it: no basket, magnet or shuffle. | 452 |
 | Clock crate | A crate with a white dial in a corner, one dark tick for each crate still to open (3 to 5). Each crate opened elsewhere while it is at the front takes a tick; at zero it opens itself in the same tap if the funnel has room for its cats, else the dial turns orange and it opens on a later tap that opens crates. A tap opens it at any time. | 352 |
 | Impatient basket | A basket with three orange beads along its near edge, second or third in its column. While it is the active one and empty, each tap that opens crates takes a bead; with the last one it goes to the back of its column, its three beads back, and the next basket comes up. Its first cat makes it stay; the last basket of a column has nowhere to go and waits. | 372 |
 | Mixed basket | A wicker basket whose three holes each have a color and take only a cat of it, second or third in its column. They come in pairs, one red, green, red and one green, red, green, so each color keeps its holes. The magnet fills only the holes that match; a cleared one counts for no color in the missions. | 392 |
@@ -122,7 +123,7 @@ come from how the generator builds levels (see Level design).
 
 Each crate kind gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
 on the first crate to tap on level 1, then a short panel with an arrow the first time a level
-has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41, a frozen crate at 52, a double basket at 75, a fuse crate at 92, a chameleon crate at 112, a chained basket at 132, a moving basket at 152, a rainbow basket at 172, a key crate at 192, twin crates at 212, a blinking basket at 232, a turn crate at 252, a color basket at 272, a glass crate at 292, a portal crate at 312, a two-color crate at 332, a clock crate at 352, an impatient basket at 372, a mixed basket at 392, linked baskets at 412, a two-layer crate at 432), whatever the level number. The loss rule
+has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41, a frozen crate at 52, a double basket at 75, a fuse crate at 92, a chameleon crate at 112, a chained basket at 132, a moving basket at 152, a rainbow basket at 172, a key crate at 192, twin crates at 212, a blinking basket at 232, a turn crate at 252, a color basket at 272, a glass crate at 292, a portal crate at 312, a two-color crate at 332, a clock crate at 352, an impatient basket at 372, a mixed basket at 392, linked baskets at 412, a two-layer crate at 432, the puppy at 452), whatever the level number. The loss rule
 gets a card the first time a full belt starts its last lap. Each booster gets an arrow the first
 time it would help, and that first use is free. The collection, capsules, missions and store
 get an arrow on their button when they first matter. Each lesson learned is logged once as
@@ -347,8 +348,9 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   with half the hidden crates and no sleepy ones. Mixed baskets join as a twenty-first from level 392, one pair a level,
   with half the hidden crates and no sleepy ones. Linked baskets join as a
   twenty-second from level 412, one pair a level, with half the hidden crates and no sleepy ones. Two-layer crates
-  join as a twenty-third from level 432, two a level, with half the hidden crates and no sleepy ones; from then on twenty
-  blocks in a row show all twenty-three. Double
+  join as a twenty-third from level 432, two a level, with half the hidden crates and no sleepy ones. The puppy joins as a
+  twenty-fourth from level 452, with half the hidden crates and no sleepy ones; from then on twenty-one blocks in a row show all
+  twenty-four. Double
   baskets, on the hard x5 levels from 75 (a level that falls back to another tier is plain): up to three
   baskets each take over a basket of their color from another column, met at about the same time, and hold
   both baskets' cats; that column gets one basket shorter. The hard band picks the seed as before. Spikes and relief stay plain, so their calibration holds, and a
