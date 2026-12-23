@@ -10,7 +10,7 @@ namespace CatConveyor.Game
     /// The daily missions (<see cref="Missions"/>): a lavender row for each, with its progress bar
     /// and its coins, claimed with a tap once finished (a color mission shows that color's cat in its accessory);
     /// then the day's chest, which opens when all
-    /// three are claimed. Under them, the paw week (MissionsScreen.Paws.cs) and, in its season, the
+    /// three are claimed. Under them, the level of the day (MissionsScreen.DailyLevel.cs), the paw week (MissionsScreen.Paws.cs) and, in its season, the
     /// season festival (MissionsScreen.Festival.cs). Rewards go straight into
     /// the profile.
     /// </summary>
@@ -69,6 +69,7 @@ namespace CatConveyor.Game
             what.style.marginTop = 2;
             body.Add(chest);
             body.Add(what);
+            AddDailyLevel();
             AddPawWeek();
             AddFestival();
         }

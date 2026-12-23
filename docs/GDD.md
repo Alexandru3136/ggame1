@@ -173,6 +173,13 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   new player lacks cost 69,700 coins in all, about 250 levels' worth, so capsules stay the main way. It is not a random
   item: the player sees the cat before paying ([AGE_RATING.md](AGE_RATING.md)). In code: `Breeds.Price` and
   `Collection.Buy` in `Core`, `CollectionOffer` in `Game`; `breed_bought` in analytics.
+- **Level of the day:** from level 25, a gold row in the Missions screen starts one extra level a day. It is built like
+  a level the player already won that had a special crate or basket, picked by the date, so it never shows anything not
+  met yet; it stays the same all day. Its win pays the level's own coins and yarn plus 150 coins, once a day, and counts
+  for missions, paws and festivals. It changes neither the player's level nor the win streak, and has no interstitial.
+  The player's own level starts over after it. Losing it can be retried without limit. In code: `DailyLevel`,
+  `DailyLevelLog` in `Core`, `GameRunner.DailyLevel`, `MissionsScreen.DailyLevel` in `Game`; `daily_level` in analytics
+  and in the save. The level audit does not cover these levels: the generator measures each one on the phone as usual.
 - **Collection prizes:** owning every cat of a rarity pays once: common 300 coins and a bell, rare 1,000 and
   headphones, epic 2,500 and a halo, legendary 5,000 and a laurel wreath. The accessories are never for sale and go on
   every cat at once. A red dot on the Collection button says a prize waits. A prize counts as taken when its accessory is

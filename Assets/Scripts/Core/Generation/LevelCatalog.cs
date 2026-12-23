@@ -47,12 +47,15 @@ namespace CatConveyor.Core
         /// seeds, so a spike stays as hard as it can, and as a last resort takes a handcrafted level
         /// (all of which are known to be solvable).
         /// </summary>
-        public static CatalogLevel Generate(int number)
+        public static CatalogLevel Generate(int number) => Generate(number, number);
+
+        /// <summary>Level <paramref name="number"/>'s seeds with the tier and pattern of level <paramref name="like"/> (<see cref="DailyLevel"/>).</summary>
+        public static CatalogLevel Generate(int number, int like)
         {
-            var tier = DifficultyCurve.TierOf(number);
+            var tier = DifficultyCurve.TierOf(like);
             for (var step = 0; ; step++)
             {
-                var level = TryGenerate(number, DifficultyCurve.For(number, tier), step * Attempts);
+                var level = TryGenerate(number, DifficultyCurve.For(like, tier), step * Attempts);
                 if (level != null) return level.Value;
                 if (tier == LevelTier.Relief) break;
                 tier = DifficultyCurve.Easier(tier);

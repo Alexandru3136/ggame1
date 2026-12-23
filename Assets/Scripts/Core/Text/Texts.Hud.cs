@@ -3,7 +3,7 @@ namespace CatConveyor.Core
     /// <summary>The level's HUD: top bar, belt, booster row, end panel and floating words.</summary>
     public static partial class Texts
     {
-        public static string Level(int level) => L($"Nivel {level}", $"Level {level}", $"Nivel {level}", $"Nível {level}", $"Level {level}", $"Niveau {level}");
+        public static string Level(int level) => DailyLevel.Is(level) ? DailyLevelTitle : L($"Nivel {level}", $"Level {level}", $"Nivel {level}", $"Nível {level}", $"Level {level}", $"Niveau {level}");
         public static string PendingCoins(int coins) => L($"+{Number(coins)} la final", $"+{Number(coins)} at the end",
             $"+{Number(coins)} al final", $"+{Number(coins)} no final", $"+{Number(coins)} am Ende", $"+{Number(coins)} à la fin");
         public static string Tier(LevelTier tier) => tier == LevelTier.SuperHard
@@ -17,12 +17,12 @@ namespace CatConveyor.Core
         public static string CollectionButton => L("Colecție", "Collection", "Colección", "Coleção", "Sammlung", "Collection");
         public static string CapsulesButton => L("Capsule", "Capsules", "Cápsulas", "Cápsulas", "Kapseln", "Capsules");
 
-        public static string LevelComplete(int level) => L($"Nivel {level} complet!", $"Level {level} complete!",
+        public static string LevelComplete(int level) => DailyLevel.Is(level) ? DailyLevelDone : L($"Nivel {level} complet!", $"Level {level} complete!",
             $"¡Nivel {level} completado!", $"Nível {level} concluído!", $"Level {level} geschafft!", $"Niveau {level} terminé !");
         public static string AllBasketsFull => L("Bravo! Toate coșurile sunt pline.", "Well done! Every basket is full.",
             "¡Bien hecho! Todas las cestas están llenas.", "Muito bem! Todas as cestas estão cheias.",
             "Super! Alle Körbe sind voll.", "Bravo ! Tous les paniers sont pleins.");
-        public static string NextLevel(int level) => L($"Nivelul {level}", $"Level {level}", $"Nivel {level}", $"Nível {level}", $"Level {level}", $"Niveau {level}");
+        public static string NextLevel(int level) => DailyLevel.Is(level) ? Continue : L($"Nivelul {level}", $"Level {level}", $"Nivel {level}", $"Nível {level}", $"Level {level}", $"Niveau {level}");
         public static string BeltStuck => L("Banda s-a blocat", "The belt is stuck",
             "La cinta se ha atascado", "A esteira travou", "Das Band steckt fest", "Le tapis est bloqué");
         public static string BeltStuckWhy => L("Pisicile s-au blocat și niciuna nu mai are coș liber.", "The cats are stuck and none has a free basket left.",

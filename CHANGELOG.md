@@ -21,6 +21,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
   at its end; tap the level to see the road.
 - Cat road: every fourth chapter's prize brings a capsule, opened free without an ad.
 - Cats for coins: in the collection, any cat not owned yet can be bought by name at a fixed price, by rarity.
+- Level of the day, from level 25: one extra level a day in Missions, with 150 more coins for its win.
 - Collection prizes: every cat of a rarity owned pays coins and an accessory only won there (a bell, headphones, a halo, a laurel wreath).
 - Wardrobe: six accessories to buy with coins (a bow up to a crown), worn by every cat or by the
   cats of one ball color.

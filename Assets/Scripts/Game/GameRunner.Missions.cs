@@ -39,6 +39,7 @@ namespace CatConveyor.Game
                 helpedIn = driver;
                 if (!name.StartsWith("continue")) Count(MissionKind.UseBoosters);
             };
+            SetUpDailyLevel();
             capsuleScreen.Opened += _ => Count(MissionKind.OpenCapsules);
         }
 
