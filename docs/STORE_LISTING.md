@@ -1,8 +1,8 @@
 # Store listing texts
 
 Texts to paste into the Play Console and App Store Connect, in the six languages the game speaks.
-Each says only what the game does today, in the words the game itself uses. Still to make: the icon
-at store sizes, screenshots and the feature graphic (RELEASE_AUDIT.md, B8 and M8).
+Each says only what the game does today, in the words the game itself uses. The pictures are in
+[store-pictures](store-pictures) (see *Pictures* below).
 
 | Field | Limit | Where |
 |---|---|---|
@@ -31,6 +31,31 @@ at store sizes, screenshots and the feature graphic (RELEASE_AUDIT.md, B8 and M8
 - Do not add rankings, prices or words like "best" or "free" to the title, the short text or the
   icon: Play's metadata policy refuses them.
 - Suggested category: Games > Puzzle on both stores.
+
+**Pictures**
+
+| File in `docs/store-pictures` | Size | Where |
+|---|---|---|
+| `<language>/google-play/` | 1080 x 1920 | Play: phone screenshots |
+| `<language>/app-store-iphone/` | 1320 x 2868 | App Store: 6.9-inch iPhone |
+| `<language>/app-store-ipad/` | 2064 x 2752 | App Store: 13-inch iPad |
+| `feature-graphic-1024x500.png` | 1024 x 500 | Play: feature graphic, every language |
+| `icon-google-play-512.png`, `icon-app-store-1024.png` | 512, 1024 | the store icons |
+
+- Upload the six of a language in their order, 1 to 6.
+- They show the real game with a short caption: no rankings, prices, "new" or "free", and no capsules.
+- The icon is the one drawn from code (`CiBranding`). When the art changes, make them all again.
+- Have a native speaker read the captions too (`tools/StorePictures/make.py`).
+
+To make them again, on an Android emulator with the APK installed and opened once (Git Bash, Python with
+Pillow; `work` is any folder outside the repository):
+
+```
+adb shell cmd overlay disable com.android.internal.emulation.pixel_7   # a Pixel 7's camera cutout
+tools/StorePictures/capture.sh work
+dotnet run --project tools/StorePictures/Faces -- work/faces
+python tools/StorePictures/make.py work docs/store-pictures
+```
 
 ## English
 
