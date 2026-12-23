@@ -271,7 +271,7 @@ GitHub Pages under the developer website. Add a support email.
 None of these exist:
 
 - **Google Play:**
-  - short and full description;
+  - short and full description (written: [STORE_LISTING.md](STORE_LISTING.md));
   - phone screenshots (2–8) and a 1024×500 feature graphic;
   - category, contact email and website (also needed for app-ads.txt, B9);
   - the IARC content-rating questionnaire;
@@ -360,6 +360,8 @@ Steps listed in `docs/ADS.md` and `docs/BILLING.md`, none done yet:
   - a neutral age screen.
 - The age-rating questionnaires also ask about in-app purchases with random items. Capsules are bought
   with coins, which are sold, so they count.
+- The answers for both consoles, and the 2026 rules on paid random items, are in
+  [AGE_RATING.md](AGE_RATING.md).
 - **Owner decision:**
   - Adults/teens only: declare 13+ target audience, avoid child-directed store art, keep ads
     personalized.
