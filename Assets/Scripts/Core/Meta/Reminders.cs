@@ -50,7 +50,7 @@ namespace CatConveyor.Core
             if (reached >= DailyReward.FirstLevel)
             {
                 var when = DailyReward.Waiting(reached, dailyDay, localNow) && localNow < today ? today : today.AddDays(1);
-                var day = DailyReward.Today(dailyDay, dailyWeekDay, when);
+                var day = DailyReward.Next(dailyWeekDay);
                 plan.Add(new Reminder(GiftId, when, Texts.GiftReminderTitle, Texts.GiftReminderText(day, DailyReward.Gift(day).Coins)));
             }
             if (missionsLeft > 0 && localNow < today && plan.TrueForAll(r => r.When != today))

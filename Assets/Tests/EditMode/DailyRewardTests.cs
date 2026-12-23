@@ -30,13 +30,21 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
-        public void ADayInARowCountsOnAndAMissedDayStartsAgain()
+        public void TheWeekGoesOnFromTheLastGiftAndStartsAgainOnlyWhenFinished()
         {
-            Assert.That(DailyReward.Today(null, 0, Now), Is.EqualTo(1));
-            Assert.That(DailyReward.Today("2026-12-16", 3, Now), Is.EqualTo(4));
-            Assert.That(DailyReward.Today("2026-12-15", 3, Now), Is.EqualTo(1), "a missed day");
-            Assert.That(DailyReward.Today("2026-12-16", DailyReward.Days, Now), Is.EqualTo(1), "a finished week");
-            Assert.That(DailyReward.Today("2026-12-31", 2, new DateTime(2027, 1, 1, 0, 5, 0)), Is.EqualTo(3), "across the new year");
+            Assert.That(DailyReward.Next(0), Is.EqualTo(1), "the first gift");
+            for (var day = 1; day < DailyReward.Days; day++)
+                Assert.That(DailyReward.Next(day), Is.EqualTo(day + 1));
+            Assert.That(DailyReward.Next(DailyReward.Days), Is.EqualTo(1), "a finished week");
+        }
+
+        [Test]
+        public void AMissedDayLosesNothingButGivesNoSecondGift()
+        {
+            Assert.That(DailyReward.Waiting(20, "2026-12-10", Now), Is.True, "a week away");
+            var back = SaveJson.Read("{\"version\": 1, \"level\": 20, \"daily_day\": \"2026-12-10\", \"daily_week_day\": 4}");
+            Assert.That(DailyReward.Next(back.DailyWeekDay), Is.EqualTo(5), "an older save goes on too");
+            Assert.That(DailyReward.Waiting(20, AdRules.Day(Now), Now), Is.False, "one a day, also after days away");
         }
     }
 }

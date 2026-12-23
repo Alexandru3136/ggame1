@@ -47,7 +47,7 @@ namespace CatConveyor.Game
         // Today's day of the week, worked out again on each opening: the card may open on a later day.
         protected override void Refresh()
         {
-            day = DailyReward.Today(profile.DailyDay, profile.DailyWeekDay, profile.Now);
+            day = DailyReward.Next(profile.DailyWeekDay);
             week.Clear();
             for (var d = 1; d <= DailyReward.Days; d++) week.Add(Tile(d));
             Debug.Log($"Daily gift: day {day} shown.");

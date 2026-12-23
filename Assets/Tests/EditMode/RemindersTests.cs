@@ -34,7 +34,7 @@ namespace CatConveyor.Core.Tests
 
             var evening = Reminders.Plan(10, Yesterday, 2, Evening).Single(r => r.Id == Reminders.GiftId);
             Assert.That(evening.When, Is.EqualTo(new DateTime(2026, 12, 19, Reminders.Hour, 0, 0)));
-            Assert.That(evening.Text, Is.EqualTo("Day 1: 50 coins for you."), "today missed, the week starts again");
+            Assert.That(evening.Text, Is.EqualTo("Day 3: 100 coins for you."), "today missed, the week goes on");
         }
 
         [Test]

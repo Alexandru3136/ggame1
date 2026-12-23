@@ -177,8 +177,9 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   the won card says which. Retrying a level ends the streak; a Continue that wins keeps it.
 - **Daily gift:** from level 3, the first start of each calendar day (or coming back to the
   game on a new day) opens a card with the week's gifts: 50, 75, 100, 125, 150, 200 and 300
-  coins, the seventh day with a Magnet too. Taking a gift the day after the last one moves to
-  the next day of the week; a missed day or a finished week starts again at day 1. Back takes
+  coins, the seventh day with a Magnet too. Each gift moves to
+  the next day of the week, also after days away: a missed day loses nothing, and only a finished week starts
+  again at day 1. Back takes
   the gift too. In code: `DailyReward` in `Core`, `DailyCard` in `Game`.
 - **Daily missions:** from level 5, three a day of different kinds, picked from the date (the
   same all day, new at midnight; turning the clock back brings none): win 2-4 levels (75 coins),

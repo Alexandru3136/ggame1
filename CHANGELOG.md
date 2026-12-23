@@ -13,7 +13,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 - Levels keep closer to their difficulty: a level is kept only if a second round of bot games
   confirms it, so a lucky measure no longer slips a too-hard level in (as level 215 was).
 - 24 cat breeds with faces and moods, a collection, and capsules with the odds shown.
-- Coins for wins, a daily gift over a seven-day week, daily missions with a chest (ten kinds, among
+- Coins for wins, a daily gift over a seven-day week that a missed day does not reset, daily missions with a chest (ten kinds, among
   them the day's color, cats wearing accessories, special crates and a level won without help), and boosters
   (from the starter pack and every third win in a row).
 - Paw week: a weekly event where won levels give paws (hard ones more) towards five prizes.

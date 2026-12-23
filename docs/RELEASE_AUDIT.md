@@ -507,7 +507,7 @@ have each one reviewed, and check on a phone that the German and French texts fi
   festivals in spring, summer, autumn and winter, each with two accessories only won there (`Festivals`).
 - No lives or leaderboards (daily missions, a weekly event and local reminders are in; see below). The free capsule and free coins
   exist only through rewarded ads. **Status:** a daily gift is in (`DailyReward`, `DailyCard`): a
-  7-day week of growing coins, with a Magnet on day 7. Local reminders are in too (`Reminders`):
+  7-day week of growing coins, with a Magnet on day 7; a missed day loses nothing. Local reminders are in too (`Reminders`):
   the daily gift at 18:00, today's unfinished missions at 18:00 and a nudge after 3 days away. Daily missions are in (`Missions`,
   `MissionsScreen`): three a day from level 5 out of ten kinds, two of them only once the player can do
   them (an accessory worn, level 23 for special crates), a chest for all three. A weekly event is in: the paw
