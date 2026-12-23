@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.LinkedBasket: return L("Coșuri legate", "Linked baskets", "Cestas unidas", "Cestas ligadas", "Verbundene Körbe", "Paniers liés");
                 case Tutorial.MixedBasket: return L("Coș mixt", "Mixed basket", "Cesta mixta", "Cesta mista", "Gemischter Korb", "Panier mixte");
                 case Tutorial.ImpatientBasket: return L("Coș nerăbdător", "Impatient basket", "Cesta impaciente", "Cesta impaciente", "Ungeduldiger Korb", "Panier impatient");
                 case Tutorial.ClockCrate: return L("Cutie cu ceas", "Clock crate", "Caja con reloj", "Caixa com relógio", "Uhrkiste", "Caisse à horloge");
@@ -55,6 +56,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.LinkedBasket:
+                    return L("Coșurile legate cu o fundă pleacă doar împreună. Cel plin își așteaptă perechea, așa că umple-le pe amândouă.",
+                        "Baskets tied with a bow leave only together. The full one waits for the other, so fill them both.",
+                        "Las cestas unidas con un lazo solo se van juntas. La que está llena espera a la otra, así que llena las dos.",
+                        "As cestas ligadas por um laço só saem juntas. A que está cheia espera a outra, então encha as duas.",
+                        "Körbe mit einer Schleife gehen nur gemeinsam. Der volle wartet auf den anderen, also fülle beide.",
+                        "Les paniers liés par un nœud ne partent qu'ensemble. Le panier plein attend l'autre, alors remplis les deux.");
                 case Tutorial.MixedBasket:
                     return L("Fiecare loc din coșul mixt are culoarea lui și primește doar o pisică de acea culoare. Coșul e gata când toate cele trei locuri sunt ocupate.",
                         "Each spot in a mixed basket has its own color and takes only a cat of that color. The basket is done when all three spots are filled.",

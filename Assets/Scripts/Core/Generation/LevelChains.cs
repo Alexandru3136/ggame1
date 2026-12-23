@@ -31,6 +31,26 @@ namespace CatConveyor.Core
         }
 
         /// <summary>
+        /// Per basket, the number of its linked pair, 0 for none: up to <paramref name="pairs"/> pairs, side by side in two neighboring
+        /// columns, second or third in both, one pair a column.
+        /// </summary>
+        public static IReadOnlyList<IReadOnlyList<int>> Links(IReadOnlyList<IReadOnlyList<Coat>> baskets, int pairs, Rng rng)
+        {
+            var linked = baskets.Select(col => new int[col.Count]).ToList();
+            var lefts = Enumerable.Range(0, System.Math.Max(0, baskets.Count - 1)).ToList();
+            rng.Shuffle(lefts);
+            var made = 0;
+            foreach (var c in lefts)
+            {
+                var depth = System.Math.Min(baskets[c].Count, baskets[c + 1].Count);
+                if (made == pairs || depth < 2 || linked[c].Any(n => n > 0) || linked[c + 1].Any(n => n > 0)) continue;
+                var k = 1 + rng.Next(System.Math.Min(2, depth - 1));
+                linked[c][k] = linked[c + 1][k] = ++made;
+            }
+            return linked.Select(col => (IReadOnlyList<int>)col).ToList();
+        }
+
+        /// <summary>
         /// Per basket, its way: up to <paramref name="wanted"/> baskets, second or third in their column, one a column, move;
         /// one on an edge column heads inwards, the others either way.
         /// </summary>

@@ -19,6 +19,7 @@ namespace CatConveyor.Core
                 case Tutorial.ColorBasket: return basket.Shift;
                 case Tutorial.ImpatientBasket: return basket.Patience > 0;
                 case Tutorial.MixedBasket: return basket.Mix != null;
+                case Tutorial.LinkedBasket: return basket.Partner != null;
                 default: return false;
             }
         }
@@ -36,7 +37,8 @@ namespace CatConveyor.Core
                 case Tutorial.BlinkingBasket:
                 case Tutorial.ColorBasket:
                 case Tutorial.ImpatientBasket:
-                case Tutorial.MixedBasket: return true;
+                case Tutorial.MixedBasket:
+                case Tutorial.LinkedBasket: return true;
                 default: return false;
             }
         }

@@ -128,6 +128,8 @@ Tick each line, and note the phone and the build next to anything that fails.
       comes up at the back of its column. A cat dropped in it takes the beads off and it stays.
 - [ ] **Mixed basket (level 392):** two wicker baskets behind the front have holes in two colors; a card ("Coș mixt")
       points at one once. At the front, each cat lands in a hole of its own color, and one whose holes are taken rides on.
+- [ ] **Linked baskets (level 412):** two baskets side by side behind the front share a pink bow; a card
+      ("Coșuri legate") points at one once. The first one filled stays until the other is full, then both leave together.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

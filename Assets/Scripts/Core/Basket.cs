@@ -59,6 +59,13 @@ namespace CatConveyor.Core
         /// <see cref="Coat"/> is just the first hole's. Null for any other basket.
         /// </summary>
         public IReadOnlyList<Coat> Mix { get; internal set; }
+        /// <summary>
+        /// The basket a linked one is tied to, in the next column: full, it stays until the other is full too, and both
+        /// leave together (GameSession.Ready). Null for any other basket.
+        /// </summary>
+        public Basket Partner { get; internal set; }
+        /// <summary>Where a linked basket's partner is: 1 in the next column to the right, -1 to the left; 0 for any other.</summary>
+        public int PartnerSide { get; internal set; }
         public int Holes => Double ? 2 * Size : Size;
         public int Count { get; internal set; }
         public bool IsFull => Count >= Holes;
