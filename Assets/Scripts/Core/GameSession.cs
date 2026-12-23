@@ -40,7 +40,7 @@ namespace CatConveyor.Core
             Capacity = Math.Min(level.Capacity, layout.SlotCount);
             crates = level.Crates.Select(col => col.Where(spec => !spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
             piles = level.Crates.Select(col => col.Where(spec => spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
-            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k], level.Rainbow[c][k]) { Covered = level.Covered[c][k], Chain = level.Chained[c][k], Way = level.Moving[c][k], Locked = level.Locked[c][k], Blink = level.Blinking[c][k], Shift = level.Shifting[c][k], Patience = level.Impatient[c][k] ? Patience : 0 }).ToList()).ToList();
+            baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k], level.Rainbow[c][k]) { Covered = level.Covered[c][k], Chain = level.Chained[c][k], Way = level.Moving[c][k], Locked = level.Locked[c][k], Blink = level.Blinking[c][k], Shift = level.Shifting[c][k], Patience = level.Impatient[c][k] ? Patience : 0, Mix = level.Mixed[c][k] }).ToList()).ToList();
             Tie(level);
         }
 
@@ -134,10 +134,10 @@ namespace CatConveyor.Core
         private void DropIntoBasket(int slot, int column)
         {
             var cat = Belt.Take(slot);
-            var hole = baskets[column][0].Count++;
+            var hole = baskets[column][0].Fill(cat.Coat);
             events.Add(new GameEvent(GameEventType.CatDropped, column, slot, cat, hole: hole));
-            if (hole == 0 && baskets[column][0].Shift) events.Add(new GameEvent(GameEventType.BasketShifted, column)); // Its color is fixed.
-            if (hole == 0 && baskets[column][0].Patience > 0) events.Add(new GameEvent(GameEventType.BasketWaited, column)); // It stays now.
+            if (baskets[column][0].Count == 1 && baskets[column][0].Shift) events.Add(new GameEvent(GameEventType.BasketShifted, column)); // Its color is fixed.
+            if (baskets[column][0].Count == 1 && baskets[column][0].Patience > 0) events.Add(new GameEvent(GameEventType.BasketWaited, column)); // It stays now.
         }
 
         private void ClearFullBaskets()
@@ -149,7 +149,7 @@ namespace CatConveyor.Core
                 baskets[column].RemoveAt(0);
                 Combo = TickCount - lastClearTick <= ComboWindowTicks ? Combo + 1 : 1;
                 lastClearTick = TickCount;
-                events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo, holes: basket.Count, color: basket.Rainbow ? (Coat?)null : basket.Coat));
+                events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo, holes: basket.Count, color: basket.Rainbow || basket.Mix != null ? (Coat?)null : basket.Coat));
                 Uncover(column);
                 CountDownChains(column);
                 MoveBaskets(column);

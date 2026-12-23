@@ -79,7 +79,9 @@ namespace CatConveyor.Core
             for (var c = 0; c < session.BasketColumnCount; c++)
             {
                 var basket = session.ActiveBasket(c);
-                if (basket != null && basket.Chain == 0 && !basket.Rainbow && !basket.Locked && !basket.Shut) wanted[basket.Coat] = (wanted.TryGetValue(basket.Coat, out var n) ? n : 0) + 1;
+                if (basket == null || basket.Chain > 0 || basket.Rainbow || basket.Locked || basket.Shut) continue;
+                foreach (var coat in basket.Mix == null ? new[] { basket.Coat } : basket.Mix.Distinct().Where(basket.Wants))
+                    wanted[coat] = (wanted.TryGetValue(coat, out var n) ? n : 0) + 1;
             }
             int Want(Coat coat) => wanted.TryGetValue(coat, out var n) ? n : 0;
             int Score(int c) => Want(session.FrontCrate(c).Coat) + (session.FrontCrate(c).Second is Coat second ? Want(second) : 0);
