@@ -21,8 +21,8 @@ namespace CatConveyor.Core
     }
 
     /// <summary>
-    /// Simulated player for measuring difficulty. It sees only what a player sees (front crates and
-    /// active baskets), opens a crate when the last one has fully entered the belt and a whole crate
+    /// Simulated player for measuring difficulty. It sees only what a player sees (front crates, not
+    /// the color of masked cats, and active baskets), opens a crate when the last one has fully entered the belt and a whole crate
     /// fits (or nothing has dropped for a full rotation), and with probability <c>noise</c> picks a random crate. A fuse
     /// with <see cref="FuseWatch"/> steps or fewer left comes first, as a player watching it would.
     /// It uses no boosters and no continues.
@@ -84,7 +84,7 @@ namespace CatConveyor.Core
                     wanted[coat] = (wanted.TryGetValue(coat, out var n) ? n : 0) + 1;
             }
             int Want(Coat coat) => wanted.TryGetValue(coat, out var n) ? n : 0;
-            int Score(int c) => Want(session.FrontCrate(c).Coat) + (session.FrontCrate(c).Second is Coat second ? Want(second) : 0);
+            int Score(int c) => session.FrontCrate(c).Masked ? 0 : Want(session.FrontCrate(c).Coat) + (session.FrontCrate(c).Second is Coat second ? Want(second) : 0);
             var top = options.Max(Score);
             var best = options.Where(c => Score(c) == top).ToList();
             return session.TapCrate(best[rng.Next(best.Count)]) == TapResult.Opened;

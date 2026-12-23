@@ -39,7 +39,7 @@ namespace CatConveyor.Game
             var waiting = driver.Session.Waiting.ToDictionary(c => c.Id);
             foreach (var b in driver.Funnel.Balls)
             {
-                var ball = Get(waiting[b.Id]);
+                var ball = Get(waiting[b.Id], waiting[b.Id].Masked);
                 Pose(ball, b, driver.Funnel);
                 inFunnel[b.Id] = ball.transform.localPosition;
                 CatBall.Show(ball, false); // Faces show on the belt and in baskets only (GDD).
@@ -113,10 +113,17 @@ namespace CatConveyor.Game
             ball.transform.localScale = new Vector3(side, y, side) * Size;
         }
 
-        private GameObject Get(Cat cat)
+        // A masked cat waits in the funnel as a ball of no color, and gets its own once it is on the belt.
+        private GameObject Get(Cat cat, bool masked = false)
         {
-            if (live.TryGetValue(cat.Id, out var ball)) return ball;
-            ball = Take(cat.Coat);
+            if (live.TryGetValue(cat.Id, out var ball))
+            {
+                if (masked || coatOf[ball] != NoCoat) return ball;
+                faces.Remove(CatBall.Face(ball));
+                shown.Remove(CatBall.Face(ball));
+                Release(ball);
+            }
+            ball = Take(masked ? NoCoat : cat.Coat);
             ball.name = "Cat " + cat.Id;
             faces[CatBall.Face(ball)] = cat;
             live[cat.Id] = ball;

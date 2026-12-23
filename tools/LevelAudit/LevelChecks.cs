@@ -60,6 +60,8 @@ namespace CatConveyor.LevelAudit
             var impatient = d.Impatient.Sum(col => col.Count(s => s));
             if (generated && impatient != p.Impatient) e.Add($"{impatient} impatient baskets for {p.Impatient} asked");
             if (generated && d.Puppy != p.Puppy) e.Add($"a puppy for {d.Puppy} baskets, not {p.Puppy}");
+            var masks = d.Crates.Sum(col => col.Count(s => s.Masked));
+            if (generated && masks != p.Masks) e.Add($"{masks} crates of masked cats for {p.Masks} asked");
             var layers = d.Crates.Sum(col => col.Count(s => s.Under != null));
             if (generated && layers != p.Layers) e.Add($"{layers} two-layer crates for {p.Layers} asked");
             var linked = d.Linked.Sum(col => col.Count(n => n > 0));

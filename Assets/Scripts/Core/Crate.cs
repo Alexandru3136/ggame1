@@ -24,12 +24,13 @@ namespace CatConveyor.Core
             Second = spec.Second;
             Clock = spec.Clock;
             Under = spec.Under;
+            Masked = spec.Masked;
             Timed = spec.Clock > 0;
             Special = spec.Sleepy || spec.Lock > 0 || spec.Frozen || spec.Fuse > 0 || spec.Chameleon || spec.Key || spec.Twin > 0 || spec.Turn || spec.Glass
-                || spec.Portal > 0 || spec.Second != null || spec.Clock > 0 || spec.Under != null;
+                || spec.Portal > 0 || spec.Second != null || spec.Clock > 0 || spec.Under != null || spec.Masked;
         }
 
-        /// <summary>Born sleepy, padlocked, frozen, with a fuse, a chameleon, a key, a twin, a turn sign, glass, a portal, two colors, a clock or two layers, whatever it is now; a tie is told when it opens.</summary>
+        /// <summary>Born sleepy, padlocked, frozen, with a fuse, a chameleon, a key, a twin, a turn sign, glass, a portal, two colors, a clock, two layers or masked cats, whatever it is now; a tie is told when it opens.</summary>
         public bool Special { get; }
 
         /// <summary>The color of its cats; a chameleon crate's moves on as crates open (<see cref="CrateSpec.Chameleon"/>).</summary>
@@ -64,6 +65,9 @@ namespace CatConveyor.Core
 
         /// <summary>The color of the layer under its cats (<see cref="CrateSpec.Under"/>); null once it is on top, or for one layer.</summary>
         public Coat? Under { get; internal set; }
+
+        /// <summary>Its cats hide their color until they are on the belt (<see cref="CrateSpec.Masked"/>); the player sees none on the crate.</summary>
+        public bool Masked { get; }
 
         /// <summary>The color of cat <paramref name="i"/> of the crate, counted row by row from the back (as it pours).</summary>
         public Coat CoatAt(int i) => Second != null && i >= CatCount - TwoColorCount ? Second.Value : Coat;

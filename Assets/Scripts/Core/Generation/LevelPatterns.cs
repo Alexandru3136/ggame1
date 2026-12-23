@@ -65,7 +65,9 @@ namespace CatConveyor.Core
         /// <summary>Two-layer crates, opened twice (<see cref="CrateSpec.Under"/>).</summary>
         Layers,
         /// <summary>A puppy taking a place on the belt for a while (<see cref="LevelData.Puppy"/>).</summary>
-        Puppy
+        Puppy,
+        /// <summary>Crates of masked cats, their color unseen until the belt (<see cref="CrateSpec.Masked"/>).</summary>
+        Masks
     }
 
     public static class LevelPatterns
@@ -87,7 +89,8 @@ namespace CatConveyor.Core
             (FirstMixed, LevelPattern.Mixed),
             (FirstLinked, LevelPattern.Linked),
             (FirstLayers, LevelPattern.Layers),
-            (FirstPuppy, LevelPattern.Puppy)
+            (FirstPuppy, LevelPattern.Puppy),
+            (FirstMasks, LevelPattern.Masks)
         };
         /// <summary>The first level with piles.</summary>
         public const int FirstPiles = 27;
@@ -137,6 +140,8 @@ namespace CatConveyor.Core
         public const int FirstLayers = 432;
         /// <summary>The first level with a puppy on the belt: the first rotating slot of its block.</summary>
         public const int FirstPuppy = 452;
+        /// <summary>The first level with masked cats: the first rotating slot of its block.</summary>
+        public const int FirstMasks = 472;
 
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
@@ -162,7 +167,8 @@ namespace CatConveyor.Core
         /// and from <see cref="FirstMixed"/> on mixed baskets as a twenty-first
         /// and from <see cref="FirstLinked"/> on linked baskets as a twenty-second
         /// and from <see cref="FirstLayers"/> on two-layer crates as a twenty-third
-        /// and from <see cref="FirstPuppy"/> on a puppy on the belt as a twenty-fourth. The hard x5 levels from <see cref="FirstDoubles"/> on have double
+        /// and from <see cref="FirstPuppy"/> on a puppy on the belt as a twenty-fourth
+        /// and from <see cref="FirstMasks"/> on masked cats as a twenty-fifth. The hard x5 levels from <see cref="FirstDoubles"/> on have double
         /// baskets; a level that falls back to another tier is plain.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)

@@ -129,7 +129,7 @@ namespace CatConveyor.Game
             var root = new GameObject("Crate").transform;
             root.SetParent(transform, false);
             root.localPosition = at;
-            var look = Palette.Crate(data.Coat);
+            var look = data.Masked ? Palette.MaskedCrate : Palette.Crate(data.Coat);
             var color = hidden ? Palette.Hidden : front ? look.Front : look.Back;
             var pocketColor = look.Pocket;
             if (data.Sleepy)
@@ -170,7 +170,8 @@ namespace CatConveyor.Game
             if (data.Portal > 0) CrateMark.Portal(box.transform, Height + CatScale, Width / 2, data.Portal - 1 - column);
             var next = front ? current.NextCoat(column) : null;
             if (next != null) CrateMark.Chameleon(box.transform, Height + CatScale, Palette.Of(next.Value), Width / 2);
-            var cat = data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);
+            if (data.Masked) CrateMark.Mask(box.transform, Height + CatScale);
+            var cat = data.Masked ? Palette.Hidden : data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);
             // As in the mockup, cats in a crate show their ball's color; a sleepy crate shows its sleeping faces.
             var face = data.Sleepy ? FaceOf?.Invoke(data.Coat, Mood.Sleepy) : null;
             var view = Camera.main;
@@ -181,7 +182,7 @@ namespace CatConveyor.Game
                 Place(pocket, box.transform, offset + Vector3.up * Height, hole, "Pocket");
                 var ball = CatBall.Make(root, offset + Vector3.up * (Height + CatScale / 2), CatScale, data.Second != null ? Palette.Of(data.CoatAt(i)) : cat);
                 ball.name = "Cat";
-                if (view != null) CatBall.Mark(ball, CoatMarkSprites.Of(data.CoatAt(i)), view.transform.rotation);
+                if (view != null && !data.Masked) CatBall.Mark(ball, CoatMarkSprites.Of(data.CoatAt(i)), view.transform.rotation);
                 if (face == null || view == null) continue;
                 CatBall.Face(ball).sprite = face;
                 CatBall.TurnTo(ball, view);
