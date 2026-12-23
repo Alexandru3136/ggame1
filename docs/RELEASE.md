@@ -15,7 +15,7 @@ starts (`adb logcat -s Unity`).
 
 ## Icon and app settings
 
-`Assets/Editor/CiBranding.cs` sets the icon and the company name ("Cat Conveyor"), and starts
+`Assets/Editor/CiBranding.cs` sets the icon and the company name ("Ghem Games"), and starts
 the game without the Unity splash.
 
 - **Your art:** put PNGs in `Assets/Branding/`, all 1024 × 1024:
@@ -149,13 +149,13 @@ to TestFlight (the *Sign and upload to TestFlight* job). Without them that job o
 You need a paid Apple Developer account; no Mac. The commands run in Git Bash, which has `openssl`.
 
 1. **App ID and app record:** in *Certificates, Identifiers & Profiles > Identifiers*, register
-   the bundle id `com.catconveyor.game` (or the final one, M20 in the audit). In App Store Connect,
+   the bundle id `com.ghemgames.purrloop`. In App Store Connect,
    *Apps > +*, create the app with that bundle id.
 2. **Distribution certificate:** make a private key and a request, in a folder outside the
    repository (`MSYS_NO_PATHCONV=1` keeps Git Bash from reading the subject as a path):
 
    ```sh
-   MSYS_NO_PATHCONV=1 openssl req -new -newkey rsa:2048 -nodes -keyout dist.key -out dist.csr -subj "/CN=Cat Conveyor/emailAddress=you@example.com"
+   MSYS_NO_PATHCONV=1 openssl req -new -newkey rsa:2048 -nodes -keyout dist.key -out dist.csr -subj "/CN=Ghem Games/emailAddress=you@example.com"
    ```
 
    In *Certificates > +*, pick **Apple Distribution**, upload `dist.csr` and download

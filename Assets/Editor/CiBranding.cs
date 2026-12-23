@@ -14,7 +14,7 @@ namespace CatConveyor.EditorTools
     /// </summary>
     public static class CiBranding
     {
-        public const string CompanyName = "Cat Conveyor";
+        public const string CompanyName = "Ghem Games";
         private const string Folder = "Assets/Branding", Generated = Folder + "/Generated";
         private const int Size = 1024;
         // The face fills this share of a full icon; an adaptive layer keeps it inside the safe zone.

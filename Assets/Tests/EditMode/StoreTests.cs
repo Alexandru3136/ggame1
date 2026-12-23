@@ -100,7 +100,7 @@ namespace CatConveyor.Core.Tests
         public void AStoreIdNamesAProductExactlyOrWithinIt()
         {
             Assert.That(Store.Within("no_ads"), Is.EqualTo(Product.NoAds));
-            Assert.That(Store.Within("com.catconveyor.game.no_ads"), Is.EqualTo(Product.NoAds));
+            Assert.That(Store.Within("com.ghemgames.purrloop.no_ads"), Is.EqualTo(Product.NoAds));
             Assert.That(Store.Within("gems"), Is.Null);
             Assert.That(Store.Within(null), Is.Null);
         }

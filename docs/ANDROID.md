@@ -18,7 +18,7 @@ To skip the local build, download the APK that GitHub builds (`BUILDS.md`) and g
 3. *Edit > Project Settings > Player*, Android tab:
    - *Company Name* and *Product Name*: your name or studio, and `Purrloop`.
    - *Resolution and Presentation > Default Orientation*: **Portrait**.
-   - *Other Settings > Identification > Package Name*: for example `com.yourstudio.catconveyor`.
+   - *Other Settings > Identification > Package Name*: `com.ghemgames.purrloop`.
      Pick it carefully: once a build is uploaded to Google Play it can never change.
    - *Other Settings > Configuration > Scripting Backend*: **IL2CPP**.
    - *Target Architectures*: **ARM64** (required by Google Play). For the emulator also tick

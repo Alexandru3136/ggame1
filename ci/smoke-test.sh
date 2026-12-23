@@ -9,7 +9,7 @@
 set -uo pipefail
 apk=$1
 out=${2:-smoke}
-pkg=com.catconveyor.game
+pkg=com.ghemgames.purrloop
 mkdir -p "$out"
 
 large_font=
