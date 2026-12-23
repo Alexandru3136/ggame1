@@ -504,5 +504,5 @@ needs the store setup in [BILLING.md](BILLING.md).
 
 ## Open questions
 
-1. Trademark and store check of the name, Purrloop; the bundle id (`com.catconveyor.game` is a placeholder).
+1. Trademark and store check of the names Purrloop and Ghem Games, before the first upload fixes the bundle id (`com.ghemgames.purrloop`).
 2. Which ad networks to add behind MAX (AdMob, Unity Ads, Meta…), once the first numbers are in.

@@ -45,7 +45,7 @@ owner of the game can create.
 1. **Account and SDK key.** Create an account at applovin.com, then *Account > General >
    Keys*, and copy the **SDK key**.
 2. **The apps and ad units.** In the MAX dashboard, add the app twice (Android
-   `com.catconveyor.game`, then iOS). For each one, create three ad units: **Rewarded**,
+   `com.ghemgames.purrloop`, then iOS). For each one, create three ad units: **Rewarded**,
    **Interstitial** and **Banner**. You get six ad unit ids in all.
 3. **Privacy policy.** Publish one at a public address, for example with GitHub Pages. A
    draft in Romanian is in [PRIVACY.md](PRIVACY.md): fill in the contact address before

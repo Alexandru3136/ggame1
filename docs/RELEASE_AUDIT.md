@@ -93,7 +93,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M17 | MAJOR | iOS | Set in code: iPad full screen, ATT text in 6 languages, SKAdNetwork ids, export compliance (`CiBuild`, `CiIosPlist`). Open: verify on a device and in App Store Connect | Dev | S |
 | M18 | MAJOR | Android | Target API 36 and min 25 are pinned (`CiBuild`); CI checks 16 KB pages and the Play Billing version on every test APK (`ci/check-apk.sh`) | Dev | S |
 | M19 | MAJOR | Compliance | Audience and age rating undecided: the cartoon-cat look may "appeal to children"; no age gate; personalized ads | Owner | S |
-| M20 | MAJOR | Store | Name chosen, Purrloop; its trademark and store check and the bundle id still open (`com.catconveyor.game` is a placeholder; fixed for good after the first upload) | Owner | S |
+| M20 | MAJOR | Store | Names chosen, Purrloop by Ghem Games (`com.ghemgames.purrloop`, fixed for good after the first upload); their trademark, store and domain checks still open | Owner | S |
 | M21 | MAJOR | QA | Done for the logic: Core and Machine have EditMode tests; the store's and the ad SDK's logic (`BillingFlow`, `AdFlow`) and what a purchase gives (`Purchases`) moved to Core and are tested without the SDKs; CI runs a smoke test on an emulator, and `docs/QA.md` is the device plan. Left to the smoke test and device QA: the Unity views and the SDK adapters | Dev | M |
 | m1 | MINOR | UI | Done: the top bar stays below the notch and the board above the bottom inset (`UiPanel.SafeBottom`, `CameraRig`) | Dev | S |
 | m2 | MINOR | UI | Done: Settings has the language, the policy and contact links, the credits and the version | Dev | S |
@@ -371,10 +371,10 @@ Steps listed in `docs/ADS.md` and `docs/BILLING.md`, none done yet:
 ### M20: Final name and bundle id (MAJOR, Owner, S)
 
 The name is Purrloop (2026-12-23), shown by the app and its texts; the code, the repo and the build
-files keep the old name, which players never see. `CiBuild.ApplicationId` and
-`CiBranding.CompanyName` still wait for the studio name. The package name can never change after the
-first Play upload. Do a trademark and store search, and secure the domain behind the reverse-DNS id
-and the website for app-ads.txt.
+files keep the old name, which players never see. The studio is Ghem
+Games (`CiBranding.CompanyName`) and the id `com.ghemgames.purrloop` (`CiBuild.ApplicationId`). The
+package name can never change after the first Play upload. Before it, do a trademark and store search
+of both names, and secure the domain behind the reverse-DNS id and the website for app-ads.txt.
 
 ### M16: Loot boxes in Belgium and the Netherlands (MAJOR, Owner + Dev, M)
 
@@ -854,7 +854,7 @@ Gaps:
 
 ## Owner checklist (cannot be done in code)
 
-1. Trademark and store-name check of Purrloop; studio name; bundle id; domain and website (M20).
+1. Trademark and store-name check of Purrloop and Ghem Games; domain and website (M20).
 2. Google Play developer account (USD 25, identity check); recruit 12+ closed-test testers for 14 days.
 3. Apple Developer Program (USD 99/year), App Store Connect app, certificates or API key, Paid Apps
    agreement, banking and tax.

@@ -52,7 +52,7 @@ store accounts and products below, which only the owner of the game can create.
 
 1. **Developer account.** Create one at play.google.com/console. It costs a one-time fee of
    USD 25 and needs an identity check.
-2. **The app.** Create it in the Play Console with the package name `com.catconveyor.game`. The
+2. **The app.** Create it in the Play Console with the package name `com.ghemgames.purrloop`. The
    package name is fixed for good after the first upload; `CiBuild.ApplicationId` holds it.
    Then copy the app's license key from *Monetize > Monetization setup* into the repository
    variable `GOOGLE_PLAY_PUBLIC_KEY` (*Settings > Secrets and variables > Actions > Variables*).

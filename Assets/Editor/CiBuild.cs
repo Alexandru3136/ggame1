@@ -19,8 +19,8 @@ namespace CatConveyor.EditorTools
     public static class CiBuild
     {
         public const string ProductName = "Purrloop";
-        // Fine for test builds; pick the final one before the first store upload, which fixes it for good.
-        public const string ApplicationId = "com.catconveyor.game";
+        // The first store upload fixes it for good. ci/smoke-test.sh starts the app by it.
+        public const string ApplicationId = "com.ghemgames.purrloop";
         private const string ScenePath = "Assets/Scenes/CiMain.unity";
         private const string TestDefine = "TEST_BUILD";
         private const string TestKeyAlias = "ci-debug";
