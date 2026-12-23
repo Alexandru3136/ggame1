@@ -9,8 +9,9 @@ namespace CatConveyor.Core
     {
         public LevelParams(LevelTier tier, int colors, int crates, int capacity, double hiddenRatio, double sleepyRatio, double spread, double minWin, double maxWin,
             LevelPattern pattern = LevelPattern.Plain, int locks = 0, int piles = 0, int ties = 0, double covered = 0, double frozen = 0, int doubles = 0,
-            int fuses = 0, int chameleons = 0, int chains = 0, int movers = 0, int rainbows = 0, int keys = 0, int twins = 0, int blinkers = 0, int turns = 0, int shifters = 0, int glass = 0, int portals = 0, int twoColor = 0, int clocks = 0, int impatient = 0, int mixed = 0)
+            int fuses = 0, int chameleons = 0, int chains = 0, int movers = 0, int rainbows = 0, int keys = 0, int twins = 0, int blinkers = 0, int turns = 0, int shifters = 0, int glass = 0, int portals = 0, int twoColor = 0, int clocks = 0, int impatient = 0, int mixed = 0, int linked = 0)
         {
+            Linked = linked;
             Mixed = mixed;
             Impatient = impatient;
             Clocks = clocks;
@@ -102,5 +103,7 @@ namespace CatConveyor.Core
         public int Impatient { get; }
         /// <summary>Pairs of mixed baskets (<see cref="Basket.Mix"/>).</summary>
         public int Mixed { get; }
+        /// <summary>Pairs of linked baskets (<see cref="Basket.Partner"/>).</summary>
+        public int Linked { get; }
     }
 }

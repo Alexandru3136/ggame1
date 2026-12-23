@@ -11,7 +11,7 @@ namespace CatConveyor.Game
     /// <summary>
     /// The basket columns in front of the belt: glossy pills in the mockup's basket colors with three
     /// dimples (with the color-blind option, the color's symbol in each), a double one two rows long with six;
-    /// a covered one is a plain lid with a "?", a chained one has a chain and padlock over it, a moving one an arrow its way, a rainbow one is white with a stripe of every color at each end, a locked one has a padlock. Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
+    /// a covered one is a plain lid with a "?", a chained one has a chain and padlock over it, a moving one an arrow its way, a rainbow one is white with a stripe of every color at each end, a locked one has a padlock, a linked one a bow towards its partner. Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
     /// shuffled one slides to its new place, one that comes into view grows in and a lid that comes off shows the basket under it.
     /// </summary>
     public sealed class BasketView : MonoBehaviour
@@ -118,6 +118,7 @@ namespace CatConveyor.Game
                 mark.GetComponent<SpriteRenderer>().sprite = symbol;
             }
             if (basket.Rainbow) BasketMark.Rainbow(body.transform, Height, Width, RowPitch);
+            if (basket.Partner != null) BasketMark.Bow(body.transform, Height, Width, basket.PartnerSide);
             if (basket.Chain == 0 && basket.Way == 0 && !basket.Locked && !basket.Blink && !basket.Shift && basket.Patience == 0) return body;
             marked[basket] = Marks(basket);
             if (marked[basket].Swirl) BasketMark.Swirl(body.transform, Height, Width);

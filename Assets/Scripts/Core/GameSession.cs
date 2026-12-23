@@ -42,6 +42,7 @@ namespace CatConveyor.Core
             piles = level.Crates.Select(col => col.Where(spec => spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
             baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k], level.Rainbow[c][k]) { Covered = level.Covered[c][k], Chain = level.Chained[c][k], Way = level.Moving[c][k], Locked = level.Locked[c][k], Blink = level.Blinking[c][k], Shift = level.Shifting[c][k], Patience = level.Impatient[c][k] ? Patience : 0, Mix = level.Mixed[c][k] }).ToList()).ToList();
             Tie(level);
+            Link(level);
         }
 
         public BeltLayout Layout { get; }
@@ -145,7 +146,7 @@ namespace CatConveyor.Core
             for (var column = 0; column < baskets.Count; column++)
             {
                 var basket = ActiveBasket(column);
-                if (basket == null || !Done(basket)) continue;
+                if (basket == null || !Ready(basket)) continue;
                 baskets[column].RemoveAt(0);
                 Combo = TickCount - lastClearTick <= ComboWindowTicks ? Combo + 1 : 1;
                 lastClearTick = TickCount;

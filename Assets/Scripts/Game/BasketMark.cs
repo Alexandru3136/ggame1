@@ -49,6 +49,23 @@ namespace CatConveyor.Game
         }
 
         /// <summary>
+        /// The bow of a linked basket at its end towards its partner (<paramref name="side"/>, 1 right or -1 left): two pink
+        /// loops and a knot on a dark plate, and a ribbon over the edge that meets the partner's when they stand side by side.
+        /// </summary>
+        public static void Bow(Transform basket, float top, float width, int side)
+        {
+            var (pink, dark, x) = (new Color(1f, .42f, .68f), new Color(.2f, .18f, .3f), side * (width / 2 - .1f));
+            Make(PrimitiveType.Cube, basket, World(new P2(side * width / 2, 0), top + .01f), new Vector3(.26f, .04f, .15f), dark);
+            Make(PrimitiveType.Cube, basket, World(new P2(side * width / 2, 0), top + .025f), new Vector3(.26f, .04f, .09f), pink);
+            foreach (var end in new[] { -1, 1 })
+            {
+                Make(PrimitiveType.Sphere, basket, World(new P2(x, end * .115f), top + .03f), new Vector3(.21f, .05f, .23f), dark);
+                Make(PrimitiveType.Sphere, basket, World(new P2(x, end * .115f), top + .05f), new Vector3(.15f, .06f, .17f), pink);
+            }
+            Make(PrimitiveType.Sphere, basket, World(new P2(x, 0), top + .07f), new Vector3(.12f, .07f, .12f), Color.white);
+        }
+
+        /// <summary>
         /// The swirl of an empty color basket at each end: a white ring of beads on a dark disc, open at one end with an
         /// orange head, the way its color turns, so it reads as a basket whose color moves on.
         /// </summary>

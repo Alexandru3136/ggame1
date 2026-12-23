@@ -33,7 +33,7 @@ namespace CatConveyor.Core.Tests
         {
             var seen = new HashSet<Tutorial>();
             var shown = new Dictionary<Tutorial, int>();
-            for (var number = 1; number <= 400; number++)
+            for (var number = 1; number <= 420; number++)
             {
                 var session = Start(number);
                 var hint = Tutorials.Due(session, number, seen);
@@ -104,7 +104,8 @@ namespace CatConveyor.Core.Tests
                     [Tutorial.TwoColorCrate] = LevelPatterns.FirstTwoColor,
                     [Tutorial.ClockCrate] = LevelPatterns.FirstClocks,
                     [Tutorial.ImpatientBasket] = LevelPatterns.FirstImpatient,
-                    [Tutorial.MixedBasket] = LevelPatterns.FirstMixed }));
+                    [Tutorial.MixedBasket] = LevelPatterns.FirstMixed,
+                    [Tutorial.LinkedBasket] = LevelPatterns.FirstLinked }));
         }
 
         [Test]
@@ -153,7 +154,7 @@ namespace CatConveyor.Core.Tests
         public void SaveNamesRoundTrip()
         {
             Assert.That(Tutorials.All.Select(Tutorials.Key), Is.EqualTo(new[] { "first_tap", "hidden_crate", "sleepy_crate", "full_belt",
-                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store", "screen_missions", "locked_crate", "crate_pile", "tied_crates", "covered_basket", "frozen_crate", "double_basket", "screen_road", "fuse_crate", "chameleon_crate", "chained_basket", "moving_basket", "rainbow_basket", "key_crate", "twin_crates", "blinking_basket", "turn_crate", "color_basket", "glass_crate", "portal_crate", "two_color_crate", "clock_crate", "impatient_basket", "mixed_basket" }));
+                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store", "screen_missions", "locked_crate", "crate_pile", "tied_crates", "covered_basket", "frozen_crate", "double_basket", "screen_road", "fuse_crate", "chameleon_crate", "chained_basket", "moving_basket", "rainbow_basket", "key_crate", "twin_crates", "blinking_basket", "turn_crate", "color_basket", "glass_crate", "portal_crate", "two_color_crate", "clock_crate", "impatient_basket", "mixed_basket", "linked_basket" }));
             Assert.That(Tutorials.Parse(Tutorials.All.Select(Tutorials.Key)), Is.EquivalentTo(Tutorials.All));
         }
     }
