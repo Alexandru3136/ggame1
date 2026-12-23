@@ -60,6 +60,11 @@ namespace CatConveyor.Core
                     "Feuille d'érable");
                 case Accessory.WitchHat: return L("Pălărie de vrăjitoare", "Witch hat", "Sombrero de bruja", "Chapéu de bruxa", "Hexenhut",
                     "Chapeau de sorcière");
+                case Accessory.Bell: return L("Clopoțel", "Bell", "Cascabel", "Sininho", "Glöckchen", "Grelot");
+                case Accessory.Headphones: return L("Căști", "Headphones", "Auriculares", "Fones de ouvido", "Kopfhörer", "Casque audio");
+                case Accessory.Halo: return L("Aureolă", "Halo", "Aureola", "Auréola", "Heiligenschein", "Auréole");
+                case Accessory.Laurel: return L("Cunună de lauri", "Laurel wreath", "Corona de laurel", "Coroa de louros", "Lorbeerkranz",
+                    "Couronne de lauriers");
                 default: return L("Nimic", "Nothing", "Nada", "Nada", "Nichts", "Rien");
             }
         }

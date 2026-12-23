@@ -153,6 +153,8 @@ namespace CatConveyor.Core.Tests
                 yield return Analytics.AccessoryBought(accessory);
             foreach (var breed in Breeds.All)
                 yield return Analytics.BreedBought(breed);
+            foreach (var rarity in CollectionSets.All)
+                yield return Analytics.SetPrize(rarity);
             foreach (var lesson in Tutorials.All)
                 yield return Analytics.TutorialDone(lesson, 13);
             foreach (var product in (Product[])Enum.GetValues(typeof(Product)))

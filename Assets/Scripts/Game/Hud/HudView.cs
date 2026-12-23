@@ -26,7 +26,7 @@ namespace CatConveyor.Game
         private HudFloats floats;
         private GameStatus lastStatus;
         private readonly HudTips tips = new HudTips();
-        private VisualElement collection, capsules;
+        private VisualElement collection, capsules, collectionDot;
 
         public event Action Next, Retry, OpenCollection, OpenCapsules, OpenSettings, OpenStore, OpenMissions, OpenRoad;
 
@@ -91,6 +91,7 @@ namespace CatConveyor.Game
             actions.Bind(session, wallet, held, ads, profile.SeenTutorials);
             top.Refresh(level, tier, wallet.Coins, pending, Missions.Open(level), profile.Missions.AnythingToClaim || profile.PawWeek.Ready || profile.Festival.Ready,
                 Chapters.Ready(profile.Reached, profile.ChapterPrizes));
+            collectionDot.style.display = CollectionSets.AnyReady(profile.Collection, profile.Wardrobe) ? DisplayStyle.Flex : DisplayStyle.None;
             belt.Refresh(session, Time.deltaTime);
             PlaceBeltPill(view);
             var playing = session.Status == GameStatus.Playing;
@@ -126,6 +127,7 @@ namespace CatConveyor.Game
                 new HudBooster(Booster.Shuffle, HudIcon.Shuffle, b => actions.Buy(b.Booster))
             };
             row.Add(collection = NavButton(Texts.CollectionButton, HudIcon.Paw, Purple, () => Open(Tutorial.Collection, OpenCollection)));
+            collection.Add(collectionDot = HudTopBar.Dot());
             foreach (var b in boosters)
             {
                 b.Root.style.marginLeft = b.Root.style.marginRight = 2;

@@ -12,7 +12,7 @@ namespace CatConveyor.Game
     /// them or one color, then a card for each accessory, and one for wearing nothing, two to a row. Each
     /// shows the picked color's cat wearing it, its name and one button: its price in coins, Wear once
     /// bought, or Worn. Buying puts it on those balls' cats at once. The season festivals' accessories
-    /// show once won, or while their festival is on, as its prizes.
+    /// show once won, or while their festival is on, as its prizes; the collection sets' always do.
     /// </summary>
     public sealed class WardrobeScreen : MetaScreen
     {
@@ -56,7 +56,7 @@ namespace CatConveyor.Game
             var fest = profile.Festival;
             fest.Roll(profile.Now);
             foreach (var accessory in Wardrobe.Won)
-                if (profile.Wardrobe.Owns(accessory) || fest.On && Festivals.Of(accessory) == fest.Fest) grid.Add(Card(accessory, breed));
+                if (profile.Wardrobe.Owns(accessory) || CollectionSets.Of(accessory) != null || fest.On && Festivals.Of(accessory) == fest.Fest) grid.Add(Card(accessory, breed));
             body.Add(grid);
         }
 
@@ -68,7 +68,7 @@ namespace CatConveyor.Game
             var bought = !wardrobe.Owns(accessory);
             if (bought && Wardrobe.Won.Contains(accessory))
             {
-                toast(Texts.FestHow(Festivals.Of(accessory) ?? Fest.Winter));
+                toast(CollectionSets.Of(accessory) is Rarity set ? Texts.SetHow(set) : Texts.FestHow(Festivals.Of(accessory) ?? Fest.Winter));
                 return;
             }
             if (bought && !wardrobe.Buy(accessory, profile.Wallet, on))
@@ -107,7 +107,7 @@ namespace CatConveyor.Game
             button.style.height = 40;
             button.style.minWidth = 104;
             button.style.paddingLeft = button.style.paddingRight = 10;
-            var tag = Texts.FestPrizeTag(Festivals.Of(accessory) ?? Fest.Winter);
+            var tag = CollectionSets.Of(accessory) != null ? Texts.SetPrizeTag : Texts.FestPrizeTag(Festivals.Of(accessory) ?? Fest.Winter);
             if (worn || owned || prize) button.Add(Text(worn ? Texts.Worn : owned ? Texts.Wear : tag, DisplayFont, prize ? 13 : 16));
             else
             {

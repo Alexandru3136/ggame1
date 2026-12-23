@@ -61,7 +61,8 @@ namespace CatConveyor.Core.Tests
                 foreach (var gift in Festivals.GiftsOf(fest)) Assert.That(Festivals.Of(gift), Is.EqualTo(fest));
             }
             Assert.That(Wardrobe.Won, Is.Unique);
-            Assert.That(Wardrobe.Won.Count, Is.EqualTo(8));
+            Assert.That(Wardrobe.Won.Count(a => Festivals.Of(a) != null), Is.EqualTo(8));
+            Assert.That(Wardrobe.Won.Count, Is.EqualTo(8 + CollectionSets.All.Count), "the rest are the collection's");
             Assert.That(Festivals.Of(Accessory.Crown), Is.Null);
             Assert.That(Festivals.Points(LevelTier.SuperHard), Is.EqualTo(3));
         }

@@ -151,6 +151,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Cats for coins:** in the collection, a cat not owned shows a dark shape and a price. A tap scrolls to the top
       and shows its face, name and price button; nothing is spent yet. The button takes the coins once, adds that cat
       and asks which balls it goes on. With too few coins a message says how many are missing.
+- [ ] **Collection prizes:** each rarity shows how many cats are owned and its prize. Tapping an unfinished one says how
+      to win it. The last cat of a rarity, from a capsule or for coins, turns it green and puts a red dot on the
+      Collection button; claiming pays the coins once and puts the accessory on every cat.
 - [ ] **Capsules and Collection:** opening a capsule adds the cat, and equipping it changes that
       color's faces.
 
@@ -280,8 +283,8 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 ### Wardrobe
 
 - [ ] **Open:** the collection's "Accessories" button closes it and opens "Wardrobe": a row with
-      "All" (gold) and five color swatches, then seven cards (Nothing worn, then the six accessories
-      with their prices), two to a row.
+      "All" (gold) and five color swatches, then eleven cards (Nothing worn, then the six accessories
+      with their prices, then the four collection prizes, grey until won), two to a row.
 - [ ] **Buy:** with 600 coins, tapping the bow's price takes 600 coins and puts a bow on every cat:
       the balls on the belt, the baskets and a sleeping crate. Too few coins shows how many are missing.
 - [ ] **Look:** each accessory reads on light, dark and striped fur; the party hat and crown are not
