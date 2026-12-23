@@ -154,6 +154,7 @@ namespace CatConveyor.Core.Tests
                 Assert.That(Texts.AccessoryOn(Accessory.Bow, null), Is.EqualTo(Texts.AccessoryOn(Accessory.Bow)));
                 Assert.That(Texts.AllColors, Is.Not.Empty);
                 StringAssert.Contains("120", Texts.AccessoryShort(120));
+                StringAssert.Contains(Texts.Number(1500), Texts.AccessoryShort(1500));
             }
         }
 
