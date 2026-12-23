@@ -8,6 +8,10 @@ namespace CatConveyor.Game
     public static partial class CrateMark
     {
         private const float Radius = .13f, Tube = .05f, CentreZ = -.1f;
+        // A badge lies on the cat of a crate's top corner, which would hide it on the crate itself. The camera looks from the
+        // funnel's side, so at that height it shows further up the screen than it is: hence nearer the crate's middle.
+        private const float BadgeIn = .22f, BadgeZ = -.12f, BadgeSize = .34f;
+        private static readonly Color Dark = new Color(.2f, .18f, .3f);
         private static Mesh hook, ice;
 
         /// <summary>
@@ -119,14 +123,14 @@ namespace CatConveyor.Game
         }
 
         /// <summary>
-        /// The color a chameleon crate takes next, as a colored bead in a white ring at its top right corner, where a
-        /// fuse would be (a chameleon crate has none).
+        /// The color a chameleon crate takes next, as a colored bead in a white ring, on a badge at its top right
+        /// corner.
         /// </summary>
         public static void Chameleon(Transform crate, float top, Color next, float halfWidth)
         {
-            var at = World(new P2(halfWidth - .13f, -.27f), top + Tube * .6f);
-            Make(PrimitiveType.Sphere, crate, at, new Vector3(.2f, .06f, .2f), Color.white);
-            Make(PrimitiveType.Sphere, crate, at + Vector3.up * .02f, new Vector3(.15f, .07f, .15f), next);
+            var at = World(new P2(halfWidth - BadgeIn, BadgeZ), top);
+            Make(PrimitiveType.Sphere, crate, at, new Vector3(.3f, .06f, .3f), Color.white);
+            Make(PrimitiveType.Sphere, crate, at + Vector3.up * .02f, new Vector3(.22f, .07f, .22f), next);
         }
 
         /// <summary>
@@ -153,29 +157,30 @@ namespace CatConveyor.Game
         /// </summary>
         public static void Twin(Transform crate, float top, float halfWidth, int pair)
         {
-            var at = World(new P2(halfWidth - .15f, -.27f), top + Tube * .6f + .02f);
-            Make(PrimitiveType.Cube, crate, at, new Vector3(.22f, .05f, .22f), Color.white).transform.localRotation = Quaternion.Euler(0, 45, 0);
-            const float gap = .07f;
+            var at = World(new P2(halfWidth - BadgeIn, BadgeZ), top);
+            Make(PrimitiveType.Cube, crate, at, new Vector3(.25f, .05f, .25f), Color.white).transform.localRotation = Quaternion.Euler(0, 45, 0);
+            const float gap = .085f;
             for (var i = 0; i < pair; i++)
-                Make(PrimitiveType.Sphere, crate, at + new Vector3((i - (pair - 1) / 2f) * gap, .03f, 0), new Vector3(.06f, .03f, .06f), new Color(.2f, .18f, .3f));
+                Make(PrimitiveType.Sphere, crate, at + new Vector3((i - (pair - 1) / 2f) * gap, .03f, 0), new Vector3(.075f, .03f, .075f), Dark);
         }
 
         /// <summary>
-        /// The turn sign of a crate that turns the belt round, at its top right corner: a white ring of beads, open at one
-        /// end, with a dark head showing the way round.
+        /// The turn sign of a crate that turns the belt round, on a dark badge at its top right corner: a white ring of
+        /// beads, open at one end, with an orange head showing the way round.
         /// </summary>
         public static void Turn(Transform crate, float top, float halfWidth)
         {
-            var centre = new P2(halfWidth - .17f, -.27f);
-            var y = top + Tube * .6f + .02f;
-            const float radius = .09f;
+            var centre = new P2(halfWidth - BadgeIn, BadgeZ);
+            var y = top + .03f;
+            const float radius = .1f;
+            Make(PrimitiveType.Sphere, crate, World(centre, top), new Vector3(BadgeSize, .05f, BadgeSize), Dark);
             for (var i = 0; i < 7; i++)
             {
                 var angle = (30 + i * 45) * Mathf.Deg2Rad;
                 Make(PrimitiveType.Sphere, crate, World(new P2(centre.X + radius * Mathf.Cos(angle), centre.Z + radius * Mathf.Sin(angle)), y),
-                    new Vector3(.055f, .04f, .055f), Color.white);
+                    new Vector3(.06f, .04f, .06f), Color.white);
             }
-            Make(PrimitiveType.Sphere, crate, World(new P2(centre.X + radius, centre.Z - .015f), y + .01f), new Vector3(.08f, .05f, .08f), new Color(.2f, .18f, .3f));
+            Make(PrimitiveType.Sphere, crate, World(new P2(centre.X + radius, centre.Z - .015f), y + .01f), new Vector3(.1f, .05f, .1f), new Color(1f, .6f, .2f));
         }
 
         private static void Dot(Transform crate, P2 at, float y, float radius) =>

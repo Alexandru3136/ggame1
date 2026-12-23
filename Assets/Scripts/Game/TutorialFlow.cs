@@ -88,7 +88,7 @@ namespace CatConveyor.Game
             host.Hint(hint.Value.Tutorial == Tutorial.FirstTap ? Texts.TapTheCrate : "", at.Value, camera);
         }
 
-        // Where the arrow points: the hint's crate, the top of its pile or its column's first covered or double basket in sight; null once gone.
+        // Where the arrow points: the hint's crate, the top of its pile or its column's first basket of the hint's kind in sight; null once gone.
         private static Vector3? Target(GameSession session, TutorialHint hint)
         {
             var column = hint.Column;
@@ -100,7 +100,7 @@ namespace CatConveyor.Game
             {
                 var rows = BasketView.Rows(basket);
                 if (row + rows > MachineGeometry.BasketRowZ.Length) break;
-                if (hint.Index == TutorialHint.Basket ? basket.Covered : basket.Double)
+                if (Tutorials.Shows(hint.Tutorial, basket))
                 {
                     var first = MachineGeometry.BasketPoint(column, row, 1);
                     return Shapes.World(new P2(first.X, first.Z + BasketArrowDrop), BasketView.Height);

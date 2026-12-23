@@ -49,22 +49,23 @@ namespace CatConveyor.Game
         }
 
         /// <summary>
-        /// The swirl of an empty color basket at each end: a white ring of beads open at one end with a dark head, the way
-        /// its color turns, so it reads as a basket whose color moves on.
+        /// The swirl of an empty color basket at each end: a white ring of beads on a dark disc, open at one end with an
+        /// orange head, the way its color turns, so it reads as a basket whose color moves on.
         /// </summary>
         public static void Swirl(Transform basket, float top, float width)
         {
-            const float radius = .06f;
+            const float radius = .065f;
             foreach (var end in new[] { -1, 1 })
             {
-                var centre = new P2(end * (width / 2 - .13f), 0);
+                var centre = new P2(end * (width / 2 - .11f), 0);
+                Make(PrimitiveType.Sphere, basket, World(centre, top + .015f), new Vector3(.22f, .04f, .22f), new Color(.2f, .18f, .3f));
                 for (var i = 0; i < 6; i++)
                 {
                     var angle = (40 + i * 52) * Mathf.Deg2Rad;
                     Make(PrimitiveType.Sphere, basket, World(new P2(centre.X + radius * Mathf.Cos(angle), centre.Z + radius * Mathf.Sin(angle)), top + .04f),
-                        new Vector3(.04f, .03f, .04f), Color.white);
+                        new Vector3(.05f, .03f, .05f), Color.white);
                 }
-                Make(PrimitiveType.Sphere, basket, World(new P2(centre.X + radius, centre.Z - .01f), top + .05f), new Vector3(.06f, .04f, .06f), new Color(.2f, .18f, .3f));
+                Make(PrimitiveType.Sphere, basket, World(new P2(centre.X + radius, centre.Z - .01f), top + .05f), new Vector3(.07f, .04f, .07f), new Color(1f, .6f, .2f));
             }
         }
 
@@ -76,9 +77,9 @@ namespace CatConveyor.Game
         {
             for (var i = 0; i < left; i++)
             {
-                var at = World(new P2((i - (left - 1) / 2f) * .19f, .235f), top + .02f); // +z is down on the screen.
-                Make(PrimitiveType.Sphere, basket, at, new Vector3(.15f, .05f, .15f), new Color(.2f, .18f, .3f));
-                Make(PrimitiveType.Sphere, basket, at + Vector3.up * .03f, new Vector3(.1f, .05f, .1f), new Color(1f, .6f, .2f));
+                var at = World(new P2((i - (left - 1) / 2f) * .22f, .225f), top + .02f); // +z is down on the screen.
+                Make(PrimitiveType.Sphere, basket, at, new Vector3(.19f, .05f, .19f), new Color(.2f, .18f, .3f));
+                Make(PrimitiveType.Sphere, basket, at + Vector3.up * .03f, new Vector3(.13f, .05f, .13f), new Color(1f, .6f, .2f));
             }
         }
 

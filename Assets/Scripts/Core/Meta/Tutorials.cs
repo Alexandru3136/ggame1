@@ -69,7 +69,7 @@ namespace CatConveyor.Core
             }
             if (!seen.Contains(Tutorial.CoveredBasket))
             {
-                var covered = Nearest(session, Tutorial.CoveredBasket, TutorialHint.Basket, b => b.Covered);
+                var covered = Nearest(session, Tutorial.CoveredBasket, TutorialHint.Basket);
                 if (covered != null) return covered;
             }
             if (!seen.Contains(Tutorial.FrozenCrate))
@@ -81,7 +81,7 @@ namespace CatConveyor.Core
             }
             if (!seen.Contains(Tutorial.DoubleBasket))
             {
-                var doubled = Nearest(session, Tutorial.DoubleBasket, TutorialHint.Double, b => b.Double && !b.Rainbow);
+                var doubled = Nearest(session, Tutorial.DoubleBasket, TutorialHint.Double);
                 if (doubled != null) return doubled;
             }
             return Later(session, seen);
@@ -94,14 +94,14 @@ namespace CatConveyor.Core
             {
                 (Tutorial.FuseCrate, () => Find(session, Tutorial.FuseCrate, (crate, front) => crate.Fuse > 0 && front)),
                 (Tutorial.ChameleonCrate, () => Find(session, Tutorial.ChameleonCrate, (crate, front) => crate.Chameleon && front)),
-                (Tutorial.ChainedBasket, () => Nearest(session, Tutorial.ChainedBasket, TutorialHint.Basket, b => b.Chain > 0)),
-                (Tutorial.MovingBasket, () => Nearest(session, Tutorial.MovingBasket, TutorialHint.Basket, b => b.Way != 0)),
-                (Tutorial.RainbowBasket, () => Nearest(session, Tutorial.RainbowBasket, TutorialHint.Basket, b => b.Rainbow)),
+                (Tutorial.ChainedBasket, () => Nearest(session, Tutorial.ChainedBasket, TutorialHint.Basket)),
+                (Tutorial.MovingBasket, () => Nearest(session, Tutorial.MovingBasket, TutorialHint.Basket)),
+                (Tutorial.RainbowBasket, () => Nearest(session, Tutorial.RainbowBasket, TutorialHint.Basket)),
                 (Tutorial.KeyCrate, () => Find(session, Tutorial.KeyCrate, (crate, front) => crate.Key)),
                 (Tutorial.TwinCrates, () => Find(session, Tutorial.TwinCrates, (crate, front) => crate.Twin > 0 && front)),
-                (Tutorial.BlinkingBasket, () => Nearest(session, Tutorial.BlinkingBasket, TutorialHint.Basket, b => b.Blink)),
+                (Tutorial.BlinkingBasket, () => Nearest(session, Tutorial.BlinkingBasket, TutorialHint.Basket)),
                 (Tutorial.TurnCrate, () => Find(session, Tutorial.TurnCrate, (crate, front) => crate.Turn && front)),
-                (Tutorial.ColorBasket, () => Nearest(session, Tutorial.ColorBasket, TutorialHint.Basket, b => b.Shift)),
+                (Tutorial.ColorBasket, () => Nearest(session, Tutorial.ColorBasket, TutorialHint.Basket)),
                 (Tutorial.GlassCrate, () => Find(session, Tutorial.GlassCrate, (crate, front) => crate.Glass && front)
                     ?? Find(session, Tutorial.GlassCrate, (crate, front) => crate.Glass)),
                 (Tutorial.PortalCrate, () => Find(session, Tutorial.PortalCrate, (crate, front) => crate.Portal > 0 && front)
@@ -110,8 +110,8 @@ namespace CatConveyor.Core
                     ?? Find(session, Tutorial.TwoColorCrate, (crate, front) => crate.Second != null)),
                 (Tutorial.ClockCrate, () => Find(session, Tutorial.ClockCrate, (crate, front) => crate.Timed && front)
                     ?? Find(session, Tutorial.ClockCrate, (crate, front) => crate.Timed)),
-                (Tutorial.ImpatientBasket, () => Nearest(session, Tutorial.ImpatientBasket, TutorialHint.Basket, b => b.Patience > 0)),
-                (Tutorial.MixedBasket, () => Nearest(session, Tutorial.MixedBasket, TutorialHint.Basket, b => b.Mix != null)),
+                (Tutorial.ImpatientBasket, () => Nearest(session, Tutorial.ImpatientBasket, TutorialHint.Basket)),
+                (Tutorial.MixedBasket, () => Nearest(session, Tutorial.MixedBasket, TutorialHint.Basket)),
             };
             foreach (var (tutorial, hint) in hints)
                 if (!seen.Contains(tutorial) && hint() is TutorialHint due) return due;
@@ -120,12 +120,12 @@ namespace CatConveyor.Core
 
         // The column whose first such basket is nearest the front, so its arrow has a basket in sight
         // (a column's later baskets are off the screen); the leftmost of equals. Null if there is none.
-        private static TutorialHint? Nearest(GameSession session, Tutorial tutorial, int index, Func<Basket, bool> such)
+        private static TutorialHint? Nearest(GameSession session, Tutorial tutorial, int index)
         {
             var (best, depth) = (-1, int.MaxValue);
             for (var c = 0; c < session.BasketColumnCount; c++)
             {
-                var at = session.BasketColumn(c).TakeWhile(b => !such(b)).Count();
+                var at = session.BasketColumn(c).TakeWhile(b => !Shows(tutorial, b)).Count();
                 if (at < session.BasketColumn(c).Count && at < depth) (best, depth) = (c, at);
             }
             return best < 0 ? (TutorialHint?)null : new TutorialHint(tutorial, best, index);

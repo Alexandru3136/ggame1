@@ -101,7 +101,7 @@ namespace CatConveyor.Game
             lidded.Remove(basket);
             marked.Remove(basket);
             var look = basket.Rainbow ? (Body: new Color(.96f, .95f, .98f), Dimple: new Color(.78f, .76f, .86f))
-                : basket.Mix != null ? (Body: new Color(.95f, .88f, .76f), Dimple: Color.white) : Palette.Basket(basket.Coat); // Wicker, each hole in its color.
+                : basket.Mix != null ? (Body: new Color(.8f, .62f, .4f), Dimple: Color.white) : Palette.Basket(basket.Coat); // Wicker, each hole in its color.
             var body = Place(basket.Double ? longPill : pill, transform, at, Palette.Toy(look.Body, .8f), basket.Double ? "Double basket" : "Basket");
             var hole = Palette.Toy(look.Dimple, .3f);
             for (var i = 0; i < basket.Holes; i++)

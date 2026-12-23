@@ -25,7 +25,7 @@ namespace CatConveyor.Game
         protected override VisualElement Build()
         {
             var belt = tutorial == Tutorial.FullBelt;
-            var high = belt || tutorial == Tutorial.CoveredBasket || tutorial == Tutorial.DoubleBasket;
+            var high = belt || Tutorials.OnBaskets(tutorial);
             var root = ScreenKit.Card(Texts.TutorialTitle(tutorial), out var body, low: !high);
             if (high)
             {
