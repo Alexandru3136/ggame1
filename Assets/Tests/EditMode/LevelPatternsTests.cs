@@ -108,13 +108,18 @@ namespace CatConveyor.Core.Tests
             rotating.Add(LevelPattern.Layers);
             for (var block = LevelPatterns.FirstLayers / 10; block < LevelPatterns.FirstPuppy / 10; block++)
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With a puppy, a block shows four of the twenty-four and twenty-one blocks in a row show all twenty-four.
+            // With a puppy, a block shows four of the twenty-four.
             rotating.Add(LevelPattern.Puppy);
-            for (var block = LevelPatterns.FirstPuppy / 10; block < 100; block++)
+            for (var block = LevelPatterns.FirstPuppy / 10; block < LevelPatterns.FirstMasks / 10; block++)
+                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
+            // With masked cats, a block shows four of the twenty-five and twenty-two blocks in a row show all twenty-five.
+            rotating.Add(LevelPattern.Masks);
+            for (var block = LevelPatterns.FirstMasks / 10; block < 100; block++)
             {
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-                Assert.That(Enumerable.Range(block, 21).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 21}0");
+                Assert.That(Enumerable.Range(block, 22).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 22}0");
             }
+            Assert.That(DifficultyCurve.For(LevelPatterns.FirstMasks).Pattern, Is.EqualTo(LevelPattern.Masks));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstPuppy).Pattern, Is.EqualTo(LevelPattern.Puppy));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstLayers).Pattern, Is.EqualTo(LevelPattern.Layers));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstLinked).Pattern, Is.EqualTo(LevelPattern.Linked));

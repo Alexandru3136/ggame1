@@ -5,8 +5,9 @@ namespace CatConveyor.Core
     public readonly struct CrateSpec
     {
         public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, int locked = 0, bool piled = false, bool tied = false, bool frozen = false,
-            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0, bool turn = false, bool glass = false, int portal = 0, Coat? second = null, int clock = 0, Coat? under = null)
+            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0, bool turn = false, bool glass = false, int portal = 0, Coat? second = null, int clock = 0, Coat? under = null, bool masked = false)
         {
+            Masked = masked;
             Under = under;
             Clock = clock;
             Second = second;
@@ -85,10 +86,12 @@ namespace CatConveyor.Core
         /// place with nine of this color, for the next tap. Null for a crate of one layer. In sight, with nothing else on it.
         /// </summary>
         public Coat? Under { get; }
+        /// <summary>Its cats wear masks: their color shows only once they are on the belt (<see cref="Cat.Masked"/>). Nothing else on it.</summary>
+        public bool Masked { get; }
 
         /// <summary>
         /// Parses "R", "R?" (hidden), "R*" (sleepy), "R3" (locked for 3 crates) "R+" (piled), "R~" (tied to the next column's
-        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) "R&1" (a twin of pair 1) "R/" (a turn sign) "R$" (under glass) "R>3" (a portal to column 3) or "R:G" (two colors, red with a row of green) or "R^4" (a clock of 4) or "R=G" (two layers, red over green).
+        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) "R&1" (a twin of pair 1) "R/" (a turn sign) "R$" (under glass) "R>3" (a portal to column 3) or "R:G" (two colors, red with a row of green) or "R^4" (a clock of 4) or "R=G" (two layers, red over green) or "R-" (masked cats).
         /// </summary>
         public static CrateSpec Parse(string token)
         {
@@ -110,9 +113,9 @@ namespace CatConveyor.Core
             var modifier = token.Length == 2 ? token[1] : ' ';
             var locked = modifier >= '1' && modifier <= '9' ? modifier - '0' : 0;
             if (modifier != ' ' && modifier != '?' && modifier != '*' && modifier != '+' && modifier != '~' && modifier != '#' && modifier != '@' && modifier != '%'
-                && modifier != '/' && modifier != '$' && locked == 0)
+                && modifier != '/' && modifier != '$' && modifier != '-' && locked == 0)
                 throw new FormatException($"Invalid crate modifier in '{token}'.");
-            return new CrateSpec(coat, modifier == '?', modifier == '*', locked, modifier == '+', modifier == '~', modifier == '#', chameleon: modifier == '@', key: modifier == '%', turn: modifier == '/', glass: modifier == '$');
+            return new CrateSpec(coat, modifier == '?', modifier == '*', locked, modifier == '+', modifier == '~', modifier == '#', chameleon: modifier == '@', key: modifier == '%', turn: modifier == '/', glass: modifier == '$', masked: modifier == '-');
         }
     }
 }

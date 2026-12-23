@@ -45,6 +45,9 @@ namespace CatConveyor.Game
         /// <summary>A crate of a coat: the front one, one waiting behind it, and the pockets its cats sit in.</summary>
         public static (Color Front, Color Back, Color Pocket) Crate(Coat coat) => Crates[(int)coat];
 
+        /// <summary>A crate of masked cats, which tells nothing of their color; the cats are of the color <see cref="Hidden"/>.</summary>
+        public static (Color Front, Color Back, Color Pocket) MaskedCrate => (Dim(Hidden, .3f), Dim(Hidden, .42f), Dim(Hidden, .6f));
+
         /// <summary>A basket of a coat and its dimples; waiting baskets look the same, as in the mockup.</summary>
         public static (Color Body, Color Dimple) Basket(Coat coat) => Baskets[(int)coat];
 

@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.MaskedCats: return L("Pisici mascate", "Masked cats", "Gatos enmascarados", "Gatos mascarados", "Maskierte Katzen", "Chats masqués");
                 case Tutorial.BeltPuppy: return L("Cățel pe bandă", "Puppy on the belt", "Cachorro en la cinta", "Cachorrinho na esteira", "Welpe auf dem Band", "Chiot sur le tapis");
                 case Tutorial.LayeredCrate: return L("Cutie cu două straturi", "Two-layer crate", "Caja de dos capas", "Caixa de duas camadas", "Zweilagige Kiste", "Caisse à deux couches");
                 case Tutorial.LinkedBasket: return L("Coșuri legate", "Linked baskets", "Cestas unidas", "Cestas ligadas", "Verbundene Körbe", "Paniers liés");
@@ -58,6 +59,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.MaskedCats:
+                    return L("Pisicile din cutia asta poartă măști. Le afli culoarea abia pe bandă, așa că lasă loc liber înainte să o deschizi.",
+                        "The cats in this crate wear masks. You see their color only on the belt, so leave some room before you open it.",
+                        "Los gatos de esta caja llevan máscara. Solo verás su color en la cinta, así que deja sitio antes de abrirla.",
+                        "Os gatos desta caixa usam máscara. Você só vê a cor deles na esteira, então deixe espaço antes de abrir.",
+                        "Die Katzen in dieser Kiste tragen Masken. Ihre Farbe siehst du erst auf dem Band, also lass vor dem Öffnen etwas Platz.",
+                        "Les chats de cette caisse portent un masque. Leur couleur n'apparaît que sur le tapis, alors garde de la place avant de l'ouvrir.");
                 case Tutorial.BeltPuppy:
                     return L("Un cățel se plimbă pe bandă și ocupă un loc. Fiecare coș umplut îi ia un punct de deasupra capului. Fără puncte, coboară.",
                         "A puppy rides the belt and takes up one place. Each basket you fill removes a dot above its head. With no dots left, it gets off.",

@@ -9,6 +9,7 @@ namespace CatConveyor.Game
     // its color.
     public sealed partial class BallView
     {
+        private const Coat NoCoat = (Coat)(-1); // The balls of masked cats, kept apart from every color's.
         private readonly Dictionary<Coat, Stack<GameObject>> spare = new Dictionary<Coat, Stack<GameObject>>();
         private readonly Dictionary<GameObject, Coat> coatOf = new Dictionary<GameObject, Coat>();
 
@@ -20,7 +21,7 @@ namespace CatConveyor.Game
                 ball.SetActive(true);
                 return ball;
             }
-            var made = CatBall.Make(transform, Vector3.zero, Size, Palette.Of(coat));
+            var made = CatBall.Make(transform, Vector3.zero, Size, coat == NoCoat ? Palette.Hidden : Palette.Of(coat));
             coatOf[made] = coat;
             return made;
         }
