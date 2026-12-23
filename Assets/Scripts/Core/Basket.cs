@@ -47,6 +47,11 @@ namespace CatConveyor.Core
         /// first cat fixes the color. A level with one ends a basket short of cats as it is, as with a rainbow one.
         /// </summary>
         public bool Shift { get; internal set; }
+        /// <summary>
+        /// An impatient basket: the taps that open crates it still waits for its first cat as the active one, before it goes
+        /// to the back of its column (GameSession.Hurry); 0 for any other basket.
+        /// </summary>
+        public int Patience { get; internal set; }
         public int Holes => Double ? 2 * Size : Size;
         public int Count { get; internal set; }
         public bool IsFull => Count >= Holes;

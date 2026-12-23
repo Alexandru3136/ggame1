@@ -20,7 +20,7 @@ namespace CatConveyor.Core.Tests
             var level = LevelText.Parse(20, Crates, Baskets);
             Assert.That(level.Covered[1], Is.EqualTo(new[] { false, true, false }));
             Assert.That(LevelText.FormatBaskets(level), Is.EqualTo(Baskets));
-            foreach (var bad in new[] { "Y? R R|B B B|G G G|R Y Y", "Y R R|B B! B|G G G|R Y Y", "Y R R|B B?? B|G G G|R Y Y" })
+            foreach (var bad in new[] { "Y? R R|B B B|G G G|R Y Y", "Y R R|B B~ B|G G G|R Y Y", "Y R R|B B?? B|G G G|R Y Y" })
                 Assert.That(() => LevelText.Parse(20, Crates, bad), Throws.InstanceOf<Exception>(), bad);
         }
 

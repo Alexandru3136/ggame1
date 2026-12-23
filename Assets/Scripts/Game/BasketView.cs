@@ -25,7 +25,7 @@ namespace CatConveyor.Game
 
         private readonly Dictionary<Basket, GameObject> shown = new Dictionary<Basket, GameObject>();
         private readonly HashSet<Basket> lidded = new HashSet<Basket>(); // Built under a lid.
-        private readonly Dictionary<Basket, (int Chain, int Way, bool Locked, bool Shut, Coat Coat, bool Swirl)> marked = new Dictionary<Basket, (int, int, bool, bool, Coat, bool)>(); // Built with these marks.
+        private readonly Dictionary<Basket, (int Chain, int Way, bool Locked, bool Shut, Coat Coat, bool Swirl, int Patience)> marked = new Dictionary<Basket, (int, int, bool, bool, Coat, bool, int)>(); // Built with these marks.
 
         /// <summary>Drops every basket object, for a new level.</summary>
         public void Reset()
@@ -62,9 +62,17 @@ namespace CatConveyor.Game
                         if (animate) Motion.PopIn(body.transform, 0);
                         continue;
                     }
+                    // An impatient basket that left the front goes out there and comes up at the back, not through the others.
+                    if (basket.Patience > 0 && row > rows && (body.transform.localPosition - World(BasketPoint(c, 0, rows), 0)).magnitude < RowPitch / 2)
+                    {
+                        Motion.PopOut(body, 0);
+                        body = shown[basket] = Build(basket, at);
+                        Motion.PopIn(body.transform, 0);
+                        continue;
+                    }
                     // Its lid came off, its chain counted down, its padlock opened or it turned back: the basket shows where it was.
                     if ((lidded.Contains(basket) && !basket.Covered)
-                        || (marked.TryGetValue(basket, out var marks) ? marks : (0, 0, false, false, basket.Coat, false)) != Marks(basket))
+                        || (marked.TryGetValue(basket, out var marks) ? marks : (0, 0, false, false, basket.Coat, false, 0)) != Marks(basket))
                     {
                         var was = body.transform.localPosition;
                         Destroy(body);
@@ -109,9 +117,10 @@ namespace CatConveyor.Game
                 mark.GetComponent<SpriteRenderer>().sprite = symbol;
             }
             if (basket.Rainbow) BasketMark.Rainbow(body.transform, Height, Width, RowPitch);
-            if (basket.Chain == 0 && basket.Way == 0 && !basket.Locked && !basket.Blink && !basket.Shift) return body;
+            if (basket.Chain == 0 && basket.Way == 0 && !basket.Locked && !basket.Blink && !basket.Shift && basket.Patience == 0) return body;
             marked[basket] = Marks(basket);
             if (marked[basket].Swirl) BasketMark.Swirl(body.transform, Height, Width);
+            if (marked[basket].Patience > 0) BasketMark.Patience(body.transform, Height, basket.Patience);
             if (basket.Blink) BasketMark.Eye(body.transform, Height, Width, basket.Shut);
             if (basket.Locked) BasketMark.Padlock(body.transform, Height);
             if (basket.Chain > 0) BasketMark.Chain(body.transform, Height, Width, basket.Chain);
@@ -120,7 +129,8 @@ namespace CatConveyor.Game
         }
 
         // What a basket shows beside its color: a new look rebuilds it.
-        private static (int, int, bool, bool, Coat, bool Swirl) Marks(Basket b) => (b.Chain, b.Way, b.Locked, b.Shut, b.Coat, b.Shift && b.Count == 0);
+        private static (int, int, bool, bool, Coat, bool Swirl, int Patience) Marks(Basket b) =>
+            (b.Chain, b.Way, b.Locked, b.Shut, b.Coat, b.Shift && b.Count == 0, b.Count == 0 ? b.Patience : 0);
 
         // A covered basket: a plain lid in the hidden crates' color with their "?", nothing of its color.
         private GameObject Lid(Basket basket, Vector3 at)

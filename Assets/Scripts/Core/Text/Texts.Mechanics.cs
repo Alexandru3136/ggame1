@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.ImpatientBasket: return L("Coș nerăbdător", "Impatient basket", "Cesta impaciente", "Cesta impaciente", "Ungeduldiger Korb", "Panier impatient");
                 case Tutorial.ClockCrate: return L("Cutie cu ceas", "Clock crate", "Caja con reloj", "Caixa com relógio", "Uhrkiste", "Caisse à horloge");
                 case Tutorial.TwoColorCrate: return L("Cutie bicoloră", "Two-color crate", "Caja bicolor", "Caixa bicolor", "Zweifarbige Kiste", "Caisse bicolore");
                 case Tutorial.PortalCrate: return L("Cutie portal", "Portal crate", "Caja portal", "Caixa portal", "Portalkiste", "Caisse portail");
@@ -53,6 +54,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.ImpatientBasket:
+                    return L("Când ajunge în față, coșul cu puncte portocalii pierde un punct la fiecare cutie deschisă. Fără nicio pisică până la ultimul punct, trece la coada coloanei.",
+                        "At the front, the basket with orange dots loses one for each crate you open. If no cat comes before the last dot goes, it moves to the back of its column.",
+                        "Al frente, la cesta con puntos naranjas pierde uno con cada caja que abres. Si no llega ningún gato antes del último, pasa al final de su columna.",
+                        "Na frente, a cesta com pontos laranja perde um a cada caixa aberta. Se nenhum gato chegar antes do último, ela vai para o fim da coluna.",
+                        "Vorne verliert der Korb mit den orangen Punkten einen pro geöffneter Kiste. Kommt vor dem letzten keine Katze, rückt er ans Ende seiner Spalte.",
+                        "À l'avant, le panier aux points orange en perd un à chaque caisse ouverte. Si aucun chat n'arrive avant le dernier, il passe au fond de sa colonne.");
                 case Tutorial.ClockCrate:
                     return L("Ceasul scade cu fiecare cutie deschisă în altă parte. La zero, cutia se deschide singură, dacă pâlnia are loc pentru pisicile ei.",
                         "The clock counts down with each crate opened elsewhere. At zero the crate opens by itself, if the funnel has room for its cats.",

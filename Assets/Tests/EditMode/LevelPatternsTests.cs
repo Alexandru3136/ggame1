@@ -88,13 +88,18 @@ namespace CatConveyor.Core.Tests
             rotating.Add(LevelPattern.TwoColor);
             for (var block = LevelPatterns.FirstTwoColor / 10; block < LevelPatterns.FirstClocks / 10; block++)
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With clock crates, a block shows four of the nineteen and sixteen blocks in a row show all nineteen.
+            // With clock crates, a block shows four of the nineteen.
             rotating.Add(LevelPattern.Clocks);
-            for (var block = LevelPatterns.FirstClocks / 10; block < 100; block++)
+            for (var block = LevelPatterns.FirstClocks / 10; block < LevelPatterns.FirstImpatient / 10; block++)
+                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
+            // With impatient baskets, a block shows four of the twenty and seventeen blocks in a row show all twenty.
+            rotating.Add(LevelPattern.Impatient);
+            for (var block = LevelPatterns.FirstImpatient / 10; block < 100; block++)
             {
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-                Assert.That(Enumerable.Range(block, 16).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 16}0");
+                Assert.That(Enumerable.Range(block, 17).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 17}0");
             }
+            Assert.That(DifficultyCurve.For(LevelPatterns.FirstImpatient).Pattern, Is.EqualTo(LevelPattern.Impatient));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstClocks).Pattern, Is.EqualTo(LevelPattern.Clocks));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstTwoColor).Pattern, Is.EqualTo(LevelPattern.TwoColor));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstPortals).Pattern, Is.EqualTo(LevelPattern.Portals));

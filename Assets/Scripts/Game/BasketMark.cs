@@ -69,6 +69,20 @@ namespace CatConveyor.Game
         }
 
         /// <summary>
+        /// The patience an empty impatient basket has left: a row of orange beads on dark ones along its near edge, one for
+        /// each tap it still waits.
+        /// </summary>
+        public static void Patience(Transform basket, float top, int left)
+        {
+            for (var i = 0; i < left; i++)
+            {
+                var at = World(new P2((i - (left - 1) / 2f) * .19f, .235f), top + .02f); // +z is down on the screen.
+                Make(PrimitiveType.Sphere, basket, at, new Vector3(.15f, .05f, .15f), new Color(.2f, .18f, .3f));
+                Make(PrimitiveType.Sphere, basket, at + Vector3.up * .03f, new Vector3(.1f, .05f, .1f), new Color(1f, .6f, .2f));
+            }
+        }
+
+        /// <summary>
         /// The eye of a blinking basket at its middle: open, white with a dark pupil; shut, a dark lid line with a grey
         /// shutter across the basket, so a shut one reads as closed to cats.
         /// </summary>

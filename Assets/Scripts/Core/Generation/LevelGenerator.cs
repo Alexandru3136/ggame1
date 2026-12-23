@@ -36,6 +36,7 @@ namespace CatConveyor.Core
             var chained = p.Chains > 0 ? LevelChains.Make(baskets, p.Chains, rng) : null; // Nor here.
             var moving = p.Movers > 0 ? LevelChains.Movers(baskets, p.Movers, rng) : null; // Nor here.
             if (p.Blinkers > 0) return new LevelData(p.Capacity, crates, baskets, blinking: LevelChains.Blinkers(baskets, p.Blinkers, rng)); // Nor here.
+            if (p.Impatient > 0) return new LevelData(p.Capacity, crates, baskets, impatient: LevelChains.Blinkers(baskets, p.Impatient, rng)); // Nor here.
             if (p.Rainbows > 0) return LevelRainbow.Make(p.Capacity, crates, baskets, p.Rainbows, rng); // Nor here: one pattern a level.
             if (p.Shifters > 0) return LevelRainbow.Make(p.Capacity, crates, baskets, p.Shifters, rng, shifting: true); // Nor here.
             if (p.Keys > 0) return LevelKeys.Make(p.Capacity, crates, baskets, p.Keys, rng); // Nor here.
