@@ -162,12 +162,12 @@ namespace CatConveyor.Game
             }
             if (data.Fuse > 0) CrateMark.Fuse(box.transform, Height, data.Fuse, Width / 2);
             if (data.Key) CrateMark.Key(box.transform, Height, Width / 2);
-            if (data.Twin > 0) CrateMark.Twin(box.transform, Height, Width / 2, data.Twin);
-            if (data.Turn) CrateMark.Turn(box.transform, Height, Width / 2);
-            if (data.Timed) CrateMark.Clock(box.transform, Height, Width / 2, data.Clock);
-            if (data.Portal > 0) CrateMark.Portal(box.transform, Height, Width / 2, data.Portal - 1 - column);
+            if (data.Twin > 0) CrateMark.Twin(box.transform, Height + CatScale, Width / 2, data.Twin);
+            if (data.Turn) CrateMark.Turn(box.transform, Height + CatScale, Width / 2);
+            if (data.Timed) CrateMark.Clock(box.transform, Height + CatScale, Width / 2, data.Clock);
+            if (data.Portal > 0) CrateMark.Portal(box.transform, Height + CatScale, Width / 2, data.Portal - 1 - column);
             var next = front ? current.NextCoat(column) : null;
-            if (next != null) CrateMark.Chameleon(box.transform, Height, Palette.Of(next.Value), Width / 2);
+            if (next != null) CrateMark.Chameleon(box.transform, Height + CatScale, Palette.Of(next.Value), Width / 2);
             var cat = data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);
             // As in the mockup, cats in a crate show their ball's color; a sleepy crate shows its sleeping faces.
             var face = data.Sleepy ? FaceOf?.Invoke(data.Coat, Mood.Sleepy) : null;
@@ -175,7 +175,7 @@ namespace CatConveyor.Game
             var hole = Palette.Toy(pocketColor, .2f);
             for (var i = 0; i < Crate.CatCount; i++)
             {
-                var offset = new Vector3((i % 3 - 1) * Grid, 0, (i / 3 - 1) * Grid);
+                var offset = new Vector3((i % 3 - 1) * Grid, 0, (1 - i / 3) * Grid); // The last row nearest the funnel, where it pours from.
                 Place(pocket, box.transform, offset + Vector3.up * Height, hole, "Pocket");
                 var ball = CatBall.Make(root, offset + Vector3.up * (Height + CatScale / 2), CatScale, data.Second != null ? Palette.Of(data.CoatAt(i)) : cat);
                 ball.name = "Cat";
