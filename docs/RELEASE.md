@@ -10,7 +10,7 @@
 | `TEST_BUILD` | yes: simulated store and ads stand in when the real ones do not answer | **never**: the build fails if the define is there |
 | Android key | the CI test key (`ci-debug`) | the **upload key**; the build fails without it |
 
-The game writes `Cat Conveyor <version>, test build.` or `... release build.` to the log when it
+The game writes `Purrloop <version>, test build.` or `... release build.` to the log when it
 starts (`adb logcat -s Unity`).
 
 ## Icon and app settings

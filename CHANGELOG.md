@@ -7,6 +7,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 ## Unreleased (first release, 1.0)
 
 ### Game
+- The game is called Purrloop.
 - Endless levels on a conveyor: tap crates, their cats pour into the funnel, roll onto the belt and
   fill the matching baskets. Fog, sleeping cats, padlocks, crate piles, tied crates, covered baskets, double baskets, chained baskets, moving baskets, rainbow baskets, key crates with padlocked baskets, twin crates, blinking baskets, turn crates that reverse the belt, color-changing baskets, glass crates, portal crates, two-color crates, clock crates, impatient baskets, mixed baskets, frozen crates, fuse crates, chameleon crates, tight belts and big balls come in as levels go on.
 - Levels keep closer to their difficulty: a level is kept only if a second round of bot games

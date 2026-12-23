@@ -1,11 +1,11 @@
-# Politica de confidențialitate – Cat Conveyor
+# Politica de confidențialitate – Purrloop
 
 *Schiță de publicat (de exemplu cu GitHub Pages). Înainte de publicare, completează adresa de
 contact și data, și verifică textul cu cineva care se ocupă de GDPR.*
 
 Ultima actualizare: [data]
 
-Cat Conveyor („jocul”) este un joc pentru telefon. Această pagină spune ce date folosește jocul
+Purrloop („jocul”) este un joc pentru telefon. Această pagină spune ce date folosește jocul
 și de ce.
 
 ## Ce date se folosesc

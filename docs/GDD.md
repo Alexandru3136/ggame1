@@ -1,4 +1,4 @@
-# Cat Conveyor — Game Design Document (v0.1)
+# Purrloop — Game Design Document (v0.1)
 
 Working title. Android first (Google Play), portrait, offline.
 
@@ -491,5 +491,5 @@ needs the store setup in [BILLING.md](BILLING.md).
 
 ## Open questions
 
-1. Final name (check Google Play for conflicts).
+1. Trademark and store check of the name, Purrloop; the bundle id (`com.catconveyor.game` is a placeholder).
 2. Which ad networks to add behind MAX (AdMob, Unity Ads, Meta…), once the first numbers are in.

@@ -5,7 +5,7 @@ in `ci/unity-manifest.json`). Once on, it reports:
 
 - C# exceptions and `Debug.LogError` lines, with the last log lines before them;
 - native crashes on Android and iOS, and how many sessions ended without one (crash-free rate);
-- the build (`Cat Conveyor@<version>`), the environment and the phone's model and OS.
+- the build (`Purrloop@<version>`), the environment and the phone's model and OS.
 
 It reports for every player, without asking: the reports carry nothing that points at the player
 (no device name or id, no user, no screenshots), as the privacy policy says (`docs/PRIVACY.md`).
@@ -62,7 +62,7 @@ How a release run uses them:
 
 With `SENTRY_DSN` set, the build log says `CiSentry: crash reports on, environment test.`, and the
 emulator smoke test of that build (`docs/BUILDS.md`) shows up in Sentry as a session of the release
-`Cat Conveyor@<version>`, environment `test`, under *Releases*. Errors land under *Issues*.
+`Purrloop@<version>`, environment `test`, under *Releases*. Errors land under *Issues*.
 
 ## Not done yet
 
