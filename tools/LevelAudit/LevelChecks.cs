@@ -9,7 +9,7 @@ namespace CatConveyor.LevelAudit
     public static class LevelChecks
     {
         public static string Text(LevelData d) =>
-            d.Capacity + ";" + LevelText.FormatCrates(d) + ";" + LevelText.FormatBaskets(d);
+            d.Capacity + ";" + LevelText.FormatCrates(d) + ";" + LevelText.FormatBaskets(d) + (d.Puppy > 0 ? ";" + d.Puppy : "");
 
         /// <param name="p">The params of the tier the level was actually built with (a spike can fall back to relief).</param>
         public static List<string> Errors(LevelData d, LevelParams p, bool generated)
@@ -59,6 +59,7 @@ namespace CatConveyor.LevelAudit
             if (generated && clocks != p.Clocks) e.Add($"{clocks} clock crates for {p.Clocks} asked");
             var impatient = d.Impatient.Sum(col => col.Count(s => s));
             if (generated && impatient != p.Impatient) e.Add($"{impatient} impatient baskets for {p.Impatient} asked");
+            if (generated && d.Puppy != p.Puppy) e.Add($"a puppy for {d.Puppy} baskets, not {p.Puppy}");
             var layers = d.Crates.Sum(col => col.Count(s => s.Under != null));
             if (generated && layers != p.Layers) e.Add($"{layers} two-layer crates for {p.Layers} asked");
             var linked = d.Linked.Sum(col => col.Count(n => n > 0));
@@ -102,7 +103,7 @@ namespace CatConveyor.LevelAudit
                 if (counts.Max() - counts.Min() > 1) e.Add("unbalanced colors");
             }
 
-            var back = LevelText.Parse(d.Capacity, LevelText.FormatCrates(d), LevelText.FormatBaskets(d));
+            var back = LevelText.Parse(d.Capacity, LevelText.FormatCrates(d), LevelText.FormatBaskets(d), d.Puppy);
             if (Text(back) != Text(d)) e.Add("text round trip differs");
             return e;
         }

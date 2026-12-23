@@ -39,6 +39,9 @@ namespace CatConveyor.Game
                     var woke = BoardView.CrateTop(session, e.Column, session.CrateColumn(e.Column).Count - 1);
                     hud.FloatAt(Texts.Meow, woke + Vector3.up * .5f, view);
                     break;
+                case GameEventType.PuppyLeft:
+                    hud.FloatAt(Texts.Woof, Shapes.World(driver.SlotPoint(e.Slot), MachineView.BeltTop) + Vector3.up * .8f, view);
+                    break;
                 case GameEventType.CatDropped:
                     balls.Drop(e.Cat, e.Column, e.Hole);
                     break;

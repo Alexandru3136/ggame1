@@ -45,6 +45,8 @@ namespace CatConveyor.Core
             "Reintentar nivel", "Tentar de novo", "Level wiederholen", "Rejouer le niveau");
 
         public static string Meow => L("Miau?", "Meow?", "¿Miau?", "Miau?", "Miau?", "Miaou ?");
+        /// <summary>The puppy, getting off the belt.</summary>
+        public static string Woof => L("Ham!", "Woof!", "¡Guau!", "Au au!", "Wuff!", "Ouaf !");
         public static string Combo(int combo) => $"Combo x{combo}!";
         public static string TapTheCrate => L("Atinge cutia", "Tap the crate", "Toca la caja", "Toque na caixa", "Tippe auf die Kiste", "Touche la caisse");
 

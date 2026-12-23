@@ -31,6 +31,8 @@ namespace CatConveyor.Core
         ClockChanged,
         /// <summary>An impatient basket (<see cref="Basket.Patience"/>) lost a step of its patience, went to the back or got its first cat.</summary>
         BasketWaited,
+        /// <summary>The puppy got off the belt at <see cref="GameEvent.Slot"/> (<see cref="GameSession.PuppyStay"/>).</summary>
+        PuppyLeft,
         /// <summary>A tap cracked a frozen front crate's ice; the next tap opens it.</summary>
         CrateThawed,
         /// <summary>A front crate's fuse burned a step, or a Continue lit it again (<see cref="GameSession.FuseRelight"/>).</summary>

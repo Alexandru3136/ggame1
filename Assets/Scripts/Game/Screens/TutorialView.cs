@@ -8,7 +8,7 @@ namespace CatConveyor.Game
     /// <summary>
     /// The card that explains a crate kind (hidden, sleepy…), low on the screen so the crate it is about
     /// stays in sight under its arrow; a basket kind (covered, double), high so the baskets under the belt
-    /// stay in sight; or the loss rule of a full belt, high too, with the booster that adds room. It closes
+    /// stay in sight; the puppy on the belt, high too; or the loss rule of a full belt, also high, with the booster that adds room. It closes
     /// with "Got it" (<see cref="Texts.GotIt"/>).
     /// </summary>
     public sealed class TutorialView : MetaScreen
@@ -25,7 +25,7 @@ namespace CatConveyor.Game
         protected override VisualElement Build()
         {
             var belt = tutorial == Tutorial.FullBelt;
-            var high = belt || Tutorials.OnBaskets(tutorial);
+            var high = belt || tutorial == Tutorial.BeltPuppy || Tutorials.OnBaskets(tutorial);
             var root = ScreenKit.Card(Texts.TutorialTitle(tutorial), out var body, low: !high);
             if (high)
             {

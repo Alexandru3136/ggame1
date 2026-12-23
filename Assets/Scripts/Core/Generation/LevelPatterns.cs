@@ -63,7 +63,9 @@ namespace CatConveyor.Core
         /// <summary>Linked baskets, two that leave only together (<see cref="Basket.Partner"/>).</summary>
         Linked,
         /// <summary>Two-layer crates, opened twice (<see cref="CrateSpec.Under"/>).</summary>
-        Layers
+        Layers,
+        /// <summary>A puppy taking a place on the belt for a while (<see cref="LevelData.Puppy"/>).</summary>
+        Puppy
     }
 
     public static class LevelPatterns
@@ -84,7 +86,8 @@ namespace CatConveyor.Core
             (FirstImpatient, LevelPattern.Impatient),
             (FirstMixed, LevelPattern.Mixed),
             (FirstLinked, LevelPattern.Linked),
-            (FirstLayers, LevelPattern.Layers)
+            (FirstLayers, LevelPattern.Layers),
+            (FirstPuppy, LevelPattern.Puppy)
         };
         /// <summary>The first level with piles.</summary>
         public const int FirstPiles = 27;
@@ -132,6 +135,8 @@ namespace CatConveyor.Core
         public const int FirstLinked = 412;
         /// <summary>The first level with two-layer crates: the first rotating slot of its block.</summary>
         public const int FirstLayers = 432;
+        /// <summary>The first level with a puppy on the belt: the first rotating slot of its block.</summary>
+        public const int FirstPuppy = 452;
 
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
@@ -156,7 +161,8 @@ namespace CatConveyor.Core
         /// and from <see cref="FirstImpatient"/> on impatient baskets as a twentieth
         /// and from <see cref="FirstMixed"/> on mixed baskets as a twenty-first
         /// and from <see cref="FirstLinked"/> on linked baskets as a twenty-second
-        /// and from <see cref="FirstLayers"/> on two-layer crates as a twenty-third. The hard x5 levels from <see cref="FirstDoubles"/> on have double
+        /// and from <see cref="FirstLayers"/> on two-layer crates as a twenty-third
+        /// and from <see cref="FirstPuppy"/> on a puppy on the belt as a twenty-fourth. The hard x5 levels from <see cref="FirstDoubles"/> on have double
         /// baskets; a level that falls back to another tier is plain.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)

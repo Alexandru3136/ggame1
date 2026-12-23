@@ -78,6 +78,11 @@ namespace CatConveyor.Game
                 host.Hint("", BeltTop, camera);
                 return;
             }
+            if (explained?.Index == TutorialHint.Puppy)
+            {
+                host.Hint("", Shapes.World(MachineGeometry.BeltPoint(session.PuppySlot), MachineView.BeltTop), camera);
+                return;
+            }
             var hint = explained ?? (free ? firstTap : null);
             var at = hint == null ? (Vector3?)null : Target(session, hint.Value);
             if (at == null)

@@ -19,7 +19,7 @@ namespace CatConveyor.Core
         /// <summary>Cats sit happily in their basket.</summary>
         public const Mood InBasket = Mood.Happy;
 
-        public static bool NearlyFull(GameSession session) => session.Capacity - session.Belt.Count <= NearlyFullFree;
+        public static bool NearlyFull(GameSession session) => session.Capacity - session.Load <= NearlyFullFree;
 
         /// <summary>The mood of a cat riding the belt, <paramref name="idleSeconds"/> after the player's last tap.</summary>
         public static Mood OnBelt(Cat cat, GameSession session, double idleSeconds)

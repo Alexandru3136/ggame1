@@ -55,7 +55,7 @@ namespace CatConveyor.Game
         /// <summary>Shows the belt's load and, while it is in danger, the lap left; call every frame.</summary>
         public void Refresh(GameSession session, float dt)
         {
-            var load = session.Belt.Count;
+            var load = session.Load;
             HudTopBar.Set(text, ref last, Texts.OnBelt(load, session.Capacity));
             var lap = session.Belt.SlotCount;
             var ticks = session.Status == GameStatus.Playing ? session.TicksWithoutDrop : 0;
