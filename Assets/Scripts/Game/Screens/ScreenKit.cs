@@ -56,7 +56,7 @@ namespace CatConveyor.Game
             body = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden, verticalScrollerVisibility = ScrollerVisibility.Hidden };
             body.style.flexGrow = 1;
             body.contentContainer.style.paddingLeft = body.contentContainer.style.paddingRight = 14;
-            body.contentContainer.style.paddingBottom = 18;
+            body.contentContainer.style.paddingBottom = 18 + UiPanel.SafeBottom(); // The last row clears the home indicator.
             root.Add(body);
             return root;
         }
