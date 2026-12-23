@@ -9,12 +9,6 @@ using static CatConveyor.Machine.MachineGeometry;
 
 namespace CatConveyor.Game
 {
-    /// <summary>Marks a crate's collider with its column, so a tap can find it.</summary>
-    public sealed class CrateColumn : MonoBehaviour
-    {
-        public int Column;
-    }
-
     /// <summary>
     /// The crate grid: rounded glossy crates on the tray, nine pockets each. Open crates show their
     /// cats as <see cref="CatBall"/>s, asleep in a sleepy crate; a hidden crate shows a "?" instead, and a
@@ -37,7 +31,7 @@ namespace CatConveyor.Game
         {
             public GameObject Root;
             public int Column;
-            public (bool Front, bool Hidden, bool Sleepy, int Lock, bool Frozen, int Fuse, Coat Coat, Coat? Next, bool Glass, int Clock) Look;
+            public (bool Front, bool Hidden, bool Sleepy, int Lock, bool Frozen, int Fuse, Coat Coat, Coat? Next, bool Glass, int Clock, Coat? Under) Look;
         }
 
         private readonly Dictionary<Crate, Shown> shown = new Dictionary<Crate, Shown>();
@@ -72,11 +66,7 @@ namespace CatConveyor.Game
             var emptied = new HashSet<int>();
             foreach (var gone in shown.Keys.Where(k => !present.Contains(k)).ToList())
             {
-                var root = shown[gone].Root;
-                // Its cats are balls now, waiting in the pockets for their turn to jump out.
-                foreach (Transform child in root.transform)
-                    if (child.name == "Cat") child.gameObject.SetActive(false);
-                Motion.PopOut(root, EmptyDelay);
+                Empty(shown[gone].Root);
                 emptied.Add(shown[gone].Column);
                 shown.Remove(gone);
             }
@@ -91,6 +81,14 @@ namespace CatConveyor.Game
             }
         }
 
+        // Its cats are balls now, waiting in the pockets for their turn to jump out; then the box pops away.
+        private static void Empty(GameObject root)
+        {
+            foreach (Transform child in root.transform)
+                if (child.name == "Cat") child.gameObject.SetActive(false);
+            Motion.PopOut(root, EmptyDelay);
+        }
+
         /// <summary>Rocks the front crate of a column: it is asleep or padlocked, or the funnel is full, and it did not open.</summary>
         public void Wobble(GameSession session, int column)
         {
@@ -102,7 +100,7 @@ namespace CatConveyor.Game
         private void Show(Crate data, int column, bool front, Vector3 at, float delay, Vector3? from = null)
         {
             var hidden = data.Hidden && !front;
-            var look = (front, hidden, data.Sleepy, data.Lock, data.Frozen, data.Fuse, data.Coat, front ? current.NextCoat(column) : null, data.Glass, data.Clock);
+            var look = (front, hidden, data.Sleepy, data.Lock, data.Frozen, data.Fuse, data.Coat, front ? current.NextCoat(column) : null, data.Glass, data.Clock, data.Under);
             if (!shown.TryGetValue(data, out var s))
             {
                 var root = Build(data, column, front, hidden, from ?? at);
@@ -115,10 +113,13 @@ namespace CatConveyor.Game
                 var was = s.Root.transform.localPosition;
                 // Was a "?", a padlock or ice, and shows its cats now; or a chameleon crate took a new color.
                 var revealed = (s.Look.Hidden && !hidden) || (s.Look.Lock > 0 && data.Lock == 0) || (s.Look.Frozen && !data.Frozen) || (s.Look.Glass && !data.Glass) || s.Look.Clock != data.Clock || s.Look.Coat != data.Coat;
-                Destroy(s.Root);
-                s.Root = Build(data, column, front, hidden, was);
+                var poured = s.Look.Under != null && data.Under == null; // Its top layer: the lower one comes up from under it.
+                if (poured) Empty(s.Root);
+                else Destroy(s.Root);
+                s.Root = Build(data, column, front, hidden, poured ? was + Vector3.down * Height : was);
                 s.Look = look;
-                if (revealed) Motion.PopIn(s.Root.transform, .6f);
+                if (poured) Motion.Slide(s.Root.transform, at, EmptyDelay);
+                else if (revealed) Motion.PopIn(s.Root.transform, .6f);
             }
             Motion.Slide(s.Root.transform, at, delay);
         }
@@ -165,6 +166,7 @@ namespace CatConveyor.Game
             if (data.Twin > 0) CrateMark.Twin(box.transform, Height + CatScale, Width / 2, data.Twin);
             if (data.Turn) CrateMark.Turn(box.transform, Height + CatScale, Width / 2);
             if (data.Timed) CrateMark.Clock(box.transform, Height + CatScale, Width / 2, data.Clock);
+            if (data.Under is Coat under) CrateMark.Layer(box.transform, Height + CatScale, Width, Depth, Palette.Crate(under).Front, CoatMarkSprites.Of(under));
             if (data.Portal > 0) CrateMark.Portal(box.transform, Height + CatScale, Width / 2, data.Portal - 1 - column);
             var next = front ? current.NextCoat(column) : null;
             if (next != null) CrateMark.Chameleon(box.transform, Height + CatScale, Palette.Of(next.Value), Width / 2);

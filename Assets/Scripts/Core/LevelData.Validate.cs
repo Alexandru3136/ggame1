@@ -6,7 +6,7 @@ namespace CatConveyor.Core
     /// <summary>The rules a level must keep; breaking one throws <see cref="ArgumentException"/>.</summary>
     public sealed partial class LevelData
     {
-        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon && !spec.Key && spec.Twin == 0 && !spec.Turn && !spec.Glass && spec.Portal == 0 && spec.Second == null && spec.Clock == 0;
+        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon && !spec.Key && spec.Twin == 0 && !spec.Turn && !spec.Glass && spec.Portal == 0 && spec.Second == null && spec.Clock == 0 && spec.Under == null;
 
         // Every crate fills exactly Basket.PerCrate baskets of its coat; a double basket counts as two.
         private void Validate()
@@ -74,6 +74,9 @@ namespace CatConveyor.Core
             if (Crates.SelectMany(col => col).Any(s => s.Clock > 0 && (s.Hidden || s.Sleepy || s.Lock > 0 || s.Piled || s.Tied || s.Frozen || s.Fuse > 0
                     || s.Chameleon || s.Key || s.Twin > 0 || s.Turn || s.Glass || s.Portal > 0 || s.Second != null)))
                 throw new ArgumentException("A clock crate is in sight, with nothing else on it.");
+            if (Crates.SelectMany(col => col).Any(s => s.Under != null && (s.Under == s.Coat || s.Tied || !Plain(new CrateSpec(s.Coat, s.Hidden, s.Sleepy, s.Lock, s.Piled,
+                    s.Tied, s.Frozen, s.Fuse, s.Chameleon, s.Key, s.Twin, s.Turn, s.Glass, s.Portal, s.Second, s.Clock)))))
+                throw new ArgumentException("A two-layer crate has two colors and nothing else on it.");
             foreach (var column in Crates)
             {
                 var piled = column.TakeWhile(c => c.Piled).Count();
@@ -97,7 +100,8 @@ namespace CatConveyor.Core
                 var right = Crates[c + 1][Crates[c + 1].Count - 1];
                 if (!Plain(tied[0].spec) || !Plain(right) || right.Tied) throw new ArgumentException("Tied crates are plain, two at most.");
             }
-            var crateCounts = Crates.SelectMany(c => c).SelectMany(s => Enumerable.Range(0, Crate.CatCount).Select(new Crate(s).CoatAt))
+            var crateCounts = Crates.SelectMany(c => c).SelectMany(s => Enumerable.Range(0, Crate.CatCount).Select(new Crate(s).CoatAt)
+                    .Concat(Enumerable.Repeat(s.Under ?? s.Coat, s.Under == null ? 0 : Crate.CatCount)))
                 .GroupBy(c => c).ToDictionary(g => g.Key, g => g.Count());
             // A double basket counts as two, a rainbow or color one as none: it takes what the others leave.
             var basketCounts = Baskets.SelectMany((col, c) => col.SelectMany((coat, k) => Mixed[c][k] ?? Enumerable.Repeat(coat, Rainbow[c][k] || Shifting[c][k] ? 0 : Doubled[c][k] ? 2 * Basket.Size : Basket.Size)))

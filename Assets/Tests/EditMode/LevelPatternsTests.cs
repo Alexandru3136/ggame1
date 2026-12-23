@@ -100,13 +100,18 @@ namespace CatConveyor.Core.Tests
             rotating.Add(LevelPattern.Mixed);
             for (var block = LevelPatterns.FirstMixed / 10; block < LevelPatterns.FirstLinked / 10; block++)
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With linked baskets, a block shows four of the twenty-two and nineteen blocks in a row show all twenty-two.
+            // With linked baskets, a block shows four of the twenty-two.
             rotating.Add(LevelPattern.Linked);
-            for (var block = LevelPatterns.FirstLinked / 10; block < 100; block++)
+            for (var block = LevelPatterns.FirstLinked / 10; block < LevelPatterns.FirstLayers / 10; block++)
+                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
+            // With two-layer crates, a block shows four of the twenty-three and twenty blocks in a row show all twenty-three.
+            rotating.Add(LevelPattern.Layers);
+            for (var block = LevelPatterns.FirstLayers / 10; block < 100; block++)
             {
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-                Assert.That(Enumerable.Range(block, 19).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 19}0");
+                Assert.That(Enumerable.Range(block, 20).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 20}0");
             }
+            Assert.That(DifficultyCurve.For(LevelPatterns.FirstLayers).Pattern, Is.EqualTo(LevelPattern.Layers));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstLinked).Pattern, Is.EqualTo(LevelPattern.Linked));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstMixed).Pattern, Is.EqualTo(LevelPattern.Mixed));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstImpatient).Pattern, Is.EqualTo(LevelPattern.Impatient));

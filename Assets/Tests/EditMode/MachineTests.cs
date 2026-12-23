@@ -32,7 +32,7 @@ namespace CatConveyor.Core.Tests
 
         public const int Tries = 3;
 
-        private static IEnumerable<int> Levels => Enumerable.Range(1, 420);
+        private static IEnumerable<int> Levels => Enumerable.Range(1, 440);
 
         // Super hard levels are lost often even by the careful bot, so a player gets a few tries,
         // each with its own funnel and tie-break seed.

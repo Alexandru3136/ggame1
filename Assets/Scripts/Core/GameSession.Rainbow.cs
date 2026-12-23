@@ -24,7 +24,7 @@ namespace CatConveyor.Core
         // A crate opened: every empty color basket takes the next color of the level, in the order of the coats.
         private void Shift()
         {
-            var coats = crates.Concat(piles).SelectMany(col => col).SelectMany(c => c.Second == null ? new[] { c.Coat } : new[] { c.Coat, c.Second.Value })
+            var coats = crates.Concat(piles).SelectMany(col => col).SelectMany(c => new[] { c.Coat, c.Second ?? c.Coat, c.Under ?? c.Coat })
                 .Concat(baskets.SelectMany(col => col).Where(b => !b.Shift && !b.Rainbow).SelectMany(b => b.Mix ?? new[] { b.Coat })).Distinct().OrderBy(c => c).ToList();
             for (var c = 0; c < baskets.Count; c++)
                 foreach (var basket in baskets[c].Where(b => b.Shift && b.Count == 0))
@@ -39,7 +39,7 @@ namespace CatConveyor.Core
         private bool CatsLeft(Coat? coat)
         {
             bool Of(Coat c) => coat == null || c == coat;
-            return crates.Concat(piles).Any(col => col.Any(crate => Of(crate.Coat) || crate.Second is Coat second && Of(second))) || pending.Any(cat => Of(cat.Coat))
+            return crates.Concat(piles).Any(col => col.Any(crate => coat == null || crate.Has(coat.Value))) || pending.Any(cat => Of(cat.Coat))
                 || Enumerable.Range(0, Belt.SlotCount).Any(slot => Belt[slot] != null && Of(Belt[slot].Coat));
         }
     }

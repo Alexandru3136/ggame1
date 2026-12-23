@@ -5,8 +5,9 @@ namespace CatConveyor.Core
     public readonly struct CrateSpec
     {
         public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, int locked = 0, bool piled = false, bool tied = false, bool frozen = false,
-            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0, bool turn = false, bool glass = false, int portal = 0, Coat? second = null, int clock = 0)
+            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0, bool turn = false, bool glass = false, int portal = 0, Coat? second = null, int clock = 0, Coat? under = null)
         {
+            Under = under;
             Clock = clock;
             Second = second;
             Portal = portal;
@@ -79,10 +80,15 @@ namespace CatConveyor.Core
         /// opens itself as soon as the funnel has room (GameSession.Ring). 0 for none. In sight, with nothing else on it.
         /// </summary>
         public int Clock { get; }
+        /// <summary>
+        /// The color of a two-layer crate's lower layer: the first tap pours the nine cats on top and leaves the crate in its
+        /// place with nine of this color, for the next tap. Null for a crate of one layer. In sight, with nothing else on it.
+        /// </summary>
+        public Coat? Under { get; }
 
         /// <summary>
         /// Parses "R", "R?" (hidden), "R*" (sleepy), "R3" (locked for 3 crates) "R+" (piled), "R~" (tied to the next column's
-        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) "R&1" (a twin of pair 1) "R/" (a turn sign) "R$" (under glass) "R>3" (a portal to column 3) or "R:G" (two colors, red with a row of green) or "R^4" (a clock of 4).
+        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) "R&1" (a twin of pair 1) "R/" (a turn sign) "R$" (under glass) "R>3" (a portal to column 3) or "R:G" (two colors, red with a row of green) or "R^4" (a clock of 4) or "R=G" (two layers, red over green).
         /// </summary>
         public static CrateSpec Parse(string token)
         {
@@ -90,6 +96,8 @@ namespace CatConveyor.Core
                 return new CrateSpec(CoatCodes.Parse(token[0]), fuse: token[2] - '0');
             if (token != null && token.Length == 3 && token[1] == '^' && token[2] >= '1' && token[2] <= '9')
                 return new CrateSpec(CoatCodes.Parse(token[0]), clock: token[2] - '0');
+            if (token != null && token.Length == 3 && token[1] == '=')
+                return new CrateSpec(CoatCodes.Parse(token[0]), under: CoatCodes.Parse(token[2]));
             if (token != null && token.Length == 3 && token[1] == ':')
                 return new CrateSpec(CoatCodes.Parse(token[0]), second: CoatCodes.Parse(token[2]));
             if (token != null && token.Length == 3 && token[1] == '>' && token[2] >= '1' && token[2] <= '9')

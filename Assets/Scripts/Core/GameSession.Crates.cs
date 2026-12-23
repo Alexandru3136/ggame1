@@ -51,11 +51,14 @@ namespace CatConveyor.Core
 
         private void Open(int column, Crate front, bool tied)
         {
-            crates[column].RemoveAt(crates[column].Count - 1);
             for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.CoatAt(i)));
-            events.Add(new GameEvent(GameEventType.CrateOpened, column, special: front.Special || tied));
+            // A two-layer crate stays with its lower layer on top, and counts as special once, when that one opens.
+            var layered = front.Under != null;
+            events.Add(new GameEvent(GameEventType.CrateOpened, column, special: front.Special && !layered || tied));
+            if (layered) (front.Coat, front.Under) = (front.Under.Value, null);
+            else crates[column].RemoveAt(crates[column].Count - 1);
             var pile = piles[column];
-            if (pile.Count > 0)
+            if (!layered && pile.Count > 0)
             {
                 crates[column].Insert(0, pile[pile.Count - 1]);
                 pile.RemoveAt(pile.Count - 1);
