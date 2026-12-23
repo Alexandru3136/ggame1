@@ -138,12 +138,12 @@ namespace CatConveyor.Core
             "Política de privacidad", "Política de privacidade", "Datenschutzerklärung", "Politique de confidentialité");
 
         public static string DailyGift => L("Cadou zilnic", "Daily gift", "Regalo diario", "Presente diário", "Tagesgeschenk", "Cadeau du jour");
-        public static string DailyGiftText => L("Vino în fiecare zi și cadoul crește. O zi ratată o ia de la capăt.",
-            "Come back every day and the gift grows. Miss a day and it starts again.",
-            "Vuelve cada día y el regalo crece. Si faltas un día, empieza de nuevo.",
-            "Volte todo dia e o presente cresce. Se perder um dia, ele recomeça.",
-            "Komm jeden Tag wieder, dann wächst das Geschenk. Verpasst du einen Tag, fängt es von vorn an.",
-            "Reviens chaque jour et le cadeau grandit. Si tu rates un jour, tout recommence.");
+        public static string DailyGiftText => L("Câte un cadou pe zi, tot mai mare. Dacă lipsești, continui de unde ai rămas.",
+            "One gift a day, each bigger than the last. Miss a day and you carry on where you were.",
+            "Un regalo al día, cada vez mayor. Si faltas un día, sigues donde estabas.",
+            "Um presente por dia, cada vez maior. Se faltar um dia, você continua de onde parou.",
+            "Jeden Tag ein Geschenk, immer ein größeres. Verpasst du einen Tag, geht es dort weiter, wo du warst.",
+            "Un cadeau par jour, toujours plus grand. Si tu rates un jour, tu reprends où tu en étais.");
         public static string Day(int day) => L($"Ziua {day}", $"Day {day}", $"Día {day}", $"Dia {day}", $"Tag {day}", $"Jour {day}");
         public static string TakeGift => L("Ia cadoul", "Take the gift", "Tomar el regalo", "Pegar o presente", "Geschenk nehmen", "Prendre le cadeau");
 

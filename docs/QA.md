@@ -297,6 +297,8 @@ Buy each product: the three coin packs, No Ads and the starter pack.
       (level 3) asks once (Android 13+ and iOS); refusing it does not ask again.
 - [ ] **Daily gift:** with the gift taken, put the game away and set the clock to 18:00 the next day
       (or wait). "Your daily gift is ready" shows with that day's coins. Opening the game clears it.
+- [ ] **Daily gift after a missed day:** take a gift, stay away for two days or more and open the game: the card is
+      on the next day of the week, not on day 1, and gives one gift.
 - [ ] **Come back:** after 3 days away "Level N is ready to play" shows, with the level reached.
 - [ ] **Missions (level 5+):** take the gift, leave missions unfinished and put the game away before
       18:00. At 18:00 "Today's missions are waiting" shows with the number left. All done: none shows.

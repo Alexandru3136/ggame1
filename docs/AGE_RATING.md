@@ -42,7 +42,7 @@ If the form asks about these, PEGI's 2026 criteria do:
 | Topic | Answer | Why |
 |---|---|---|
 | Rewards for coming back | Yes | Daily gift, daily missions, paw week, festivals: at least PEGI 7 |
-| Loses something by staying away | **Unclear** | A missed day sends the daily gift back to day 1, and unclaimed event prizes are lost. Losing progress is PEGI 12. Keeping the gift's day after a missed day would remove most of the doubt |
+| Loses something by staying away | Probably no | The daily gift keeps its day after a missed one. Event prizes not claimed in time are still lost, so read the question's wording: losing progress is PEGI 12 |
 | Offers limited in time or number | No | The starter pack can be bought once but does not run out. A timed sale would mean PEGI 12 |
 
 ### Target audience and content
