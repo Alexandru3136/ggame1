@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace CatConveyor.Core
 {
     public sealed class Basket
@@ -52,8 +54,37 @@ namespace CatConveyor.Core
         /// to the back of its column (GameSession.Hurry); 0 for any other basket.
         /// </summary>
         public int Patience { get; internal set; }
+        /// <summary>
+        /// The colors of a mixed basket's holes, one each: it takes a cat only in a free hole of its color, and its
+        /// <see cref="Coat"/> is just the first hole's. Null for any other basket.
+        /// </summary>
+        public IReadOnlyList<Coat> Mix { get; internal set; }
         public int Holes => Double ? 2 * Size : Size;
         public int Count { get; internal set; }
         public bool IsFull => Count >= Holes;
+
+        private int filled; // A mixed basket's filled holes, a bit each.
+
+        /// <summary>The color of a hole (<see cref="Mix"/>).</summary>
+        public Coat CoatOf(int hole) => Mix != null ? Mix[hole] : Coat;
+
+        /// <summary>Whether a hole of that color is free. Never for a rainbow basket, which has no color (GameSession.Takes).</summary>
+        public bool Wants(Coat coat) => Mix != null ? FreeHole(coat) >= 0 : !Rainbow && !IsFull && Coat == coat;
+
+        /// <summary>Puts a cat of that color in and returns its hole: a mixed basket's first free one of the color, else the next.</summary>
+        internal int Fill(Coat coat)
+        {
+            var hole = Mix != null ? FreeHole(coat) : Count;
+            filled |= 1 << hole;
+            Count++;
+            return hole;
+        }
+
+        private int FreeHole(Coat coat)
+        {
+            for (var i = 0; i < Mix.Count; i++)
+                if (Mix[i] == coat && (filled & 1 << i) == 0) return i;
+            return -1;
+        }
     }
 }

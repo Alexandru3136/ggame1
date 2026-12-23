@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CatConveyor.Core
 {
@@ -19,7 +20,7 @@ namespace CatConveyor.Core
                     var cat = Belt[slot];
                     if (cat == null) continue;
                     for (var column = 0; column < baskets.Count; column++)
-                        if (ActiveBasket(column)?.Coat == cat.Coat && ActiveBasket(column).Chain == 0 && !ActiveBasket(column).Rainbow && !ActiveBasket(column).Locked && !ActiveBasket(column).Shut) return true;
+                        if (ActiveBasket(column)?.Wants(cat.Coat) == true && ActiveBasket(column).Chain == 0 && !ActiveBasket(column).Locked && !ActiveBasket(column).Shut) return true;
                 }
                 return false;
             }
@@ -50,7 +51,7 @@ namespace CatConveyor.Core
                 if (Status != GameStatus.Playing) return false;
                 var counts = CoatCounts();
                 foreach (var column in baskets)
-                    if (Shufflable(column) && !column[0].Rainbow && CountOf(counts, column[0].Coat) == 0 && BestBasket(column, counts) > 0) return true;
+                    if (Shufflable(column) && !column[0].Rainbow && CountFor(counts, column[0]) == 0 && BestBasket(column, counts) > 0) return true;
                 return false;
             }
         }
@@ -78,7 +79,7 @@ namespace CatConveyor.Core
                     var basket = ActiveBasket(column);
                     if (basket.Chain > 0 || basket.Rainbow || basket.Locked || basket.Shut) break;
                     var cat = Belt[slot];
-                    if (cat == null || cat.Coat != basket.Coat) continue;
+                    if (cat == null || !basket.Wants(cat.Coat)) continue;
                     DropIntoBasket(slot, column);
                     moved++;
                     if (!basket.IsFull) continue;
@@ -132,12 +133,16 @@ namespace CatConveyor.Core
         // The first basket whose coat is most common in counts, never a chained one; 0 keeps the active one.
         private static int BestBasket(List<Basket> column, Dictionary<Coat, int> counts)
         {
-            int Score(int i) => column[i].Chain > 0 || column[i].Rainbow || column[i].Locked ? -1 : CountOf(counts, column[i].Coat);
+            int Score(int i) => column[i].Chain > 0 || column[i].Rainbow || column[i].Locked ? -1 : CountFor(counts, column[i]);
             var best = 0;
             for (var i = 1; i < column.Count; i++)
                 if (Score(i) > Score(best)) best = i;
             return best;
         }
+
+        // The cats of a basket's color; of the most common of a mixed one's colors.
+        private static int CountFor(Dictionary<Coat, int> counts, Basket basket) =>
+            basket.Mix == null ? CountOf(counts, basket.Coat) : basket.Mix.Max(coat => CountOf(counts, coat));
 
         private static void Increment(Dictionary<Coat, int> counts, Coat coat) => counts[coat] = CountOf(counts, coat) + 1;
 

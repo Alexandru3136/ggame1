@@ -92,13 +92,18 @@ namespace CatConveyor.Core.Tests
             rotating.Add(LevelPattern.Clocks);
             for (var block = LevelPatterns.FirstClocks / 10; block < LevelPatterns.FirstImpatient / 10; block++)
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With impatient baskets, a block shows four of the twenty and seventeen blocks in a row show all twenty.
+            // With impatient baskets, a block shows four of the twenty.
             rotating.Add(LevelPattern.Impatient);
-            for (var block = LevelPatterns.FirstImpatient / 10; block < 100; block++)
+            for (var block = LevelPatterns.FirstImpatient / 10; block < LevelPatterns.FirstMixed / 10; block++)
+                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
+            // With mixed baskets, a block shows four of the twenty-one and eighteen blocks in a row show all twenty-one.
+            rotating.Add(LevelPattern.Mixed);
+            for (var block = LevelPatterns.FirstMixed / 10; block < 100; block++)
             {
                 Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-                Assert.That(Enumerable.Range(block, 17).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 17}0");
+                Assert.That(Enumerable.Range(block, 18).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 18}0");
             }
+            Assert.That(DifficultyCurve.For(LevelPatterns.FirstMixed).Pattern, Is.EqualTo(LevelPattern.Mixed));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstImpatient).Pattern, Is.EqualTo(LevelPattern.Impatient));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstClocks).Pattern, Is.EqualTo(LevelPattern.Clocks));
             Assert.That(DifficultyCurve.For(LevelPatterns.FirstTwoColor).Pattern, Is.EqualTo(LevelPattern.TwoColor));

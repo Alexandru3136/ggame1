@@ -9,14 +9,15 @@ namespace CatConveyor.Core
         private bool? rainbowLevel; // Whether the level began with a rainbow or color basket: set on the first drop, before one clears.
 
         // A colored basket takes its color; a rainbow one any cat no active colored basket takes now.
-        private bool Takes(Basket basket, Cat cat) => !basket.Rainbow ? basket.Coat == cat.Coat
-            : !baskets.Any(col => col.Count > 0 && !col[0].Rainbow && !col[0].IsFull && col[0].Chain == 0 && !col[0].Locked && !col[0].Shut && col[0].Coat == cat.Coat);
+        private bool Takes(Basket basket, Cat cat) => !basket.Rainbow ? basket.Wants(cat.Coat)
+            : !baskets.Any(col => col.Count > 0 && col[0].Chain == 0 && !col[0].Locked && !col[0].Shut && col[0].Wants(cat.Coat));
 
         // Full, or, in a level with a rainbow or color basket (which leaves the others short), with no cat left it could ever take.
         private bool Done(Basket basket)
         {
             if (basket.IsFull) return true;
             rainbowLevel ??= baskets.Any(col => col.Any(b => b.Rainbow || b.Shift));
+            if (rainbowLevel.Value && basket.Mix != null) return !basket.Mix.Any(coat => basket.Wants(coat) && CatsLeft(coat));
             return rainbowLevel.Value && !CatsLeft(basket.Rainbow ? (Coat?)null : basket.Coat);
         }
 
@@ -24,7 +25,7 @@ namespace CatConveyor.Core
         private void Shift()
         {
             var coats = crates.Concat(piles).SelectMany(col => col).SelectMany(c => c.Second == null ? new[] { c.Coat } : new[] { c.Coat, c.Second.Value })
-                .Concat(baskets.SelectMany(col => col).Where(b => !b.Shift && !b.Rainbow).Select(b => b.Coat)).Distinct().OrderBy(c => c).ToList();
+                .Concat(baskets.SelectMany(col => col).Where(b => !b.Shift && !b.Rainbow).SelectMany(b => b.Mix ?? new[] { b.Coat })).Distinct().OrderBy(c => c).ToList();
             for (var c = 0; c < baskets.Count; c++)
                 foreach (var basket in baskets[c].Where(b => b.Shift && b.Count == 0))
                 {

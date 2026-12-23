@@ -13,6 +13,7 @@ namespace CatConveyor.Core
                 case Tutorial.ChainedBasket: return L("Coș cu lanț", "Chained basket", "Cesta encadenada", "Cesta acorrentada", "Angeketteter Korb",
                     "Panier enchaîné");
                 case Tutorial.MovingBasket: return L("Coș călător", "Moving basket", "Cesta viajera", "Cesta viajante", "Wandernder Korb", "Panier voyageur");
+                case Tutorial.MixedBasket: return L("Coș mixt", "Mixed basket", "Cesta mixta", "Cesta mista", "Gemischter Korb", "Panier mixte");
                 case Tutorial.ImpatientBasket: return L("Coș nerăbdător", "Impatient basket", "Cesta impaciente", "Cesta impaciente", "Ungeduldiger Korb", "Panier impatient");
                 case Tutorial.ClockCrate: return L("Cutie cu ceas", "Clock crate", "Caja con reloj", "Caixa com relógio", "Uhrkiste", "Caisse à horloge");
                 case Tutorial.TwoColorCrate: return L("Cutie bicoloră", "Two-color crate", "Caja bicolor", "Caixa bicolor", "Zweifarbige Kiste", "Caisse bicolore");
@@ -54,6 +55,13 @@ namespace CatConveyor.Core
                         "Quando chega na frente, a cesta viajante passa para a próxima coluna, na direção da seta, toda vez que outra cesta enche.",
                         "Vorne angekommen wandert der Korb jedes Mal eine Spalte weiter in Pfeilrichtung, wenn sich ein anderer Korb füllt.",
                         "Une fois devant, le panier voyageur passe à la colonne suivante, dans le sens de sa flèche, chaque fois qu'un autre panier se remplit.");
+                case Tutorial.MixedBasket:
+                    return L("Fiecare loc din coșul mixt are culoarea lui și primește doar o pisică de acea culoare. Coșul e gata când toate cele trei locuri sunt ocupate.",
+                        "Each spot in a mixed basket has its own color and takes only a cat of that color. The basket is done when all three spots are filled.",
+                        "Cada hueco de la cesta mixta tiene su color y solo acepta un gato de ese color. La cesta se completa con los tres huecos llenos.",
+                        "Cada lugar da cesta mista tem sua cor e só aceita um gato dessa cor. A cesta fica pronta com os três lugares cheios.",
+                        "Jeder Platz im gemischten Korb hat seine eigene Farbe und nimmt nur eine Katze dieser Farbe. Fertig ist er, wenn alle drei Plätze voll sind.",
+                        "Chaque place du panier mixte a sa couleur et n'accepte qu'un chat de cette couleur. Le panier est fini quand les trois places sont prises.");
                 case Tutorial.ImpatientBasket:
                     return L("Când ajunge în față, coșul cu puncte portocalii pierde un punct la fiecare cutie deschisă. Fără nicio pisică până la ultimul punct, trece la coada coloanei.",
                         "At the front, the basket with orange dots loses one for each crate you open. If no cat comes before the last dot goes, it moves to the back of its column.",
