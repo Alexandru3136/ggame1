@@ -22,7 +22,7 @@ save, run the matching part again.
   - Play: license testers ([BILLING.md](BILLING.md), *Testers*).
   - App Store: sandbox testers.
   - Ads: each phone added under *MAX > Test Mode* ([ADS.md](ADS.md)).
-- The log line `Cat Conveyor <version>, test build.` or `... release build.` says which build is
+- The log line `Purrloop <version>, test build.` or `... release build.` says which build is
   installed.
 
 ## Devices
@@ -309,7 +309,7 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 
 Send:
 - the phone and its OS version;
-- the build (the `Cat Conveyor <version>` log line);
+- the build (the `Purrloop <version>` log line);
 - what you did, and a screenshot or a screen recording;
 - for a crash or a freeze on Android, the log, from a PC with the phone on a cable:
 

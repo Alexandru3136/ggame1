@@ -32,7 +32,7 @@ namespace CatConveyor.Game
         public void EmailSupport()
         {
             if (!HasSupport) return;
-            var subject = $"Cat Conveyor {Application.version} ({SystemInfo.deviceModel}, {SystemInfo.operatingSystem})";
+            var subject = $"Purrloop {Application.version} ({SystemInfo.deviceModel}, {SystemInfo.operatingSystem})";
             Application.OpenURL($"mailto:{supportEmail}?subject={Uri.EscapeDataString(subject)}");
         }
 

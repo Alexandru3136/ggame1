@@ -16,7 +16,7 @@ To skip the local build, download the APK that GitHub builds (`BUILDS.md`) and g
 2. *File > Build Profiles*: add the open scene (*Open Scene List > Add Open Scenes*), select
    **Android** and press **Switch Platform**.
 3. *Edit > Project Settings > Player*, Android tab:
-   - *Company Name* and *Product Name*: your name or studio, and `Cat Conveyor`.
+   - *Company Name* and *Product Name*: your name or studio, and `Purrloop`.
    - *Resolution and Presentation > Default Orientation*: **Portrait**.
    - *Other Settings > Identification > Package Name*: for example `com.yourstudio.catconveyor`.
      Pick it carefully: once a build is uploaded to Google Play it can never change.

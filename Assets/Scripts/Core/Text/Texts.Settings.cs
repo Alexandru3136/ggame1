@@ -55,27 +55,27 @@ namespace CatConveyor.Core
             (test ? " (test)" : "");
 
         public static string Credits => L(
-            "Cat Conveyor, făcut cu Unity.\n" +
+            "Purrloop, făcut cu Unity.\n" +
             "Fonturi: Baloo 2 (The Baloo 2 Project Authors) și Nunito (The Nunito Project Authors), " +
             "sub SIL Open Font License 1.1.\n" +
             "Reclame prin AppLovin MAX.",
-            "Cat Conveyor, made with Unity.\n" +
+            "Purrloop, made with Unity.\n" +
             "Fonts: Baloo 2 (The Baloo 2 Project Authors) and Nunito (The Nunito Project Authors), " +
             "under the SIL Open Font License 1.1.\n" +
             "Ads by AppLovin MAX.",
-            "Cat Conveyor, hecho con Unity.\n" +
+            "Purrloop, hecho con Unity.\n" +
             "Fuentes: Baloo 2 (The Baloo 2 Project Authors) y Nunito (The Nunito Project Authors), " +
             "bajo la SIL Open Font License 1.1.\n" +
             "Anuncios de AppLovin MAX.",
-            "Cat Conveyor, feito com Unity.\n" +
+            "Purrloop, feito com Unity.\n" +
             "Fontes: Baloo 2 (The Baloo 2 Project Authors) e Nunito (The Nunito Project Authors), " +
             "sob a SIL Open Font License 1.1.\n" +
             "Anúncios por AppLovin MAX.",
-            "Cat Conveyor, gemacht mit Unity.\n" +
+            "Purrloop, gemacht mit Unity.\n" +
             "Schriften: Baloo 2 (The Baloo 2 Project Authors) und Nunito (The Nunito Project Authors), " +
             "unter der SIL Open Font License 1.1.\n" +
             "Werbung über AppLovin MAX.",
-            "Cat Conveyor, fait avec Unity.\n" +
+            "Purrloop, fait avec Unity.\n" +
             "Polices : Baloo 2 (The Baloo 2 Project Authors) et Nunito (The Nunito Project Authors), " +
             "sous la SIL Open Font License 1.1.\n" +
             "Publicités par AppLovin MAX.");

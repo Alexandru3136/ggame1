@@ -18,7 +18,7 @@ namespace CatConveyor.EditorTools
     /// </summary>
     public static class CiBuild
     {
-        public const string ProductName = "Cat Conveyor";
+        public const string ProductName = "Purrloop";
         // Fine for test builds; pick the final one before the first store upload, which fixes it for good.
         public const string ApplicationId = "com.catconveyor.game";
         private const string ScenePath = "Assets/Scenes/CiMain.unity";
