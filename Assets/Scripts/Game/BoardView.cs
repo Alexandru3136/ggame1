@@ -37,7 +37,7 @@ namespace CatConveyor.Game
         {
             public GameObject Root;
             public int Column;
-            public (bool Front, bool Hidden, bool Sleepy, int Lock, bool Frozen, int Fuse, Coat Coat, Coat? Next, bool Glass) Look;
+            public (bool Front, bool Hidden, bool Sleepy, int Lock, bool Frozen, int Fuse, Coat Coat, Coat? Next, bool Glass, int Clock) Look;
         }
 
         private readonly Dictionary<Crate, Shown> shown = new Dictionary<Crate, Shown>();
@@ -102,7 +102,7 @@ namespace CatConveyor.Game
         private void Show(Crate data, int column, bool front, Vector3 at, float delay, Vector3? from = null)
         {
             var hidden = data.Hidden && !front;
-            var look = (front, hidden, data.Sleepy, data.Lock, data.Frozen, data.Fuse, data.Coat, front ? current.NextCoat(column) : null, data.Glass);
+            var look = (front, hidden, data.Sleepy, data.Lock, data.Frozen, data.Fuse, data.Coat, front ? current.NextCoat(column) : null, data.Glass, data.Clock);
             if (!shown.TryGetValue(data, out var s))
             {
                 var root = Build(data, column, front, hidden, from ?? at);
@@ -114,7 +114,7 @@ namespace CatConveyor.Game
             {
                 var was = s.Root.transform.localPosition;
                 // Was a "?", a padlock or ice, and shows its cats now; or a chameleon crate took a new color.
-                var revealed = (s.Look.Hidden && !hidden) || (s.Look.Lock > 0 && data.Lock == 0) || (s.Look.Frozen && !data.Frozen) || (s.Look.Glass && !data.Glass) || s.Look.Coat != data.Coat;
+                var revealed = (s.Look.Hidden && !hidden) || (s.Look.Lock > 0 && data.Lock == 0) || (s.Look.Frozen && !data.Frozen) || (s.Look.Glass && !data.Glass) || s.Look.Clock != data.Clock || s.Look.Coat != data.Coat;
                 Destroy(s.Root);
                 s.Root = Build(data, column, front, hidden, was);
                 s.Look = look;
@@ -164,6 +164,7 @@ namespace CatConveyor.Game
             if (data.Key) CrateMark.Key(box.transform, Height, Width / 2);
             if (data.Twin > 0) CrateMark.Twin(box.transform, Height, Width / 2, data.Twin);
             if (data.Turn) CrateMark.Turn(box.transform, Height, Width / 2);
+            if (data.Timed) CrateMark.Clock(box.transform, Height, Width / 2, data.Clock);
             if (data.Portal > 0) CrateMark.Portal(box.transform, Height, Width / 2, data.Portal - 1 - column);
             var next = front ? current.NextCoat(column) : null;
             if (next != null) CrateMark.Chameleon(box.transform, Height, Palette.Of(next.Value), Width / 2);

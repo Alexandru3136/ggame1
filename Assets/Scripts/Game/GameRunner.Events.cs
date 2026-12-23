@@ -31,6 +31,7 @@ namespace CatConveyor.Game
                 case GameEventType.FuseChanged:
                 case GameEventType.CrateRecolored:
                 case GameEventType.GlassBroken:
+                case GameEventType.ClockChanged:
                     board.Rebuild(session);
                     break;
                 case GameEventType.CrateWoke:

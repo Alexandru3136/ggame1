@@ -22,11 +22,13 @@ namespace CatConveyor.Core
             Glass = spec.Glass;
             Portal = spec.Portal;
             Second = spec.Second;
+            Clock = spec.Clock;
+            Timed = spec.Clock > 0;
             Special = spec.Sleepy || spec.Lock > 0 || spec.Frozen || spec.Fuse > 0 || spec.Chameleon || spec.Key || spec.Twin > 0 || spec.Turn || spec.Glass
-                || spec.Portal > 0 || spec.Second != null;
+                || spec.Portal > 0 || spec.Second != null || spec.Clock > 0;
         }
 
-        /// <summary>Born sleepy, padlocked, frozen, with a fuse, a chameleon, a key, a twin, a turn sign, glass, a portal or two colors, whatever it is now; a tie is told when it opens.</summary>
+        /// <summary>Born sleepy, padlocked, frozen, with a fuse, a chameleon, a key, a twin, a turn sign, glass, a portal, two colors or a clock, whatever it is now; a tie is told when it opens.</summary>
         public bool Special { get; }
 
         /// <summary>The color of its cats; a chameleon crate's moves on as crates open (<see cref="CrateSpec.Chameleon"/>).</summary>
@@ -54,6 +56,10 @@ namespace CatConveyor.Core
         public int Portal { get; }
         /// <summary>A two-color crate's second color (<see cref="CrateSpec.Second"/>); null for one color.</summary>
         public Coat? Second { get; }
+        /// <summary>Crates still to open elsewhere before a clock crate opens itself (<see cref="CrateSpec.Clock"/>); 0 once it ran down.</summary>
+        public int Clock { get; internal set; }
+        /// <summary>Born with a clock (<see cref="CrateSpec.Clock"/>), run down or not.</summary>
+        public bool Timed { get; }
 
         /// <summary>The color of cat <paramref name="i"/> of the crate, counted row by row from the back (as it pours).</summary>
         public Coat CoatAt(int i) => Second != null && i >= CatCount - TwoColorCount ? Second.Value : Coat;

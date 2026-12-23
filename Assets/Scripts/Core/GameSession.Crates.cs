@@ -17,6 +17,7 @@ namespace CatConveyor.Core
         /// <summary>Opens the front crate of a column, and the crate tied to it; returns why not otherwise.</summary>
         public TapResult TapCrate(int column)
         {
+            rang.Clear();
             if (Status != GameStatus.Playing) return TapResult.GameOver;
             var front = FrontCrate(column);
             if (front == null) return TapResult.Empty;
@@ -39,6 +40,7 @@ namespace CatConveyor.Core
             if (tied >= 0) Open(tied, FrontCrate(tied), true);
             if (twin.Column >= 0) OpenTwin(twin.Column, twin.Index);
             if (target != null) OpenPortal(portal, target);
+            Ring();
             Blink();
             Break();
             TrySpawn(); // With auto spawn, cats fall at once into the free slots under the neck; the rest wait.
@@ -66,6 +68,8 @@ namespace CatConveyor.Core
                 if (locked == null || locked.Lock == 0) continue;
                 if (--locked.Lock == 0) events.Add(new GameEvent(GameEventType.CrateUnlocked, c));
             }
+
+            CountClocks(column);
 
             // And burns the fuses on them: one that burns down loses the level (TapCrate).
             for (var c = 0; c < crates.Count; c++)
