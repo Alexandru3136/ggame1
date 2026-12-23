@@ -30,6 +30,8 @@ namespace CatConveyor.Game
         private readonly Label levelText, coinsText, pendingText, tierText;
         private string lastLevel, lastCoins, lastPending, lastTierText;
         private LevelTier? lastTier;
+        /// <summary>Something shows under the top row: the missions' button or the difficulty tag.</summary>
+        public bool Tall { get; private set; }
         private int held, heldTotal; // Won coins still flying to the pill, not counted on it yet.
 
         public HudTopBar(float top, Action openSettings, Action openStore, Action openMissions, Action openRoad)
@@ -100,6 +102,7 @@ namespace CatConveyor.Game
         {
             roadDot.style.display = chapterPrize ? DisplayStyle.Flex : DisplayStyle.None;
             Missions.style.display = missions ? DisplayStyle.Flex : DisplayStyle.None;
+            Tall = missions || tier == LevelTier.Hard || tier == LevelTier.SuperHard;
             missionsDot.style.display = reward ? DisplayStyle.Flex : DisplayStyle.None;
             Set(levelText, ref lastLevel, Texts.Level(level));
             Set(coinsText, ref lastCoins, (coins - held).ToString());

@@ -18,7 +18,7 @@ namespace CatConveyor.Game
         public const float Width = UiPanel.Width;
 
         private readonly HudActions actions = new HudActions();
-        private VisualElement root, bars;
+        private VisualElement root, bars, row;
         private readonly HudBelt belt = new HudBelt();
         private HudTopBar top;
         private HudBooster[] boosters;
@@ -65,7 +65,7 @@ namespace CatConveyor.Game
             // The bars stay over the machine on a tablet; the top bar has its own column, to come over the card.
             bars = UiPanel.Column(root);
             bars.Add(top.Root);
-            UiPanel.Column(root).Add(BoosterRow(112));
+            UiPanel.Column(root).Add(row = BoosterRow());
             root.Add(belt.Root);
             root.Add(tips.Root);
             panel = new HudPanel(() => Next?.Invoke(), actions.KeepGoingWithCoins, actions.KeepGoing, () => Retry?.Invoke());
@@ -93,6 +93,7 @@ namespace CatConveyor.Game
                 Chapters.Ready(profile.Reached, profile.ChapterPrizes));
             collectionDot.style.display = CollectionSets.AnyReady(profile.Collection, profile.Wardrobe) ? DisplayStyle.Flex : DisplayStyle.None;
             belt.Refresh(session, Time.deltaTime);
+            row.style.top = RowTop;
             PlaceBeltPill(view);
             var playing = session.Status == GameStatus.Playing;
             foreach (var b in boosters)
@@ -112,12 +113,17 @@ namespace CatConveyor.Game
             else bars.PlaceInFront(panel.Root); // The coins pill stays bright over the card, for the flying coins.
         }
 
+        // Under the notch and the top bar, closer while nothing shows under that one.
+        private float RowTop => UiPanel.SafeTop() + (top.Tall ? 112 : 78);
+
+        /// <summary>Where the buttons end and the machine may begin, in layout units: a booster and the badge under it.</summary>
+        public float BoardTop => RowTop + 76;
+
         // Collection, the three boosters, Capsules: one centred row.
-        private VisualElement BoosterRow(float y)
+        private VisualElement BoosterRow()
         {
             var row = new VisualElement { pickingMode = PickingMode.Ignore };
             Place(row, 0, null, 0);
-            UiPanel.BelowNotch(row, y);
             row.style.flexDirection = FlexDirection.Row;
             row.style.justifyContent = Justify.Center; row.style.alignItems = Align.FlexStart;
             boosters = new[]

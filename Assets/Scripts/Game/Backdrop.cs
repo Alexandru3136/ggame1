@@ -25,11 +25,12 @@ namespace CatConveyor.Game
             return quad.transform;
         }
 
-        /// <summary>Fills the camera's view, which changes with the screen's aspect ratio.</summary>
+        /// <summary>Fills the camera's view, which changes with the screen's aspect ratio and moves off the camera's axis (<see cref="CameraRig.Fit"/>).</summary>
         public static void Fit(Transform quad, Camera view)
         {
             var height = 2 * Distance * Mathf.Tan(view.fieldOfView * Mathf.Deg2Rad / 2);
             quad.localScale = new Vector3(height * view.aspect, height, 1);
+            quad.localPosition = new Vector3(0, view.projectionMatrix.m12 * height / 2, Distance);
         }
 
         private static Material Gradient()

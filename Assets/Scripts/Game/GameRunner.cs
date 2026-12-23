@@ -133,7 +133,7 @@ namespace CatConveyor.Game
             if (Input.GetKeyDown(KeyCode.Escape)) Back(); // Android's back button.
             feedback.Music(profile, ads.Showing);
             ads.SetBanner(screen == null && AdRules.Banner(OnDaily ? profile.Reached : level.Number, profile.NoAds));
-            CameraRig.Fit(view, ads.BannerHeight); // The machine stays above the banner.
+            CameraRig.Fit(view, hud.BoardTop / UiPanel.UnitsPerPixel, ads.BannerHeight);
             Backdrop.Fit(backdrop, view);
             simulatedAds.Tick(Time.unscaledDeltaTime);
             screens.Step(simulatedAds, simulatedStore, Time.unscaledDeltaTime);
