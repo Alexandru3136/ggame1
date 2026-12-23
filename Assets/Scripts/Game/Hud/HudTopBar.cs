@@ -132,7 +132,7 @@ namespace CatConveyor.Game
         }
 
         // The red dot on a button's corner: a reward waits behind it.
-        private static VisualElement Dot()
+        internal static VisualElement Dot()
         {
             var dot = new VisualElement { pickingMode = PickingMode.Ignore };
             dot.style.position = Position.Absolute;

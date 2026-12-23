@@ -503,7 +503,8 @@ have each one reviewed, and check on a phone that the German and French texts fi
   **Status:** 24 breeds now (7 added, all from capsules); a full collection takes about 307 capsules on
   average instead of 180, and each legendary is 0.67%. A coin sink is in too: six accessories
   the cats wear, on all colors or one each, 11,200 coins in all (`Wardrobe`, `WardrobeScreen`). So is a second one: any
-  missing cat bought by name, 69,700 coins for a new player's 19 (`Breeds.Price`, `Collection.Buy`). And season events:
+  missing cat bought by name, 69,700 coins for a new player's 19 (`Breeds.Price`, `Collection.Buy`). A full
+  rarity pays coins and its own accessory (`CollectionSets`). And season events:
   festivals in spring, summer, autumn and winter, each with two accessories only won there (`Festivals`).
 - No lives or leaderboards (daily missions, a weekly event and local reminders are in; see below). The free capsule and free coins
   exist only through rewarded ads. **Status:** a daily gift is in (`DailyReward`, `DailyCard`): a

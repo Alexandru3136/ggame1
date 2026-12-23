@@ -173,6 +173,11 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   new player lacks cost 69,700 coins in all, about 250 levels' worth, so capsules stay the main way. It is not a random
   item: the player sees the cat before paying ([AGE_RATING.md](AGE_RATING.md)). In code: `Breeds.Price` and
   `Collection.Buy` in `Core`, `CollectionOffer` in `Game`; `breed_bought` in analytics.
+- **Collection prizes:** owning every cat of a rarity pays once: common 300 coins and a bell, rare 1,000 and
+  headphones, epic 2,500 and a halo, legendary 5,000 and a laurel wreath. The accessories are never for sale and go on
+  every cat at once. A red dot on the Collection button says a prize waits. A prize counts as taken when its accessory is
+  owned, so the save has no new key. In code: `CollectionSets` in `Core`, `CollectionSetRow` in `Game`; `set_prize` in
+  analytics.
 - **Win streak:** every third level won in a row puts a booster, at random, in the inventory;
   the won card says which. Retrying a level ends the streak; a Continue that wins keeps it.
 - **Daily gift:** from level 3, the first start of each calendar day (or coming back to the

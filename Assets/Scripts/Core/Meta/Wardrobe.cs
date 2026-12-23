@@ -8,13 +8,14 @@ namespace CatConveyor.Core
     public enum Accessory
     {
         None, Bow, Flower, Glasses, BowTie, PartyHat, Crown, Scarf, WoollyHat, FlowerCrown, Butterfly, Sunglasses, StrawHat, MapleLeaf, WitchHat,
+        Bell, Headphones, Halo, Laurel,
     }
 
     /// <summary>
     /// The accessories: bought once with coins, one worn (or none) by the cats of each ball color, the
     /// same on all or a different one on each, drawn on the faces by <see cref="AccessoryArt"/>. Over 11,000 coins in all, a sink for the coins that keep
-    /// coming once the collection is full (RELEASE_AUDIT M13). Six more are only won, two in each
-    /// season festival (<see cref="Festivals"/>).
+    /// coming once the collection is full (RELEASE_AUDIT M13). Twelve more are only won: two in each
+    /// season festival (<see cref="Festivals"/>) and one for each full rarity of the collection (<see cref="CollectionSets"/>).
     /// </summary>
     public sealed class Wardrobe
     {
@@ -22,14 +23,15 @@ namespace CatConveyor.Core
         public static IReadOnlyList<Accessory> ForSale { get; } = new[]
             { Accessory.Bow, Accessory.Flower, Accessory.Glasses, Accessory.BowTie, Accessory.PartyHat, Accessory.Crown };
 
-        /// <summary>The accessories only won, in the festivals' order.</summary>
-        public static IReadOnlyList<Accessory> Won { get; } = Festivals.All.SelectMany(Festivals.GiftsOf).ToList();
+        /// <summary>The accessories only won: the festivals', in their order, then the collection sets'.</summary>
+        public static IReadOnlyList<Accessory> Won { get; } = Festivals.All.SelectMany(Festivals.GiftsOf).Concat(CollectionSets.Gifts).ToList();
 
-        private static readonly int[] Prices = { 0, 600, 900, 1200, 1500, 2000, 5000, 0, 0, 0, 0, 0, 0, 0, 0 };
+        private static readonly int[] Prices = { 0, 600, 900, 1200, 1500, 2000, 5000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
         private static readonly string[] Keys =
         {
             "none", "bow", "flower", "glasses", "bow_tie", "party_hat", "crown", "scarf", "woolly_hat",
             "flower_crown", "butterfly", "sunglasses", "straw_hat", "maple_leaf", "witch_hat",
+            "bell", "headphones", "halo", "laurel",
         };
 
         private readonly HashSet<Accessory> owned;

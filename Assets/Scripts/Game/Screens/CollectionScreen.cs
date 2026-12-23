@@ -15,7 +15,7 @@ namespace CatConveyor.Game
     /// name and offers it (<see cref="CollectionOffer"/>). Capsules bring them too.
     /// A button on top goes to the wardrobe.
     /// </summary>
-    public sealed class CollectionScreen : MetaScreen
+    public sealed partial class CollectionScreen : MetaScreen
     {
         private const float CellWidth = 77, Gap = 8;
         private static readonly Color Worn = Hex(0xffd23f); // The ring of a cat that is on some balls.
@@ -25,6 +25,7 @@ namespace CatConveyor.Game
         private readonly PortraitStudio portraits;
         private readonly Action<string> toast;
         private readonly Dictionary<string, CollectionCell> cells = new Dictionary<string, CollectionCell>();
+        private readonly List<CollectionSetRow> sets = new List<CollectionSetRow>();
         private readonly List<(Coat Coat, VisualElement Swatch)> swatches = new List<(Coat, VisualElement)>();
         private Label subtitle, pickName;
         private VisualElement chooser, pickPortrait;
@@ -50,6 +51,9 @@ namespace CatConveyor.Game
         /// <summary>Raised after a breed was bought with coins.</summary>
         public event Action<Breed> Bought;
 
+        /// <summary>Raised after a full rarity's prize was taken.</summary>
+        public event Action<Rarity> Claimed;
+
         /// <summary>Raised as the screen closes for the wardrobe.</summary>
         public event Action OpenWardrobe;
 
@@ -67,13 +71,12 @@ namespace CatConveyor.Game
             body.Add(Chooser());
             offer = new CollectionOffer(Buy);
             body.Add(offer.Root);
-            foreach (Rarity rarity in Enum.GetValues(typeof(Rarity)))
+            sets.Clear();
+            foreach (var rarity in CollectionSets.All)
             {
-                var tag = ScreenKit.RarityTag(rarity, 12);
-                tag.style.alignSelf = Align.FlexStart;
-                tag.style.marginTop = 8;
-                tag.style.marginBottom = 8;
-                body.Add(tag);
+                var set = new CollectionSetRow(rarity, profile, Claim);
+                sets.Add(set);
+                body.Add(set.Root);
                 var grid = new VisualElement();
                 grid.style.flexDirection = FlexDirection.Row;
                 grid.style.flexWrap = Wrap.Wrap;
@@ -96,6 +99,7 @@ namespace CatConveyor.Game
         protected override void Refresh()
         {
             subtitle.text = Texts.CollectionSubtitle(collection.Owned.Count, Breeds.All.Count);
+            foreach (var set in sets) set.Refresh();
             foreach (var pair in cells)
             {
                 var on = Collection.AllCoats.Where(c => collection.EquippedOn(c) == pair.Key).Select(Palette.Of);
@@ -137,6 +141,15 @@ namespace CatConveyor.Game
             Refresh();
         }
 
+        // Takes a full set's prize, or says how to win it.
+        private void Claim(Rarity rarity)
+        {
+            var won = CollectionSets.Claim(collection, profile.Wardrobe, profile.Wallet, rarity);
+            toast(won ? Texts.SetPrize(rarity) : Texts.SetHow(rarity));
+            if (won) Claimed?.Invoke(rarity);
+            Refresh();
+        }
+
         private static int Price(string id) => Breeds.Price(Breeds.Get(id).Rarity);
 
         private void Put(Coat coat)
@@ -146,50 +159,6 @@ namespace CatConveyor.Game
             picking = null;
             Equipped?.Invoke();
             Refresh();
-        }
-
-        // The row that asks which balls the picked cat goes on: its portrait, its name and five swatches.
-        private VisualElement Chooser()
-        {
-            swatches.Clear();
-            chooser = new VisualElement();
-            chooser.style.flexDirection = FlexDirection.Row;
-            chooser.style.alignItems = Align.Center;
-            chooser.style.backgroundColor = new Color(1, 1, 1, .2f);
-            chooser.style.paddingLeft = chooser.style.paddingRight = 10;
-            chooser.style.paddingTop = chooser.style.paddingBottom = 8;
-            chooser.style.marginBottom = 6;
-            Radius(chooser, 14);
-            pickPortrait = new VisualElement { pickingMode = PickingMode.Ignore };
-            pickPortrait.style.width = pickPortrait.style.height = 64;
-            pickPortrait.style.flexShrink = 0;
-            chooser.Add(pickPortrait);
-            var words = new VisualElement();
-            words.style.marginLeft = 10;
-            pickName = Text("", BodyFont, 16);
-            pickName.style.unityTextAlign = TextAnchor.MiddleLeft;
-            words.Add(pickName);
-            var ask = Text(Texts.WhichBalls, BodyBoldFont, 12);
-            ask.style.unityTextAlign = TextAnchor.MiddleLeft;
-            words.Add(ask);
-            var row = new VisualElement();
-            row.style.flexDirection = FlexDirection.Row;
-            row.style.marginTop = 6;
-            foreach (var coat in Collection.AllCoats)
-            {
-                var swatch = Speech.Name(Button(() => Put(coat)), () => Texts.ColorName(coat));
-                swatch.style.width = swatch.style.height = 32;
-                swatch.style.marginRight = 8;
-                swatch.style.backgroundColor = Palette.Of(coat);
-                swatch.style.borderTopColor = swatch.style.borderBottomColor = swatch.style.borderLeftColor = swatch.style.borderRightColor = Color.white;
-                Radius(swatch, 16);
-                swatches.Add((coat, swatch));
-                row.Add(swatch);
-            }
-            words.Add(row);
-            chooser.Add(words);
-            chooser.style.display = DisplayStyle.None;
-            return chooser;
         }
     }
 }
