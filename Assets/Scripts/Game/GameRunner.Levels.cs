@@ -42,6 +42,7 @@ namespace CatConveyor.Game
             board.Rebuild(driver.Session);
             baskets.Reset();
             baskets.Rebuild(driver.Session);
+            balls.Follow(driver, 0); // The puppy stands on the belt under its lesson card.
             Open(tutorials.Start(driver.Session, level.Number));
         }
 
