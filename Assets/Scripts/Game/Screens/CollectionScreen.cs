@@ -80,13 +80,13 @@ namespace CatConveyor.Game
                 var grid = new VisualElement();
                 grid.style.flexDirection = FlexDirection.Row;
                 grid.style.flexWrap = Wrap.Wrap;
-                var breeds = Breeds.OfRarity(rarity).ToList();
-                for (var i = 0; i < breeds.Count; i++)
+                grid.style.marginRight = -Gap; // The last cat of a row keeps its gap, whatever number fits.
+                foreach (var breed in Breeds.OfRarity(rarity))
                 {
-                    var id = breeds[i].Id;
+                    var id = breed.Id;
                     var cell = new CollectionCell(CellWidth, () => Tapped(id));
                     Speech.Name(cell.Root, () => collection.Owns(id) ? Texts.BreedName(id) : Spoken.Join(new[] { Texts.RarityName(Breeds.Get(id).Rarity), Texts.Coins(Price(id)) }));
-                    cell.Root.style.marginRight = i % 4 == 3 ? 0 : Gap;
+                    cell.Root.style.marginRight = Gap;
                     cell.Root.style.marginBottom = Gap;
                     cells[id] = cell;
                     grid.Add(cell.Root);
