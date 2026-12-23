@@ -29,6 +29,8 @@ namespace CatConveyor.Core
         GlassBroken,
         /// <summary>A front clock crate counted down (<see cref="CrateSpec.Clock"/>).</summary>
         ClockChanged,
+        /// <summary>An impatient basket (<see cref="Basket.Patience"/>) lost a step of its patience, went to the back or got its first cat.</summary>
+        BasketWaited,
         /// <summary>A tap cracked a frozen front crate's ice; the next tap opens it.</summary>
         CrateThawed,
         /// <summary>A front crate's fuse burned a step, or a Continue lit it again (<see cref="GameSession.FuseRelight"/>).</summary>

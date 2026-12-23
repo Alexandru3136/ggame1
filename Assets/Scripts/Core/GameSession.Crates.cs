@@ -42,6 +42,7 @@ namespace CatConveyor.Core
             if (target != null) OpenPortal(portal, target);
             Ring();
             Blink();
+            Hurry();
             Break();
             TrySpawn(); // With auto spawn, cats fall at once into the free slots under the neck; the rest wait.
             if (burnt.Count > 0) Lose();

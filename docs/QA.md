@@ -123,6 +123,9 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Clock crate (level 352):** two crates carry a white dial with dark ticks; a card ("Cutie cu ceas") points at one
       once. Each crate opened elsewhere takes a tick off the ones at the front; at zero the crate opens itself and its
       cats pour into the funnel, or, with the funnel full, the dial turns orange until a later tap.
+- [ ] **Impatient basket (level 372):** two baskets behind the front carry three orange beads; a card ("Coș nerăbdător")
+      points at one once. At the front, each tap that opens a crate takes a bead; with none left the basket goes out and
+      comes up at the back of its column. A cat dropped in it takes the beads off and it stays.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with
