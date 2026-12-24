@@ -24,7 +24,13 @@ namespace CatConveyor.Machine
         public const float Neck = .95f, GateZ = -2.05f, FunnelBackZ = -9f;
         public const float CratePitch = 1.3f, BasketHole = .45f;
         public static readonly float[] CrateRowZ = { -8.2f, -7.1f, -6.0f };
-        public static readonly float[] BasketX = { -2.28f, -.76f, .76f, 2.28f };
+        public static readonly float[] BasketX = { 2.28f, .76f, -.76f, -2.28f };
+        /// <summary>
+        /// Which way Core's columns run on the machine, 1 to the right or -1 to the left. The belt turns against the
+        /// clock, so the cats pass the baskets from left to right; Core counts both columns and slots the other way,
+        /// so the levels play as they were tuned and only their picture is mirrored.
+        /// </summary>
+        public const int Side = -1;
         public static readonly float[] BasketRowZ = { .75f, 1.39f, 2.03f, 2.67f, 3.31f };
 
         /// <summary>Funnel walls the waiting balls collide with, as (x1, z1, x2, z2) segments.</summary>
@@ -54,8 +60,14 @@ namespace CatConveyor.Machine
 
         public static float BeltLength => 2 * BeltStraight + 2 * (float)Math.PI * BeltRadius;
 
-        /// <summary>Point at belt position t (slot units, wraps): along the top straight, then clockwise.</summary>
+        /// <summary>Point at belt position t (slot units, wraps): along the top straight to the left, then against the clock.</summary>
         public static P2 BeltPoint(float t)
+        {
+            var p = Clockwise(t);
+            return new P2(Side * p.X, p.Z);
+        }
+
+        private static P2 Clockwise(float t)
         {
             float st = BeltStraight, r = BeltRadius, z = BeltZ;
             var d = ((t % Slots + Slots) % Slots) / Slots * BeltLength;
@@ -82,7 +94,7 @@ namespace CatConveyor.Machine
 
         /// <summary>Where crate k of a column of <paramref name="count"/> sits; the front crate is nearest the funnel.</summary>
         public static P2 CratePoint(int column, int k, int count) =>
-            new P2((column - 2) * CratePitch, CrateRowZ[Math.Max(0, CrateRowZ.Length - count + k)]);
+            new P2(Side * (column - 2) * CratePitch, CrateRowZ[Math.Max(0, CrateRowZ.Length - count + k)]);
 
         /// <summary>Where basket k of a column sits; baskets past the last row stack on it, hidden.</summary>
         public static P2 BasketPoint(int column, int k) =>

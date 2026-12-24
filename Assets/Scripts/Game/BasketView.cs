@@ -118,7 +118,7 @@ namespace CatConveyor.Game
                 mark.GetComponent<SpriteRenderer>().sprite = symbol;
             }
             if (basket.Rainbow) BasketMark.Rainbow(body.transform, Height, Width, RowPitch);
-            if (basket.Partner != null) BasketMark.Bow(body.transform, Height, Width, basket.PartnerSide);
+            if (basket.Partner != null) BasketMark.Bow(body.transform, Height, Width, Side * basket.PartnerSide);
             if (basket.Chain == 0 && basket.Way == 0 && !basket.Locked && !basket.Blink && !basket.Shift && basket.Patience == 0) return body;
             marked[basket] = Marks(basket);
             if (marked[basket].Swirl) BasketMark.Swirl(body.transform, Height, Width);
@@ -126,7 +126,7 @@ namespace CatConveyor.Game
             if (basket.Blink) BasketMark.Eye(body.transform, Height, Width, basket.Shut);
             if (basket.Locked) BasketMark.Padlock(body.transform, Height);
             if (basket.Chain > 0) BasketMark.Chain(body.transform, Height, Width, basket.Chain);
-            if (basket.Way != 0) BasketMark.Arrow(body.transform, Height, Width, basket.Way);
+            if (basket.Way != 0) BasketMark.Arrow(body.transform, Height, Width, Side * basket.Way);
             return body;
         }
 

@@ -138,7 +138,7 @@ namespace CatConveyor.Game
                 pocketColor = Palette.Dim(pocketColor, .35f);
             }
             var box = Place(crate, root, Vector3.zero, Palette.Toy(color, .75f), "Box");
-            if (front && data.Tie != null && current.TiedColumn(column) == column + 1) CrateMark.Rope(box.transform, Height, Width / 2, CratePitch);
+            if (front && data.Tie != null && current.TiedColumn(column) == column + Side) CrateMark.Rope(box.transform, Height, Width / 2, CratePitch);
             if (front)
             {
                 var hit = box.AddComponent<BoxCollider>();
@@ -167,7 +167,7 @@ namespace CatConveyor.Game
             if (data.Turn) CrateMark.Turn(box.transform, Height + CatScale, Width / 2);
             if (data.Timed) CrateMark.Clock(box.transform, Height + CatScale, Width / 2, data.Clock);
             if (data.Under is Coat under) CrateMark.Layer(box.transform, Height + CatScale, Width, Depth, Palette.Crate(under).Front, CoatMarkSprites.Of(under));
-            if (data.Portal > 0) CrateMark.Portal(box.transform, Height + CatScale, Width / 2, data.Portal - 1 - column);
+            if (data.Portal > 0) CrateMark.Portal(box.transform, Height + CatScale, Width / 2, Side * (data.Portal - 1 - column));
             var next = front ? current.NextCoat(column) : null;
             if (next != null) CrateMark.Chameleon(box.transform, Height + CatScale, Palette.Of(next.Value), Width / 2);
             if (data.Masked) CrateMark.Mask(box.transform, Height + CatScale);
