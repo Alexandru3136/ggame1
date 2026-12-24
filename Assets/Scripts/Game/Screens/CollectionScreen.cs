@@ -17,7 +17,7 @@ namespace CatConveyor.Game
     /// </summary>
     public sealed partial class CollectionScreen : MetaScreen
     {
-        private const float CellWidth = 77, Gap = 8;
+        private const float CellWidth = 76, Gap = 8; // Four to a row, with room for rounding to whole pixels.
         private static readonly Color Worn = Hex(0xffd23f); // The ring of a cat that is on some balls.
 
         private readonly Profile profile;
