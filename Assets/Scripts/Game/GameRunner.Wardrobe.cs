@@ -1,4 +1,5 @@
 using CatConveyor.Core;
+using UnityEngine;
 
 namespace CatConveyor.Game
 {
@@ -35,6 +36,10 @@ namespace CatConveyor.Game
                 Persist();
             };
         }
+
+        // The cat of a color as it is on the board, in its breed and accessory of now; small, with drawn ears, in a crate.
+        private Sprite Head(Coat coat, Mood mood, bool inCrate) =>
+            faces.OnBall(coat, profile.Collection.EquippedOn(coat), mood, profile.Wardrobe.WornOn(coat), inCrate);
 
         // Shows a new accessory on the board: the balls' faces follow on their next frame; the crates' on a rebuild.
         private void Dress()

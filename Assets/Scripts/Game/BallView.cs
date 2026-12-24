@@ -14,8 +14,8 @@ namespace CatConveyor.Game
     /// jumps out growing to full size, lands with a bounce and follows the funnel physics, rolls from
     /// the gate into its belt pocket (<c>BallView.Belt.cs</c>), rides the belt leaning into the motion,
     /// then hops into a basket hole and squashes as it lands (<c>BallView.Basket.cs</c>), staying there
-    /// until the basket clears. On the belt and in baskets it shows the face of the breed equipped on its
-    /// color, in its current <see cref="Mood"/>, with ears, turned toward the camera. Balls are reused
+    /// until the basket clears. All the way it shows the face of the breed equipped on its color, in its
+    /// current <see cref="Mood"/>, with ears, turned toward the camera. Balls are reused
     /// (<c>BallView.Pool.cs</c>).
     /// </summary>
     public sealed partial class BallView : MonoBehaviour
@@ -42,7 +42,8 @@ namespace CatConveyor.Game
                 var ball = Get(waiting[b.Id], waiting[b.Id].Masked);
                 Pose(ball, b, driver.Funnel);
                 inFunnel[b.Id] = ball.transform.localPosition;
-                CatBall.Show(ball, false); // Faces show on the belt and in baskets only (GDD).
+                Lean(b.Id, inFunnel[b.Id], Time.deltaTime);
+                CatBall.Show(ball, coatOf[ball] != NoCoat); // A masked cat keeps its face to itself until the belt.
             }
             Ride(driver);
             RidePuppy(driver);

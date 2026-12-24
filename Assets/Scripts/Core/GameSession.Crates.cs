@@ -124,8 +124,8 @@ namespace CatConveyor.Core
         }
 
         /// <summary>
-        /// The color a front chameleon crate takes when the next crate opens: the next front chameleon crate's to its
-        /// right, or the first one's for the last. Null for any other crate, or a chameleon crate with no other at the front.
+        /// The color a front chameleon crate takes when the next crate opens: the next front chameleon crate's, a column
+        /// up, or the first one's for the last. Null for any other crate, or a chameleon crate with no other at the front.
         /// </summary>
         public Coat? NextCoat(int column)
         {
@@ -138,7 +138,7 @@ namespace CatConveyor.Core
             return null;
         }
 
-        // Passes the colors of the front chameleon crates one to the left (CrateSpec.Chameleon).
+        // Passes the colors of the front chameleon crates one column down (CrateSpec.Chameleon).
         private void Recolor()
         {
             var next = new Coat?[crates.Count];

@@ -5,13 +5,13 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// The mockup's cat ball: a glossy shell in the cat's color with a dark outline, and a "look"
-    /// that always faces the camera, holding the face sticker and two ears. With the color-blind option,
+    /// that always faces the camera, holding the face and two ears. With the color-blind option,
     /// a symbol sits on its lower right, also facing the camera, even where the face is hidden.
     /// </summary>
     public static class CatBall
     {
         // Sizes in the ball's own units, where its radius is .5 (Unity's sphere), scaled from the mockup.
-        /// <summary>The face sticker's size, in the ball's units.</summary>
+        /// <summary>The size of a menu's face sticker, in the ball's units; <see cref="FaceSprites.OnBall"/> is scaled to it.</summary>
         public const float FaceSize = .8f;
         private const float FaceOut = .51f, Outline = 1.07f, MarkSize = .4f;
         private static readonly Vector3 MarkAt = new Vector3(.27f, -.27f, -.55f);
@@ -59,11 +59,17 @@ namespace CatConveyor.Game
             return ball;
         }
 
-        /// <summary>The face sticker, to set its sprite.</summary>
+        /// <summary>The face, to set its sprite.</summary>
         public static SpriteRenderer Face(GameObject ball) => Look(ball).GetChild(0).GetComponent<SpriteRenderer>();
 
-        /// <summary>Shows or hides the face and ears (hidden in the funnel, as in the GDD).</summary>
+        /// <summary>Shows or hides the face and ears (hidden on a masked cat until it is on the belt).</summary>
         public static void Show(GameObject ball, bool face) => Look(ball).gameObject.SetActive(face);
+
+        /// <summary>Takes the solid ears off, for a face that has its own drawn on: four draws fewer a ball.</summary>
+        public static void NoEars(GameObject ball)
+        {
+            for (var i = 1; i < Look(ball).childCount; i++) Look(ball).GetChild(i).gameObject.SetActive(false);
+        }
 
         /// <summary>Turns the face and ears toward the camera.</summary>
         public static void TurnTo(GameObject ball, Camera view) => Look(ball).rotation = view.transform.rotation;

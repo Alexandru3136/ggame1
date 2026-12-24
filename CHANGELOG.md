@@ -12,6 +12,8 @@ every pull request that players would notice. When tagging a release (docs/RELEA
   fill the matching baskets. Fog, sleeping cats, padlocks, crate piles, tied crates, covered baskets, double baskets, chained baskets, moving baskets, rainbow baskets, key crates with padlocked baskets, twin crates, blinking baskets, turn crates that reverse the belt, color-changing baskets, glass crates, portal crates, two-color crates, clock crates, impatient baskets, mixed baskets, linked baskets, two-layer crates, a puppy riding the belt, masked cats, frozen crates, fuse crates, chameleon crates, tight belts and big balls come in as levels go on.
 - Levels keep closer to their difficulty: a level is kept only if a second round of bot games
   confirms it, so a lucky measure no longer slips a too-hard level in (as level 215 was).
+- Every ball is a cat's head in its own color, in crates, the funnel, on the belt and in baskets.
+- The belt turns against the clock: cats fill the baskets from left to right.
 - 24 cat breeds with faces and moods, a collection, and capsules with the odds shown.
 - Coins for wins, a daily gift over a seven-day week that a missed day does not reset, daily missions with a chest (ten kinds, among
   them the day's color, cats wearing accessories, special crates and a level won without help), and boosters

@@ -48,7 +48,7 @@ namespace CatConveyor.Core
         public int Fuse { get; }
         /// <summary>
         /// A front crate whose color moves on: each crate opened anywhere passes the colors of the front chameleon crates
-        /// one to the left, so each takes the color of the next one to its right (the last the first's). A chameleon crate
+        /// one column down, so each takes the color of the next one, a column up (the last the first's). A chameleon crate
         /// has nothing else on it.
         /// </summary>
         public bool Chameleon { get; }

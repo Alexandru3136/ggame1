@@ -8,7 +8,7 @@ namespace CatConveyor.Game
 {
     // On the belt: the ball sits exactly on its slot's point of the belt path (no physics there), its face
     // leaning into the motion. From the gate it rolls over the gap into its pocket, which keeps moving,
-    // seats with a small squash, and its face grows in as it settles.
+    // and seats with a small squash; a masked cat's face grows in as it settles.
     public sealed partial class BallView
     {
         // From the gate onto the belt.
@@ -46,7 +46,7 @@ namespace CatConveyor.Game
                     entry.Time += dt;
                     var t = Mathf.Min(1, entry.Time / EnterTime);
                     at = Vector3.Lerp(entry.From, at, Tween.EaseOut(t)) + Vector3.up * (EnterArc * 4 * t * (1 - t));
-                    face = t < FaceFrom ? 0 : Tween.PopIn((t - FaceFrom) / (1 - FaceFrom), .3f);
+                    if (cat.Masked) face = t < FaceFrom ? 0 : Tween.PopIn((t - FaceFrom) / (1 - FaceFrom), .3f);
                     var seated = entry.Time - EnterTime;
                     if (seated >= 0 && !Motion.Calm) height = Tween.Land(seated / SeatTime, Seat);
                     if (seated >= SeatTime) entering.Remove(cat.Id);

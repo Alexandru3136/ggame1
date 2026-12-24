@@ -29,14 +29,15 @@ Playable mockup: https://claude.ai/artifact/JJsmTRdzbeWR2E2b46ycUX
 Top to bottom, as in the mockup:
 1. **HUD:** settings, level, coins; boosters row with Collection (left) and Capsules (right).
 2. **Machine:** a framed grid of crates (5 columns x 3 rows) on tiles. Each crate holds
-   9 balls in a 3x3 grid; small balls in crates show only their shell color.
+   9 balls in a 3x3 grid, each a cat's head in its color.
 3. **Funnel:** the machine narrows into a neck wide enough for three balls side by side.
    Opened crates pour their balls into the funnel from above; balls bounce, collide,
    roll down and settle in the neck (light physics, no fixed queue order).
 4. **Belt:** a stadium-shaped loop with 26 round pockets. The neck ends on three entry
-   slots; a ball at the bottom of the neck drops into the free pocket below it. On the belt
-   and in baskets the balls are larger; they show the cat face there and asleep in a
-   sleepy crate, not in the funnel or in other crates, which show the ball's color.
+   slots; a ball at the bottom of the neck drops into the free pocket below it. The belt turns
+   against the clock, so cats pass the baskets from left to right. The cat face shows
+   everywhere: in crates (asleep in a sleepy one), the funnel, the belt and baskets; only a
+   masked cat hides it until the belt.
 5. **Baskets:** four columns of stacked baskets under the belt, each basket a bar with
    3 holes; three baskets per column are visible. A matching ball drops from the belt into
    the active (top) basket; when it fills, it leaves and the stack rises.
@@ -71,8 +72,9 @@ waiting. Headless play (tests, the difficulty bot) keeps `AutoSpawn`: oldest bal
 
 Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 - Clearcoat spheres in five vivid, color-blind-safe gameplay colors (red, blue, green,
-  yellow, purple; in code: `CoatColors` in `Core`) with two small ears in the shell color. The cat face is a round sticker
-  printed on the shell with a white rim; one texture per breed, color and mood.
+  yellow, purple; in code: `CoatColors` in `Core`) with two small ears in the shell color. The ball itself is the
+  cat's head (`HeadArt` in `Core`): at least 65% of it stays in its color, and the breed shows in the eyes, the
+  nose and a muzzle in its fur. The round fur sticker with a white rim (`FaceArt`) is for the menus.
 - A thin dark outline around every ball keeps it readable on the belt and in baskets.
 - Face art is icon-like (big eyes, few details) so it stays readable at phone size.
 - Moods on the face texture: closed eyes when sleepy, half lids and frown when grumpy.
@@ -99,7 +101,7 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 | Double basket | A basket two rows long with six holes: it takes six cats of its color, the cats of two baskets, before it goes. Its column waits for that color longer. | 75 |
 | Frozen crate | A block of ice over the pockets; the crate's color shows around it. The first tap at the front cracks the ice, the next opens the crate. Cracking needs no room in the funnel, so a player can crack it ahead while waiting. | 52 |
 | Fuse crate | A front crate with a lit fuse down its right edge: a dot for each step left, a spark on the top one. Each crate opened elsewhere while it is at the front burns a step (a tied pair burns two); opening it puts the fuse out. When the last step burns the level is lost, and Continue lights the fuse again with 3 steps instead of adding belt slots. Starts at 5 steps. | 92 |
-| Chameleon crate | A front crate with a white ring at its top right corner holding a bead of the color it takes next. Each crate opened anywhere passes the colors of the front chameleon crates one to the left: each takes the color of the next one to its right, the last the first's, so the colors only move around and every basket still fills. An opened chameleon gives its color of the moment; a chameleon left alone at the front keeps its color. Up to three on a level, all of different colors. | 112 |
+| Chameleon crate | A front crate with a white ring at its top right corner holding a bead of the color it takes next. Each crate opened anywhere passes the colors of the front chameleon crates one to the right: each takes the color of the next one to its left, the last the first's, so the colors only move around and every basket still fills. An opened chameleon gives its color of the moment; a chameleon left alone at the front keeps its color. Up to three on a level, all of different colors. | 112 |
 | Chained basket | A basket with a grey chain across it and a gold padlock in the middle, a white dot on the padlock for each basket still to fill. Once it is the active basket it takes no cats; each basket cleared in another column takes a dot away, and with none left the chain comes off. If no active basket without a chain is left, every chain falls off at once, so a level never locks up. Shuffle never brings a chained basket forward. Starts at 3, on the second or third basket of two columns. | 132 |
 | Moving basket | A basket with a white arrow at one end. Once it is the active basket, each basket cleared in another column moves it one column the arrow's way: it swaps places with the active basket there, and the cats already in it hop across with it. With no basket that way (an edge, or an emptied column) its arrow turns back; with none either way it stays. On the second or third basket of two columns, one on an edge column heading inwards. | 152 |
 | Rainbow basket | A white basket as big as a double one, with a stripe of every color at each end. It takes a cat of any color, but only one that no active basket of its own color takes at that moment. The cats it takes leave the colored baskets short, so in a level with one, a basket whose color has no cat left anywhere (crates, funnel, belt) leaves as it is, and so does the rainbow basket once no cat is left at all. Second or third in one column. | 172 |

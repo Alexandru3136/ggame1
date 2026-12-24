@@ -23,6 +23,7 @@ namespace CatConveyor.Game
         private const float Width = 1.1f, Height = .3f, Depth = .92f, Grid = .3f;
         /// <summary>The size of a cat ball in a crate pocket, and the height of its middle.</summary>
         public const float CatScale = .27f, CatY = MachineView.FloorTop + Height + CatScale / 2;
+        private const float MarkY = Height + CatScale + .06f; // The signs on a crate's cats: clear of their ears.
         // An opened crate pops away once its last cat has jumped out; then the crates behind it move up.
         private const float EmptyDelay = MachineDriver.PourTime + .1f;
         private static Mesh crate, pocket;
@@ -163,17 +164,15 @@ namespace CatConveyor.Game
             }
             if (data.Fuse > 0) CrateMark.Fuse(box.transform, Height, data.Fuse, Width / 2);
             if (data.Key) CrateMark.Key(box.transform, Height, Width / 2);
-            if (data.Twin > 0) CrateMark.Twin(box.transform, Height + CatScale, Width / 2, data.Twin);
-            if (data.Turn) CrateMark.Turn(box.transform, Height + CatScale, Width / 2);
-            if (data.Timed) CrateMark.Clock(box.transform, Height + CatScale, Width / 2, data.Clock);
-            if (data.Under is Coat under) CrateMark.Layer(box.transform, Height + CatScale, Width, Depth, Palette.Crate(under).Front, CoatMarkSprites.Of(under));
-            if (data.Portal > 0) CrateMark.Portal(box.transform, Height + CatScale, Width / 2, Side * (data.Portal - 1 - column));
+            if (data.Twin > 0) CrateMark.Twin(box.transform, MarkY, Width / 2, data.Twin);
+            if (data.Turn) CrateMark.Turn(box.transform, MarkY, Width / 2);
+            if (data.Timed) CrateMark.Clock(box.transform, MarkY, Width / 2, data.Clock);
+            if (data.Under is Coat under) CrateMark.Layer(box.transform, MarkY, Width, Depth, Palette.Crate(under).Front, CoatMarkSprites.Of(under));
+            if (data.Portal > 0) CrateMark.Portal(box.transform, MarkY, Width / 2, Side * (data.Portal - 1 - column));
             var next = front ? current.NextCoat(column) : null;
-            if (next != null) CrateMark.Chameleon(box.transform, Height + CatScale, Palette.Of(next.Value), Width / 2);
-            if (data.Masked) CrateMark.Mask(box.transform, Height + CatScale);
+            if (next != null) CrateMark.Chameleon(box.transform, MarkY, Palette.Of(next.Value), Width / 2);
+            if (data.Masked) CrateMark.Mask(box.transform, MarkY);
             var cat = data.Masked ? Palette.Hidden : data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);
-            // As in the mockup, cats in a crate show their ball's color; a sleepy crate shows its sleeping faces.
-            var face = data.Sleepy ? FaceOf?.Invoke(data.Coat, Mood.Sleepy) : null;
             var view = Camera.main;
             var hole = Palette.Toy(pocketColor, .2f);
             for (var i = 0; i < Crate.CatCount; i++)
@@ -183,12 +182,14 @@ namespace CatConveyor.Game
                 var ball = CatBall.Make(root, offset + Vector3.up * (Height + CatScale / 2), CatScale, data.Second != null ? Palette.Of(data.CoatAt(i)) : cat);
                 ball.name = "Cat";
                 if (view != null && !data.Masked) CatBall.Mark(ball, CoatMarkSprites.Of(data.CoatAt(i)), view.transform.rotation);
+                var face = data.Masked ? null : FaceOf?.Invoke(data.CoatAt(i), data.Sleepy ? Mood.Sleepy : Mood.Normal);
                 if (face == null || view == null) continue;
                 CatBall.Face(ball).sprite = face;
+                if (!data.Sleepy) CatBall.NoEars(ball); // Drawn on; a sleepy crate's ears are dark, as its balls.
                 CatBall.TurnTo(ball, view);
                 CatBall.Show(ball, true);
             }
-            if (data.Glass) CrateMark.Glass(box.transform, Height + CatScale, Width, Depth);
+            if (data.Glass) CrateMark.Glass(box.transform, MarkY, Width, Depth);
             return root.gameObject;
         }
     }
