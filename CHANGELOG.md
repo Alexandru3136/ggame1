@@ -14,6 +14,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
   confirms it, so a lucky measure no longer slips a too-hard level in (as level 215 was).
 - Every ball is a cat's head in its own color, in crates, the funnel, on the belt and in baskets.
 - The belt turns against the clock: cats fill the baskets from left to right.
+- The won card waits for the last cats to land and has them over it; coins and combos no longer cover the cats or the belt's count.
 - 24 cat breeds with faces and moods, a collection, and capsules with the odds shown.
 - Coins for wins, a daily gift over a seven-day week that a missed day does not reset, daily missions with a chest (ten kinds, among
   them the day's color, cats wearing accessories, special crates and a level won without help), and boosters

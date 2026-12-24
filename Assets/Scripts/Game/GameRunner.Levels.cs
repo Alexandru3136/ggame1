@@ -33,6 +33,7 @@ namespace CatConveyor.Game
             Persist();
             driver = new MachineDriver(level.Data, level.Number);
             continues = 0;
+            lastCoats.Clear();
             purse = new LevelPurse(level.Tier);
             idle = 0;
             analytics.Log(OnDaily ? Analytics.DailyLevel("start", profile.DailyPlay.Like) : Analytics.LevelStart(number, level.Tier));

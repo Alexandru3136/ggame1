@@ -1,5 +1,6 @@
 using System;
 using CatConveyor.Core;
+using CatConveyor.Machine;
 using UnityEngine;
 using UnityEngine.UIElements;
 using static CatConveyor.Game.HudStyle;
@@ -10,14 +11,18 @@ namespace CatConveyor.Game
     /// The win and loss card over a dimmed board, as in the mockup: a title bar, one line of text,
     /// a green button (next level, or Continue for coins), a purple Continue for a rewarded ad on a lost card,
     /// and a plain retry link. A won card
-    /// also shows the coins the level paid, which fly from there to the coins pill, and a win streak's booster.
+    /// has the level's cats over it (<see cref="WonCats"/>) and shows the coins the level paid, which fly from there to the coins pill, and a win streak's booster.
     /// </summary>
     internal sealed class HudPanel
     {
         public readonly VisualElement Root;
         /// <summary>The coin icon on the won card's reward line, where the paid coins start their flight.</summary>
         public readonly VisualElement RewardCoin;
-        private readonly VisualElement reward;
+        /// <summary>The cats over the won card.</summary>
+        public readonly WonCats Cats = new WonCats();
+        private const float GrowFrom = .7f;
+        private readonly VisualElement reward, stage;
+        private float grown = 1;
         private readonly Label rewardText, bonusText;
         private readonly Label title, text, mainText, mainSmall, adText, link;
         private readonly Button main, ad;
@@ -89,7 +94,10 @@ namespace CatConveyor.Game
             linkButton.Add(link);
             body.Add(linkButton);
             card.Add(body);
-            Root.Add(card);
+            stage = new VisualElement(); // The cats and the card, which grow in together.
+            stage.Add(Cats.Root);
+            stage.Add(card);
+            Root.Add(stage);
             Root.style.display = DisplayStyle.None;
             this.next = next;
             this.keepGoing = keepGoing;
@@ -110,6 +118,8 @@ namespace CatConveyor.Game
             shown = status;
             offered = offer;
             Root.style.display = status == GameStatus.Playing ? DisplayStyle.None : DisplayStyle.Flex;
+            Cats.Show(status == GameStatus.Won);
+            grown = status == GameStatus.Won && !Motion.Calm ? 0 : 1;
             if (status == GameStatus.Won)
             {
                 title.text = Texts.LevelComplete(level);
@@ -139,6 +149,14 @@ namespace CatConveyor.Game
                 Enable(main, offer.WithCoins); // Short of coins, the store stays a tap away on the top bar.
                 Enable(ad, offer.WithAd);
             }
+        }
+
+        /// <summary>Grows a won card in as it comes up; call every frame.</summary>
+        public void Step(float dt)
+        {
+            var size = Tween.PopIn(grown, GrowFrom);
+            stage.style.scale = new Scale(new Vector2(size, size));
+            grown = Mathf.Min(1, grown + dt / Motion.GrowTime);
         }
 
         private static void Enable(Button button, bool on)

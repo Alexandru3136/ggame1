@@ -13,7 +13,7 @@ namespace CatConveyor.Game
     /// "PE BANDĂ x / y" over the belt (<see cref="HudBelt"/>), and the win and loss card (<see cref="HudPanel"/>). Boosters
     /// are greyed out while they would do nothing or cannot be paid for (<see cref="HudActions"/>).
     /// </summary>
-    public sealed class HudView : MonoBehaviour
+    public sealed partial class HudView : MonoBehaviour
     {
         public const float Width = UiPanel.Width;
 
@@ -106,10 +106,12 @@ namespace CatConveyor.Game
             }
             tips.Step(session, level, profile, actions, boosters,
                 screen => screen == Tutorial.Collection ? collection : screen == Tutorial.Capsules ? capsules : screen == Tutorial.Missions ? top.Missions : screen == Tutorial.Road ? top.Road : top.Store, Time.deltaTime);
-            panel.Show(session.Status, level, actions.Offer, session.FuseOut);
-            if (session.Status == lastStatus) return;
-            lastStatus = session.Status;
-            if (session.Status == GameStatus.Playing) bars.SendToBack();
+            var status = Status(session);
+            panel.Show(status, level, actions.Offer, session.FuseOut);
+            panel.Step(Time.deltaTime);
+            if (status == lastStatus) return;
+            lastStatus = status;
+            if (status == GameStatus.Playing) bars.SendToBack();
             else bars.PlaceInFront(panel.Root); // The coins pill stays bright over the card, for the flying coins.
         }
 
@@ -148,33 +150,6 @@ namespace CatConveyor.Game
         {
             tips.Opened(screen);
             open?.Invoke();
-        }
-
-        /// <summary>A text that rises and fades over <paramref name="world"/>, gold and bigger for a combo.</summary>
-        public void FloatAt(string text, Vector3 world, Camera view, bool combo = false, float delay = 0)
-        {
-            if (ToPanel(view, world) is Vector2 at) floats.Text(text, at, combo, delay);
-        }
-
-        /// <summary>"+coins" with a coin, rising over <paramref name="world"/>.</summary>
-        public void CoinsAt(int coins, Vector3 world, Camera view, float delay = 0)
-        {
-            if (ToPanel(view, world) is Vector2 at) floats.Coins(coins, at, delay);
-        }
-
-        /// <summary>
-        /// The level paid <paramref name="coins"/>: shown on the won card, they fly to the coins pill, which
-        /// counts them in as they land. <paramref name="bonus"/>, if any, is a line under them (a win streak's booster).
-        /// </summary>
-        public void Paid(int coins, string bonus = null)
-        {
-            const int Flying = 8;
-            floats.ClearTexts(); // The card speaks now.
-            panel.Reward(coins, bonus);
-            top.Hold(coins);
-            // The card lays out on the next frames; the coins leave once it stands.
-            root.schedule.Execute(() => floats.Fly(panel.RewardCoin.worldBound.center, top.CoinIcon.worldBound.center, Flying,
-                landed => top.Landed(Tween.Paid(coins, Flying, landed)))).ExecuteLater(400);
         }
 
         /// <summary>Puts the words built once into the current language; the rest follow on their next refresh.</summary>

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using CatConveyor.Core;
 using CatConveyor.Machine;
 using UnityEngine;
@@ -8,7 +10,9 @@ namespace CatConveyor.Game
 {
     public sealed partial class GameRunner
     {
-        private const float TextHeight = 1.2f;
+        private const float TextHeight = .5f, ComboZ = -4.2f; // Combos show in the empty floor under the crates.
+        private const float CoinsAfter = BasketView.ClearPop + Motion.PopTime * .8f; // Once the happy cats have popped.
+        private readonly List<Coat> lastCoats = new List<Coat>(); // The colors dropped in this level, the latest last.
         private readonly Rng streakRng = new Rng((ulong)System.DateTime.Now.Ticks);
         private int streakAtLoss; // The win streak a Continue on the lost card gives back.
 
@@ -44,6 +48,8 @@ namespace CatConveyor.Game
                     break;
                 case GameEventType.CatDropped:
                     balls.Drop(e.Cat, e.Column, e.Hole);
+                    lastCoats.Remove(e.Cat.Coat);
+                    lastCoats.Add(e.Cat.Coat);
                     break;
                 case GameEventType.BasketChainChanged:
                 case GameEventType.BasketUnlocked:
@@ -68,7 +74,7 @@ namespace CatConveyor.Game
                     DailyLost();
                     break;
                 case GameEventType.Won:
-                    hud.Paid(paid, WonExtras());
+                    hud.Paid(paid, WonExtras(), Winners());
                     analytics.Log(Analytics.LevelWin(level.Number, level.Tier, session, continues));
                     profile.Reached = level.Number + 1;
                     ChapterEnded(level.Number);
@@ -117,13 +123,21 @@ namespace CatConveyor.Game
             return Texts.WinStreakGift(profile.WinStreak, gift);
         }
 
-        // Over a cleared basket, as it pops: the coins it earned, and the combo above them.
+        // The cats on the won card: the last three colors dropped, the very last in the middle.
+        private List<(Coat, string, Accessory)> Winners()
+        {
+            var coats = lastCoats.Skip(lastCoats.Count - 3).ToList();
+            if (coats.Count == 3) (coats[1], coats[2]) = (coats[2], coats[1]);
+            return coats.Select(c => (c, profile.Collection.EquippedOn(c), profile.Wardrobe.WornOn(c))).ToList();
+        }
+
+        // Where a basket was cleared, the coins it earned; the combo over the empty floor, clear of the belt and its count.
         private void Cheer(GameEvent e)
         {
             var basket = BasketPoint(e.Column, 0);
-            hud.CoinsAt(Economy.Reward(e, level.Tier), World(basket, TextHeight), view, BasketView.ClearPop);
+            hud.CoinsAt(Economy.Reward(e, level.Tier), World(basket, TextHeight), view, CoinsAfter);
             if (e.Combo > 1)
-                hud.FloatAt(Texts.Combo(e.Combo), World(new P2(basket.X, basket.Z - .8f), TextHeight), view, true, BasketView.ClearPop);
+                hud.FloatAt(Texts.Combo(e.Combo), World(new P2(0, ComboZ), TextHeight), view, true, BasketView.ClearPop);
         }
     }
 }

@@ -15,7 +15,7 @@ namespace CatConveyor.Game
     /// </summary>
     internal sealed class HudFloats
     {
-        private const float FloatTime = .9f, RiseBy = 36, BoxWidth = 220, BoxHeight = 44, EdgeGap = 8;
+        private const float FloatTime = .9f, RiseBy = 36, CoinRise = 22, BoxWidth = 220, BoxHeight = 44, EdgeGap = 8;
         private const float CoinTime = .55f, CoinGap = .06f, CoinSize = 26, ArcHeight = 70;
         private static readonly Color Outline = new Color(.16f, .08f, .35f, .7f), ComboGold = new Color(1, .82f, .25f);
 
@@ -35,14 +35,14 @@ namespace CatConveyor.Game
 
         public HudFloats() => Place(Layer, 0, 0, 0, 0);
 
-        private static float Rise => Motion.Calm ? 0 : RiseBy; // With reduce motion texts fade where they are.
+        private static float Rise(float by) => Motion.Calm ? 0 : by; // With reduce motion texts fade where they are.
 
         /// <summary>A text that rises from <paramref name="at"/> and fades, after <paramref name="delay"/> seconds.</summary>
         public void Text(string text, Vector2 at, bool combo, float delay = 0)
         {
-            var label = HudStyle.Text(text, DisplayFont, combo ? 30 : 22, combo ? ComboGold : Color.white);
+            var label = HudStyle.Text(text, DisplayFont, combo ? 34 : 22, combo ? ComboGold : Color.white);
             Outlined(label);
-            var item = Add(Box(label), at, at + Vector2.down * Rise, FloatTime, delay, false, null);
+            var item = Add(Box(label), at, at + Vector2.down * Rise(RiseBy), FloatTime, delay, false, null);
             if (!combo) return;
             item.Replaces = lastCombo; // Quick clears would stack their combos into an unreadable pile.
             lastCombo = item;
@@ -64,7 +64,7 @@ namespace CatConveyor.Game
             label.style.marginLeft = 4;
             Outlined(label);
             row.Add(label);
-            Add(row, at, at + Vector2.down * Rise, FloatTime, delay, false, null);
+            Add(row, at, at + Vector2.down * Rise(CoinRise), FloatTime, delay, false, null); // Stops short of the belt's cats.
         }
 
         /// <summary>
