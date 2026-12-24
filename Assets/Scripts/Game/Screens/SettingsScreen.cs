@@ -151,6 +151,7 @@ namespace CatConveyor.Game
             row.style.marginBottom = 12;
             var words = new VisualElement { pickingMode = PickingMode.Ignore };
             words.style.flexShrink = 1;
+            words.style.flexGrow = 1; // All the room left: sized to its text, a short line wrapped for a fraction of a unit.
             words.style.marginRight = 10;
             var title = Text(name, DisplayFont, 20, Ink);
             title.style.unityTextAlign = TextAnchor.MiddleLeft;

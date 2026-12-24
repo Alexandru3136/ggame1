@@ -25,7 +25,7 @@ namespace CatConveyor.Game
         {
             Booster = booster;
             Root = new VisualElement();
-            Root.style.width = 72;
+            Root.style.width = 68;
             Root.style.height = 68;
             Root.style.backgroundColor = Hex(0xfff3cf);
             Root.style.paddingLeft = Root.style.paddingRight = Root.style.paddingTop = Root.style.paddingBottom = 3;

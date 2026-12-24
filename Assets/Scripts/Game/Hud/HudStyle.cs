@@ -61,7 +61,8 @@ namespace CatConveyor.Game
             s.backgroundColor = colors[1];
             Radius(element, radius);
             s.borderBottomWidth = lip;
-            s.borderBottomColor = colors[2];
+            // All four: with the default grey on the sides, grey bleeds into the lip's rounded corners.
+            s.borderBottomColor = s.borderTopColor = s.borderLeftColor = s.borderRightColor = colors[2];
             s.borderTopWidth = s.borderLeftWidth = s.borderRightWidth = 0;
             return element;
         }
@@ -88,11 +89,11 @@ namespace CatConveyor.Game
         public static VisualElement NavButton(string label, HudIcon icon, Color[] colors, System.Action clicked)
         {
             var button = Pill(Button(clicked), colors, 14, 5);
-            button.style.width = 52;
+            button.style.width = 58; // Room for "Collection", the longest label.
             button.style.height = 62;
-            button.style.marginLeft = button.style.marginRight = 3;
+            button.style.marginLeft = button.style.marginRight = 2;
             button.Add(Icon(icon, 28));
-            button.Add(Text(label, DisplayFont, 12));
+            button.Add(Text(label, DisplayFont, 11));
             return button;
         }
 
