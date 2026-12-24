@@ -66,6 +66,7 @@ namespace CatConveyor.Game
             var open = Mathf.Min(1, t / RingLife);
             ring.gameObject.SetActive(started && open < 1);
             var wide = .5f + 1.6f * (1 - (1 - open) * (1 - open));
+            ring.localPosition = Vector3.up * .22f; // Clear of the baskets around.
             ring.localScale = new Vector3(wide * 1.4f, Mathf.Max(.01f, 1 - open), wide * .8f);
             for (var i = 0; i < Beads; i++)
             {

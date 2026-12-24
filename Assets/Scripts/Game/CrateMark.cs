@@ -85,16 +85,15 @@ namespace CatConveyor.Game
             }
         }
 
-        public static void Ice(Transform crate, float top, float width, float depth)
+        public static void Ice(Transform crate, P2 at, float top, float width, float depth)
         {
             const float thick = .12f;
             if (!Ices.TryGetValue(depth, out var ice)) Ices[depth] = ice = ToyMesh.Slab(Outline.RoundedRect(width * .94f, depth * .93f, .18f), thick, .05f);
-            var block = Place(ice, crate, Vector3.up * top, Palette.Clear(Palette.Hex(Look.Rgb("ice", 0x86bedd)), Look.Number("iceclear", .55f)), "Ice");
+            var block = Place(ice, crate, World(at, top), Palette.Clear(Palette.Hex(Look.Rgb("ice", 0x86bedd)), Look.Number("iceclear", .55f)), "Ice");
             block.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            var y = top + thick;
             foreach (var (x, z, length, angle) in new[] { (-.28f, -.14f, .16f, 35f), (-.14f, -.12f, .09f, 35f), (.3f, .16f, .09f, 35f) })
             {
-                var glint = Make(PrimitiveType.Capsule, crate, World(new P2(x, z * depth), y), new Vector3(.045f, length, .02f), Color.white);
+                var glint = Make(PrimitiveType.Capsule, block.transform, World(new P2(x, z * depth), thick), new Vector3(.045f, length, .02f), Color.white);
                 glint.transform.localRotation = Quaternion.Euler(90, angle, 0);
             }
         }

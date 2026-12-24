@@ -18,7 +18,7 @@ namespace CatConveyor.Game
             crate = ToyMesh.Slab(Outline.RoundedRect(Width, Depth, .2f), Height, .08f);
             lid = ToyMesh.Slab(Outline.RoundedRect(Width, LidDepth - .03f, .15f), LidHeight, .07f);
             lidTop = ToyMesh.Slab(Outline.RoundedRect(Width - 2 * Panel, LidDepth - .03f - 2 * Panel, .09f), .04f, .02f);
-            lidHalf = ToyMesh.Slab(Outline.RoundedRect(Width / 2 - Panel, LidDepth - .03f - 2 * Panel, .09f), .05f, .02f);
+            lidHalf = ToyMesh.Slab(Outline.RoundedRect(Width / 2 - .06f, LidDepth - .13f, .1f), .055f, .025f);
             pocket = ToyMesh.Slab(Outline.RoundedRect(.27f, .27f, .135f), .01f, .004f);
         }
 
@@ -28,7 +28,7 @@ namespace CatConveyor.Game
         {
             Place(lidTop, box, Vector3.up * (LidHeight - .005f), Palette.Toy(Color.Lerp(color, Color.white, .16f), .8f), "Panel");
             if (!hidden && data.Second is Coat second)
-                Place(lidHalf, box, new Vector3(Width / 4 - Panel / 2, LidHeight, 0), Palette.Toy(Palette.Crate(second).Front, .8f), "Second half");
+                Place(lidHalf, box, new Vector3(Width / 4 - .03f, LidHeight, 0), Palette.Toy(Palette.Crate(second).Front, .8f), "Second half");
             var symbol = hidden || data.Masked ? null : CoatMarkSprites.Of(data.Coat);
             if (symbol != null)
             {
@@ -92,7 +92,7 @@ namespace CatConveyor.Game
             if (data.Masked) CrateMark.Mask(signs, top);
             if (!front)
             {
-                if (data.Frozen) CrateMark.Ice(box.transform, LidTop, Width, LidDepth);
+                if (data.Frozen) CrateMark.Ice(box.transform, new P2(0, .02f), LidTop, Width, LidDepth);
                 if (data.Glass) CrateMark.Glass(box.transform, LidTop, Width, LidDepth);
                 return root.gameObject;
             }
@@ -114,7 +114,7 @@ namespace CatConveyor.Game
                 CatBall.Show(ball, true);
             }
             if (data.Glass) CrateMark.Glass(box.transform, MarkY, Width, Depth);
-            if (data.Frozen) CrateMark.Ice(box.transform, MarkY - .04f, Width, Depth);
+            if (data.Frozen) CrateMark.Ice(box.transform, new P2(0, .11f), MarkY - .04f, Width, Depth); // Nearer the player: up there it shows further up the screen.
             return root.gameObject;
         }
     }

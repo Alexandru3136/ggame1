@@ -70,7 +70,7 @@ namespace CatConveyor.Game
                 Shapes.Place(layer, root, Vector3.up * i * (Layer + Gap), Palette.Toy(shade, .6f), "Layer");
             }
             var top = Vector3.up * ((count - 1) * (Layer + Gap) + Layer);
-            var lid = Shapes.Place(panel, root, top, Palette.Toy(Color.Lerp(Palette.Hidden, Color.white, .3f), .8f), "Panel");
+            var lid = Shapes.Place(panel, root, top, Palette.Toy(Palette.Dim(Palette.Hidden, .42f), .8f), "Panel");
             CrateMark.Dots(lid.transform, .04f, count);
             return root.gameObject;
         }
