@@ -32,6 +32,12 @@ namespace CatConveyor.Game
             Dot(crate, new P2(0, stemTop + .22f), y, Tube * 1.35f);
         }
 
+        /// <summary>A row of <paramref name="count"/> white dots across the middle of a pile's top: its crates left.</summary>
+        public static void Dots(Transform pile, float top, int count)
+        {
+            for (var i = 0; i < count; i++) Dot(pile, new P2((i - (count - 1) / 2f) * .2f, 0), top, Tube * 1.5f);
+        }
+
         /// <summary>
         /// A gold padlock on a padlocked crate, with a white dot under it for each crate still to open
         /// elsewhere: a body, a shackle of three capsules over it and a dark keyhole.

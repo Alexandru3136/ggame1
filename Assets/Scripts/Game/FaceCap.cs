@@ -6,8 +6,8 @@ using UnityEngine.Rendering;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// A rolling ball's face: the picture of <see cref="FaceSprites.OnBall"/> wrapped over the ball's front half, so it
-    /// turns out of sight with the ball and comes round again. What reaches past the ball (a hat) lies flat around it.
+    /// A rolling ball's face: the picture of <see cref="FaceSprites.OnBall"/> wrapped over the ball's front half, and
+    /// once more over its back, so a ball rolling by never shows a blank side. What reaches past the ball (a hat) lies flat around it.
     /// Seen from the front it looks the same as the flat sprite.
     /// </summary>
     public sealed class FaceCap : MonoBehaviour
@@ -88,6 +88,14 @@ namespace CatConveyor.Game
                     else triangles.AddRange(new[] { here - Sides, next - Sides, next, here - Sides, next, here });
                 }
             }
+            int front = 1 + Rings * Sides, faces = triangles.Count - 6 * Sides; // The back: turned half round, without the flat edge.
+            for (var i = 0; i < front; i++)
+            {
+                vertices.Add(new Vector3(-vertices[i].x, vertices[i].y, -vertices[i].z));
+                uv.Add(uv[i]);
+            }
+            var shift = vertices.Count - front;
+            for (var i = 0; i < faces; i++) triangles.Add(triangles[i] + shift);
             var built = new Mesh { name = "Face cap" };
             built.SetVertices(vertices);
             built.SetUVs(0, uv);

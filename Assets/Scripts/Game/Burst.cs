@@ -32,9 +32,9 @@ namespace CatConveyor.Game
 
         private void Make(Color color)
         {
-            if (ringMesh == null) ringMesh = ToyMesh.Torus(.5f, .045f, 0, 360, 40, 8);
+            if (ringMesh == null) ringMesh = ToyMesh.Torus(.5f, .032f, 0, 360, 40, 8);
             if (beadMesh == null) beadMesh = ToyMesh.Slab(Machine.Outline.RoundedRect(.12f, .12f, .06f), .07f, .035f);
-            ring = Part(ringMesh, Color.white);
+            ring = Part(ringMesh, Color.Lerp(color, Color.white, .45f));
             for (var i = 0; i < Beads; i++)
             {
                 beads[i] = Part(beadMesh, i % 3 == 0 ? Palette.Lock : i % 3 == 1 ? Color.white : color);
@@ -65,7 +65,7 @@ namespace CatConveyor.Game
             var started = clock >= 0;
             var open = Mathf.Min(1, t / RingLife);
             ring.gameObject.SetActive(started && open < 1);
-            var wide = .5f + 2.1f * (1 - (1 - open) * (1 - open));
+            var wide = .5f + 1.6f * (1 - (1 - open) * (1 - open));
             ring.localScale = new Vector3(wide * 1.4f, Mathf.Max(.01f, 1 - open), wide * .8f);
             for (var i = 0; i < Beads; i++)
             {

@@ -10,7 +10,7 @@ namespace CatConveyor.Game
 {
     public sealed partial class GameRunner
     {
-        private const float TextHeight = .5f, ComboZ = -4.2f; // Combos show in the empty floor under the crates.
+        private const float TextHeight = .5f, ComboZ = -3.6f; // Combos show in the empty floor under the crates.
         private const float CoinsAfter = BasketView.ClearPop + Motion.PopTime * .8f; // Once the happy cats have popped.
         private readonly List<Coat> lastCoats = new List<Coat>(); // The colors dropped in this level, the latest last.
         private readonly Rng streakRng = new Rng((ulong)System.DateTime.Now.Ticks);

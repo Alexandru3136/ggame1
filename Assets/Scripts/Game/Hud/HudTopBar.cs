@@ -92,7 +92,7 @@ namespace CatConveyor.Game
             Speech.Name(plus, () => Texts.StoreTitle);
             pill.Add(Store = plus);
             coins.Add(pill);
-            pendingText = Text("", BodyFont, 12, grows: false);
+            pendingText = Text("", BodyFont, 14, grows: false);
             pendingText.style.marginTop = 2;
             coins.Add(pendingText);
             Root.Add(coins);

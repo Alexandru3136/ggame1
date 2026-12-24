@@ -59,8 +59,8 @@ namespace CatConveyor.Game
         /// <summary>"+<paramref name="coins"/>" with a coin, rising from <paramref name="at"/>.</summary>
         public void Coins(int coins, Vector2 at, float delay = 0)
         {
-            var row = Box(Icon(HudIcon.Coin, 22));
-            var label = HudStyle.Text($"+{coins}", DisplayFont, 22);
+            var row = Box(Icon(HudIcon.Coin, 28));
+            var label = HudStyle.Text($"+{coins}", DisplayFont, 28);
             label.style.marginLeft = 4;
             Outlined(label);
             row.Add(label);

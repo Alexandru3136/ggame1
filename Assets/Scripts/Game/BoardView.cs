@@ -26,7 +26,7 @@ namespace CatConveyor.Game
         private const float MarkY = Height + CatScale + .06f; // The signs on a crate's cats: clear of their ears.
         // An opened crate pops away once its last cat has jumped out; then the crates behind it move up.
         private const float EmptyDelay = MachineDriver.PourTime + .1f;
-        private static Mesh crate, lid, lidTop, pocket;
+        private static Mesh crate, lid, lidTop, lidHalf, pocket;
 
         private sealed class Shown
         {

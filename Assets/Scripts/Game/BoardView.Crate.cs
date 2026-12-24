@@ -18,6 +18,7 @@ namespace CatConveyor.Game
             crate = ToyMesh.Slab(Outline.RoundedRect(Width, Depth, .2f), Height, .08f);
             lid = ToyMesh.Slab(Outline.RoundedRect(Width, LidDepth - .03f, .15f), LidHeight, .07f);
             lidTop = ToyMesh.Slab(Outline.RoundedRect(Width - 2 * Panel, LidDepth - .03f - 2 * Panel, .09f), .04f, .02f);
+            lidHalf = ToyMesh.Slab(Outline.RoundedRect(Width / 2 - Panel, LidDepth - .03f - 2 * Panel, .09f), .05f, .02f);
             pocket = ToyMesh.Slab(Outline.RoundedRect(.27f, .27f, .135f), .01f, .004f);
         }
 
@@ -27,7 +28,7 @@ namespace CatConveyor.Game
         {
             Place(lidTop, box, Vector3.up * (LidHeight - .005f), Palette.Toy(Color.Lerp(color, Color.white, .16f), .8f), "Panel");
             if (!hidden && data.Second is Coat second)
-                Make(PrimitiveType.Cube, box, new Vector3(Width / 4 - .03f, LidHeight + .02f, 0), new Vector3(Width / 2 - .14f, .05f, LidDepth - .2f), Palette.Crate(second).Front);
+                Place(lidHalf, box, new Vector3(Width / 4 - Panel / 2, LidHeight, 0), Palette.Toy(Palette.Crate(second).Front, .8f), "Second half");
             var symbol = hidden || data.Masked ? null : CoatMarkSprites.Of(data.Coat);
             if (symbol != null)
             {

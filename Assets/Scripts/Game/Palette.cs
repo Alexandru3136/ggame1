@@ -31,11 +31,11 @@ namespace CatConveyor.Game
         };
         private static readonly (Color Body, Color Dimple)[] Baskets =
         {
-            (Shown(0xff5f5b), Shown(0xc7343f)),
-            (Shown(0xa3c9eb), Shown(0x74a8d9)), // Deeper than the mockup's 0xb8daf3, to stay apart from green for color-blind players.
-            (Shown(0xaae1d5), Shown(0x60b3a0)),
-            (Shown(0xf2eda3), Shown(0xd4cd63)),
-            (Shown(0xb964eb), Shown(0x7641c2))
+            (Shown(0xff5350), Shown(0xc02c3c)),
+            (Shown(0x72b4f8), Shown(0x3f7fcb)),
+            (Shown(0x62d2b2), Shown(0x2b937b)),
+            (Shown(0xffe562), Shown(0xd0ab1e)),
+            (Shown(0xab62f2), Shown(0x6a33bd))
         };
 
         private static readonly Dictionary<Color, Material> Cache = new Dictionary<Color, Material>();
