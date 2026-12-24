@@ -113,14 +113,14 @@ namespace CatConveyor.Game
             if (basket.Covered) return Lid(basket, at);
             lidded.Remove(basket);
             marked.Remove(basket);
-            var look = basket.Rainbow ? (Body: new Color(.96f, .95f, .98f), Dimple: new Color(.78f, .76f, .86f))
-                : basket.Mix != null ? (Body: new Color(.8f, .62f, .4f), Dimple: Color.white) : Palette.Basket(basket.Coat); // Wicker, each hole in its color.
+            var look = basket.Rainbow ? (Body: new Color(.63f, .62f, .67f), Dimple: new Color(.47f, .46f, .56f)) // The light brightens it to white.
+                : basket.Mix != null ? (Body: new Color(.62f, .45f, .26f), Dimple: Color.white) : Palette.Basket(basket.Coat); // Wicker, each hole in its color.
             var body = Place(basket.Double ? longPill : pill, transform, at, Palette.Toy(look.Body, .8f), basket.Double ? "Double basket" : "Basket");
             for (var i = 0; i < basket.Holes; i++)
             {
                 var spot = new P2((i % 3 - 1) * BasketHole, basket.Double ? (i / 3 - .5f) * RowPitch : 0);
                 // A dark rim with the lit bottom a little nearer the player: it reads as a hollow, the shade under its far edge.
-                var color = basket.Mix != null ? Palette.Basket(basket.CoatOf(i)).Body : look.Dimple;
+                var color = basket.Mix != null ? Palette.Crate(basket.CoatOf(i)).Front : look.Dimple;
                 Place(dimple, body.transform, World(spot, Height - .006f), Palette.Toy(Palette.Dim(color, .34f), .2f), "Dimple");
                 Place(bottom, body.transform, World(new P2(spot.X - .006f, spot.Z + .018f), Height - .002f), Palette.Toy(color, .3f), "Bottom");
                 var symbol = basket.Rainbow ? null : CoatMarkSprites.Of(basket.CoatOf(i));

@@ -80,13 +80,8 @@ namespace CatConveyor.Game
                 CrateMark.Padlock(box.transform, Height, data.Lock);
                 return root.gameObject;
             }
-            if (data.Frozen)
-            {
-                CrateMark.Ice(box.transform, front ? Height : LidTop, Width, front ? Depth : LidDepth);
-                return root.gameObject;
-            }
             if (data.Fuse > 0) CrateMark.Fuse(box.transform, Height, data.Fuse, Width / 2);
-            if (data.Key) CrateMark.Key(signs, front ? Height : LidTop, Width / 2);
+            if (data.Key) CrateMark.Key(signs, top, Width / 2);
             if (data.Twin > 0) CrateMark.Twin(signs, top, Width / 2, data.Twin);
             if (data.Turn) CrateMark.Turn(signs, top, Width / 2);
             if (data.Timed) CrateMark.Clock(signs, top, Width / 2, data.Clock);
@@ -97,6 +92,7 @@ namespace CatConveyor.Game
             if (data.Masked) CrateMark.Mask(signs, top);
             if (!front)
             {
+                if (data.Frozen) CrateMark.Ice(box.transform, LidTop, Width, LidDepth);
                 if (data.Glass) CrateMark.Glass(box.transform, LidTop, Width, LidDepth);
                 return root.gameObject;
             }
@@ -118,6 +114,7 @@ namespace CatConveyor.Game
                 CatBall.Show(ball, true);
             }
             if (data.Glass) CrateMark.Glass(box.transform, MarkY, Width, Depth);
+            if (data.Frozen) CrateMark.Ice(box.transform, MarkY - .04f, Width, Depth);
             return root.gameObject;
         }
     }

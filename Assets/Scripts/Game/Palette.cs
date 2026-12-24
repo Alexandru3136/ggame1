@@ -31,11 +31,11 @@ namespace CatConveyor.Game
         };
         private static readonly (Color Body, Color Dimple)[] Baskets =
         {
-            (Shown(0xff5350), Shown(0xc02c3c)),
-            (Shown(0x72b4f8), Shown(0x3f7fcb)),
-            (Shown(0x62d2b2), Shown(0x2b937b)),
-            (Shown(0xffe562), Shown(0xd0ab1e)),
-            (Shown(0xab62f2), Shown(0x6a33bd))
+            (Shown(0xf04744), Shown(0xc02c3c)),
+            (Shown(0x5fa6ee), Shown(0x3f7fcb)),
+            (Shown(0x4fc3a2), Shown(0x2b937b)),
+            (Shown(0xf2d348), Shown(0xd0ab1e)),
+            (Shown(0x9a54e4), Shown(0x6a33bd))
         };
 
         private static readonly Dictionary<Color, Material> Cache = new Dictionary<Color, Material>();
@@ -73,6 +73,22 @@ namespace CatConveyor.Game
             material.SetFloat("_Smoothness", smoothness); // URP Lit
             material.SetFloat("_Glossiness", smoothness); // Standard
             ToyCache[(color, smoothness)] = material;
+            return material;
+        }
+
+        /// <summary>A see-through copy of <see cref="Material"/>, for ice; drawn after the cats' faces.</summary>
+        public static Material Clear(Color color, float alpha)
+        {
+            color.a = alpha;
+            if (ToyCache.TryGetValue((color, 1), out var cached)) return cached;
+            var material = new Material(Material(color)) { renderQueue = (int)RenderQueue.Transparent + 50 };
+            material.SetFloat("_Smoothness", .9f);
+            material.SetFloat("_Surface", 1);
+            material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0);
+            material.SetOverrideTag("RenderType", "Transparent");
+            ToyCache[(color, 1)] = material;
             return material;
         }
 

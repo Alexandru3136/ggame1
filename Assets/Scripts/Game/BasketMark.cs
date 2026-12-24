@@ -23,8 +23,8 @@ namespace CatConveyor.Game
                     new Vector3(.09f, .09f, i % 2 == 0 ? .09f : .05f), shade);
                 link.transform.localRotation = Quaternion.Euler(0, 0, 90);
             }
-            var y = top + .07f;
-            Make(PrimitiveType.Cube, basket, World(new P2(0, .02f), y), new Vector3(.34f, .07f, .26f), new Color(1f, .8f, .28f));
+            var y = top + .1f;
+            LockMark.Padlock(basket, new P2(0, .03f), top + .02f, .95f, false);
             const float gap = .09f;
             for (var i = 0; i < left; i++)
                 Make(PrimitiveType.Sphere, basket, World(new P2((i - (left - 1) / 2f) * gap, .02f), y + .04f), Vector3.one * .07f, Color.white);
@@ -36,16 +36,7 @@ namespace CatConveyor.Game
         /// </summary>
         public static void Padlock(Transform basket, float top)
         {
-            var y = top + .05f;
-            Make(PrimitiveType.Cube, basket, World(new P2(0, .04f), y), new Vector3(.36f, .09f, .28f), new Color(1f, .8f, .28f));
-            var grey = new Color(.62f, .64f, .68f);
-            foreach (var side in new[] { -1, 1 })
-                Make(PrimitiveType.Capsule, basket, World(new P2(side * .11f, -.15f), y), new Vector3(.06f, .07f, .06f), grey)
-                    .transform.localRotation = Quaternion.Euler(90, 0, 0);
-            Make(PrimitiveType.Capsule, basket, World(new P2(0, -.21f), y), new Vector3(.06f, .14f, .06f), grey)
-                .transform.localRotation = Quaternion.Euler(0, 0, 90);
-            Make(PrimitiveType.Sphere, basket, World(new P2(0, .01f), y + .05f), new Vector3(.08f, .03f, .08f), new Color(.3f, .22f, .1f));
-            Make(PrimitiveType.Cube, basket, World(new P2(0, .08f), y + .05f), new Vector3(.035f, .03f, .08f), new Color(.3f, .22f, .1f));
+            LockMark.Padlock(basket, new P2(0, .05f), top, .95f);
         }
 
         /// <summary>

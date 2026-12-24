@@ -44,17 +44,7 @@ namespace CatConveyor.Game
         /// </summary>
         public static void Padlock(Transform crate, float top, int left)
         {
-            var gold = new Color(1f, .8f, .28f);
-            var y = top + .03f;
-            Make(PrimitiveType.Cube, crate, World(new P2(0, -.02f), y), new Vector3(.34f, .06f, .26f), gold);
-            Make(PrimitiveType.Sphere, crate, World(new P2(0, -.02f), y + .03f), new Vector3(.07f, .02f, .07f), new Color(.25f, .2f, .15f));
-            foreach (var x in new[] { -.11f, .11f })
-            {
-                var leg = Make(PrimitiveType.Capsule, crate, World(new P2(x, -.2f), y), new Vector3(Tube, .06f, Tube), gold);
-                leg.transform.localRotation = Quaternion.Euler(90, 0, 0);
-            }
-            var bar = Make(PrimitiveType.Capsule, crate, World(new P2(0, -.26f), y), new Vector3(Tube, .13f, Tube), gold);
-            bar.transform.localRotation = Quaternion.Euler(0, 0, 90);
+            LockMark.Padlock(crate, new P2(0, -.02f), top, .95f);
             const float gap = .12f;
             for (var i = 0; i < left; i++) Dot(crate, new P2((i - (left - 1) / 2f) * gap, .26f), top + Tube * .6f, Tube * .9f);
         }
@@ -76,8 +66,7 @@ namespace CatConveyor.Game
         }
 
         /// <summary>
-        /// A pale block of ice over a frozen crate's pockets, with a few white glints on it: the crate's own color
-        /// still shows around it, so the player knows which cats wait inside.
+        /// A clear block of ice over a frozen crate, with a few white glints on it: its cats, or its lid, show through.
         /// </summary>
         /// <summary>
         /// The glass over a glass crate (<see cref="CrateSpec.Glass"/>): a pale frame around the top with two white glints
@@ -99,12 +88,13 @@ namespace CatConveyor.Game
         public static void Ice(Transform crate, float top, float width, float depth)
         {
             const float thick = .12f;
-            if (!Ices.TryGetValue(depth, out var ice)) Ices[depth] = ice = ToyMesh.Slab(Outline.RoundedRect(width * .86f, depth * .84f, .16f), thick, .05f);
-            Place(ice, crate, Vector3.up * top, Palette.Toy(new Color(.8f, .93f, 1f), .9f), "Ice");
+            if (!Ices.TryGetValue(depth, out var ice)) Ices[depth] = ice = ToyMesh.Slab(Outline.RoundedRect(width * .94f, depth * .93f, .18f), thick, .05f);
+            var block = Place(ice, crate, Vector3.up * top, Palette.Clear(Palette.Hex(Look.Rgb("ice", 0x86bedd)), Look.Number("iceclear", .55f)), "Ice");
+            block.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var y = top + thick;
-            foreach (var (x, z, length, angle) in new[] { (-.2f, -.1f, .16f, 35f), (.05f, .12f, .12f, 35f), (.24f, -.16f, .07f, 35f) })
+            foreach (var (x, z, length, angle) in new[] { (-.28f, -.14f, .16f, 35f), (-.14f, -.12f, .09f, 35f), (.3f, .16f, .09f, 35f) })
             {
-                var glint = Make(PrimitiveType.Capsule, crate, World(new P2(x, z), y), new Vector3(.045f, length, .02f), Color.white);
+                var glint = Make(PrimitiveType.Capsule, crate, World(new P2(x, z * depth), y), new Vector3(.045f, length, .02f), Color.white);
                 glint.transform.localRotation = Quaternion.Euler(90, angle, 0);
             }
         }
@@ -146,16 +136,7 @@ namespace CatConveyor.Game
         /// </summary>
         public static void Key(Transform crate, float top, float halfWidth)
         {
-            var gold = new Color(1f, .8f, .28f);
-            var x = halfWidth - .06f;
-            var y = top + Tube * .6f + .03f;
-            var ring = World(new P2(x, -.3f), y);
-            Make(PrimitiveType.Sphere, crate, ring, new Vector3(.17f, .05f, .17f), gold);
-            Make(PrimitiveType.Sphere, crate, ring + Vector3.up * .02f, new Vector3(.07f, .05f, .07f), new Color(.3f, .22f, .1f));
-            var shaft = Make(PrimitiveType.Capsule, crate, World(new P2(x, -.08f), y), new Vector3(.06f, .14f, .06f), gold);
-            shaft.transform.localRotation = Quaternion.Euler(90, 0, 0);
-            foreach (var z in new[] { .02f, .1f })
-                Make(PrimitiveType.Cube, crate, World(new P2(x - .06f, z), y), new Vector3(.08f, .05f, .05f), gold);
+            LockMark.Key(crate, new P2(halfWidth - BadgeIn + .05f, BadgeZ + .06f), top, 1.05f);
         }
 
         /// <summary>
