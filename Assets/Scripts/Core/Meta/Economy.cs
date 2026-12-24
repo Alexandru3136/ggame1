@@ -2,6 +2,7 @@ using System;
 
 namespace CatConveyor.Core
 {
+    /// <summary>The boosters. AddSlots sends cats home (<see cref="GameSession.SendHome"/>); its name stays, as saves and reports hold it.</summary>
     public enum Booster { AddSlots, Magnet, Shuffle }
 
     /// <summary>

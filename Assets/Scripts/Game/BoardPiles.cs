@@ -14,7 +14,7 @@ namespace CatConveyor.Game
     /// </summary>
     public sealed class BoardPiles
     {
-        private const float Width = 1.1f, Depth = .92f, Layer = .085f, Gap = .022f;
+        private const float Width = 1.03f, Depth = LidDepth - .03f, Layer = .085f, Gap = .022f;
         private static Mesh layer;
         private readonly Transform parent;
         private readonly Dictionary<int, (GameObject Root, int Count)> shown = new Dictionary<int, (GameObject, int)>();
@@ -34,7 +34,7 @@ namespace CatConveyor.Game
         /// <summary>Brings the piles in line with the session; returns, per column, whether its pile gave a crate since.</summary>
         public bool[] Rebuild(GameSession session)
         {
-            if (layer == null) layer = ToyMesh.Slab(Outline.RoundedRect(Width, Depth, .22f), Layer, .03f);
+            if (layer == null) layer = ToyMesh.Slab(Outline.RoundedRect(Width, Depth, .15f), Layer, .03f);
             var gave = new bool[session.CrateColumnCount];
             for (var c = 0; c < session.CrateColumnCount; c++)
             {

@@ -49,7 +49,7 @@ namespace CatConveyor.Game
             }
             Ride(driver);
             RidePuppy(driver);
-            foreach (var column in flights) foreach (var f in column.ToList()) Fly(f, column);
+            foreach (var f in flights.ToList()) Fly(f);
             TurnFaces(driver.Session, idleSeconds);
         }
 
@@ -67,7 +67,7 @@ namespace CatConveyor.Game
             lean.Clear();
             onBelt.Clear();
             rolled.Clear();
-            foreach (var column in flights) column.Clear();
+            flights.Clear();
         }
 
         // Drops a cat's ball from every per-ball record but the face's: it is leaving for a basket.

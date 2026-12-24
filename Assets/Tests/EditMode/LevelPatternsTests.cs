@@ -6,7 +6,7 @@ namespace CatConveyor.Core.Tests
 {
     public class LevelPatternsTests
     {
-        private static readonly LevelPattern[] Shaped = { LevelPattern.Fog, LevelPattern.Sleepers, LevelPattern.TightBelt, LevelPattern.Locks };
+        private static readonly LevelPattern[] Shaped = { LevelPattern.Fog, LevelPattern.Sleepers, LevelPattern.Crowd, LevelPattern.Locks };
 
         [Test]
         public void OnlyGeneratedNormalLevelsTakeAPattern()
@@ -22,125 +22,46 @@ namespace CatConveyor.Core.Tests
             Assert.That(DifficultyCurve.For(32, LevelTier.Hard).Pattern, Is.EqualTo(LevelPattern.Plain), "a fallback tier is plain");
         }
 
-        [Test]
-        public void EveryBlockOfTenShowsEachPattern()
+        // The rotating patterns that join later, with their first levels.
+        private static readonly (LevelPattern Pattern, int From)[] Joining =
         {
-            LevelPattern[] Block(int block) => Enumerable.Range(block * 10 + 1, 10).Select(n => DifficultyCurve.For(n).Pattern).ToArray();
-            for (var block = 2; block < LevelPatterns.FirstFrozen / 10; block++)
-                Assert.That(Block(block).Distinct(), Is.SupersetOf(Shaped), $"levels {block}1-{block + 1}0");
-            // With ice in the rotation, a block shows four of the five rotating patterns and two blocks in a row show all five.
-            var rotating = Shaped.Append(LevelPattern.Frozen).ToList();
-            for (var block = LevelPatterns.FirstFrozen / 10; block < LevelPatterns.FirstFuses / 10; block++)
+            (LevelPattern.Frozen, LevelPatterns.FirstFrozen), (LevelPattern.Fuses, LevelPatterns.FirstFuses), (LevelPattern.Chameleons, LevelPatterns.FirstChameleons),
+            (LevelPattern.Chains, LevelPatterns.FirstChains), (LevelPattern.Movers, LevelPatterns.FirstMovers), (LevelPattern.Rainbows, LevelPatterns.FirstRainbows),
+            (LevelPattern.Keys, LevelPatterns.FirstKeys), (LevelPattern.Twins, LevelPatterns.FirstTwins), (LevelPattern.Blinkers, LevelPatterns.FirstBlinkers),
+            (LevelPattern.Turns, LevelPatterns.FirstTurns), (LevelPattern.Shifters, LevelPatterns.FirstShifters), (LevelPattern.Glass, LevelPatterns.FirstGlass),
+            (LevelPattern.Portals, LevelPatterns.FirstPortals), (LevelPattern.TwoColor, LevelPatterns.FirstTwoColor), (LevelPattern.Clocks, LevelPatterns.FirstClocks),
+            (LevelPattern.Impatient, LevelPatterns.FirstImpatient), (LevelPattern.Mixed, LevelPatterns.FirstMixed), (LevelPattern.Linked, LevelPatterns.FirstLinked),
+            (LevelPattern.Layers, LevelPatterns.FirstLayers), (LevelPattern.Puppy, LevelPatterns.FirstPuppy), (LevelPattern.Masks, LevelPatterns.FirstMasks)
+        };
+
+        private static LevelPattern[] Rotating(int block) => new[] { 2, 3, 8, 9 }.Select(n => DifficultyCurve.For(block * 10 + n).Pattern).ToArray();
+
+        [Test]
+        public void EveryBlockOfTenShowsFourDifferentPatterns()
+        {
+            for (var block = 2; block < 100; block++) Assert.That(Rotating(block), Is.Unique, $"levels {block}1-{block + 1}0");
+            for (var block = 2; block < LevelPatterns.FirstFrozen / 10; block++) Assert.That(Rotating(block), Is.EquivalentTo(Shaped));
+        }
+
+        [Test]
+        public void ANewPatternOpensItsFirstTwoBlocksAndNeverShowsBefore()
+        {
+            foreach (var (pattern, from) in Joining)
             {
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-                Assert.That(Block(block).Concat(Block(block + 1)).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 2}0");
+                Assert.That(DifficultyCurve.For(from).Pattern, Is.EqualTo(pattern));
+                Assert.That(DifficultyCurve.For(from + 10).Pattern, Is.EqualTo(pattern), "again in the next block, now that it is known");
+                Assert.That(Enumerable.Range(1, from - 1).Any(n => DifficultyCurve.For(n).Pattern == pattern), Is.False, $"{pattern} before {from}");
             }
-            // With fuses too, a block shows four of the six; their two blocks before chameleons join show five.
-            rotating.Add(LevelPattern.Fuses);
-            for (var block = LevelPatterns.FirstFuses / 10; block < LevelPatterns.FirstChameleons / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            Assert.That(Enumerable.Range(LevelPatterns.FirstFuses / 10, 2).SelectMany(Block).Where(rotating.Contains).Distinct().Count(), Is.EqualTo(5));
-            // With chameleons, a block shows four of the seven.
-            rotating.Add(LevelPattern.Chameleons);
-            for (var block = LevelPatterns.FirstChameleons / 10; block < LevelPatterns.FirstChains / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With chains, a block shows four of the eight: their two blocks before moving baskets join show six.
-            rotating.Add(LevelPattern.Chains);
-            for (var block = LevelPatterns.FirstChains / 10; block < LevelPatterns.FirstMovers / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With moving baskets, a block shows four of the nine.
-            rotating.Add(LevelPattern.Movers);
-            for (var block = LevelPatterns.FirstMovers / 10; block < LevelPatterns.FirstRainbows / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With rainbow baskets, a block shows four of the ten.
-            rotating.Add(LevelPattern.Rainbows);
-            for (var block = LevelPatterns.FirstRainbows / 10; block < LevelPatterns.FirstKeys / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With key crates, a block shows four of the eleven.
-            rotating.Add(LevelPattern.Keys);
-            for (var block = LevelPatterns.FirstKeys / 10; block < LevelPatterns.FirstTwins / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With twin crates, a block shows four of the twelve.
-            rotating.Add(LevelPattern.Twins);
-            for (var block = LevelPatterns.FirstTwins / 10; block < LevelPatterns.FirstBlinkers / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With blinking baskets, a block shows four of the thirteen.
-            rotating.Add(LevelPattern.Blinkers);
-            for (var block = LevelPatterns.FirstBlinkers / 10; block < LevelPatterns.FirstTurns / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With turn crates, a block shows four of the fourteen.
-            rotating.Add(LevelPattern.Turns);
-            for (var block = LevelPatterns.FirstTurns / 10; block < LevelPatterns.FirstShifters / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With color baskets, a block shows four of the fifteen.
-            rotating.Add(LevelPattern.Shifters);
-            for (var block = LevelPatterns.FirstShifters / 10; block < LevelPatterns.FirstGlass / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With glass crates, a block shows four of the sixteen.
-            rotating.Add(LevelPattern.Glass);
-            for (var block = LevelPatterns.FirstGlass / 10; block < LevelPatterns.FirstPortals / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With portal crates, a block shows four of the seventeen.
-            rotating.Add(LevelPattern.Portals);
-            for (var block = LevelPatterns.FirstPortals / 10; block < LevelPatterns.FirstTwoColor / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With two-color crates, a block shows four of the eighteen.
-            rotating.Add(LevelPattern.TwoColor);
-            for (var block = LevelPatterns.FirstTwoColor / 10; block < LevelPatterns.FirstClocks / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With clock crates, a block shows four of the nineteen.
-            rotating.Add(LevelPattern.Clocks);
-            for (var block = LevelPatterns.FirstClocks / 10; block < LevelPatterns.FirstImpatient / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With impatient baskets, a block shows four of the twenty.
-            rotating.Add(LevelPattern.Impatient);
-            for (var block = LevelPatterns.FirstImpatient / 10; block < LevelPatterns.FirstMixed / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With mixed baskets, a block shows four of the twenty-one.
-            rotating.Add(LevelPattern.Mixed);
-            for (var block = LevelPatterns.FirstMixed / 10; block < LevelPatterns.FirstLinked / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With linked baskets, a block shows four of the twenty-two.
-            rotating.Add(LevelPattern.Linked);
-            for (var block = LevelPatterns.FirstLinked / 10; block < LevelPatterns.FirstLayers / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With two-layer crates, a block shows four of the twenty-three.
-            rotating.Add(LevelPattern.Layers);
-            for (var block = LevelPatterns.FirstLayers / 10; block < LevelPatterns.FirstPuppy / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With a puppy, a block shows four of the twenty-four.
-            rotating.Add(LevelPattern.Puppy);
-            for (var block = LevelPatterns.FirstPuppy / 10; block < LevelPatterns.FirstMasks / 10; block++)
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-            // With masked cats, a block shows four of the twenty-five and twenty-two blocks in a row show all twenty-five.
-            rotating.Add(LevelPattern.Masks);
-            for (var block = LevelPatterns.FirstMasks / 10; block < 100; block++)
-            {
-                Assert.That(Block(block).Count(rotating.Contains), Is.EqualTo(4), $"levels {block}1-{block + 1}0");
-                Assert.That(Enumerable.Range(block, 22).SelectMany(Block).Distinct(), Is.SupersetOf(rotating), $"levels {block}1-{block + 22}0");
-            }
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstMasks).Pattern, Is.EqualTo(LevelPattern.Masks));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstPuppy).Pattern, Is.EqualTo(LevelPattern.Puppy));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstLayers).Pattern, Is.EqualTo(LevelPattern.Layers));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstLinked).Pattern, Is.EqualTo(LevelPattern.Linked));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstMixed).Pattern, Is.EqualTo(LevelPattern.Mixed));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstImpatient).Pattern, Is.EqualTo(LevelPattern.Impatient));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstClocks).Pattern, Is.EqualTo(LevelPattern.Clocks));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstTwoColor).Pattern, Is.EqualTo(LevelPattern.TwoColor));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstPortals).Pattern, Is.EqualTo(LevelPattern.Portals));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstGlass).Pattern, Is.EqualTo(LevelPattern.Glass));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstShifters).Pattern, Is.EqualTo(LevelPattern.Shifters));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstTurns).Pattern, Is.EqualTo(LevelPattern.Turns));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstBlinkers).Pattern, Is.EqualTo(LevelPattern.Blinkers));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstTwins).Pattern, Is.EqualTo(LevelPattern.Twins));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstKeys).Pattern, Is.EqualTo(LevelPattern.Keys));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstRainbows).Pattern, Is.EqualTo(LevelPattern.Rainbows));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstMovers).Pattern, Is.EqualTo(LevelPattern.Movers));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstChains).Pattern, Is.EqualTo(LevelPattern.Chains));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstChameleons).Pattern, Is.EqualTo(LevelPattern.Chameleons));
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstFrozen).Pattern, Is.EqualTo(LevelPattern.Frozen));
-            Assert.That(Enumerable.Range(1, LevelPatterns.FirstFrozen - 1).Any(n => DifficultyCurve.For(n).Pattern == LevelPattern.Frozen), Is.False);
-            Assert.That(DifficultyCurve.For(LevelPatterns.FirstFuses).Pattern, Is.EqualTo(LevelPattern.Fuses));
+        }
+
+        [Test]
+        public void EveryPatternKeepsComingBack()
+        {
+            foreach (var (pattern, from) in Joining.Where(j => j.From <= 400))
+                Assert.That(Enumerable.Range(from, 201).Count(n => DifficultyCurve.For(n).Pattern == pattern), Is.GreaterThanOrEqualTo(4), $"{pattern} in the 200 levels after it joins");
+            var all = Joining.Select(j => j.Pattern).Concat(Shaped).ToList();
+            for (var block = 50; block < 93; block++)
+                Assert.That(Enumerable.Range(block, 7).SelectMany(Rotating).Distinct(), Is.EquivalentTo(all), $"levels {block}1-{block + 7}0");
         }
 
         // Real catalog levels, as players get them.
@@ -164,8 +85,8 @@ namespace CatConveyor.Core.Tests
                     case LevelPattern.Sleepers:
                         Assert.That(fronts.Count(c => c.Sleepy), Is.GreaterThanOrEqualTo(2), $"level {n}");
                         break;
-                    case LevelPattern.TightBelt:
-                        Assert.That(level.Data.Capacity, Is.EqualTo(plain.Capacity - DifficultyCurve.TightBeltSlots), $"level {n}");
+                    case LevelPattern.Crowd:
+                        Assert.That(back.Count + fronts.Count, Is.EqualTo(plain.Crates + DifficultyCurve.CrowdCrates), $"level {n}");
                         Assert.That(back.Concat(fronts).Any(c => c.Hidden || c.Sleepy), Is.False, $"level {n}: nothing hidden or sleepy");
                         break;
                     case LevelPattern.Locks:

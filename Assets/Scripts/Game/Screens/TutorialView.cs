@@ -46,7 +46,7 @@ namespace CatConveyor.Game
             Close();
         }
 
-        // The add-slots booster as it looks in the HUD, and what it does.
+        // The booster that sends cats home as it looks in the HUD, and what it does.
         private static VisualElement BoosterLine()
         {
             var line = new VisualElement();

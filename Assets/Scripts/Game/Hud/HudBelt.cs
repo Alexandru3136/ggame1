@@ -61,7 +61,7 @@ namespace CatConveyor.Game
             var ticks = session.Status == GameStatus.Playing ? session.TicksWithoutDrop : 0;
             var danger = ticks > 0;
             pill.style.backgroundColor = danger ? Danger : Calm;
-            text.style.color = !danger && load >= session.Capacity - 2 ? Warm : Color.white;
+            text.style.color = !danger && load >= session.Capacity - 4 ? Warm : Color.white;
             bar.style.visibility = danger ? Visibility.Visible : Visibility.Hidden;
             // The bar eases down tick by tick, and starts full at each new danger.
             shown = danger ? Mathf.Lerp(shown, 1 - (float)ticks / lap, 1 - Mathf.Exp(-BarRate * dt)) : 1;

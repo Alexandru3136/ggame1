@@ -6,9 +6,6 @@ namespace CatConveyor.Core
 {
     public sealed partial class GameSession
     {
-        /// <summary>Whether <see cref="AddSlots"/> would add capacity now; the HUD offers it only then.</summary>
-        public bool CanAddSlots => Status == GameStatus.Playing && Capacity < Belt.SlotCount;
-
         /// <summary>Whether <see cref="Magnet"/> would pull at least one cat now.</summary>
         public bool CanMagnet
         {
@@ -41,7 +38,7 @@ namespace CatConveyor.Core
 
         /// <summary>Whether <paramref name="booster"/> would act now.</summary>
         public bool CanUse(Booster booster) =>
-            booster == Booster.AddSlots ? CanAddSlots : booster == Booster.Magnet ? CanMagnet : CanShuffle;
+            booster == Booster.AddSlots ? CanSendHome : booster == Booster.Magnet ? CanMagnet : CanShuffle;
 
         /// <summary>Whether a basket waits for a coat that is nowhere on the belt or in the funnel, and <see cref="Shuffle"/> would swap it.</summary>
         public bool HasIdleBasket
@@ -54,14 +51,6 @@ namespace CatConveyor.Core
                     if (Shufflable(column) && !column[0].Rainbow && CountFor(counts, column[0]) == 0 && BestBasket(column, counts) > 0) return true;
                 return false;
             }
-        }
-
-        /// <summary>Adds belt capacity, up to the physical slot count.</summary>
-        public bool AddSlots()
-        {
-            if (!CanAddSlots) return false;
-            Capacity = Math.Min(Belt.SlotCount, Capacity + ExtraSlots);
-            return true;
         }
 
         /// <summary>

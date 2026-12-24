@@ -43,7 +43,7 @@ namespace CatConveyor.Game
             get
             {
                 var cost = Economy.ContinueCost(continued);
-                var room = session.FuseOut || session.Capacity < session.Belt.SlotCount; // A burnt fuse needs no slots.
+                var room = session.CanGoOn;
                 return (cost, room && wallet.CanAfford(cost), room && ads.RewardedReady);
             }
         }
@@ -96,7 +96,7 @@ namespace CatConveyor.Game
 
         private bool Use(Booster booster)
         {
-            var used = booster == Booster.AddSlots ? session.AddSlots() : booster == Booster.Magnet ? session.Magnet() > 0 : session.Shuffle();
+            var used = booster == Booster.AddSlots ? session.SendHome() > 0 : booster == Booster.Magnet ? session.Magnet() > 0 : session.Shuffle();
             if (!used) return false;
             if (booster == Booster.Shuffle) BasketsMoved?.Invoke();
             learned.Add(Tutorials.Of(booster)); // Saved with the use, by the BoosterUsed handler.

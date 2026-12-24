@@ -105,6 +105,7 @@ namespace CatConveyor.Game
             SetUpRoad();
             SetUpWardrobe();
             balls.FaceOf = (coat, mood) => Head(coat, mood, false);
+            balls.PlaceOf = baskets.PlaceOf;
             board.FaceOf = (coat, mood) => Head(coat, mood, mood != Mood.Sleepy);
             collectionScreen.Equipped += () => { board.Reset(); board.Rebuild(driver.Session); }; // Crate faces show the new breed.
         }

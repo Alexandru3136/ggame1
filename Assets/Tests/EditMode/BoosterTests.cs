@@ -5,18 +5,6 @@ namespace CatConveyor.Core.Tests
     public class BoosterTests
     {
         [Test]
-        public void AddSlots_IsCappedBySlotCount()
-        {
-            var session = new GameSession(TestLevels.JamLevel(10), TestLevels.SmallLayout());
-
-            Assert.That(session.CanAddSlots, Is.True);
-            Assert.That(session.AddSlots(), Is.True);
-            Assert.That(session.Capacity, Is.EqualTo(12));
-            Assert.That(session.CanAddSlots, Is.False);
-            Assert.That(session.AddSlots(), Is.False);
-        }
-
-        [Test]
         public void CanMagnet_OnlyWhenABeltCatMatchesAnActiveBasket()
         {
             var level = LevelData.Parse(8, new[] { new[] { "R", "B" } }, new[] { TestLevels.Fill("B", "R") });

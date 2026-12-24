@@ -10,23 +10,23 @@ using static CatConveyor.Machine.MachineGeometry;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// The crate grid: rounded glossy crates on the tray, nine pockets each. Open crates show their
-    /// cats as <see cref="CatBall"/>s, asleep in a sleepy crate; a hidden crate shows a "?" instead, and a
-    /// padlocked one, in its color, a padlock with a dot for each crate still to open.
+    /// The crate grid. A column's front crate is open: nine pockets with its
+    /// cats as <see cref="CatBall"/>s, asleep in a sleepy crate; the ones behind are closed, a lid
+    /// in their color. A hidden crate shows a "?" instead, and a padlocked one, in its color, a padlock with a dot for each crate still to open.
     /// Each crate keeps its object while it stays: an opened crate empties (its cats jump out as
     /// <see cref="BallView"/> balls), then pops away while the ones behind slide forward; a crate whose
     /// look changed is rebuilt in place and a revealed one grows in. A crate out of a pile
     /// (<see cref="BoardPiles"/>) slides from the pile to its place.
     /// </summary>
-    public sealed class BoardView : MonoBehaviour
+    public sealed partial class BoardView : MonoBehaviour
     {
-        private const float Width = 1.1f, Height = .3f, Depth = .92f, Grid = .3f;
+        private const float Width = 1.03f, Height = .3f, Depth = .88f, Grid = MachineDriver.CrateGrid;
         /// <summary>The size of a cat ball in a crate pocket, and the height of its middle.</summary>
-        public const float CatScale = .27f, CatY = MachineView.FloorTop + Height + CatScale / 2;
+        public const float CatScale = .275f, CatY = MachineView.FloorTop + Height + CatScale / 2;
         private const float MarkY = Height + CatScale + .06f; // The signs on a crate's cats: clear of their ears.
         // An opened crate pops away once its last cat has jumped out; then the crates behind it move up.
         private const float EmptyDelay = MachineDriver.PourTime + .1f;
-        private static Mesh crate, pocket;
+        private static Mesh crate, lid, lidTop, pocket;
 
         private sealed class Shown
         {
@@ -58,8 +58,7 @@ namespace CatConveyor.Game
         /// <summary>Brings the board in line with the session's crates.</summary>
         public void Rebuild(GameSession session)
         {
-            if (crate == null) crate = ToyMesh.Slab(Outline.RoundedRect(Width, Depth, .22f), Height, .08f);
-            if (pocket == null) pocket = ToyMesh.Slab(Outline.RoundedRect(.26f, .26f, .13f), .01f, .004f);
+            Meshes();
             current = session;
             var present = new HashSet<Crate>();
             for (var c = 0; c < session.CrateColumnCount; c++)
@@ -113,84 +112,16 @@ namespace CatConveyor.Game
             {
                 var was = s.Root.transform.localPosition;
                 // Was a "?", a padlock or ice, and shows its cats now; or a chameleon crate took a new color.
-                var revealed = (s.Look.Hidden && !hidden) || (s.Look.Lock > 0 && data.Lock == 0) || (s.Look.Frozen && !data.Frozen) || (s.Look.Glass && !data.Glass) || s.Look.Clock != data.Clock || s.Look.Coat != data.Coat;
+                var revealed = (front && !s.Look.Front) || (s.Look.Hidden && !hidden) || (s.Look.Lock > 0 && data.Lock == 0) || (s.Look.Frozen && !data.Frozen) || (s.Look.Glass && !data.Glass) || s.Look.Clock != data.Clock || s.Look.Coat != data.Coat;
                 var poured = s.Look.Under != null && data.Under == null; // Its top layer: the lower one comes up from under it.
                 if (poured) Empty(s.Root);
                 else Destroy(s.Root);
                 s.Root = Build(data, column, front, hidden, poured ? was + Vector3.down * Height : was);
                 s.Look = look;
                 if (poured) Motion.Slide(s.Root.transform, at, EmptyDelay);
-                else if (revealed) Motion.PopIn(s.Root.transform, .6f);
+                else if (revealed) Motion.PopIn(s.Root.transform, .8f);
             }
             Motion.Slide(s.Root.transform, at, delay);
-        }
-
-        private GameObject Build(Crate data, int column, bool front, bool hidden, Vector3 at)
-        {
-            var root = new GameObject("Crate").transform;
-            root.SetParent(transform, false);
-            root.localPosition = at;
-            var look = data.Masked ? Palette.MaskedCrate : Palette.Crate(data.Coat);
-            var color = hidden ? Palette.Hidden : front ? look.Front : look.Back;
-            var pocketColor = look.Pocket;
-            if (data.Sleepy)
-            {
-                color = Palette.Dim(color, .35f);
-                pocketColor = Palette.Dim(pocketColor, .35f);
-            }
-            var box = Place(crate, root, Vector3.zero, Palette.Toy(color, .75f), "Box");
-            if (front && data.Tie != null && current.TiedColumn(column) == column + Side) CrateMark.Rope(box.transform, Height, Width / 2, CratePitch);
-            if (front)
-            {
-                var hit = box.AddComponent<BoxCollider>();
-                hit.center = Vector3.up * Height / 2;
-                hit.size = new Vector3(Width, Height, Depth);
-                box.AddComponent<CrateColumn>().Column = column;
-            }
-            if (hidden)
-            {
-                CrateMark.Question(box.transform, Height);
-                return root.gameObject;
-            }
-            if (data.Lock > 0)
-            {
-                CrateMark.Padlock(box.transform, Height, data.Lock);
-                return root.gameObject;
-            }
-            if (data.Frozen)
-            {
-                CrateMark.Ice(box.transform, Height, Width, Depth);
-                return root.gameObject;
-            }
-            if (data.Fuse > 0) CrateMark.Fuse(box.transform, Height, data.Fuse, Width / 2);
-            if (data.Key) CrateMark.Key(box.transform, Height, Width / 2);
-            if (data.Twin > 0) CrateMark.Twin(box.transform, MarkY, Width / 2, data.Twin);
-            if (data.Turn) CrateMark.Turn(box.transform, MarkY, Width / 2);
-            if (data.Timed) CrateMark.Clock(box.transform, MarkY, Width / 2, data.Clock);
-            if (data.Under is Coat under) CrateMark.Layer(box.transform, MarkY, Width, Depth, Palette.Crate(under).Front, CoatMarkSprites.Of(under));
-            if (data.Portal > 0) CrateMark.Portal(box.transform, MarkY, Width / 2, Side * (data.Portal - 1 - column));
-            var next = front ? current.NextCoat(column) : null;
-            if (next != null) CrateMark.Chameleon(box.transform, MarkY, Palette.Of(next.Value), Width / 2);
-            if (data.Masked) CrateMark.Mask(box.transform, MarkY);
-            var cat = data.Masked ? Palette.Hidden : data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);
-            var view = Camera.main;
-            var hole = Palette.Toy(pocketColor, .2f);
-            for (var i = 0; i < Crate.CatCount; i++)
-            {
-                var offset = new Vector3((i % 3 - 1) * Grid, 0, (1 - i / 3) * Grid); // The last row nearest the funnel, where it pours from.
-                Place(pocket, box.transform, offset + Vector3.up * Height, hole, "Pocket");
-                var ball = CatBall.Make(root, offset + Vector3.up * (Height + CatScale / 2), CatScale, data.Second != null ? Palette.Of(data.CoatAt(i)) : cat);
-                ball.name = "Cat";
-                if (view != null && !data.Masked) CatBall.Mark(ball, CoatMarkSprites.Of(data.CoatAt(i)), view.transform.rotation);
-                var face = data.Masked ? null : FaceOf?.Invoke(data.CoatAt(i), data.Sleepy ? Mood.Sleepy : Mood.Normal);
-                if (face == null || view == null) continue;
-                CatBall.Face(ball).sprite = face;
-                if (!data.Sleepy) CatBall.NoEars(ball); // Drawn on; a sleepy crate's ears are dark, as its balls.
-                CatBall.TurnTo(ball, view);
-                CatBall.Show(ball, true);
-            }
-            if (data.Glass) CrateMark.Glass(box.transform, MarkY, Width, Depth);
-            return root.gameObject;
         }
     }
 }

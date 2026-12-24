@@ -46,19 +46,5 @@ namespace CatConveyor.Core.Tests
             for (var slot = 0; slot < 12; slot++)
                 if (session.Belt[slot] != null) Assert.That(session.IsOpen(slot), Is.True);
         }
-
-        [Test]
-        public void AddSlotsUnlocksTheNextPockets()
-        {
-            var session = new GameSession(TestLevels.JamLevel(8), TestLevels.SmallLayout());
-            session.TapCrate(0);
-            session.Tick(); // Pocket 11 is under the neck.
-            Assert.That(session.Free(0), Is.False);
-
-            Assert.That(session.AddSlots(), Is.True);
-            Assert.That(session.Capacity, Is.EqualTo(12));
-            Assert.That(Enumerable.Range(0, 12).All(session.IsOpen), Is.True);
-            Assert.That(session.Free(0), Is.True);
-        }
     }
 }

@@ -32,11 +32,11 @@ namespace CatConveyor.Core
         public IReadOnlyList<int> DropSlots { get; }
 
         /// <summary>
-        /// 26-slot loop with 4 basket columns, the mockup's geometry. The neck is three cats wide, so
+        /// 36-slot loop with 4 basket columns. The neck is three cats wide, so
         /// three slots sit under it; the downstream one fills first so a crate's cats keep their order.
         /// Each column catches at the slot nearest its basket's centre: the baskets sit edge to edge,
-        /// about 2.6 slots apart, hence the uneven 3-3-2 gaps.
+        /// about 3.6 slots apart, hence the uneven 4-3-4 gaps.
         /// </summary>
-        public static BeltLayout Default => new BeltLayout(26, new[] { 6, 5, 4 }, new[] { 22, 19, 16, 14 });
+        public static BeltLayout Default => new BeltLayout(36, new[] { 8, 7, 6 }, new[] { 30, 26, 23, 19 });
     }
 }

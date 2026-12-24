@@ -47,8 +47,9 @@ namespace CatConveyor.Core
     public readonly struct GameEvent
     {
         public GameEvent(GameEventType type, int column = -1, int slot = -1, Cat cat = null, int combo = 0, int hole = -1, int holes = 0,
-            Coat? color = null, bool special = false)
+            Coat? color = null, bool special = false, Basket basket = null)
         {
+            Basket = basket;
             Color = color;
             Special = special;
             Hole = hole;
@@ -68,6 +69,8 @@ namespace CatConveyor.Core
         public int Combo { get; }
         /// <summary>CatDropped: the hole of the basket the cat lands in, from 0.</summary>
         public int Hole { get; }
+        /// <summary>CatDropped: the basket it went into, not always the active one; BasketCleared: the one that left.</summary>
+        public Basket Basket { get; }
         /// <summary>BasketCleared: the cats the cleared basket held (6 for a full double one).</summary>
         public int Holes { get; }
         /// <summary>BasketCleared: the cleared basket's color; null for a rainbow one.</summary>

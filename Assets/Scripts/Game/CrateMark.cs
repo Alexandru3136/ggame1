@@ -12,7 +12,8 @@ namespace CatConveyor.Game
         // funnel's side, so at that height it shows further up the screen than it is: hence nearer the crate's middle.
         private const float BadgeIn = .22f, BadgeZ = -.12f, BadgeSize = .34f;
         private static readonly Color Dark = new Color(.2f, .18f, .3f);
-        private static Mesh hook, ice;
+        private static Mesh hook;
+        private static readonly System.Collections.Generic.Dictionary<float, Mesh> Ices = new System.Collections.Generic.Dictionary<float, Mesh>(); // By depth.
 
         /// <summary>
         /// A white "?" on a hidden crate: the hook is three quarters of a torus, then a short stem
@@ -92,7 +93,7 @@ namespace CatConveyor.Game
         public static void Ice(Transform crate, float top, float width, float depth)
         {
             const float thick = .12f;
-            if (ice == null) ice = ToyMesh.Slab(Outline.RoundedRect(width * .86f, depth * .84f, .16f), thick, .05f);
+            if (!Ices.TryGetValue(depth, out var ice)) Ices[depth] = ice = ToyMesh.Slab(Outline.RoundedRect(width * .86f, depth * .84f, .16f), thick, .05f);
             Place(ice, crate, Vector3.up * top, Palette.Toy(new Color(.8f, .93f, 1f), .9f), "Ice");
             var y = top + thick;
             foreach (var (x, z, length, angle) in new[] { (-.2f, -.1f, .16f, 35f), (.05f, .12f, .12f, 35f), (.24f, -.16f, .07f, 35f) })

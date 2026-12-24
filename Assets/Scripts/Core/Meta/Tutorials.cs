@@ -145,7 +145,7 @@ namespace CatConveyor.Core
             session.Status == GameStatus.Playing && session.TicksWithoutDrop > 0 && !seen.Contains(Tutorial.FullBelt);
 
         /// <summary>
-        /// The first booster not used yet that would help now, or null: Add Slots when the belt is two cats
+        /// The first booster not used yet that would help now, or null: sending cats home when the belt is a crate
         /// from full; once half the belt is taken, the magnet when it would pull a cat, then the shuffle when a
         /// basket waits for a coat that is nowhere to be seen.
         /// </summary>
@@ -153,7 +153,7 @@ namespace CatConveyor.Core
         {
             if (session.Status != GameStatus.Playing) return null;
             var load = session.Load;
-            if (!seen.Contains(Tutorial.AddSlots) && session.CanAddSlots && load >= session.Capacity - 2) return Booster.AddSlots;
+            if (!seen.Contains(Tutorial.AddSlots) && session.CanSendHome && load > session.Capacity - Crate.CatCount) return Booster.AddSlots;
             if (load * 2 < session.Capacity) return null;
             if (!seen.Contains(Tutorial.Magnet) && session.CanMagnet) return Booster.Magnet;
             if (!seen.Contains(Tutorial.Shuffle) && session.HasIdleBasket) return Booster.Shuffle;

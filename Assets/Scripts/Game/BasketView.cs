@@ -98,6 +98,12 @@ namespace CatConveyor.Game
 
         private static Color ColorOf(Basket basket) => basket.Rainbow ? Color.white : Palette.Of(basket.CoatOf(0));
 
+        /// <summary>Where a basket is drawn now, on the floor; null past the last row.</summary>
+        public Vector3? PlaceOf(Basket basket) => shown.TryGetValue(basket, out var body) && body != null ? body.transform.localPosition : (Vector3?)null;
+
+        /// <summary>A hole of a basket, from its middle: three to a row, so a double one's holes 3-5 are on the next row.</summary>
+        public static Vector3 HoleOffset(Basket basket, int hole) => World(new P2((hole % 3 - 1) * BasketHole, basket.Double ? (hole / 3 - .5f) * RowPitch : 0), 0);
+
         /// <summary>The rows a basket takes in its column: two for a double one.</summary>
         public static int Rows(Basket basket) => basket.Double ? 2 : 1;
 

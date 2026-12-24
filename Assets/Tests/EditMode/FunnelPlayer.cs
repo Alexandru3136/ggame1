@@ -8,11 +8,12 @@ namespace CatConveyor.Core.Tests
     /// <summary>
     /// Plays a level through the funnel like the noise-free difficulty bot: it opens a crate when its
     /// cats fit, or after a whole belt turn without a drop, and prefers the coat the active baskets
-    /// want, breaking ties at random. On a loss it takes the continue while one is left.
+    /// want, breaking ties at random. On a loss it takes up to <see cref="Continues"/> continues.
     /// </summary>
     internal static class FunnelPlayer
     {
         public const float Frame = 1 / 60f;
+        public const int Continues = 2;
         public const int MaxFrames = 60 * 600;
 
         public static GameStatus Play(LevelData level, int seed, Action<MachineDriver> afterFrame = null)
@@ -21,9 +22,10 @@ namespace CatConveyor.Core.Tests
             var s = driver.Session;
             var rng = new Rng((ulong)seed);
             var idle = 0;
+            var left = Continues;
             for (var frame = 0; frame < MaxFrames && s.Status != GameStatus.Won; frame++)
             {
-                if (s.Status == GameStatus.Lost && !s.Continue()) break;
+                if (s.Status == GameStatus.Lost && (left-- == 0 || !s.Continue())) break;
                 var fits = s.Capacity - s.Belt.Count >= Crate.CatCount;
                 if (s.Waiting.Count == 0 && (fits || idle >= s.Belt.SlotCount) && TapWanted(driver, rng)) idle = 0;
 

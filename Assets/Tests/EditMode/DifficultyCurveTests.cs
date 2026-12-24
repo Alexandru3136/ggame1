@@ -26,7 +26,7 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
-        public void SpikesAreTighterThanTheirNeighbors()
+        public void SpikesAreFullerThanTheirNeighbors()
         {
             for (var decade = 20; decade < 300; decade += 10)
             {
@@ -34,9 +34,9 @@ namespace CatConveyor.Core.Tests
                 var hard = DifficultyCurve.For(decade + 5);
                 var relief = DifficultyCurve.For(decade + 6);
                 var super = DifficultyCurve.For(decade + 10);
-                Assert.That(hard.Capacity, Is.LessThan(normal.Capacity), $"level {decade + 5}");
-                Assert.That(relief.Capacity, Is.GreaterThan(normal.Capacity), $"level {decade + 6}");
-                Assert.That(super.Capacity, Is.LessThan(hard.Capacity + 1), $"level {decade + 10}");
+                Assert.That(hard.Crates, Is.GreaterThan(normal.Crates), $"level {decade + 5}");
+                Assert.That(relief.Crates, Is.LessThan(normal.Crates), $"level {decade + 6}");
+                Assert.That(super.Crates, Is.GreaterThan(hard.Crates), $"level {decade + 10}");
                 Assert.That(super.MaxWin, Is.LessThan(hard.MinWin));
             }
         }
@@ -48,7 +48,7 @@ namespace CatConveyor.Core.Tests
             {
                 Assert.That(p.Colors, Is.InRange(2, DifficultyCurve.MaxColors));
                 Assert.That(p.Crates, Is.InRange(p.Colors, DifficultyCurve.MaxCrates + p.Piles * (LevelGenerator.MaxPile - 1)));
-                Assert.That(p.Capacity, Is.InRange(DifficultyCurve.MinCapacity, DifficultyCurve.MaxCapacity));
+                Assert.That(p.Capacity, Is.EqualTo(BeltLayout.Default.SlotCount), "every belt place is open");
                 Assert.That(p.MinWin, Is.GreaterThan(0).And.LessThanOrEqualTo(p.MaxWin));
             }
         }

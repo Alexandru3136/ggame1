@@ -47,7 +47,7 @@ namespace CatConveyor.Game
                     hud.FloatAt(Texts.Woof, Shapes.World(driver.SlotPoint(e.Slot), MachineView.BeltTop) + Vector3.up * .8f, view);
                     break;
                 case GameEventType.CatDropped:
-                    balls.Drop(e.Cat, e.Column, e.Hole);
+                    balls.Drop(e.Cat, e.Basket, e.Column, e.Hole);
                     lastCoats.Remove(e.Cat.Coat);
                     lastCoats.Add(e.Cat.Coat);
                     break;
@@ -59,11 +59,10 @@ namespace CatConveyor.Game
                     baskets.Rebuild(session);
                     break;
                 case GameEventType.BasketMoved:
-                    balls.Swap(e.Column, e.Slot);
                     baskets.Rebuild(session);
                     break;
                 case GameEventType.BasketCleared:
-                    balls.Clear(e.Column, e.Holes);
+                    balls.Clear(e.Basket);
                     baskets.Rebuild(session, e.Column);
                     Cheer(e);
                     break;

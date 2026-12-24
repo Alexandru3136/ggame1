@@ -62,11 +62,11 @@ namespace CatConveyor.Core
 
         /// <summary>A booster's name, as on its button's label.</summary>
         public static string BoosterName(Booster booster) => L(
-            new[] { "+4 locuri", "Magnet", "Amestecă" },
-            new[] { "+4 slots", "Magnet", "Shuffle" },
-            new[] { "+4 huecos", "Imán", "Mezclar" },
-            new[] { "+4 vagas", "Ímã", "Misturar" },
-            new[] { "+4 Plätze", "Magnet", "Mischen" },
-            new[] { "+4 places", "Aimant", "Mélanger" })[(int)booster];
+            new[] { "La coș", "Magnet", "Amestecă" },
+            new[] { "To baskets", "Magnet", "Shuffle" },
+            new[] { "A la cesta", "Imán", "Mezclar" },
+            new[] { "Para a cesta", "Ímã", "Misturar" },
+            new[] { "In den Korb", "Magnet", "Mischen" },
+            new[] { "Au panier", "Aimant", "Mélanger" })[(int)booster];
     }
 }

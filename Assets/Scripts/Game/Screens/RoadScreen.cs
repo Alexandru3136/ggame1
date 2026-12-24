@@ -83,7 +83,7 @@ namespace CatConveyor.Game
         // The booster, and the capsule, that come with a chapter's prize, under its row.
         private static Label Note(int chapter, float below)
         {
-            // The booster's name as the other screens show it ("Magnet", "+4 slots"), with no "+ " before.
+            // The booster's name as the other screens show it ("Magnet", "To baskets"), with no "+ " before.
             var parts = new[] { Chapters.Prize(chapter).Booster is Booster b ? Texts.BoosterName(b) : null,
                 Chapters.Capsule(chapter) ? Texts.ACapsule : null };
             var what = Text(string.Join(" · ", parts.Where(p => p != null)), BodyBoldFont, 12, new Color(1, 1, 1, .85f));

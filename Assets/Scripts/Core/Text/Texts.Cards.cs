@@ -4,9 +4,9 @@ namespace CatConveyor.Core
     public static partial class Texts
     {
         public static string GotIt => L("Am înțeles", "Got it", "Entendido", "Entendi", "Verstanden", "Compris");
-        public static string AddSlotsButtonSays => L("Butonul ăsta adaugă locuri pe bandă.", "This button adds slots to the belt.",
-            "Este botón añade huecos a la cinta.", "Este botão adiciona vagas na esteira.",
-            "Dieser Knopf fügt dem Band Plätze hinzu.", "Ce bouton ajoute des places sur le tapis.");
+        public static string AddSlotsButtonSays => L("Butonul ăsta trimite 9 pisici de pe bandă direct în coșurile lor.", "This button sends 9 cats from the belt straight to their baskets.",
+            "Este botón envía 9 gatos de la cinta directos a sus cestas.", "Este botão manda 9 gatos da esteira direto para as cestas.",
+            "Dieser Knopf schickt 9 Katzen vom Band direkt in ihre Körbe.", "Ce bouton envoie 9 chats du tapis droit dans leurs paniers.");
 
         /// <summary>A tutorial card's title.</summary>
         public static string TutorialTitle(Tutorial tutorial)

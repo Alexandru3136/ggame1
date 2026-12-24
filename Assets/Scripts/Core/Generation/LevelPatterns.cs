@@ -14,8 +14,8 @@ namespace CatConveyor.Core
         Fog,
         /// <summary>As many sleepy front crates as the placement rules allow.</summary>
         Sleepers,
-        /// <summary>A smaller belt, but nothing hidden or sleepy and baskets in the order crates are met.</summary>
-        TightBelt,
+        /// <summary>More crates, but nothing hidden or sleepy and baskets in the order crates are met.</summary>
+        Crowd,
         /// <summary>Padlocked front crates (<see cref="DifficultyCurve.PatternLocks"/>), first met on level 23.</summary>
         Locks,
         /// <summary>Piles of crates behind some columns (<see cref="DifficultyCurve.PatternPiles"/>), on every x7 level from 27 on.</summary>
@@ -24,11 +24,11 @@ namespace CatConveyor.Core
         Ties,
         /// <summary>Baskets under a lid (<see cref="DifficultyCurve.CoveredShare"/>), on every x1 level from 41 on.</summary>
         Covered,
-        /// <summary>Crates under ice (<see cref="DifficultyCurve.FrozenShare"/>), a fifth pattern in the rotation from level 52 on.</summary>
+        /// <summary>Crates under ice (<see cref="DifficultyCurve.FrozenShare"/>), in the rotation from level 52 on.</summary>
         Frozen,
         /// <summary>Double baskets (<see cref="DifficultyCurve.PatternDoubles"/>), on every hard x5 level from 75 on.</summary>
         Doubles,
-        /// <summary>Front crates with a lit fuse (<see cref="DifficultyCurve.PatternFuses"/>), a sixth pattern in the rotation from level 92 on.</summary>
+        /// <summary>Front crates with a lit fuse (<see cref="DifficultyCurve.PatternFuses"/>), in the rotation from level 92 on.</summary>
         Fuses,
         /// <summary>Chameleon crates at the front, passing their colors along as crates open.</summary>
         Chameleons,
@@ -75,7 +75,7 @@ namespace CatConveyor.Core
         // The rotating patterns, each with the first level it can show on.
         private static readonly (int From, LevelPattern Pattern)[] Rotation =
         {
-            (0, LevelPattern.Fog), (0, LevelPattern.Sleepers), (0, LevelPattern.TightBelt), (0, LevelPattern.Locks),
+            (0, LevelPattern.Fog), (0, LevelPattern.Sleepers), (0, LevelPattern.Crowd), (0, LevelPattern.Locks),
             (FirstFrozen, LevelPattern.Frozen), (FirstFuses, LevelPattern.Fuses), (FirstChameleons, LevelPattern.Chameleons),
             (FirstChains, LevelPattern.Chains), (FirstMovers, LevelPattern.Movers),
             (FirstRainbows, LevelPattern.Rainbows), (FirstKeys, LevelPattern.Keys), (FirstTwins, LevelPattern.Twins),
@@ -92,6 +92,8 @@ namespace CatConveyor.Core
             (FirstPuppy, LevelPattern.Puppy),
             (FirstMasks, LevelPattern.Masks)
         };
+        // The blocks a pattern opens when it joins.
+        private const int NewBlocks = 2;
         /// <summary>The first level with piles.</summary>
         public const int FirstPiles = 27;
         /// <summary>The first level with tied crates.</summary>
@@ -144,32 +146,12 @@ namespace CatConveyor.Core
         public const int FirstMasks = 472;
 
         /// <summary>
-        /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern each, in
-        /// an order that rotates every block; the other levels stay plain, so spikes and relief keep
-        /// their calibration and every block shows each of the four patterns once. Every x7 level from
-        /// <see cref="FirstPiles"/> on has piles, every x4 level from <see cref="FirstTies"/> on tied crates and every
-        /// x1 level from <see cref="FirstCovered"/> on covered baskets, outside the rotation, so the other levels stayed as they were.
-        /// From <see cref="FirstFrozen"/> on, frozen crates join the rotation as a fifth pattern: each block then shows four of
-        /// the five, and the levels before it keep theirs; from <see cref="FirstFuses"/> on, fuse crates join as a sixth and from
-        /// <see cref="FirstChameleons"/> on chameleon crates as a seventh, from <see cref="FirstChains"/> on chained baskets as an eighth
-        /// and from <see cref="FirstMovers"/> on moving baskets as a ninth
-        /// and from <see cref="FirstRainbows"/> on a rainbow basket as a tenth
-        /// and from <see cref="FirstKeys"/> on key crates as an eleventh
-        /// and from <see cref="FirstTwins"/> on twin crates as a twelfth
-        /// and from <see cref="FirstBlinkers"/> on blinking baskets as a thirteenth
-        /// and from <see cref="FirstTurns"/> on turn crates as a fourteenth
-        /// and from <see cref="FirstShifters"/> on color baskets as a fifteenth
-        /// and from <see cref="FirstGlass"/> on glass crates as a sixteenth
-        /// and from <see cref="FirstPortals"/> on portal crates as a seventeenth
-        /// and from <see cref="FirstTwoColor"/> on two-color crates as an eighteenth
-        /// and from <see cref="FirstClocks"/> on clock crates as a nineteenth
-        /// and from <see cref="FirstImpatient"/> on impatient baskets as a twentieth
-        /// and from <see cref="FirstMixed"/> on mixed baskets as a twenty-first
-        /// and from <see cref="FirstLinked"/> on linked baskets as a twenty-second
-        /// and from <see cref="FirstLayers"/> on two-layer crates as a twenty-third
-        /// and from <see cref="FirstPuppy"/> on a puppy on the belt as a twenty-fourth
-        /// and from <see cref="FirstMasks"/> on masked cats as a twenty-fifth. The hard x5 levels from <see cref="FirstDoubles"/> on have double
-        /// baskets; a level that falls back to another tier is plain.
+        /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern of the rotation each; the other
+        /// levels stay plain, so spikes and relief keep their calibration. A pattern that joins opens its first two blocks, so
+        /// a player meets it and then uses it, and the other places of every block go round all the older ones. Outside the
+        /// rotation, every x7 level from <see cref="FirstPiles"/> on has piles, every x4 level from <see cref="FirstTies"/> on
+        /// tied crates, every x1 level from <see cref="FirstCovered"/> on covered baskets and every hard x5 level from
+        /// <see cref="FirstDoubles"/> on double baskets; a level that falls back to another tier is plain.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)
         {
@@ -188,10 +170,11 @@ namespace CatConveyor.Core
                 default: return LevelPattern.Plain;
             }
             var patterns = Rotation.Where(p => level >= p.From).ToList();
-            var joined = patterns[patterns.Count - 1].From;
-            if (joined == 0) return patterns[(slot + level / 10) % patterns.Count].Pattern;
-            // Shifted so the first block with a new pattern opens with it, on its first level.
-            return patterns[(slot + patterns.Count - 1 + level / 10 - joined / 10) % patterns.Count].Pattern;
+            var count = patterns.Count;
+            var block = level / 10;
+            var joined = patterns[count - 1].From / 10;
+            if (joined == 0 || block - joined >= NewBlocks) return patterns[(slot + block * 4) % count].Pattern;
+            return slot == 0 ? patterns[count - 1].Pattern : patterns[(slot - 1 + block * 3) % (count - 1)].Pattern;
         }
     }
 }

@@ -33,9 +33,9 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
-        public void AddSlotsComesFirstOnceTheBeltIsTwoCatsFromFull()
+        public void SendingHomeComesFirstOnceACrateNoLongerFits()
         {
-            var session = PlayCarelessly(12, s => s.Belt.Count >= s.Capacity - 2);
+            var session = PlayCarelessly(20, s => s.Load > s.Capacity - Crate.CatCount && s.CanSendHome);
             Assert.That(session.Status, Is.EqualTo(GameStatus.Playing), "the belt filled first");
 
             Assert.That(Tutorials.BoosterDue(session, None), Is.EqualTo(Booster.AddSlots));
@@ -51,7 +51,7 @@ namespace CatConveyor.Core.Tests
             Assert.That(session.Belt.Count * 2, Is.GreaterThanOrEqualTo(session.Capacity), "the belt filled");
             var due = Tutorials.BoosterDue(session, None);
 
-            Assert.That(session.Belt.Count, Is.LessThan(session.Capacity - 2), "Add Slots is not due yet");
+            Assert.That(session.Belt.Count, Is.LessThan(session.Capacity - Crate.CatCount), "sending home is not due yet");
             Assert.That(due, Is.EqualTo(session.CanMagnet ? Booster.Magnet : session.HasIdleBasket ? Booster.Shuffle : (Booster?)null));
             if (due == Booster.Magnet) Assert.That(session.Magnet(), Is.GreaterThan(0), "the magnet pulls a cat");
         }

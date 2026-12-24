@@ -51,8 +51,8 @@ namespace CatConveyor.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        // One sharp cascade fitted to the machine, and soft edges: the hard, coarse default gave the
-        // walls and crates jagged shadow edges.
+        // One cascade fitted to the machine, and the widest soft edges: the map is coarse on purpose, as the
+        // filter blurs a number of its texels, so fewer of them make a softer edge.
         private static void Shadows(UniversalRenderPipelineAsset pipeline)
         {
             // The machine is 38 to 42 units from the camera; shadows fade out over the last tenth of
@@ -63,7 +63,7 @@ namespace CatConveyor.EditorTools
             pipeline.shadowNormalBias = .4f;
             // These have no public setter; set the serialized fields.
             var serialized = new SerializedObject(pipeline);
-            Set(serialized, "m_MainLightShadowmapResolution", p => p.intValue = 2048);
+            Set(serialized, "m_MainLightShadowmapResolution", p => p.intValue = 1024);
             Set(serialized, "m_CascadeBorder", p => p.floatValue = .1f);
             Set(serialized, "m_SoftShadowsSupported", p => p.boolValue = true);
             Set(serialized, "m_SoftShadowQuality", p => p.intValue = 3); // High

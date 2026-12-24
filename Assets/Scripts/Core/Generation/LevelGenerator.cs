@@ -7,7 +7,7 @@ namespace CatConveyor.Core
     /// <summary>Builds a valid level from <see cref="LevelParams"/> and a seed. Same input, same level.</summary>
     public static class LevelGenerator
     {
-        public const int CrateColumns = 5, MaxDepth = 3, BasketColumns = 4;
+        public const int CrateColumns = 6, MaxDepth = 6, BasketColumns = 4;
         /// <summary>The crates a padlock asks for, at least and at most.</summary>
         public const int MinLock = 2, MaxLock = 4;
         /// <summary>The crates a pile holds, at least and at most.</summary>

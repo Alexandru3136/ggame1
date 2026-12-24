@@ -5,15 +5,15 @@ using System.Linq;
 namespace CatConveyor.Core
 {
     /// <summary>
-    /// Deals the crates of a level with piles: a pile stands in a column's back place, so its column shows
-    /// <see cref="LevelGenerator.MaxDepth"/> - 1 crates in front of it, and the other columns share the rest.
+    /// Deals the crates of a level with piles: a pile stands in a column's back place, so its column shows at
+    /// most <see cref="LevelGenerator.MaxDepth"/> - 1 crates in front of it, and all columns share the crates outside the piles evenly.
     /// </summary>
     public static class LevelPiles
     {
         /// <summary>
         /// The columns, each back to front with its piled crates first; <paramref name="piled"/> gets each
-        /// column's pile size. Piles hold <see cref="LevelGenerator.MinPile"/> crates or one more: more when the
-        /// board is full without it, fewer when the other columns would be shallower than the pile's.
+        /// column's pile size. Piles hold <see cref="LevelGenerator.MinPile"/> crates or one more, and more when the
+        /// board is full without it.
         /// </summary>
         public static List<List<Coat>> Deal(List<Coat> crateCoats, int piles, int[] piled, Rng rng)
         {
@@ -29,15 +29,17 @@ namespace CatConveyor.Core
             var room = piles * (depth - 1) + others.Count * depth;
             for (var i = 0; shown > room && i < pileColumns.Count; i++)
                 while (shown > room && piled[pileColumns[i]] < LevelGenerator.MaxPile) { piled[pileColumns[i]]++; shown--; }
-            // Smaller piles when the other columns would show fewer than MaxDepth - 1, so the board stays even.
-            for (var i = 0; shown < columns * (depth - 1) && i < pileColumns.Count; i++)
-                while (shown < columns * (depth - 1) && piled[pileColumns[i]] > 1) { piled[pileColumns[i]]--; shown++; }
-            if (shown > room || shown < piles * (depth - 1)) throw new ArgumentException("The crates do not fit the piles.");
+            if (shown > room || shown < columns) throw new ArgumentException("The crates do not fit the piles.");
 
+            // One more to each column in turn, the piles' last, until all are out.
             var depths = new int[columns];
-            foreach (var c in pileColumns) depths[c] = depth - 1;
-            var rest = shown - piles * (depth - 1);
-            for (var i = 0; i < others.Count; i++) depths[others[i]] = rest / others.Count + (i < rest % others.Count ? 1 : 0);
+            var turn = others.Concat(pileColumns).ToList();
+            for (var i = 0; shown > 0; i = (i + 1) % columns)
+            {
+                if (depths[turn[i]] == (i < others.Count ? depth : depth - 1)) continue;
+                depths[turn[i]]++;
+                shown--;
+            }
 
             var dealt = new List<List<Coat>>();
             var next = 0;

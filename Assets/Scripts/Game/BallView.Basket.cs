@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using CatConveyor.Core;
@@ -21,50 +22,36 @@ namespace CatConveyor.Game
             public GameObject Ball;
             public Vector3 From, To;
             public float Time;
+            public Basket Home;
             public int Hole;
             public bool Vanish;
             public float PopAt; // On its own clock: when the last cat of its basket lands.
         }
 
-        private readonly List<Flight>[] flights = { new List<Flight>(), new List<Flight>(), new List<Flight>(), new List<Flight>() };
+        private readonly List<Flight> flights = new List<Flight>();
 
-        /// <summary>A cat left the belt (drop or magnet) for hole <paramref name="hole"/> of basket column <paramref name="column"/>.</summary>
-        public void Drop(Cat cat, int column, int hole)
+        /// <summary>Where a basket is drawn now, or null while it is out of sight, waiting past the last row.</summary>
+        public Func<Basket, Vector3?> PlaceOf { get; set; }
+
+        /// <summary>A cat left the belt (drop, magnet or sent home) for hole <paramref name="hole"/> of a basket.</summary>
+        public void Drop(Cat cat, Basket basket, int column, int hole)
         {
             var ball = Get(cat);
             Forget(cat.Id);
             CatBall.Show(ball, true);
             Face(ball).transform.parent.localScale = Vector3.one; // In case it left while its face was growing.
             inBasket.Add(Face(ball));
-            var to = World(BasketHolePoint(column, hole), BasketView.Height + BallRadius * .6f);
-            flights[column].Add(new Flight { Ball = ball, From = ball.transform.localPosition, To = to, Hole = hole });
-        }
-
-        /// <summary>The active baskets of two columns swapped places: the balls sitting in them hop across with them.</summary>
-        public void Swap(int a, int b)
-        {
-            var fromA = flights[a].Where(f => !f.Vanish).ToList();
-            var fromB = flights[b].Where(f => !f.Vanish).ToList();
-            Hop(fromA, a, b);
-            Hop(fromB, b, a);
-        }
-
-        private void Hop(List<Flight> balls, int from, int to)
-        {
-            foreach (var f in balls)
+            flights.Add(new Flight
             {
-                flights[from].Remove(f);
-                flights[to].Add(f);
-                f.From = f.Ball.transform.localPosition;
-                f.To = World(BasketHolePoint(to, f.Hole), BasketView.Height + BallRadius * .6f);
-                f.Time = 0;
-            }
+                Ball = ball, From = ball.transform.localPosition, Home = basket, Hole = hole,
+                To = World(BasketPoint(column, BasketRowZ.Length - 1), 0) // Until its basket is in sight.
+            });
         }
 
-        /// <summary>The active basket of a column cleared: its <paramref name="holes"/> balls pop together once the last one lands.</summary>
-        public void Clear(int column, int holes)
+        /// <summary>A basket cleared: its balls pop together once the last one lands.</summary>
+        public void Clear(Basket basket)
         {
-            var balls = flights[column].Where(f => !f.Vanish).Take(holes).ToList();
+            var balls = flights.Where(f => f.Home == basket && !f.Vanish).ToList();
             var last = balls.Count == 0 ? 0 : balls.Max(f => Mathf.Max(0, FlyTime - f.Time));
             foreach (var f in balls)
             {
@@ -73,13 +60,18 @@ namespace CatConveyor.Game
             }
         }
 
-        private void Fly(Flight f, List<Flight> column)
+        // The ball stays in its hole wherever its basket goes: up a row, to the next column, back in its own.
+        private void Fly(Flight f)
         {
             f.Time += Time.deltaTime;
+            var place = PlaceOf?.Invoke(f.Home);
+            if (place != null) f.To = place.Value + BasketView.HoleOffset(f.Home, f.Hole) + Vector3.up * (BasketView.Height + BallRadius * .6f);
             var t = Mathf.Min(1, f.Time / FlyTime);
             var lift = Arc * Tween.Hop(t, Apex);
             f.Ball.transform.localPosition = Vector3.Lerp(f.From, f.To, t) + Vector3.up * lift;
             var since = f.Time - FlyTime; // Since it landed.
+            var seen = since < 0 || f.Vanish || place != null && !f.Home.Covered; // Not under a lid, nor in a basket out of sight.
+            if (f.Ball.activeSelf != seen) f.Ball.SetActive(seen);
             Squash3(f.Ball, Motion.Calm ? 1 : since < 0 ? Tween.Stretch(t, StretchFrom, Stretch) : Tween.Land(since / LandTime, LandSquash));
             if (!f.Vanish || f.Time < f.PopAt) return; // A landed ball stays in the list, for its basket's clear.
             Squash3(f.Ball, 1); // The last one pops at its touch: the pop's swell stands in for the squash.
@@ -87,7 +79,7 @@ namespace CatConveyor.Game
             shown.Remove(Face(f.Ball));
             inBasket.Remove(Face(f.Ball));
             Motion.PopOut(f.Ball, done: Release);
-            column.Remove(f);
+            flights.Remove(f);
         }
     }
 }

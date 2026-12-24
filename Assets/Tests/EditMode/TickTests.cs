@@ -101,7 +101,7 @@ namespace CatConveyor.Core.Tests
             TestLevels.TickUntil(session, () => session.Status != GameStatus.Playing);
 
             Assert.That(session.Continue(), Is.True);
-            Assert.That(session.Capacity, Is.EqualTo(8 + GameSession.ExtraSlots));
+            Assert.That(session.Belt.Count, Is.Zero, "the eight stuck cats went to their baskets");
             session.TapCrate(0);
             TestLevels.TickUntil(session, () => session.Status != GameStatus.Playing);
 

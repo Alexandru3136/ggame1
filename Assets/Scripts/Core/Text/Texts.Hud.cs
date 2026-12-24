@@ -34,11 +34,11 @@ namespace CatConveyor.Core
             "Una caja con mecha no se abrió a tiempo.", "Uma caixa com pavio não foi aberta a tempo.",
             "Eine Kiste mit Zündschnur wurde nicht rechtzeitig geöffnet.", "Une caisse à mèche n'a pas été ouverte à temps.");
         public static string Continue => L("Continuă", "Continue", "Continuar", "Continuar", "Weiter", "Continuer");
-        /// <summary>Under Continue when a fuse burned down: the coins buy a new fuse, not belt slots.</summary>
+        /// <summary>Under Continue when a fuse burned down: the coins buy a new fuse, not room on the belt.</summary>
         public static string RelightForCoins(int coins) => L($"Fitil nou · {Coins(coins)}", $"New fuse · {Coins(coins)}",
             $"Mecha nueva · {Coins(coins)}", $"Pavio novo · {Coins(coins)}", $"Neue Zündschnur · {Coins(coins)}", $"Nouvelle mèche · {Coins(coins)}");
-        public static string ContinueForCoins(int coins) => L($"+4 locuri · {Coins(coins)}", $"+4 slots · {Coins(coins)}",
-            $"+4 huecos · {Coins(coins)}", $"+4 vagas · {Coins(coins)}", $"+4 Plätze · {Coins(coins)}", $"+4 places · {Coins(coins)}");
+        public static string ContinueForCoins(int coins) => L($"9 pisici în coș · {Coins(coins)}", $"9 cats to baskets · {Coins(coins)}",
+            $"9 gatos a su cesta · {Coins(coins)}", $"9 gatos na cesta · {Coins(coins)}", $"9 Katzen in Körbe · {Coins(coins)}", $"9 chats au panier · {Coins(coins)}");
         public static string ContinueWithAd => L("Continuă cu o reclamă", "Continue with an ad",
             "Continuar con un anuncio", "Continuar com um anúncio", "Weiter mit Werbung", "Continuer avec une pub");
         public static string RetryLevel => L("Reîncearcă nivelul", "Retry level",
@@ -61,12 +61,12 @@ namespace CatConveyor.Core
             switch (booster)
             {
                 case Booster.AddSlots:
-                    return L("Banda e aproape plină: adaugă locuri pe ea. Prima dată e gratis!",
-                        "The belt is almost full: add slots to it. The first time is free!",
-                        "La cinta está casi llena: añádele huecos. ¡La primera vez es gratis!",
-                        "A esteira está quase cheia: adicione vagas. A primeira vez é grátis!",
-                        "Das Band ist fast voll: Füge Plätze hinzu. Das erste Mal ist gratis!",
-                        "Le tapis est presque plein : ajoute des places. La première fois est gratuite !");
+                    return L("Banda e aproape plină: trimite 9 pisici direct în coșurile lor. Prima dată e gratis!",
+                        "The belt is almost full: send 9 cats straight to their baskets. The first time is free!",
+                        "La cinta está casi llena: envía 9 gatos directos a sus cestas. ¡La primera vez es gratis!",
+                        "A esteira está quase cheia: mande 9 gatos direto para as cestas. A primeira vez é grátis!",
+                        "Das Band ist fast voll: Schick 9 Katzen direkt in ihre Körbe. Das erste Mal ist gratis!",
+                        "Le tapis est presque plein : envoie 9 chats droit dans leurs paniers. La première fois est gratuite !");
                 case Booster.Magnet:
                     return L("Magnetul trage în coșuri pisicile de pe bandă. Prima dată e gratis!",
                         "The magnet pulls the cats on the belt into the baskets. The first time is free!",

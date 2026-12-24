@@ -11,7 +11,7 @@ namespace CatConveyor.Core
     public static class Moods
     {
         /// <summary>Free belt places at or under which the belt counts as nearly full.</summary>
-        public const int NearlyFullFree = 2;
+        public const int NearlyFullFree = 3;
 
         /// <summary>Seconds without a tap before cats on the belt doze off.</summary>
         public const double SleepyAfterSeconds = 6;

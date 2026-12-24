@@ -23,11 +23,11 @@ namespace CatConveyor.Game
         // Per coat, in Coat order (red, blue, green, yellow, purple).
         private static readonly (Color Front, Color Back, Color Pocket)[] Crates =
         {
-            (Shown(0xd71f38), Shown(0x9b173f), Shown(0x83232c)),
-            (Shown(0x7db3e2), Shown(0x5184ca), Shown(0x4171a9)),
-            (Shown(0x66bfad), Shown(0x3a8f95), Shown(0x337b6a)),
-            (Shown(0xddd66a), Shown(0xb4ad53), Shown(0x9f983a)),
-            (Shown(0x7c36ce), Shown(0x552bb2), Shown(0x492c89))
+            (Shown(0xe5293c), Shown(0x9b173f), Shown(0x8c1d2b)),
+            (Shown(0x4c9dfa), Shown(0x5184ca), Shown(0x4171a9)),
+            (Shown(0x33b894), Shown(0x3a8f95), Shown(0x247a63)),
+            (Shown(0xffdc22), Shown(0xb4ad53), Shown(0xc49a12)),
+            (Shown(0x8638e0), Shown(0x552bb2), Shown(0x492c89))
         };
         private static readonly (Color Body, Color Dimple)[] Baskets =
         {

@@ -58,11 +58,12 @@ namespace CatConveyor.Core
         {
             switch (icon)
             {
-                case HudIcon.Slots: // A belt piece with a yellow plus.
+                case HudIcon.Slots: // A yellow arrow down into a basket.
                     return new[]
                     {
-                        new Layer(Box(4, 12, 32, 16, 8), 0x3a3f55), new Layer(Box(4, 10, 32, 16, 8), 0x5b6280),
-                        new Layer(Union(Line(20, 12.5, 20, 23.5, 4), Line(14.5, 18, 25.5, 18, 4)), 0xffd23f)
+                        new Layer(Box(5, 24, 30, 12, 6), 0x9c5a12), new Layer(Box(5, 22, 30, 12, 6), 0xffb23f), new Layer(Box(11, 22, 18, 5, 2.5), 0x7a4310),
+                        new Layer(Union(Line(20, 5, 20, 19, 7), Line(12.5, 13, 20, 20.5, 7), Line(27.5, 13, 20, 20.5, 7)), 0x7a4310),
+                        new Layer(Union(Line(20, 5, 20, 19, 4), Line(12.5, 13, 20, 20.5, 4), Line(27.5, 13, 20, 20.5, 4)), 0xfff0a0)
                     };
                 case HudIcon.Magnet: // A horseshoe, red on the left and blue on the right, with silver tips.
                     Shape horseshoe = Union(Rect(9, 7, 8, 13), Rect(23, 7, 8, 13), (x, y) => y >= 20 && Between(Dist(x, y, 20, 20), 3, 11));

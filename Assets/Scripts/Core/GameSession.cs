@@ -15,8 +15,7 @@ namespace CatConveyor.Core
     /// </summary>
     public sealed partial class GameSession
     {
-        public const int ComboWindowTicks = 12;
-        public const int ExtraSlots = 4;
+        public const int ComboWindowTicks = 16;
         /// <summary>The most cats the funnel holds: a crate opens only if all its cats fit.</summary>
         public const int FunnelCapacity = 2 * Crate.CatCount;
         /// <summary>The steps a Continue gives a fuse that burned down.</summary>
@@ -50,7 +49,7 @@ namespace CatConveyor.Core
         public Belt Belt { get; }
 
         /// <summary>How many pockets are open: pockets 0 to Capacity - 1 take cats, the rest are locked.</summary>
-        public int Capacity { get; private set; }
+        public int Capacity { get; }
         public GameStatus Status { get; private set; }
         public int TickCount { get; private set; }
         public int Combo { get; private set; }
@@ -96,8 +95,8 @@ namespace CatConveyor.Core
         }
 
         /// <summary>
-        /// Resumes a lost level: a burnt fuse is lit again for <see cref="FuseRelight"/> steps, a stuck belt gets extra slots.
-        /// Returns false for a stuck belt already at its physical size.
+        /// Resumes a lost level: a burnt fuse is lit again for <see cref="FuseRelight"/> steps, and a stuck belt
+        /// sends cats to their baskets (<see cref="SendHome"/>). Returns false when none has a basket to go to.
         /// </summary>
         public bool Continue()
         {
@@ -111,10 +110,9 @@ namespace CatConveyor.Core
                 Status = GameStatus.Playing;
                 return true;
             }
-            if (Capacity >= Belt.SlotCount) return false;
-            Capacity = Math.Min(Belt.SlotCount, Capacity + ExtraSlots);
-            TicksWithoutDrop = 0;
+            if (NextHome().Slot < 0) return false;
             Status = GameStatus.Playing;
+            SendHome();
             return true;
         }
 
@@ -133,13 +131,14 @@ namespace CatConveyor.Core
             return dropped;
         }
 
-        private void DropIntoBasket(int slot, int column)
+        private void DropIntoBasket(int slot, int column, int index = 0)
         {
             var cat = Belt.Take(slot);
-            var hole = baskets[column][0].Fill(cat.Coat);
-            events.Add(new GameEvent(GameEventType.CatDropped, column, slot, cat, hole: hole));
-            if (baskets[column][0].Count == 1 && baskets[column][0].Shift) events.Add(new GameEvent(GameEventType.BasketShifted, column)); // Its color is fixed.
-            if (baskets[column][0].Count == 1 && baskets[column][0].Patience > 0) events.Add(new GameEvent(GameEventType.BasketWaited, column)); // It stays now.
+            var basket = baskets[column][index];
+            var hole = basket.Fill(cat.Coat);
+            events.Add(new GameEvent(GameEventType.CatDropped, column, slot, cat, hole: hole, basket: basket));
+            if (basket.Count == 1 && basket.Shift) events.Add(new GameEvent(GameEventType.BasketShifted, column)); // Its color is fixed.
+            if (basket.Count == 1 && basket.Patience > 0) events.Add(new GameEvent(GameEventType.BasketWaited, column)); // It stays now.
         }
 
         private void ClearFullBaskets()
@@ -151,7 +150,7 @@ namespace CatConveyor.Core
                 baskets[column].RemoveAt(0);
                 Combo = TickCount - lastClearTick <= ComboWindowTicks ? Combo + 1 : 1;
                 lastClearTick = TickCount;
-                events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo, holes: basket.Count, color: basket.Rainbow || basket.Mix != null ? (Coat?)null : basket.Coat));
+                events.Add(new GameEvent(GameEventType.BasketCleared, column, combo: Combo, holes: basket.Count, color: basket.Rainbow || basket.Mix != null ? (Coat?)null : basket.Coat, basket: basket));
                 Uncover(column);
                 CountDownChains(column);
                 MoveBaskets(column);

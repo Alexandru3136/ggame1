@@ -51,7 +51,7 @@ namespace CatConveyor.Core.Tests
         {
             Assert.That(LevelCatalog.SelectionBand(DifficultyCurve.For(25)), Is.EqualTo((0.45, 0.55)).Using<(double, double)>(Near));
             Assert.That(LevelCatalog.SelectionBand(DifficultyCurve.For(30)), Is.EqualTo((0.1875, 0.2625)).Using<(double, double)>(Near));
-            Assert.That(LevelCatalog.SelectionBand(DifficultyCurve.For(31)), Is.EqualTo((0.85, 1.0)).Using<(double, double)>(Near));
+            Assert.That(LevelCatalog.SelectionBand(DifficultyCurve.For(31)), Is.EqualTo((0.7625, 0.8875)).Using<(double, double)>(Near));
         }
 
         [Test]
@@ -63,16 +63,15 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
-        public void ASpikeWithNoWinnableSeedStepsDownOneTier()
+        public void SpikesKeepTheirTier()
         {
-            // Level 1360 is the one spike in levels 1-5000 whose own tier never produced a seed both bots win.
-            Assert.That(LevelCatalog.TryGenerate(1360, DifficultyCurve.For(1360), 0), Is.Null);
-            var level = LevelCatalog.Get(1360);
-            Assert.That(level.Tier, Is.EqualTo(LevelTier.Hard));
-            Assert.That(level.Attempt, Is.InRange(LevelCatalog.Attempts, 2 * LevelCatalog.Attempts - 1), "fresh seeds for the second tier");
-            var expected = LevelGenerator.Generate(DifficultyCurve.For(1360, LevelTier.Hard), Rng.Seed(1360, level.Attempt));
-            Assert.That(LevelText.FormatCrates(level.Data), Is.EqualTo(LevelText.FormatCrates(expected)));
-            Assert.That(level.Data.Capacity, Is.EqualTo(DifficultyCurve.For(1360, LevelTier.Hard).Capacity));
+            // None of levels 30-9000 steps down a tier (measured once); a sample stays checked.
+            foreach (var number in new[] { 25, 30, 75, 100, 235, 360, 1360 })
+            {
+                var level = LevelCatalog.Get(number);
+                Assert.That(level.Tier, Is.EqualTo(DifficultyCurve.TierOf(number)), $"level {number}");
+                Assert.That(level.Attempt, Is.LessThan(LevelCatalog.Attempts));
+            }
         }
 
         private static bool Near((double, double) a, (double, double) b) =>

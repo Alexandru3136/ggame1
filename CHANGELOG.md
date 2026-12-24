@@ -8,6 +8,12 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 
 ### Game
 - The game is called Purrloop.
+- The belt has 36 places and all of them are open from the start; levels are hard because of their crates and colors: up to
+  36 crates on a board of six columns, the ones behind closed with a lid in their color.
+- The first booster, and Continue, send up to nine cats from the belt straight to their baskets.
+- Every special crate and basket comes back often after its first level, instead of showing once.
+- Balls roll, hop, bounce off each other and pile up in the funnel. The board is warm wood on a blue background with soft
+  shadows, and a full basket leaves with a burst.
 - Endless levels on a conveyor: tap crates, their cats pour into the funnel, roll onto the belt and
   fill the matching baskets. Fog, sleeping cats, padlocks, crate piles, tied crates, covered baskets, double baskets, chained baskets, moving baskets, rainbow baskets, key crates with padlocked baskets, twin crates, blinking baskets, turn crates that reverse the belt, color-changing baskets, glass crates, portal crates, two-color crates, clock crates, impatient baskets, mixed baskets, linked baskets, two-layer crates, a puppy riding the belt, masked cats, frozen crates, fuse crates, chameleon crates, tight belts and big balls come in as levels go on.
 - Levels keep closer to their difficulty: a level is kept only if a second round of bot games

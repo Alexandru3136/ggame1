@@ -15,7 +15,7 @@ namespace CatConveyor.Machine
         private static readonly double DesignTan = Math.Tan(13 * Math.PI / 180);
 
         /// <summary>The machine's upper and lower edges as the camera sees them: the back of the rim and the front of the base.</summary>
-        public static readonly float Top = Slope(.42f, -9f - MachineGeometry.RimWidth), Bottom = Slope(-.3f, 3.95f);
+        public static readonly float Top = Slope(.42f, MachineGeometry.FunnelBackZ - MachineGeometry.RimWidth), Bottom = Slope(-.3f, 3.95f);
 
         /// <summary>
         /// The tangent of half the camera's vertical angle, and how far up the picture moves (1 is half a
