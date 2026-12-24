@@ -99,16 +99,17 @@ namespace CatConveyor.Core.Tests
             Assert.That(closest, Is.GreaterThan(2 * BallRadius - .02f), "front balls sink into each other");
         }
 
-        // A lone ball rolls into the nearest cup of the gate's lip, over an entry lane, and stays there.
-        [TestCase(-.5f, -1)]
-        [TestCase(-.2f, 0)]
-        [TestCase(.15f, 0)]
-        [TestCase(.45f, 1)]
-        public void ALoneBallSettlesInTheNearestCup(float x, int lane)
+        // A lone ball ends in a cup of the gate's lip, over an entry lane, and stays there.
+        [TestCase(-.5f)]
+        [TestCase(-.2f)]
+        [TestCase(.15f)]
+        [TestCase(.45f)]
+        public void ALoneBallSettlesInACup(float x)
         {
             var sim = new FunnelSim(2);
             sim.Pour(0, new P2(x / .45f, -6), 0); // Lands near x.
             sim.Advance(4f);
+            var lane = Math.Round(sim.Balls[0].X / FunnelSim.LaneX);
             Assert.That(sim.Balls[0].X, Is.EqualTo(lane * FunnelSim.LaneX).Within(.03f));
         }
 

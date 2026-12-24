@@ -32,13 +32,12 @@ namespace CatConveyor.Game
                 var cat = pair.Value;
                 lean.TryGetValue(cat.Id, out var roll);
                 var facing = view.transform.rotation * Quaternion.Euler(0, 0, roll);
-                face.transform.parent.rotation = facing; // The ball's look.
+                face.transform.parent.rotation = Looking(cat.Id, facing); // The ball's look.
                 var ball = face.transform.parent.parent.gameObject;
                 CatBall.Mark(ball, coatOf[ball] == NoCoat ? null : CoatMarkSprites.Of(cat.Coat), facing);
                 var mood = inBasket.Contains(face) ? Moods.InBasket : Moods.OnBelt(cat, session, idleSeconds);
                 var height = Blink(face, cat.Id, mood, out var now);
-                face.transform.localScale = new Vector3(1, height, 1) * CatBall.FaceSize;
-                face.sprite = FaceOf?.Invoke(cat.Coat, now);
+                CatBall.Wear(ball, FaceOf?.Invoke(cat.Coat, now), height, view.transform.rotation);
             }
         }
 

@@ -17,7 +17,7 @@ namespace CatConveyor.Game
     {
         private const float FloatTime = .9f, RiseBy = 36, CoinRise = 22, BoxWidth = 220, BoxHeight = 44, EdgeGap = 8;
         private const float CoinTime = .55f, CoinGap = .06f, CoinSize = 26, ArcHeight = 70;
-        private static readonly Color Outline = new Color(.16f, .08f, .35f, .7f), ComboGold = new Color(1, .82f, .25f);
+        private static readonly Color Outline = new Color(.23f, .1f, .3f, 1), ComboGold = new Color(1, .82f, .25f);
 
         private sealed class Item
         {
@@ -155,7 +155,7 @@ namespace CatConveyor.Game
 
         private static void Outlined(Label label)
         {
-            label.style.unityTextOutlineWidth = 1.2f;
+            label.style.unityTextOutlineWidth = 2.2f;
             label.style.unityTextOutlineColor = Outline;
         }
     }

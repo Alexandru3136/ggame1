@@ -20,10 +20,13 @@ namespace CatConveyor.Game
         private void Awake()
         {
             var t = transform;
-            Place(ToyMesh.Slab(Outline.RoundedRect(8f, 6.4f, .6f), .3f, .1f), t, World(new P2(0, .75f), -.3f), Palette.Toy(Palette.Machine, .5f), "Base");
+            Place(ToyMesh.Slab(Outline.RoundedRect(8f, 6.4f, .75f), .5f, .2f), t, World(new P2(0, .75f), -.5f), Palette.Toy(Palette.Machine, .7f), "Base");
             Place(ToyMesh.Slab(FunnelFloor, FloorTop, .02f), t, Vector3.zero, Palette.Toy(Palette.Floor, .3f), "Funnel floor");
-            Place(ToyMesh.Slab(FunnelRim, .42f, .07f), t, Vector3.zero, Palette.Toy(Palette.Rim, .6f), "Funnel rim");
+            Place(ToyMesh.Slab(FunnelRim, .5f, .12f), t, Vector3.zero, Palette.Toy(Palette.Rim, .8f), "Funnel rim");
             Tray(t);
+            var lane = ToyMesh.Slab(Outline.RoundedRect(1.44f, BasketRowZ[4] - BasketRowZ[0] + .72f, .34f), .02f, .01f);
+            foreach (var x in BasketX) // A groove under each column of baskets.
+                Place(lane, t, World(new P2(x, (BasketRowZ[0] + BasketRowZ[4]) / 2), 0), Palette.Toy(Palette.Lane, .35f), "Lane");
             Belt(t);
         }
 
@@ -52,8 +55,8 @@ namespace CatConveyor.Game
         {
             var centre = World(new P2(0, BeltZ), 0);
             var band = ToyMesh.Ring(Outline.Stadium(BeltStraight, BeltRadius + BeltHalfWidth), Outline.Stadium(BeltStraight, BeltRadius - BeltHalfWidth), BeltTop - .01f, .05f);
-            Place(band, parent, centre, Palette.Toy(Palette.Belt, .4f), "Belt");
-            Place(ToyMesh.Slab(Outline.Stadium(BeltStraight, BeltRadius - BeltHalfWidth - .04f), BeltTop + .03f, .05f), parent, centre, Palette.Toy(Palette.Hub, .6f), "Hub");
+            Place(band, parent, centre, Palette.Toy(Palette.Belt, .65f), "Belt");
+            Place(ToyMesh.Slab(Outline.Stadium(BeltStraight, BeltRadius - BeltHalfWidth - .04f), BeltTop + .03f, .05f), parent, centre, Palette.Toy(Palette.Hub, .75f), "Hub");
             var rim = ToyMesh.Torus(.24f, .035f);
             var hole = ToyMesh.Slab(Outline.RoundedRect(.48f, .48f, .24f), .012f, .004f);
             Material rimMaterial = Palette.Toy(Palette.PocketRim, .7f), holeMaterial = Palette.Toy(Palette.Pocket, .1f);

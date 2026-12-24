@@ -9,6 +9,8 @@ namespace CatConveyor.Machine
     {
         /// <summary>The softest knock worth a sound, and a landing's, as speeds into the contact (world units per second).</summary>
         public const float MinImpact = .6f, LandImpact = 2.5f;
+        // A knock this hard, as a speed, throws the ball behind up by this much of it.
+        private const float PopFrom = 2.2f, PopUp = .45f;
         private const int MaxImpacts = 32; // Kept while nobody takes them.
         private readonly List<float> impacts = new List<float>();
 
@@ -71,7 +73,7 @@ namespace CatConveyor.Machine
 
         private void Collide(Ball a, Ball b)
         {
-            if (a.Flight < 1 || b.Flight < 1) return;
+            if (a.Flight < 1 || b.Flight < 1 || Math.Abs(a.Hop - b.Hop) > Clear) return; // One passes over the other.
             float dx = b.X - a.X, dz = b.Z - a.Z;
             var d = (float)Math.Sqrt(dx * dx + dz * dz);
             if (d >= 2 * BallRadius + .01f || d < 1e-6f) return;
@@ -84,6 +86,7 @@ namespace CatConveyor.Machine
             if (rv >= 0) return;
             Knock(-rv);
             var imp = -rv * (1 + BallBounce) / 2; // Equal masses.
+            if (-rv > PopFrom) (dz < 0 ? b : a).Vy = Math.Max((dz < 0 ? b : a).Vy, -rv * PopUp); // The one behind rides up on it.
             a.Vx -= imp * dx; a.Vz -= imp * dz; b.Vx += imp * dx; b.Vz += imp * dz;
         }
     }

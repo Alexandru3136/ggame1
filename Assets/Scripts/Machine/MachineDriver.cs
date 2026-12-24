@@ -12,7 +12,7 @@ namespace CatConveyor.Machine
     /// </summary>
     public sealed class MachineDriver
     {
-        public const float TickSeconds = .24f, PourStagger = .03f, CrateGrid = .3f;
+        public const float TickSeconds = .21f, PourStagger = .024f, CrateGrid = .3f;
 
         /// <summary>From the tap until the last ball of a crate has jumped out.</summary>
         public const float PourTime = (Crate.CatCount - 1) * PourStagger;

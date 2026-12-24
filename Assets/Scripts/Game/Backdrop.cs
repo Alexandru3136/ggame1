@@ -3,12 +3,12 @@ using UnityEngine.Rendering;
 
 namespace CatConveyor.Game
 {
-    /// <summary>The mockup's background: a vertical blue-to-violet gradient on a quad behind the machine.</summary>
+    /// <summary>The background: a clear blue wall lit from behind the machine, printed with pale paw marks, on a quad fixed to the camera.</summary>
     public static class Backdrop
     {
         private const float Distance = 120; // The machine is about 45 units from the camera.
-        private const float Bend = .45f; // Where the middle color sits, from the top, as in the mockup.
-        private static readonly Color Top = new Color(.302f, .576f, 1f), Middle = new Color(.235f, .384f, .918f), Bottom = new Color(.29f, .216f, .761f);
+        private const int Width = 256, Height = 556, Tile = 64;
+        private static readonly Vector2[] Toes = { new Vector2(-.5f, .22f), new Vector2(-.19f, .52f), new Vector2(.19f, .52f), new Vector2(.5f, .22f) };
 
         /// <summary>A quad fixed to the camera, to size each frame with <see cref="Fit"/>.</summary>
         public static Transform SetUp(Camera view)
@@ -21,7 +21,9 @@ namespace CatConveyor.Game
             var renderer = quad.GetComponent<Renderer>();
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
-            renderer.sharedMaterial = Gradient();
+            var shader = Shader.Find("Universal Render Pipeline/Unlit");
+            if (shader == null) shader = Shader.Find("Unlit/Texture");
+            renderer.sharedMaterial = new Material(shader) { mainTexture = Paint() };
             return quad.transform;
         }
 
@@ -29,25 +31,51 @@ namespace CatConveyor.Game
         public static void Fit(Transform quad, Camera view)
         {
             var height = 2 * Distance * Mathf.Tan(view.fieldOfView * Mathf.Deg2Rad / 2);
-            quad.localScale = new Vector3(height * view.aspect, height, 1);
+            var width = height * view.aspect;
+            quad.localScale = new Vector3(width, height, 1);
             quad.localPosition = new Vector3(0, view.projectionMatrix.m12 * height / 2, Distance);
+            // The picture is a phone's; a wider screen shows its middle part, so the paws stay round.
+            var share = view.aspect * Height / Width;
+            var map = quad.GetComponent<Renderer>().sharedMaterial;
+            map.mainTextureScale = share <= 1 ? new Vector2(share, 1) : new Vector2(1, 1 / share);
+            map.mainTextureOffset = share <= 1 ? new Vector2((1 - share) / 2, 0) : new Vector2(0, (1 - 1 / share) / 2);
         }
 
-        private static Material Gradient()
+        private static Texture2D Paint()
         {
-            const int size = 64;
-            var texture = new Texture2D(1, size) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-            for (var y = 0; y < size; y++)
+            Color top = Palette.Hex(Look.Rgb("skytop", 0x3f86ee)), middle = Palette.Hex(Look.Rgb("skymid", 0x5cb0ff)), bottom = Palette.Hex(Look.Rgb("skylow", 0x4a7fe8));
+            var strength = Look.Number("paws", .1f);
+            var paw = Paw();
+            var pixels = new Color[Width * Height];
+            for (var y = 0; y < Height; y++)
+            for (var x = 0; x < Width; x++)
             {
-                var fromTop = 1 - y / (size - 1f);
-                texture.SetPixel(0, y, fromTop < Bend
-                    ? Color.Lerp(Top, Middle, fromTop / Bend)
-                    : Color.Lerp(Middle, Bottom, (fromTop - Bend) / (1 - Bend)));
+                float up = (float)y / Height, across = (float)x / Width - .5f;
+                var glow = Mathf.Exp(-(across * across * 3 + (up - .5f) * (up - .5f) * 5));
+                var wall = Color.Lerp(Color.Lerp(bottom, top, up), middle, glow);
+                var odd = x / Tile % 2; // Every other column of paws sits half a tile lower.
+                var mark = paw[(y + odd * Tile / 2) % Tile * Tile + (odd == 0 ? x % Tile : Tile - 1 - x % Tile)];
+                pixels[y * Width + x] = Color.Lerp(wall, Color.white, mark * strength);
             }
-            texture.Apply();
-            var shader = Shader.Find("Universal Render Pipeline/Unlit");
-            if (shader == null) shader = Shader.Find("Unlit/Texture");
-            return new Material(shader) { mainTexture = texture };
+            var texture = new Texture2D(Width, Height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Backdrop" };
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        // One paw mark, leaning a little: a pad and four toes, soft at the edge.
+        private static float[] Paw()
+        {
+            var paw = new float[Tile * Tile];
+            var lean = Quaternion.Euler(0, 0, 18);
+            for (var i = 0; i < paw.Length; i++)
+            {
+                Vector2 p = lean * new Vector3((i % Tile + .5f) / Tile - .5f, (i / Tile + .5f) / Tile - .5f) * 4.2f;
+                var d = Vector2.Scale(p - new Vector2(0, -.28f), new Vector2(1 / .46f, 1 / .36f)).magnitude;
+                foreach (var toe in Toes) d = Mathf.Min(d, Vector2.Scale(p - toe, new Vector2(1 / .16f, 1 / .21f)).magnitude);
+                paw[i] = Mathf.Clamp01((1.12f - d) / .24f);
+            }
+            return paw;
         }
     }
 }

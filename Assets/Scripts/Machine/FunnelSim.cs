@@ -8,23 +8,28 @@ namespace CatConveyor.Machine
     /// Top-down physics of the balls waiting in the funnel, ported from the mockup: a ball poured
     /// from a crate flies to the upper funnel, then rolls down the tilted floor toward the neck,
     /// colliding with the walls and the other balls, until the gate at the bottom of the neck stops
-    /// it. The balls feel heavy: speeds are capped, bounces are low, and an overlap is pushed apart
+    /// it. A ball lands with the speed it was thrown with, hops a few times, lower each time, and flies over
+    /// low neighbours while it is up; hard knocks throw a ball up a little too. An overlap is pushed apart
     /// a little per step instead of all at once. The gate's lip has a shallow cup over each of the
     /// three entry lanes, so the front balls settle one per lane. The simulation runs in fixed steps,
     /// whatever the frame time, so the same pours give the same paths for any split of the same time.
     /// </summary>
     public sealed partial class FunnelSim
     {
-        public const float Step = 1f / 240, FlightTime = .4f, Tilt = 12f, AtGateMargin = .12f;
+        public const float Step = 1f / 240, FlightTime = .36f, Tilt = 21f, QueuedTilt = 12f, AtGateMargin = .12f;
         /// <summary>Top speed on the floor, and the most of its jump a landing ball keeps.</summary>
-        public const float MaxSpeed = 4.5f, MaxLandSpeed = 2f;
+        public const float MaxSpeed = 7.5f, MaxLandSpeed = 4.2f;
         /// <summary>Restitution between two balls, off a wall and off the gate.</summary>
-        public const float BallBounce = .3f, WallBounce = .3f, GateBounce = .1f;
+        public const float BallBounce = .5f, WallBounce = .55f, GateBounce = .2f;
+        /// <summary>The pull on a ball in the air, its first hop's speed after a landing, what each touch keeps of it, and the least that still hops.</summary>
+        public const float Gravity = 30f, LandHop = 4.4f, HopKept = .5f, LeastHop = .9f;
+        /// <summary>Over this height a ball passes over the others and the gate does not hold it.</summary>
+        public const float Clear = .3f;
         /// <summary>Where the slanted walls meet the straight neck.</summary>
         public const float NeckTopZ = -3.1f;
         /// <summary>The cups in the gate's lip are at -LaneX, 0 and LaneX (the outer two along the walls), CupDepth deep.</summary>
         public const float LaneX = Neck - BallRadius, CupDepth = .08f;
-        private const float Spread = 1.7f, Scatter = 1.2f;
+        private const float Spread = 1.8f, Scatter = 3.2f;
         // The most overlap one pass pushes apart, so a ball landing on another nudges it instead of popping.
         private const float MaxPush = .01f;
         // Collision passes per step: enough for a pile of 18 pressing on the gate not to sink into itself.
@@ -43,8 +48,10 @@ namespace CatConveyor.Machine
             public float Flight { get; internal set; }
             /// <summary>Still in its crate pocket, waiting for its turn to jump out.</summary>
             public bool InCrate => Wait > 0;
+            /// <summary>How high a hop has it over the floor (or over where it rolls), after the flight.</summary>
+            public float Hop { get; internal set; }
             public float Speed => (float)Math.Sqrt(Vx * Vx + Vz * Vz);
-            internal float Vx, Vz, Wait, FromX, FromZ, ToX, ToZ, KickX, KickZ, PrevX, PrevZ, PrevFlight;
+            internal float Vx, Vz, Wait, FromX, FromZ, ToX, ToZ, KickX, KickZ, PrevX, PrevZ, PrevFlight, PrevHop, Vy;
             internal bool Held; // Rests on the gate or on a ball ahead of it: queued, not jammed.
         }
 
@@ -64,6 +71,9 @@ namespace CatConveyor.Machine
 
         /// <summary>The ball's <see cref="Ball.Flight"/> between its last two steps.</summary>
         public float DrawFlight(Ball b) => b.PrevFlight + (b.Flight - b.PrevFlight) * Alpha;
+
+        /// <summary>The ball's <see cref="Ball.Hop"/> between its last two steps.</summary>
+        public float DrawHop(Ball b) => b.PrevHop + (b.Hop - b.PrevHop) * Alpha;
 
         /// <summary>The furthest a ball's centre goes at <paramref name="x"/>: the gate's lip, deepest in the cups.</summary>
         public static float GateLimit(float x) => GateZ - BallRadius - Lip(x, out _);
@@ -87,7 +97,7 @@ namespace CatConveyor.Machine
         public bool Remove(int id) => balls.RemoveAll(b => b.Id == id) > 0;
 
         /// <summary>True once the ball rests against the gate at the bottom of the neck.</summary>
-        public static bool AtGate(Ball b) => b.Flight >= 1 && b.Z > GateZ - BallRadius - AtGateMargin;
+        public static bool AtGate(Ball b) => b.Flight >= 1 && b.Hop < Clear && b.Z > GateZ - BallRadius - AtGateMargin;
 
         public void Advance(float seconds)
         {
@@ -95,7 +105,7 @@ namespace CatConveyor.Machine
             while (carry >= Step - 1e-9)
             {
                 carry -= Step;
-                foreach (var b in balls) { b.PrevX = b.X; b.PrevZ = b.Z; b.PrevFlight = b.Flight; }
+                foreach (var b in balls) { b.PrevX = b.X; b.PrevZ = b.Z; b.PrevFlight = b.Flight; b.PrevHop = b.Hop; }
                 Integrate(Step);
             }
         }
@@ -127,14 +137,29 @@ namespace CatConveyor.Machine
             b.Z = b.FromZ + (b.ToZ - b.FromZ) * b.Flight;
             if (b.Flight < 1) return;
             b.Vx = b.KickX;
-            b.Vz = (b.ToZ - b.FromZ) / FlightTime * .3f + b.KickZ;
+            b.Vz = (b.ToZ - b.FromZ) / FlightTime * .55f + b.KickZ;
             Cap(b, MaxLandSpeed);
+            b.Vy = LandHop * (.8f + .4f * (float)rng.NextDouble());
             Knock(LandImpact);
+        }
+
+        // Up and down over the floor, lower each time; a small hop ends on the floor.
+        private void Bounce(Ball b, float h)
+        {
+            if (b.Hop <= 0 && b.Vy <= 0) return;
+            b.Vy -= Gravity * h;
+            b.Hop += b.Vy * h;
+            if (b.Hop > 0) return;
+            b.Hop = 0;
+            var hit = -b.Vy;
+            b.Vy = hit * HopKept > LeastHop ? hit * HopKept : 0;
+            Knock(hit * .5f);
         }
 
         private void Roll(Ball b, float h)
         {
-            b.Vz += Tilt * h;
+            Bounce(b, h);
+            b.Vz += (b.Held ? QueuedTilt : Tilt) * h; // A queue presses less, so its balls do not sink into each other.
             if (b.Z <= NeckTopZ)
             {
                 // Above the neck: pulled in from outside its width. A loose ball (nothing ahead holds it) gets a

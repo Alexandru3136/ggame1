@@ -14,10 +14,11 @@ namespace CatConveyor.Game
     /// </summary>
     public static class Palette
     {
-        public static readonly Color Machine = Shown(0x6e7593), Floor = Shown(0x6e779d), Belt = Shown(0x3f4461);
-        public static readonly Color Pocket = Shown(0x2a2d3e), Hidden = Shown(0xa7accf), Sky = Hex(0x3c62ea);
-        public static readonly Color Rim = Shown(0x40476c), Hub = Shown(0x4f5575), Tile = Shown(0x8e97be), PocketRim = Shown(0x6e77a8);
-        public static readonly Color Lid = Hex(0x7d84a3), Lock = Hex(0xffc23d);
+        // The machine: cream and honey wood, a dark brown belt, so every cat color stands out on it.
+        public static readonly Color Machine = Part("machine", 0xfbecd3), Floor = Part("floor", 0xf3dcb9), Belt = Part("belt", 0x6e4937);
+        public static readonly Color Pocket = Part("pocket", 0x472c23), Hidden = Part("hidden", 0xa9a3cf), Sky = Hex(0x4f97f5);
+        public static readonly Color Rim = Part("rim", 0xdc9550), Hub = Part("hub", 0x94634a), Tile = Part("tile", 0xe6c79c), PocketRim = Part("pocketrim", 0xcda071);
+        public static readonly Color Lid = Part("lid", 0xb89a85), Lane = Part("lane", 0xecd2ab), Lock = Hex(0xffc23d);
 
         // Per coat, in Coat order (red, blue, green, yellow, purple).
         private static readonly (Color Front, Color Back, Color Pocket)[] Crates =
@@ -84,7 +85,7 @@ namespace CatConveyor.Game
         {
             if (GlossyCache.TryGetValue(color, out var cached)) return cached;
             var material = new Material(Material(color));
-            material.SetFloat("_Smoothness", .85f); // URP Lit
+            material.SetFloat("_Smoothness", Look.Number("ballgloss", .82f)); // URP Lit
             material.SetFloat("_Glossiness", .85f); // Standard
             GlossyCache[color] = material;
             return material;
@@ -116,6 +117,8 @@ namespace CatConveyor.Game
         // little, more in blue.
         private const float GainRedGreen = 1.243f, GainBlue = 1.299f, Lift = 6.8f / 255;
 
+        private static Color Part(string name, int rgb) => Shown(Look.Rgb(name, rgb));
+
         /// <summary>The material color whose top face shows <paramref name="rgb"/> on screen.</summary>
         private static Color Shown(int rgb)
         {
@@ -125,6 +128,6 @@ namespace CatConveyor.Game
 
         private static float Unlit(float shown, float gain) => Mathf.Clamp01((shown - Lift) / gain);
 
-        private static Color Hex(int rgb) => new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
+        internal static Color Hex(int rgb) => new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
     }
 }

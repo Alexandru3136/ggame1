@@ -37,11 +37,18 @@ namespace CatConveyor.Game
             if (heads.TryGetValue(key, out var sprite)) return sprite;
             var size = inCrate ? SmallHead : Head;
             var pixels = HeadArt.Pixels(Breeds.Get(breedId), size, CoatColors.Rgb(coat), mood, worn, ears: inCrate);
+            if (inCrate) BallShade.Lay(pixels, size); // These never roll; a rolling ball's gloss is its own sprite.
             var texture = PixelTexture.Make(pixels, size, $"Head {coat} {breedId} {mood} {worn}");
             sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(.5f, .5f), size * CatBall.FaceSize / (float)HeadArt.Reach);
             heads[key] = sprite;
             return sprite;
         }
+
+        private static Sprite gloss;
+
+        /// <summary>The light over a rolling ball (<see cref="BallShade"/>), to the same scale as <see cref="OnBall"/>.</summary>
+        public static Sprite Gloss => gloss != null ? gloss : gloss = Sprite.Create(PixelTexture.Make(BallShade.Pixels(Head), Head, "Gloss"),
+            new Rect(0, 0, Head, Head), new Vector2(.5f, .5f), Head * CatBall.FaceSize / (float)HeadArt.Reach);
 
         public Texture Texture(string breedId) => Of(breedId).texture;
     }

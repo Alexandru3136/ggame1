@@ -37,8 +37,7 @@ namespace CatConveyor.Core.Tests
         public void ALowerTierNeverDrawsMore()
         {
             var looks = new[] { GraphicsTier.High, GraphicsTier.Medium, GraphicsTier.Low }.Select(GraphicsTiers.Look).ToList();
-            Assert.That(looks[0].SoftShadows, Is.True, "only High has soft shadows");
-            Assert.That(looks.Skip(1).Any(l => l.SoftShadows), Is.False);
+            Assert.That(looks.Select(l => l.SoftShadows), Is.EqualTo(new[] { true, true, false }), "only Low has hard shadows");
             for (var i = 1; i < looks.Count; i++)
             {
                 Assert.That(looks[i].Msaa, Is.LessThan(looks[i - 1].Msaa));

@@ -22,6 +22,7 @@ namespace CatConveyor.Game
                 return ball;
             }
             var made = CatBall.Make(transform, Vector3.zero, Size, coat == NoCoat ? Palette.Hidden : Palette.Of(coat));
+            CatBall.Wrap(made);
             coatOf[made] = coat;
             return made;
         }

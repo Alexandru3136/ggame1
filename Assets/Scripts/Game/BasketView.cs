@@ -84,13 +84,19 @@ namespace CatConveyor.Game
             }
             foreach (var gone in shown.Keys.Where(b => !present.Contains(b)).ToList())
             {
-                if (animate) Motion.PopOut(shown[gone], ClearPop);
+                if (animate)
+                {
+                    Motion.PopOut(shown[gone], ClearPop);
+                    if (gone.Holes > 0 && gone.Count >= gone.Holes) Burst.At(transform, shown[gone].transform.localPosition + Vector3.up * Height, ColorOf(gone), ClearPop + .06f);
+                }
                 else Destroy(shown[gone]);
                 shown.Remove(gone);
                 lidded.Remove(gone);
                 marked.Remove(gone);
             }
         }
+
+        private static Color ColorOf(Basket basket) => basket.Rainbow ? Color.white : Palette.Of(basket.CoatOf(0));
 
         /// <summary>The rows a basket takes in its column: two for a double one.</summary>
         public static int Rows(Basket basket) => basket.Double ? 2 : 1;

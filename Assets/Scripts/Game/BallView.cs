@@ -21,8 +21,8 @@ namespace CatConveyor.Game
     public sealed partial class BallView : MonoBehaviour
     {
         private const float Size = 2 * BallRadius, JumpArc = 1.1f, Floor = MachineView.FloorTop + BallRadius;
-        // A landing in the funnel: two small hops within BounceTime, and a squash at the touch.
-        private const float BounceTime = .3f, BounceHeight = .16f, SquashTime = .09f, Squash = .22f;
+        // A landing in the funnel squashes the ball at the touch; the physics makes its hops.
+        private const float SquashTime = .1f, Squash = .28f;
 
         private readonly Dictionary<int, GameObject> live = new Dictionary<int, GameObject>();
         private readonly Dictionary<SpriteRenderer, Cat> faces = new Dictionary<SpriteRenderer, Cat>();
@@ -40,9 +40,11 @@ namespace CatConveyor.Game
             foreach (var b in driver.Funnel.Balls)
             {
                 var ball = Get(waiting[b.Id], waiting[b.Id].Masked);
+                var was = inFunnel.TryGetValue(b.Id, out var before) ? before : (Vector3?)null;
                 Pose(ball, b, driver.Funnel);
                 inFunnel[b.Id] = ball.transform.localPosition;
-                Lean(b.Id, inFunnel[b.Id], Time.deltaTime);
+                if (was != null) Roll(b.Id, was.Value, inFunnel[b.Id], Time.deltaTime);
+                onBelt[b.Id] = inFunnel[b.Id];
                 CatBall.Show(ball, coatOf[ball] != NoCoat); // A masked cat keeps its face to itself until the belt.
             }
             Ride(driver);
@@ -64,6 +66,7 @@ namespace CatConveyor.Game
             entering.Clear();
             lean.Clear();
             onBelt.Clear();
+            rolled.Clear();
             foreach (var column in flights) column.Clear();
         }
 
@@ -76,10 +79,11 @@ namespace CatConveyor.Game
             entering.Remove(id);
             lean.Remove(id);
             onBelt.Remove(id);
+            rolled.Remove(id);
         }
 
         // In its pocket at the crate's size; in the air on a parabola from the pocket to the floor, growing
-        // to full size on the way up; on the floor, hopping and squashing for a moment after the touch.
+        // to full size on the way up; then hopping on the floor, squashed for a moment by the first touch.
         // Drawn between the last two physics steps, so it moves smoothly at any frame rate.
         private void Pose(GameObject ball, FunnelSim.Ball b, FunnelSim sim)
         {
@@ -98,10 +102,8 @@ namespace CatConveyor.Game
             {
                 if (!landed.TryGetValue(b.Id, out var touched)) landed[b.Id] = touched = Time.time;
                 var age = Time.time - touched;
-                y = Floor;
-                if (Motion.Calm) age = BounceTime; // Lands still.
-                if (age < BounceTime) y += BounceHeight * Mathf.Abs(Mathf.Sin(age / BounceTime * 2 * Mathf.PI)) * (1 - age / BounceTime);
-                if (age < SquashTime) squash = Squash * (1 - age / SquashTime);
+                y = Floor + (Motion.Calm ? 0 : sim.DrawHop(b));
+                if (age < SquashTime && !Motion.Calm) squash = Squash * (1 - age / SquashTime);
             }
             ball.transform.localPosition = World(sim.DrawPoint(b), y);
             ball.transform.localScale = new Vector3(1 + squash * .6f, 1 - squash, 1 + squash * .6f) * size;

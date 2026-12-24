@@ -59,6 +59,36 @@ namespace CatConveyor.Game
             return ball;
         }
 
+        /// <summary>Makes a ball that rolls: its face wraps over it (<see cref="FaceCap"/>) and its gloss stays still over it.</summary>
+        public static void Wrap(GameObject ball)
+        {
+            var cap = FaceCap.Add(Look(ball));
+            if (cap == null) return;
+            Face(ball).enabled = false;
+            var gloss = new GameObject("Gloss", typeof(SpriteRenderer)).transform;
+            gloss.SetParent(ball.transform.GetChild(1), false); // The pivot that always faces the camera.
+            gloss.localPosition = new Vector3(0, 0, -.62f);
+            gloss.localScale = Vector3.one * FaceSize;
+            var shine = gloss.GetComponent<SpriteRenderer>();
+            shine.sprite = FaceSprites.Gloss;
+            shine.sortingOrder = 1; // Over the face.
+        }
+
+        /// <summary>Shows a face on a ball, squeezed to <paramref name="height"/> in a blink, and turns its gloss to the camera.</summary>
+        public static void Wear(GameObject ball, Sprite face, float height, Quaternion camera)
+        {
+            var flat = Face(ball);
+            var cap = flat.transform.parent.GetComponentInChildren<FaceCap>();
+            if (cap != null)
+            {
+                cap.Show(face, height);
+                ball.transform.GetChild(1).rotation = camera;
+                return;
+            }
+            flat.transform.localScale = new Vector3(1, height, 1) * FaceSize;
+            flat.sprite = face;
+        }
+
         /// <summary>The face, to set its sprite.</summary>
         public static SpriteRenderer Face(GameObject ball) => Look(ball).GetChild(0).GetComponent<SpriteRenderer>();
 
