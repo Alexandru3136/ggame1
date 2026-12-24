@@ -18,7 +18,7 @@ namespace CatConveyor.Game
         public static void Apply(GraphicsTier tier)
         {
             var look = GraphicsTiers.Look(tier);
-            Pipeline?.Invoke(look);
+            Pipeline?.Invoke(new TierLook(look.Msaa, look.SoftShadows, (int)Look.Number("shadowmap", look.ShadowMap), look.RenderScale));
             var sun = Object.FindFirstObjectByType<Light>();
             if (sun != null && sun.shadows != LightShadows.None) sun.shadows = look.SoftShadows ? LightShadows.Soft : LightShadows.Hard;
         }

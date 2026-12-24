@@ -20,7 +20,7 @@ namespace CatConveyor.Game
         /// <summary>When a cleared basket pops: once its last cat has landed (<see cref="BallView"/>).</summary>
         public const float ClearPop = BallView.FlyTime;
         private const float Width = 1.5f, Depth = .62f, Dimple = .36f, MarkSize = .28f, MoveUp = ClearPop + .15f;
-        private static Mesh pill, longPill, dimple;
+        private static Mesh pill, longPill, dimple, bottom;
         private static float RowPitch => BasketRowZ[1] - BasketRowZ[0];
 
         private readonly Dictionary<Basket, GameObject> shown = new Dictionary<Basket, GameObject>();
@@ -42,6 +42,7 @@ namespace CatConveyor.Game
             if (pill == null) pill = ToyMesh.Slab(Outline.RoundedRect(Width - .04f, Depth - .04f, (Depth - .04f) / 2), Height, .09f);
             if (longPill == null) longPill = ToyMesh.Slab(Outline.RoundedRect(Width - .04f, RowPitch + Depth - .04f, (Depth - .04f) / 2), Height, .09f);
             if (dimple == null) dimple = ToyMesh.Slab(Outline.RoundedRect(Dimple, Dimple, Dimple / 2), .012f, .005f);
+            if (bottom == null) bottom = ToyMesh.Slab(Outline.RoundedRect(Dimple - .05f, Dimple - .05f, (Dimple - .05f) / 2), .012f, .005f);
             var animate = shown.Count > 0; // A new level just lays them out.
             var present = new HashSet<Basket>();
             for (var c = 0; c < session.BasketColumnCount; c++)
@@ -115,11 +116,13 @@ namespace CatConveyor.Game
             var look = basket.Rainbow ? (Body: new Color(.96f, .95f, .98f), Dimple: new Color(.78f, .76f, .86f))
                 : basket.Mix != null ? (Body: new Color(.8f, .62f, .4f), Dimple: Color.white) : Palette.Basket(basket.Coat); // Wicker, each hole in its color.
             var body = Place(basket.Double ? longPill : pill, transform, at, Palette.Toy(look.Body, .8f), basket.Double ? "Double basket" : "Basket");
-            var hole = Palette.Toy(look.Dimple, .3f);
             for (var i = 0; i < basket.Holes; i++)
             {
                 var spot = new P2((i % 3 - 1) * BasketHole, basket.Double ? (i / 3 - .5f) * RowPitch : 0);
-                Place(dimple, body.transform, World(spot, Height - .004f), basket.Mix != null ? Palette.Toy(Palette.Basket(basket.CoatOf(i)).Body, .3f) : hole, "Dimple");
+                // A dark rim with the lit bottom a little nearer the player: it reads as a hollow, the shade under its far edge.
+                var color = basket.Mix != null ? Palette.Basket(basket.CoatOf(i)).Body : look.Dimple;
+                Place(dimple, body.transform, World(spot, Height - .006f), Palette.Toy(Palette.Dim(color, .34f), .2f), "Dimple");
+                Place(bottom, body.transform, World(new P2(spot.X - .006f, spot.Z + .018f), Height - .002f), Palette.Toy(color, .3f), "Bottom");
                 var symbol = basket.Rainbow ? null : CoatMarkSprites.Of(basket.CoatOf(i));
                 if (symbol == null) continue;
                 var mark = new GameObject("Symbol", typeof(SpriteRenderer)).transform; // Flat in the hole, its top away from the camera.

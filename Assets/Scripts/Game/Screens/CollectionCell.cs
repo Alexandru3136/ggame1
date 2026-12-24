@@ -21,7 +21,7 @@ namespace CatConveyor.Game
         {
             Root = Button(tapped);
             Root.style.width = width;
-            Root.style.paddingTop = 4;
+            Root.style.paddingTop = 1;
             Root.style.paddingBottom = 6;
             Root.style.justifyContent = Justify.FlexStart;
             Root.style.backgroundColor = new Color(1, 1, 1, .16f);
@@ -72,8 +72,7 @@ namespace CatConveyor.Game
                 dots.Add(dot);
             }
             var s = Root.style;
-            s.borderTopWidth = s.borderLeftWidth = s.borderRightWidth = ring.a > 0 ? 3 : 0;
-            s.borderBottomWidth = 3;
+            s.borderTopWidth = s.borderLeftWidth = s.borderRightWidth = s.borderBottomWidth = 3; // Always there, so a ring moves nothing.
             s.borderTopColor = s.borderLeftColor = s.borderRightColor = ring;
             s.borderBottomColor = ring.a > 0 ? ring : new Color(0, 0, 0, .15f);
         }

@@ -47,8 +47,9 @@ namespace CatConveyor.Core
         {
             switch (tier)
             {
-                case GraphicsTier.High: return new TierLook(4, true, 2048, 1f);
-                case GraphicsTier.Medium: return new TierLook(2, true, 2048, 1f);
+                // A coarse shadow map on purpose: the soft filter spreads over its texels, so larger ones make a softer edge.
+                case GraphicsTier.High: return new TierLook(4, true, 1024, 1f);
+                case GraphicsTier.Medium: return new TierLook(2, true, 1024, 1f);
                 case GraphicsTier.Low: return new TierLook(1, false, 1024, .8f);
                 default: throw new ArgumentOutOfRangeException(nameof(tier));
             }
