@@ -33,9 +33,10 @@ namespace CatConveyor.Core.Tests
         {
             var seen = new HashSet<Tutorial>();
             var shown = new Dictionary<Tutorial, int>();
+            var sessions = Enumerable.Range(1, 480).AsParallel().AsOrdered().Select(Start).ToList(); // Building them takes the time.
             for (var number = 1; number <= 480; number++)
             {
-                var session = Start(number);
+                var session = sessions[number - 1];
                 var hint = Tutorials.Due(session, number, seen);
                 if (hint != null)
                 {

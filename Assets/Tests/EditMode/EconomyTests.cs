@@ -41,7 +41,7 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void BasketPaysMoreWithTheComboUpToACap()
         {
-            Assert.That(new[] { 1, 2, 3, 4, 5, 20 }.Select(Economy.BasketReward), Is.EqualTo(new[] { 3, 4, 5, 6, 6, 6 }));
+            Assert.That(new[] { 1, 2, 3, 4, 5, 20 }.Select(Economy.BasketReward), Is.EqualTo(new[] { 2, 3, 3, 3, 3, 3 }));
         }
 
         [Test]
@@ -63,8 +63,8 @@ namespace CatConveyor.Core.Tests
 
             var paid = events.Sum(e => Economy.Reward(e, LevelTier.Normal));
 
-            Assert.That(paid, Is.EqualTo(cleared.Sum(e => System.Math.Min(6, 2 + e.Combo)) + 100));
-            Assert.That(paid, Is.InRange(250, 400), "a normal level pays about 250-300 coins");
+            Assert.That(paid, Is.EqualTo(cleared.Sum(e => System.Math.Min(3, 1 + e.Combo)) + 100));
+            Assert.That(paid, Is.InRange(200, 250), "15 crates pay about 230 coins; the 20 to 26 of later normal levels 280-330");
             Assert.That(events.Where(e => e.Type != GameEventType.BasketCleared && e.Type != GameEventType.Won)
                 .All(e => Economy.Reward(e, LevelTier.Normal) == 0), Is.True);
         }

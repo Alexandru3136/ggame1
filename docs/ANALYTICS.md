@@ -35,8 +35,8 @@ keep the defaults. In code: `Tuning` (keys, defaults, ranges), `AnalyticsConsent
 
 | Key | Default | Range | What it sets |
 |---|---|---|---|
-| `basket_coins` | 3 | 0–20 | coins for a cleared basket |
-| `max_basket_coins` | 6 | 0–50 | most coins for one basket, with combos |
+| `basket_coins` | 2 | 0–20 | coins for a cleared basket |
+| `max_basket_coins` | 3 | 0–50 | most coins for one basket, with combos |
 | `win_coins` | 100 | 0–1000 | coins for a win (×2 hard, ×3 super hard) |
 | `add_slots_cost` | 150 | 1–5000 | Add slots booster, in coins |
 | `magnet_cost` | 200 | 1–5000 | Magnet booster |

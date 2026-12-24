@@ -94,10 +94,11 @@ namespace CatConveyor.Core.Tests
         public void TheBasketTutorialsPointAtTheBasketNearestTheFront()
         {
             var (shown, inSight) = (0, 0);
+            var levels = Enumerable.Range(0, 401).AsParallel().AsOrdered().Select(n => n < 21 ? null : LevelCatalog.Get(n).Data).ToList();
             for (var level = 21; level <= 400; level++)
                 foreach (var tutorial in new[] { Tutorial.CoveredBasket, Tutorial.DoubleBasket })
                 {
-                    var session = new GameSession(LevelCatalog.Get(level).Data, BeltLayout.Default);
+                    var session = new GameSession(levels[level], BeltLayout.Default);
                     var hint = Tutorials.Due(session, level, new HashSet<Tutorial>(Tutorials.All.Where(t => t != tutorial)));
                     if (hint == null) continue;
                     shown++;

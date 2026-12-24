@@ -52,7 +52,7 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
-        public void GeneratedPilesStandBehindFullColumns()
+        public void GeneratedPilesStandBehindColumnsAsDeepAsTheOthers()
         {
             var piled = 0;
             for (var level = 21; level <= 400; level++)
@@ -67,7 +67,7 @@ namespace CatConveyor.Core.Tests
                     var size = col.Count(s => s.Piled);
                     piled += size;
                     Assert.That(size, Is.InRange(1, LevelGenerator.MaxPile), $"level {level}");
-                    Assert.That(col.Count - size, Is.EqualTo(LevelGenerator.MaxDepth - 1), $"level {level}: a full column in front of the pile");
+                    Assert.That(col.Count - size, Is.InRange(cols.Except(piles).Min(c => c.Count) - 1, LevelGenerator.MaxDepth - 1), $"level {level}: no gap in front of the pile");
                     Assert.That(col.Where(s => s.Piled).Any(s => s.Hidden || s.Sleepy || s.Lock > 0), Is.False, $"level {level}");
                 }
                 Assert.That(cols.All(col => col.Count(s => !s.Piled) <= LevelGenerator.MaxDepth), Is.True, $"level {level}");

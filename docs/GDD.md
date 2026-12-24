@@ -13,7 +13,7 @@ from capsules; the equipped breeds appear as the faces printed on the balls.
 Differentiation vs. existing marble sorters:
 - Cat faces with moods (happy, sleepy, grumpy): short-video friendly.
 - Collection of breeds with rarities as the long-term goal and main IAP sink.
-- Variety from level design (crate kinds, capacity, buried colors), not from new ball shapes.
+- Variety from level design (crate kinds, crate count, colors), not from new ball shapes.
 - Cascading combos when a new basket rises.
 
 Why balls: a sphere with a printed face looks polished without character modeling,
@@ -28,12 +28,13 @@ Playable mockup: https://claude.ai/artifact/JJsmTRdzbeWR2E2b46ycUX
 
 Top to bottom, as in the mockup:
 1. **HUD:** settings, level, coins; boosters row with Collection (left) and Capsules (right).
-2. **Machine:** a framed grid of crates (5 columns x 3 rows) on tiles. Each crate holds
-   9 balls in a 3x3 grid, each a cat's head in its color.
+2. **Machine:** a framed grid of crates (6 columns x 6 rows) on tiles. Each crate holds
+   9 balls in a 3x3 grid, each a cat's head in its color. Only the front crate of a column is
+   open; the ones behind are lower, closed boxes with a lid in their color.
 3. **Funnel:** the machine narrows into a neck wide enough for three balls side by side.
    Opened crates pour their balls into the funnel from above; balls bounce, collide,
    roll down and settle in the neck (light physics, no fixed queue order).
-4. **Belt:** a stadium-shaped loop with 26 round pockets. The neck ends on three entry
+4. **Belt:** a stadium-shaped loop with 36 round pockets, all open. The neck ends on three entry
    slots; a ball at the bottom of the neck drops into the free pocket below it. The belt turns
    against the clock, so cats pass the baskets from left to right. The cat face shows
    everywhere: in crates (asleep in a sleepy one), the funnel, the belt and baskets; only a
@@ -49,12 +50,12 @@ Top to bottom, as in the mockup:
 | Board | Grid of crates, columns of stacked crates. Only the front crate of each column is tappable. When it is opened, the crate behind slides forward. |
 | Funnel | Holds at most 18 balls (two crates). A crate opens only if all 9 of its balls fit; otherwise it twists, as a sleepy crate does. This keeps balls from piling over the crates and leaves room for a Continue to help. |
 | Crate | Holds 9 balls of one color. One crate fills exactly three baskets. In code and level data a ball is a `Cat` and its color a `Coat`. |
-| Belt | Closed loop with a fixed number of pockets (26). Moves one slot per tick. A level sets the capacity (20 on normal levels, 16 on spikes): that many pockets are open, the rest carry a padlocked lid and travel with the belt empty. |
+| Belt | Closed loop with 36 pockets, all of them open on every level. Moves one slot per tick (0.16 s). A level is hard because of its crates and colors, never because of closed pockets. |
 | Entry | Balls fall at once from the bottom of the funnel neck into any free entry slot (3 slots under the neck): on the tap and again on every tick. A ball waits only while no open, empty pocket is under the neck. |
 | Baskets | 4 columns, each a queue. Only the top basket is active. It accepts 3 balls of its color. |
-| Drop | Each column has a fixed drop slot on the belt, the one nearest its basket's centre. The baskets sit edge to edge, so the drop slots are 3, 3 and 2 slots apart. A ball on that slot drops if its color matches the active basket and the basket is not full. |
+| Drop | Each column has a fixed drop slot on the belt, the one nearest its basket's centre. The baskets sit edge to edge, so the drop slots are 4, 3 and 4 slots apart. A ball on that slot drops if its color matches the active basket and the basket is not full. |
 | Clear | A full basket leaves and the next one in the column becomes active. |
-| Combo | Baskets cleared within 12 ticks (about 3 s) of each other increase the combo multiplier. |
+| Combo | Baskets cleared within 16 ticks (about 2.5 s) of each other increase the combo multiplier. |
 | Win | All baskets cleared. |
 | Lose | The belt stayed at capacity for one full rotation without any ball dropping. |
 
@@ -138,9 +139,9 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
 
 - **Coins:** earned per basket (more with the combo) and per won level, all paid only when
   the level is won: a loss keeps them for a Continue, a retry drops them. Spent on boosters,
-  Continue, accessories and cats picked by name. A basket pays 3, plus 1 per combo step up to 6, and a double one twice that (combos chain long, 7-9 on
+  Continue, accessories and cats picked by name. A basket pays 2, or 3 in a combo, and a double one twice that (combos chain long, 7-9 on
   average, so an uncapped multiplier would pay thousands per level). A win pays 100, x2 on
-  hard and x3 on super hard. A normal level pays about 250-300. Prices: +4 slots
+  hard and x3 on super hard. A normal level pays about 280-330. Prices: to baskets
   150, Magnet 200, Shuffle 100, Continue 250 then 500 and 1,000 in the same level; a new player
   starts with 300. In code: `Economy`,
   `LevelPurse` and `Wallet` in `Core`.
@@ -204,7 +205,7 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   accessory into baskets (75), once an accessory is worn on some color, and open 3-6 special crates (75:
   sleepy, padlocked, frozen, tied, chameleon or with a fuse), from level 23. A finished mission is claimed with a tap in the Missions screen (the
   button under Settings, from level 5, with a red dot while a reward waits); all three claimed
-  open the day's chest: 100 coins and a booster. Small next to a level's 250-300 coins, so they
+  open the day's chest: 100 coins and a booster. Small next to a level's 280-330 coins, so they
   guide play more than they pay. In code: `Missions` and `MissionLog` in `Core`, `MissionsScreen`
   in `Game`.
 - **Paw week:** the weekly event, under the missions in the same screen, from Monday to Sunday.
@@ -265,7 +266,7 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
 
 | Booster | Effect | Obtained by |
 |---|---|---|
-| +4 slots | Unlocks 4 more pockets, up to all 26 | Coins or rewarded ad |
+| To baskets | Sends up to 9 cats from the belt straight to their baskets, even ones still waiting in their columns; Continue after a stuck belt does the same | Coins or rewarded ad |
 | Magnet | Pulls matching balls from the belt into the active baskets, moving on to the next basket as each fills | Coins or rewarded ad |
 | Shuffle | Brings forward, in each empty-active column, the basket whose color is most common on the belt | Coins or rewarded ad |
 | Continue | After a loss: unlocks 4 pockets and resumes | 250 coins, doubling with each Continue in the level up to 1,000, or a rewarded ad |
@@ -317,72 +318,28 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   | x6 | Relief | none | 100 | 90–100% |
   | x0 | Super hard | purple "Super greu" | x3 | 15–30% |
 
-- Full boards early. The base ramps once per block of ten over the first 100 levels, then
-  stays flat (variety comes from seeds): normal levels use four colors, 12 to 13 of the 15
-  crate places and capacity 20, with hidden crates from 15% to 35% and sleepy ones from 5%
-  to 15%. Hard fills the board (15 crates) on capacity 16 with a more shuffled basket
-  order; super hard does the same with the fifth color; relief is three colors, 10 crates
-  and capacity 21. The bot's win rate moves in steps of capacity (16 and 19 are the edges),
-  so the belt size sets the tier and the rest sets the texture.
-- Generator (`LevelGenerator`): balanced colors, crates spread evenly over 5 columns
-  (depth up to 3), hidden crates only behind the front one, sleepy crates only in front
+- Big boards, an open belt. The base ramps once per block of ten over the first 100 levels, then
+  stays flat (variety comes from seeds and patterns): normal levels use four colors and 20 to 26
+  crates, with hidden crates from 15% to 35% and sleepy ones from 5% to 15%. Hard has five colors,
+  28 to 30 crates and a more shuffled basket order; super hard fills all 36 places; relief is three
+  colors and 16 crates. The belt always has its 36 places, so every crate more, every color more and
+  every basket further from its crate makes it fuller.
+- Generator (`LevelGenerator`): balanced colors, crates spread evenly over 6 columns
+  (depth up to 6), hidden crates only behind the front one, sleepy crates only in front
   and never on two neighbors. Padlocks (2-4 crates) only on front crates away from sleepy
   ones, and never more than the crates of the columns without a padlock. Baskets follow the order crates are met, displaced by a
   "spread" knob, and are dealt round-robin, so one crate's three baskets sit side by side.
 - Patterns (`LevelPatterns`): from level 21, the normal levels at x2, x3, x8 and x9 of each
-  block take a pattern, in an order that rotates every block; the others stay plain. Fog:
-  every crate behind the front is hidden. Sleepers: as many sleepy front crates as the rules
-  allow. Tight belt: one belt place less, but nothing hidden or sleepy and the baskets in the
-  order crates are met. Locks: two padlocked front crates, half the hidden ones and no sleepy
-  ones (first on level 23). With four patterns, each block of ten shows each once. Piles, outside
-  the rotation: every x7 level from 27 has two piles of 1-3 crates (2 crates more than a plain level,
-  half the hidden ones, no sleepy ones); a pile column shows two crates in front of its pile, and
-  piles shrink so the other columns show two too. With 4 crates more, 3 of 18 such levels in 21-200
-  fell below the normal band. Ties, also outside the rotation: every x4 level from 34 ties two pairs of
-  neighboring front crates (half the hidden ones, no sleepy ones or padlocks); the audit stayed as it was. Covered baskets,
-  outside the rotation too: every x1 level from 41 puts a lid on 40% of the baskets behind the active
-  ones and is otherwise a plain level. The bot sees only the active baskets, so it plays these levels
-  exactly as before and the audit did not move; for a player who looks ahead they are a little harder. Frozen
-  crates join the rotation as a fifth pattern from level 52 (the levels before keep theirs): ice on 35% of the
-  plain, visible crates (at least one), half the hidden ones and no sleepy ones. With five patterns on four
-  slots, each block shows four of them and two blocks in a row show all five. The bot cracks the ice
-  with one tap more, so these levels play almost as plain ones: every level still lands in its band. Fuse
-  crates join as a sixth pattern from level 92 (the levels before keep theirs): two plain front crates get a
-  fuse of 5 steps, with half the hidden crates and no sleepy ones. A block shows four of the six patterns and three
-  blocks in a row show all six. The bot opens a crate whose fuse is down to 2 steps first, as a player watching it
-  would, so every level still lands in its band. A level lost to a fuse logs `level_lose` with `reason=fuse`. Chameleon
-  crates join as a seventh pattern from level 112: up to three plain front crates of different colors become
-  chameleons, with half the hidden crates and no sleepy ones. A block shows four of the seven patterns and four
-  blocks in a row show all seven; the two fuse blocks before it show five of the six. The bot plays them as it finds
-  them, by the colors of the moment, and every level still lands in its band. Chained baskets join as an eighth
-  pattern from level 132: the second or third basket of two columns gets a chain of 3, with half the hidden crates and
-  no sleepy ones; the two chameleon blocks before it show six of the seven, and from then on five blocks in a row show
-  all eight. The bot does not count a chained basket as wanted, and every level still lands in its band. Moving
-  baskets join as a ninth pattern from level 152: the second or third basket of two columns moves, with half the
-  hidden crates and no sleepy ones; the two chain blocks before it show six of the eight, and from then on six blocks
-  in a row show all nine. Every level still lands in its band. A rainbow basket joins as a tenth pattern from level 172,
-  without easing anything else. Key crates join as an eleventh from level 192, with half the hidden crates and no
-  sleepy ones. Twin crates join as a twelfth from level 212, two pairs a level, with half the hidden crates and no sleepy
-  ones. Blinking baskets join as a thirteenth from level 232, two a level, with half the hidden crates and no sleepy
-  ones. Turn crates join as a fourteenth from level 252, two a level, with half the hidden crates and no sleepy ones.
-  Color baskets join as a fifteenth from level 272, one a level. Glass crates join as a sixteenth from level 292, two a
-  level, with half the hidden crates and no sleepy ones. Portal crates join as a seventeenth from level 312, two a level,
-  with half the hidden crates and no sleepy ones. Two-color crates join as an eighteenth from level 332, one pair a
-  level, with half the hidden crates and no sleepy ones. Clock crates join as a nineteenth from level 352, two a level,
-  with half the hidden crates and no sleepy ones. Impatient baskets join as a twentieth from level 372, two a level,
-  with half the hidden crates and no sleepy ones. Mixed baskets join as a twenty-first from level 392, one pair a level,
-  with half the hidden crates and no sleepy ones. Linked baskets join as a
-  twenty-second from level 412, one pair a level, with half the hidden crates and no sleepy ones. Two-layer crates
-  join as a twenty-third from level 432, two a level, with half the hidden crates and no sleepy ones. The puppy joins as a
-  twenty-fourth from level 452, with half the hidden crates and no sleepy ones. Masked cats join as a
-  twenty-fifth from level 472, two crates a level, with half the hidden crates and no sleepy ones; from then on twenty-two blocks
-  in a row show all twenty-five. Double
-  baskets, on the hard x5 levels from 75 (a level that falls back to another tier is plain): up to three
-  baskets each take over a basket of their color from another column, met at about the same time, and hold
-  both baskets' cats; that column gets one basket shorter. The hard band picks the seed as before. Spikes and relief stay plain, so their calibration holds, and a
-  patterned level is picked into its tier's band like any other. A buried color (one crate
-  at the back of a column, its baskets early) was tried and dropped: the casual bot does not
-  dig for it, so its win rate stayed at 0.4–0.75 even with a bigger belt.
+  block take a pattern of the rotation; the others stay plain. It starts with four: fog (every crate
+  behind the front hidden), sleepers (as many sleepy front crates as the rules allow), crowd (4 crates
+  more, nothing hidden or sleepy, baskets in the order crates are met) and locks (two padlocked front
+  crates). The others join one by one, each at the first level in its table row in Special pieces, and
+  most of them come with half the hidden crates and no sleepy ones. A pattern that joins opens its
+  first two blocks, so a player meets it and then uses it; the other places go round all the older
+  ones, so everything comes back every few blocks (before 2026-12-24 most showed only once).
+  Outside the rotation: every x7 level from 27 has two piles of 1-3 crates and 2 crates more, every x4
+  from 34 two tied pairs, every x1 from 41 a lid on 40% of the waiting baskets, and every hard x5 from
+  75 up to three double baskets.
 - Bot (`LevelBot`): plays like a casual player (sees front crates and active baskets,
   35% random taps, no boosters). For each generated level the catalog tries up to 24
   seeds and keeps the first whose win rate over 50 games lands in the middle half of the
@@ -393,13 +350,11 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   random taps, so careful play can beat it, not only luck. If no seed passes, the level
   steps down one tier at a time with fresh seeds (super hard, hard, normal, relief), then
   takes a handcrafted level, so generation never fails and a spike stays as hard as it can.
-- Audit on levels 1–1000, re-measured with 200 fresh games each: average win rate is
-  0.86 for normal, 0.49 for hard, 0.96 for relief and 0.24 for super hard (levels
-  201–1000; 0.87 / 0.51 / 0.96 / 0.25 on the ramp). Every level was won by the
-  noise-free bot and no two levels are the same. Super hard < hard < normal holds in
-  every block of ten but one: level 530 found no super hard seed both bots win and is a
-  hard level instead (win rate about 0.5, badge "Greu"). Generation takes about 25 ms on average and up to about 130 ms on a
-  desktop, so the game builds the next level in the background. In code:
+- Audit on levels 1-200 (2026-12-24), re-measured with 50 fresh games each: average win rate is 0.83
+  for normal, 0.49 for hard, 0.99 for relief and 0.26 for super hard. Every level was won by the
+  noise-free bot, none is in the wrong order in its block, and none of the spikes up to level 9000 had
+  to step down a tier. Generation takes about 70 ms on average and up to about 400 ms on a desktop,
+  so the game builds the next level in the background. In code:
   `tools/LevelAudit` (`quick` for levels 1–200, `full` for 1–1000) re-runs this audit
   and exits with 1 when a hard check fails; drift from the bands is only reported.
 - Tuning comes from real players: the band per tier is the knob to move once closed-test

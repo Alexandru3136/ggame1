@@ -53,7 +53,7 @@ namespace CatConveyor.Core.Tests
             var session = new GameSession(LevelData.Parse(12, new[] { new[] { "B", "R", "R" } }, new[] { TestLevels.Fill("B", "R", "R") }), new BeltLayout(12, new[] { 2, 1, 0 }, new[] { 6 }));
             session.TapCrate(0);
             session.TapCrate(0);
-            for (var i = 0; i < 4; i++) session.Tick();
+            TestLevels.TickUntil(session, () => session.Belt.Count == 12, 30);
             Assert.That(session.Belt.Count, Is.EqualTo(12));
             Assert.That(session.SendHome(), Is.EqualTo(GameSession.HomeCats));
             Assert.That(session.Belt.Count, Is.EqualTo(3));

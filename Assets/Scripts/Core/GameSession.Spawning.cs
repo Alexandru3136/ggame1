@@ -20,8 +20,7 @@ namespace CatConveyor.Core
 
         /// <summary>
         /// Puts one waiting cat into a free slot under the neck. Returns false, changing nothing, if
-        /// the level is over, the cat is not waiting, or the slot is not under the neck, is taken or
-        /// holds a locked pocket.
+        /// the level is over, the cat is not waiting, or the slot is not under the neck or is taken.
         /// </summary>
         public bool SpawnWaiting(int catId, int entrySlot)
         {

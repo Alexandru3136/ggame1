@@ -17,8 +17,8 @@ namespace CatConveyor.Core
     {
         private static readonly (string Key, int Default, int Min, int Max)[] Knobs =
         {
-            ("basket_coins", 3, 0, 20),
-            ("max_basket_coins", 6, 0, 50),
+            ("basket_coins", 2, 0, 20),
+            ("max_basket_coins", 3, 0, 50),
             ("win_coins", 100, 0, 1000),
             ("add_slots_cost", 150, 1, 5000),
             ("magnet_cost", 200, 1, 5000),

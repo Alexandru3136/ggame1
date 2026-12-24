@@ -5,6 +5,7 @@ using NUnit.Framework;
 
 namespace CatConveyor.Core.Tests
 {
+    [Parallelizable(ParallelScope.Children)] // Each level plays on its own; there are hundreds.
     public class MachineTests
     {
         [Test]

@@ -16,7 +16,7 @@ namespace CatConveyor.Core.Tests
         public void TheDefaultsAreTheShippedValues()
         {
             Assert.That(Tuning.Current, Is.SameAs(Tuning.Defaults));
-            Assert.That((Economy.BasketCoins, Economy.MaxBasketCoins, Economy.WinCoins, Economy.ContinueCoins), Is.EqualTo((3, 6, 100, 250)));
+            Assert.That((Economy.BasketCoins, Economy.MaxBasketCoins, Economy.WinCoins, Economy.ContinueCoins), Is.EqualTo((2, 3, 100, 250)));
             Assert.That((Economy.AddSlotsCost, Economy.MagnetCost, Economy.ShuffleCost), Is.EqualTo((150, 200, 100)));
             Assert.That((AdRules.InterstitialEvery, AdRules.NoInterstitialsUpTo, AdRules.BannerFrom), Is.EqualTo((3, 5, 10)));
             Assert.That((Store.FreeCoins, Store.FreeCoinsPerDay), Is.EqualTo((100, 3)));

@@ -35,6 +35,7 @@ namespace CatConveyor.Core.Tests
         {
             var seen = new HashSet<Tutorial>(Boosters);
             var session = Start(12);
+            session.TapCrate(0); // Cats on the belt, so a booster could act.
             Assert.That(MetaTips.Due(session, 12, new Wallet(0), new Collection(), new BoosterInventory(), seen, chapterPrize: true), Is.EqualTo(Tutorial.Road));
             Assert.That(MetaTips.Due(session, 12, new Wallet(0), new Collection(), new BoosterInventory(), seen), Is.EqualTo(Tutorial.Store), "not without a prize: the short coins' store instead");
             seen.Add(Tutorial.Road);

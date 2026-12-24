@@ -6,10 +6,10 @@ namespace CatConveyor.Core
     public enum Booster { AddSlots, Magnet, Shuffle }
 
     /// <summary>
-    /// Coin prices and rewards. A cleared basket pays 3 coins, plus 1 per combo step up to 6 (combos
+    /// Coin prices and rewards. A cleared basket pays 2 coins, and 3 in a combo (combos
     /// chain long, 7-9 on average, so an uncapped multiplier would pay thousands per level), and a
     /// win pays 100, doubled on hard and tripled on super hard levels. A normal level pays about
-    /// 250-300 coins, all paid on the win (<see cref="LevelPurse"/>). These are the defaults: all but
+    /// 280-330 coins, all paid on the win (<see cref="LevelPurse"/>). These are the defaults: all but
     /// the start coins can be tuned remotely (<see cref="Tuning"/>).
     /// </summary>
     public static class Economy

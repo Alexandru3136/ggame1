@@ -173,7 +173,8 @@ namespace CatConveyor.Core
             var count = patterns.Count;
             var block = level / 10;
             var joined = patterns[count - 1].From / 10;
-            if (joined == 0 || block - joined >= NewBlocks) return patterns[(slot + block * 4) % count].Pattern;
+            if (joined == 0) return patterns[(slot + block) % count].Pattern;
+            if (block - joined >= NewBlocks) return patterns[(slot + block * 4) % count].Pattern;
             return slot == 0 ? patterns[count - 1].Pattern : patterns[(slot - 1 + block * 3) % (count - 1)].Pattern;
         }
     }
