@@ -29,6 +29,8 @@ namespace CatConveyor.Game
                 source.playOnAwake = false;
                 source.spatialBlend = 0; // UI-style sound: the same in both ears wherever the camera is.
             }
+            // The scene is built from code and its camera has no ears: without a listener Unity plays nothing at all.
+            if (Object.FindFirstObjectByType<AudioListener>() == null) host.AddComponent<AudioListener>();
             SoundFiles.Load();
         }
 
