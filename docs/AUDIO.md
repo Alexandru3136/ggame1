@@ -1,27 +1,48 @@
 # Audio
 
-The game plays recorded sounds and a background tune when the build has them, and falls back to
-the sounds `SoundSynth` makes from code when it does not. So the game always has sound, and a file
-only has to be added to the project to be used.
+Every sound and the background tune are made by the project itself: `tools/Sounds/make.py`
+synthesizes them from numbers into `Assets/Resources/Audio/`. Nobody else holds rights to them, so
+they need no license and no credit. All of it is in C major, so effects and tune fit together.
 
-## Where the files go
+```
+python tools/Sounds/make.py            # everything (about a minute; needs numpy, scipy and ffmpeg)
+python tools/Sounds/make.py Lid Win    # only these cues; "Music" is the tune
+```
+
+| File | What it holds |
+|---|---|
+| `synth.py` | the instruments: marimba, bells, ukulele, bass, drums, the room's echo |
+| `effects.py` | each cue: how it is built, how many clips, how loud |
+| `music.py` | the tune: 40 bars at 104 beats a minute, notes and chords written out |
+
+## The files
 
 All under `Assets/Resources/Audio/`, as `.ogg` or `.wav`:
 
 | Path | Played for |
 |---|---|
-| `Click/` | a ball landing on the belt; an octave lower and quieter, the funnel's knocks |
+| `Click/` | a ball landing on the belt |
+| `Knock/` | a ball hitting the funnel, louder the harder the hit |
 | `CrateOpen/` | a crate opening |
 | `Drop/` | a ball dropping into its basket |
 | `Lid/` | a full basket closing |
-| `Crack/` | a frozen crate's ice cracking |
-| `Combo/` | a combo; it climbs a semitone per step |
-| `Win/`, `Lose/` | the end of a level |
+| `Combo/` | a combo: the clips are a scale, in the order of their names; past the top it goes down and up |
+| `Crack/` | ice or glass breaking |
+| `Unlock/` | a padlock opening, on a crate or a basket |
+| `Beat/` | the heartbeat of a full belt |
+| `Nope/` | a tapped crate that does not open |
+| `Button/` | any button |
+| `Booster/` | a booster, a Continue, the belt turning round |
+| `Reward/` | a gift, a prize, a capsule, a purchase |
+| `Win/`, `Lose/` | the end of a level; the tune steps back for them |
 | `Music.ogg` | the background tune, looped |
 
-- A folder may hold several clips. Each play picks one at random, so a sound heard often varies.
-- A missing folder keeps that cue's sound from code.
-- No `Music` file means no music. The Music row in Settings still shows.
+- A folder may hold several clips. Each play picks one at random, never the same twice running
+  (the combo's scale aside), so a sound heard often varies.
+- A cue is not played twice within 35 ms, so cats landing together do not add up to one loud click.
+- A missing folder is played by `SoundSynth`, from code. No `Music` file means no music.
+- A recorded sound may replace any of them: put the file in the folder. Check its license on its own
+  page first; a CC-BY file also needs its credit added to `Texts.Credits`.
 
 `Assets/Editor/AudioImport.cs` sets the import settings, so files need no setup in Unity:
 - the effects become small mono clips held in memory;
@@ -36,15 +57,4 @@ Settings has two rows:
 Both are kept in the save, and both start on. The tune fades in and out, and it pauses while an
 ad shows.
 
-## Sources (chosen, not yet added)
-
-Only CC0 (public domain) files, so no credit is required. They get a line in Settings → Credits
-anyway, added with the files.
-
-- Sound effects: [Kenney](https://kenney.nl/assets/category:Audio), from the Impact Sounds,
-  Interface Sounds and Music Jingles packs.
-- Music: *Happy Clappy Loop* by OwlishMedia
-  ([OpenGameArt](https://opengameart.org/content/happy-clappy-loop)).
-
-Before adding a file from anywhere else, check its license on its own page. A CC-BY file also
-needs its credit added to `Texts.Credits`.
+On an iPhone the silent switch mutes the game, as it does other games.
