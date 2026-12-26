@@ -82,7 +82,7 @@ Size: S ≈ under a day, M ≈ 1–3 days, L ≈ a week or more.
 | M6 | MAJOR | Android | Done: the back button closes the open screen, pauses in play, and waits during an ad (`GameRunner.Back`); the smoke test presses it | Dev | S |
 | M7 | MAJOR | Content | Done in code: six languages (RO, EN, ES, PT-BR, DE, FR), picked from the phone and in Settings, with each language's number format. Owner: a native check of the new languages | Dev + Owner | M |
 | M8 | MAJOR | Art | Open: breed faces drawn by code "until the real art exists", the machine from primitives. The Unity splash is off and the company name set (`CiBranding`) | Owner | L |
-| M9 | MAJOR | Audio | Done in code: clips in `Resources/Audio` replace the synthesized sounds, music has its own setting, the text says "Efectele sonore" (`docs/AUDIO.md`). Open: the chosen CC0 files are not in the project yet | Owner + Dev | M |
+| M9 | MAJOR | Audio | Done in code: clips in `Resources/Audio` replace the synthesized sounds, music has its own setting, the text says "Efectele sonore" (`docs/AUDIO.md`). The sounds and the tune are made by `tools/Sounds`, so they need no license | Owner + Dev | M |
 | M10 | MAJOR | IAP | Done: the store reconnects after 2, 4, 8 … seconds, up to a minute, and when the store screen opens (`UnityPurchaseService`) | Dev | S |
 | M11 | MAJOR | IAP | Done locally: Play receipts are checked against the license key (`ReceiptCheck`, `docs/BILLING.md`). No server validation | Dev | M |
 | M12 | MAJOR | Data | Done for the backup: a load tries the save, then `save.bak`, then the temporary file, and keeps an unreadable save aside (`SaveFiles`). No cloud save | Dev | S (backup) / L (cloud) |
@@ -432,7 +432,8 @@ music while an ad shows, and fix the setting text now (S).
 
 **Status:** the code is done (docs/AUDIO.md): clips in `Resources/Audio` replace the synthesized
 sounds cue by cue, a looped tune plays under its own Music setting and pauses under ads, and the
-setting text says "Efectele sonore". The CC0 files are chosen but not yet in the project.
+setting text says "Efectele sonore". The sounds and a 92-second tune are in the project, made by
+`tools/Sounds`; recorded ones may replace them file by file.
 
 ### M7: Localization: Romanian only (MAJOR, Dev + Owner, M)
 

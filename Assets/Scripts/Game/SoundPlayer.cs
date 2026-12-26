@@ -5,17 +5,19 @@ using UnityEngine;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// Plays cues through a few audio sources: a recorded clip when the build has one (<see cref="SoundFiles"/>),
+    /// Plays cues through a few audio sources: a clip from the build when it has one (<see cref="SoundFiles"/>),
     /// else a <see cref="SoundSynth"/> clip, built the first time it is played. The frequent knocks and clicks
     /// vary their pitch by 3–6% either way, so a run of them does not sound like one sample repeating; the
-    /// musical cues (combo, win, loss) keep their exact notes.
+    /// others keep their notes, which are in tune with the music. A cue is not played twice within
+    /// <see cref="SameGap"/>: nine cats landing together are a few clicks, not one loud one.
     /// </summary>
     public sealed class SoundPlayer
     {
-        private const int Voices = 8;
-        private const float MinVary = .03f, MaxVary = .06f;
+        private const int Voices = 16; // Room for a long win or combo over the drops of a full belt.
+        private const float MinVary = .03f, MaxVary = .06f, SameGap = .035f;
         private readonly AudioSource[] sources = new AudioSource[Voices];
         private readonly Dictionary<(Cue, int), AudioClip> clips = new Dictionary<(Cue, int), AudioClip>();
+        private readonly Dictionary<Cue, float> played = new Dictionary<Cue, float>();
         private readonly System.Random rng = new System.Random();
         private int next;
 
@@ -27,15 +29,16 @@ namespace CatConveyor.Game
                 source.playOnAwake = false;
                 source.spatialBlend = 0; // UI-style sound: the same in both ears wherever the camera is.
             }
+            SoundFiles.Load();
         }
 
         /// <param name="volume">0..1, on top of the cue's own level.</param>
-        /// <param name="pitch">The base pitch, before the variation.</param>
-        public void Play(SoundCue cue, float volume = 1, float pitch = 1)
+        public void Play(SoundCue cue, float volume = 1)
         {
-            var clip = SoundFiles.Pick(cue.Cue);
-            // A recorded combo climbs a semitone per step, as the synthesized one climbs its scale.
-            if (clip != null && cue.Cue == Cue.Combo) pitch *= Mathf.Pow(2, Mathf.Min(cue.Step, 12) / 12f);
+            var now = Time.unscaledTime;
+            if (played.TryGetValue(cue.Cue, out var before) && now - before < SameGap) return;
+            played[cue.Cue] = now;
+            var clip = SoundFiles.Pick(cue);
             var key = (cue.Cue, cue.Step);
             if (clip == null && !clips.TryGetValue(key, out clip))
             {
@@ -46,12 +49,13 @@ namespace CatConveyor.Game
             }
             var source = Free();
             source.clip = clip;
-            source.volume = volume * (cue.Cue == Cue.Click ? .5f : 1f); // Three clicks land at once on a tap.
-            source.pitch = pitch * (Musical(cue.Cue) ? 1 : Vary());
+            source.volume = volume;
+            source.pitch = Varies(cue.Cue) ? Vary() : 1;
             source.Play();
         }
 
-        private static bool Musical(Cue cue) => cue == Cue.Combo || cue == Cue.Win || cue == Cue.Lose;
+        private static bool Varies(Cue cue) =>
+            cue == Cue.Click || cue == Cue.Knock || cue == Cue.CrateOpen || cue == Cue.Drop || cue == Cue.Crack || cue == Cue.Button;
 
         // 1 ± 3..6%: never so close to 1 that two in a row sound the same.
         private float Vary()

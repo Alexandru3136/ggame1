@@ -421,9 +421,9 @@ Designed on purpose, each must work as a 10-second clip:
 - Sound and haptics: `FeedbackRules` in `Core` maps game events to sounds (crate open, ball
   click on the belt, drop, basket lid, a combo note climbing a pentatonic scale from combo 2,
   win, loss) and vibrations (crate open, basket, win, loss; none on the frequent landings and
-  drops). Recorded clips in `Resources/Audio` are played when the build has them, else
-  `SoundSynth` makes the sound from code; a looped background tune has its own Music setting
-  (docs/AUDIO.md).
+  drops). Buttons, boosters, rewards, refused taps and a full belt sound too. The clips in
+  `Resources/Audio` and the looped background tune, which has its own Music setting, are made by
+  `tools/Sounds` (docs/AUDIO.md).
   In `Game`, `HapticPlayer` plays Android waveforms (Android 8+, Unity's default buzz before)
   and, on iOS, the system's light, medium and heavy taps and its success feedback through a
   small native plugin (`Assets/Plugins/iOS/CatHaptics.mm`); both follow the Sound and

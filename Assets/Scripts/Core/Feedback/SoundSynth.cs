@@ -3,7 +3,7 @@ using System;
 namespace CatConveyor.Core
 {
     /// <summary>
-    /// Placeholder sounds synthesized from code until the final audio exists: short tones, sweeps and
+    /// Plain stand-ins for a cue with no file in Resources/Audio (docs/AUDIO.md): short tones, sweeps and
     /// noise bursts, mono samples in [-1, 1] that start and end at silence. Engine-free, so tests can
     /// check them; the game turns them into audio clips.
     /// </summary>
@@ -52,16 +52,54 @@ namespace CatConveyor.Core
                     s.Tone(0, .22, Note(-5), Note(-5), Wave.Triangle, .45);
                     s.Tone(.22, .45, Note(-9), Note(-10), Wave.Triangle, .45);
                     break;
+                case Cue.Knock:
+                    s.Tone(0, .07, 420, 380, Wave.Sine, .5);
+                    break;
+                case Cue.Button:
+                    s.Tone(0, .05, 620, 900, Wave.Sine, .4);
+                    break;
+                case Cue.Nope:
+                    s.Tone(0, .1, 415, 400, Wave.Triangle, .4);
+                    s.Tone(.11, .13, 330, 315, Wave.Triangle, .4);
+                    break;
+                case Cue.Booster:
+                    s.Tone(0, .3, 400, 1200, Wave.Sine, .4);
+                    break;
+                case Cue.Reward:
+                    s.Tone(0, .15, Note(7), Note(7), Wave.Sine, .45);
+                    s.Tone(.1, .35, Note(12), Note(12), Wave.Sine, .45);
+                    break;
+                case Cue.Unlock:
+                    s.Tone(0, .1, Note(7), Note(7), Wave.Triangle, .4);
+                    s.Tone(.08, .25, Note(12), Note(12), Wave.Triangle, .4);
+                    break;
+                case Cue.Beat:
+                    s.Tone(0, .15, 140, 90, Wave.Triangle, .7);
+                    s.Tone(.17, .15, 130, 80, Wave.Triangle, .5);
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(cue));
             }
             return s.Build(Peak);
         }
 
-        /// <summary>The combo note: combo 2 is C5, and each step climbs the major pentatonic scale.</summary>
+        /// <summary>The notes a combo climbs: two octaves of the major pentatonic scale, from C5 to C7.</summary>
+        public const int ComboNotes = 11;
+
+        /// <summary>
+        /// The combo's note, 0 to <see cref="ComboNotes"/> - 1: combo 2 is the lowest and each step climbs one; past the top
+        /// it goes down and up the upper octave, as a good player's combo runs on for dozens of baskets.
+        /// </summary>
+        public static int ComboNote(int combo)
+        {
+            const int top = ComboNotes - 1;
+            var step = Math.Max(0, combo - 2);
+            return step <= top ? step : top - 5 + Math.Abs((step - top) % 10 - 5);
+        }
+
         public static double ComboFrequency(int combo)
         {
-            var index = Math.Max(0, Math.Min(combo - 2, 12));
+            var index = ComboNote(combo);
             return Note(index / Pentatonic.Length * 12 + Pentatonic[index % Pentatonic.Length]);
         }
 

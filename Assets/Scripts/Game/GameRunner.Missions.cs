@@ -18,19 +18,19 @@ namespace CatConveyor.Game
             missionsScreen.Claimed += booster =>
             {
                 if (booster is Booster b) analytics.Log(Analytics.MissionsChest(b));
-                feedback.Buzz(Haptic.Success, profile);
+                feedback.Reward(profile);
                 Persist();
             };
             missionsScreen.PrizeTaken += step =>
             {
                 analytics.Log(Analytics.PawPrize(step, profile.PawWeek.Paws));
-                feedback.Buzz(Haptic.Success, profile);
+                feedback.Reward(profile);
                 Persist();
             };
             missionsScreen.FestPrizeTaken += (step, prize) =>
             {
                 analytics.Log(Analytics.FestPrize(profile.Festival.Fest, step, profile.Festival.Points));
-                feedback.Buzz(Haptic.Success, profile);
+                feedback.Reward(profile);
                 if (prize.Gift != Accessory.None) Dress();
                 Persist();
             };

@@ -12,7 +12,7 @@ namespace CatConveyor.Game
             profile.RollMissions(); // A new day brings new missions too, for the top bar's dot.
             daily ??= new DailyCard(profile, gift =>
             {
-                feedback.Buzz(Haptic.Success, profile);
+                feedback.Reward(profile);
                 AskForReminders();
                 Persist();
             });

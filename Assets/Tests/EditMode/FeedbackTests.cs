@@ -37,6 +37,28 @@ namespace CatConveyor.Core.Tests
             Assert.That(FeedbackRules.Sounds(new GameEvent(GameEventType.CrateRevealed, 0)), Is.Empty);
         }
 
+        [TestCase(GameEventType.CrateThawed, Cue.Crack)]
+        [TestCase(GameEventType.GlassBroken, Cue.Crack)]
+        [TestCase(GameEventType.CrateUnlocked, Cue.Unlock)]
+        [TestCase(GameEventType.BasketUnlocked, Cue.Unlock)]
+        [TestCase(GameEventType.BeltReversed, Cue.Booster)]
+        public void IceGlassLocksAndATurningBeltAreHeard(GameEventType type, Cue cue) =>
+            Assert.That(FeedbackRules.Sounds(new GameEvent(type, 0)).Select(s => s.Cue), Is.EqualTo(new[] { cue }));
+
+        [Test]
+        public void EveryCueHasItsClipsAndTheComboAWholeScale()
+        {
+            var audio = System.IO.Path.Combine(Assets(), "Resources", "Audio");
+            foreach (var cue in (Cue[])System.Enum.GetValues(typeof(Cue)))
+                Assert.That(System.IO.Directory.GetFiles(System.IO.Path.Combine(audio, cue.ToString()), "*.ogg"),
+                    cue == Cue.Combo ? Has.Length.EqualTo(SoundSynth.ComboNotes) : Is.Not.Empty, cue.ToString());
+            Assert.That(System.IO.File.Exists(System.IO.Path.Combine(audio, "Music.ogg")), Is.True);
+        }
+
+        // The project's Assets folder, from this file's place in it.
+        private static string Assets([System.Runtime.CompilerServices.CallerFilePath] string here = "") =>
+            System.IO.Path.GetFullPath(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(here), "..", ".."));
+
         [Test]
         public void EveryVibrationIsAValidAndroidWaveform()
         {

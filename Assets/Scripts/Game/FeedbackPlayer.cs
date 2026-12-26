@@ -7,13 +7,14 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// Plays the background tune, and turns game events into sounds and vibrations (<see cref="FeedbackRules"/>),
-    /// each only while its setting is on, and the funnel's knocks into soft, low clicks, louder the harder
-    /// the hit. It also says no to a refused tap and beats while a full belt runs out its lap.
+    /// each only while its setting is on, and the funnel's knocks into the sound of wood, louder the harder the hit.
+    /// It also sounds buttons, boosters and rewards, says no to a refused tap and beats while a full belt runs out
+    /// its lap.
     /// </summary>
     public sealed class FeedbackPlayer
     {
-        // A knock is the click an octave down; at most one per KnockGap, the hardest since the last.
-        private const float KnockPitch = .55f, KnockGap = .05f, QuietKnock = .1f, LoudKnock = .45f;
+        // At most one knock per KnockGap, the hardest since the last.
+        private const float KnockGap = .05f, QuietKnock = .1f, LoudKnock = .45f;
         private const float HardKnock = FunnelSim.LandImpact * 1.6f;
 
         private readonly SoundPlayer sound;
@@ -31,8 +32,8 @@ namespace CatConveyor.Game
 
         public void Play(GameEvent e, Profile profile)
         {
-            if (profile.Sound)
-                foreach (var cue in FeedbackRules.Sounds(e)) sound.Play(cue);
+            foreach (var cue in FeedbackRules.Sounds(e)) Sound(cue.Cue, profile, cue.Step);
+            if (e.Type == GameEventType.Won || e.Type == GameEventType.Lost) music.Duck();
             Buzz(FeedbackRules.HapticFor(e), profile);
         }
 
@@ -40,10 +41,36 @@ namespace CatConveyor.Game
         public void Music(Profile profile, bool underAd) => music.Step(profile.Music, underAd);
 
         /// <summary>A tapped crate that does not open says no.</summary>
-        public void Tapped(TapResult result, Profile profile) => Buzz(FeedbackRules.HapticFor(result), profile);
+        public void Tapped(TapResult result, Profile profile)
+        {
+            var no = FeedbackRules.HapticFor(result);
+            if (no != Haptic.None) Sound(Cue.Nope, profile);
+            Buzz(no, profile);
+        }
 
-        /// <summary>A vibration outside the game events: a booster, a capsule, a purchase.</summary>
-        public void Buzz(Haptic haptic, Profile profile)
+        /// <summary>Any button of the HUD and the screens.</summary>
+        public void Button(Profile profile) => Sound(Cue.Button, profile);
+
+        /// <summary>A booster or a Continue at work.</summary>
+        public void Booster(Profile profile)
+        {
+            Sound(Cue.Booster, profile);
+            Buzz(Haptic.Medium, profile);
+        }
+
+        /// <summary>A gift, a prize, a capsule or a purchase.</summary>
+        public void Reward(Profile profile)
+        {
+            Sound(Cue.Reward, profile);
+            Buzz(Haptic.Success, profile);
+        }
+
+        private void Sound(Cue cue, Profile profile, int step = 0)
+        {
+            if (profile.Sound) sound.Play(new SoundCue(cue, step));
+        }
+
+        private void Buzz(Haptic haptic, Profile profile)
         {
             if (profile.Haptics) haptics.Play(haptic);
         }
@@ -54,7 +81,9 @@ namespace CatConveyor.Game
             var ticks = session.TicksWithoutDrop;
             if (ticks == lastDanger) return;
             lastDanger = ticks;
-            if (FeedbackRules.Heartbeat(ticks, session.Belt.SlotCount)) Buzz(Haptic.Beat, profile);
+            if (!FeedbackRules.Heartbeat(ticks, session.Belt.SlotCount)) return;
+            Sound(Cue.Beat, profile);
+            Buzz(Haptic.Beat, profile);
         }
 
         /// <summary>Plays the funnel's knocks since the last frame.</summary>
@@ -66,7 +95,7 @@ namespace CatConveyor.Game
             foreach (var k in knocks) pending = Mathf.Max(pending, k);
             if (pending <= 0 || Time.time - lastKnock < KnockGap) return;
             var hard = Mathf.InverseLerp(FunnelSim.MinImpact, HardKnock, pending);
-            sound.Play(new SoundCue(Cue.Click), Mathf.Lerp(QuietKnock, LoudKnock, hard), KnockPitch);
+            sound.Play(new SoundCue(Cue.Knock), Mathf.Lerp(QuietKnock, LoudKnock, hard));
             lastKnock = Time.time;
             pending = 0;
         }

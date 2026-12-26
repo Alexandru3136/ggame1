@@ -73,10 +73,14 @@ namespace CatConveyor.Game
             s.borderTopLeftRadius = s.borderTopRightRadius = s.borderBottomLeftRadius = s.borderBottomRightRadius = radius;
         }
 
+        /// <summary>Called at every press of a <see cref="Button"/>, before what it does: its sound.</summary>
+        public static System.Action Pressed;
+
         /// <summary>A plain tappable box (no theme styling), laid out as a centred column.</summary>
         public static Button Button(System.Action clicked)
         {
-            var button = new Button(clicked) { text = "" };
+            var button = new Button(() => Pressed?.Invoke()) { text = "" };
+            if (clicked != null) button.clicked += clicked;
             var s = button.style;
             s.marginLeft = s.marginRight = s.marginTop = s.marginBottom = 0;
             s.paddingLeft = s.paddingRight = s.paddingTop = s.paddingBottom = 0;

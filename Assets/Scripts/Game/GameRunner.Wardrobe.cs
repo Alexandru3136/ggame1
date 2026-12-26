@@ -15,13 +15,13 @@ namespace CatConveyor.Game
             collectionScreen.Bought += breed =>
             {
                 analytics.Log(Analytics.BreedBought(breed));
-                feedback.Buzz(Haptic.Success, profile);
+                feedback.Reward(profile);
                 Persist();
             };
             collectionScreen.Claimed += rarity =>
             {
                 analytics.Log(Analytics.SetPrize(rarity));
-                feedback.Buzz(Haptic.Success, profile);
+                feedback.Reward(profile);
                 Dress();
                 Persist();
             };
@@ -30,7 +30,7 @@ namespace CatConveyor.Game
                 if (bought)
                 {
                     analytics.Log(Analytics.AccessoryBought(accessory));
-                    feedback.Buzz(Haptic.Success, profile);
+                    feedback.Reward(profile);
                 }
                 Dress();
                 Persist();

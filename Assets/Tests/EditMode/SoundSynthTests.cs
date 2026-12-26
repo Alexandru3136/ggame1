@@ -26,7 +26,9 @@ namespace CatConveyor.Core.Tests
             var notes = Enumerable.Range(2, 10).Select(SoundSynth.ComboFrequency).ToList();
             Assert.That(notes[0], Is.EqualTo(523.25).Within(.01), "combo 2 is C5");
             for (var i = 1; i < notes.Count; i++) Assert.That(notes[i], Is.GreaterThan(notes[i - 1]));
-            Assert.That(SoundSynth.ComboFrequency(50), Is.EqualTo(SoundSynth.ComboFrequency(14)), "capped from combo 14");
+            var far = Enumerable.Range(12, 60).Select(SoundSynth.ComboNote).ToList();
+            Assert.That(far, Is.All.InRange(5, SoundSynth.ComboNotes - 1), "a long combo stays in the upper octave");
+            for (var i = 1; i < far.Count; i++) Assert.That(Math.Abs(far[i] - far[i - 1]), Is.EqualTo(1), "and moves by a step each time");
             Assert.That(Crossings(SoundSynth.Samples(Cue.Combo, 6)), Is.GreaterThan(Crossings(SoundSynth.Samples(Cue.Combo, 2))));
         }
 

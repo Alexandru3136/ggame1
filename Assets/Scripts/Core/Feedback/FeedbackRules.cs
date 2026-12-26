@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace CatConveyor.Core
 {
     /// <summary>A sound the game plays; the combo cue climbs a scale with <see cref="SoundCue.Step"/>.</summary>
-    public enum Cue { Click, CrateOpen, Drop, Lid, Combo, Win, Lose, Crack }
+    public enum Cue { Click, CrateOpen, Drop, Lid, Combo, Win, Lose, Crack, Knock, Button, Nope, Booster, Reward, Unlock, Beat }
 
     /// <summary>
     /// A vibration, from a light tick to the win pattern: <see cref="Nope"/> is a refused tap, <see cref="Burst"/>
@@ -28,7 +28,7 @@ namespace CatConveyor.Core
     /// <summary>
     /// Which sounds and vibration each game event makes: a click when a ball lands on the belt, a
     /// plop when it drops into a basket, a lid when a basket fills (plus a rising note from combo 2),
-    /// and the win and loss. Vibrations stay off the frequent events (landing, dropping) and grow with the combo;
+    /// ice and glass breaking, a lock opening, and the win and loss. Vibrations stay off the frequent events (landing, dropping) and grow with the combo;
     /// a crate that does not open says no, and a full belt beats faster as its lap runs out.
     /// </summary>
     public static class FeedbackRules
@@ -38,7 +38,11 @@ namespace CatConveyor.Core
             switch (e.Type)
             {
                 case GameEventType.CrateOpened: return new[] { new SoundCue(Cue.CrateOpen) };
-                case GameEventType.CrateThawed: return new[] { new SoundCue(Cue.Crack) };
+                case GameEventType.CrateThawed:
+                case GameEventType.GlassBroken: return new[] { new SoundCue(Cue.Crack) };
+                case GameEventType.CrateUnlocked:
+                case GameEventType.BasketUnlocked: return new[] { new SoundCue(Cue.Unlock) };
+                case GameEventType.BeltReversed: return new[] { new SoundCue(Cue.Booster) }; // The rush of the belt turning.
                 case GameEventType.CatSpawned: return new[] { new SoundCue(Cue.Click) };
                 case GameEventType.CatDropped: return new[] { new SoundCue(Cue.Drop) };
                 case GameEventType.BasketCleared:

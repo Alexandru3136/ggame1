@@ -15,7 +15,7 @@ namespace CatConveyor.Game
             roadScreen.Claimed += (chapter, gift) =>
             {
                 analytics.Log(Analytics.ChapterPrize(chapter, gift.Coins));
-                feedback.Buzz(Haptic.Success, profile);
+                feedback.Reward(profile);
                 Persist();
                 if (Chapters.Capsule(chapter)) Open(capsuleScreen);
             };

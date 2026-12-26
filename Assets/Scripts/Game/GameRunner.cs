@@ -70,7 +70,7 @@ namespace CatConveyor.Game
             hud.BoosterUsed += booster =>
             {
                 if (booster.StartsWith("continue")) { continues++; profile.WinStreak = streakAtLoss; }
-                feedback.Buzz(Haptic.Medium, profile);
+                feedback.Booster(profile);
                 analytics.Log(Analytics.BoosterUsed(level.Number, booster));
                 Persist();
             };
@@ -81,7 +81,7 @@ namespace CatConveyor.Game
             var store = Billing.Create(simulatedStore);
             var purchases = new Purchases(profile, store);
             store.Sold += sale => analytics.Log(Analytics.Sold(sale));
-            purchases.Delivered += result => { analytics.Log(Analytics.Purchased(result)); Persist(); screens.Toast(Purchases.Received(result)); feedback.Buzz(Haptic.Success, profile); };
+            purchases.Delivered += result => { analytics.Log(Analytics.Purchased(result)); Persist(); screens.Toast(Purchases.Received(result)); feedback.Reward(profile); };
             purchases.TookBack += () => { Debug.Log("Purchases: No Ads was refunded; ads are back."); Persist(); };
             storeScreen = new StoreScreen(profile, ads, store, purchases, screens.Toast);
             storeScreen.FreeCoins += Persist;
@@ -94,10 +94,11 @@ namespace CatConveyor.Game
             settingsScreen.RemindersOn += AskForReminders;
             settingsScreen.LanguageChanged += Relabel;
             feedback = new FeedbackPlayer(gameObject);
+            HudStyle.Pressed = () => feedback.Button(profile);
             capsuleScreen.Opened += result =>
             {
                 analytics.Log(Analytics.CapsuleOpened(result));
-                feedback.Buzz(Haptic.Success, profile);
+                feedback.Reward(profile);
                 Persist();
             };
             tutorials = new TutorialFlow(profile, view, screens);

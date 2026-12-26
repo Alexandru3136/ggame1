@@ -12,6 +12,8 @@ every pull request that players would notice. When tagging a release (docs/RELEA
   36 crates on a board of six columns, the ones behind closed with a lid in their color.
 - The first booster, and Continue, send up to nine cats from the belt straight to their baskets.
 - Every special crate and basket comes back often after its first level, instead of showing once.
+- A tune plays while you play, and every sound is new: wood, marimba and small bells, in tune with it. Buttons, boosters,
+  gifts, locks, refused taps and a full belt are heard too.
 - Balls roll, hop, bounce off each other and pile up in the funnel. The board is warm wood on a blue background with soft
   shadows, and a full basket leaves with a burst.
 - Endless levels on a conveyor: tap crates, their cats pour into the funnel, roll onto the belt and

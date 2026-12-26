@@ -39,8 +39,7 @@ toward the camera with two ears (`CatBall`); balls are glossy, with a dark outli
 Faces change mood (`Moods`): happy in baskets and on a win, grumpy after a whole lap or on a
 nearly full belt, sleepy after 6 seconds without a tap.
 
-Events make sounds and, on Android and iOS, vibrations. The sounds are placeholders synthesized from
-code (`SoundSynth`), with no audio files. **Setări** (between Colecție and Capsule) turns
+Events make sounds and, on Android and iOS, vibrations, and a tune plays under them (docs/AUDIO.md). **Setări** (between Colecție and Capsule) turns
 sound and vibrations on or off; both are saved. Vibrations do nothing in the Editor.
 
 ## Assemblies
