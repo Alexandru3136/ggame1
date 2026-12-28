@@ -49,7 +49,7 @@ namespace CatConveyor.Core.Tests
                 var p = DifficultyCurve.For(n);
                 if (p.Pattern != LevelPattern.TwoColor) continue;
                 var level = LevelGenerator.Generate(p, (ulong)n);
-                var spots = level.Crates.SelectMany(col => col.Select((s, k) => (s, k, col.Count)).Where(x => x.s.Second != null)).ToList();
+                var spots = level.Crates.Select(TestLevels.Shown).SelectMany(col => col.Select((s, k) => (s, k, col.Count)).Where(x => x.s.Second != null)).ToList();
                 Assert.That(spots.Count, Is.EqualTo(2 * DifficultyCurve.PatternTwoColor), $"level {n}");
                 Assert.That(spots.All(x => x.k >= x.Count - 2), Is.True, $"level {n}");
                 seen++;

@@ -11,7 +11,7 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// One <see cref="CatBall"/> per cat, keyed by id: it waits in its crate pocket at the crate's size,
-    /// jumps out growing to full size, lands with a bounce and follows the funnel physics, rolls from
+    /// swells as it leaves and follows the funnel physics all the way, rolls from
     /// the gate into its belt pocket (<c>BallView.Belt.cs</c>), rides the belt leaning into the motion,
     /// then hops into a basket hole and squashes as it lands (<c>BallView.Basket.cs</c>), staying there
     /// until the basket clears. All the way it shows the face of the breed equipped on its color, in its
@@ -20,14 +20,11 @@ namespace CatConveyor.Game
     /// </summary>
     public sealed partial class BallView : MonoBehaviour
     {
-        private const float Size = 2 * BallRadius, JumpArc = 1.1f, Floor = MachineView.FloorTop + BallRadius;
-        // A landing in the funnel squashes the ball at the touch; the physics makes its hops.
-        private const float SquashTime = .1f, Squash = .28f;
+        private const float Size = 2 * BallRadius, Floor = MachineView.FloorTop + BallRadius;
 
         private readonly Dictionary<int, GameObject> live = new Dictionary<int, GameObject>();
         private readonly Dictionary<SpriteRenderer, Cat> faces = new Dictionary<SpriteRenderer, Cat>();
         private readonly HashSet<SpriteRenderer> inBasket = new HashSet<SpriteRenderer>();
-        private readonly Dictionary<int, float> landed = new Dictionary<int, float>(); // Cat id: when it touched the funnel floor.
         private readonly Dictionary<int, Vector3> inFunnel = new Dictionary<int, Vector3>(); // Cat id: where it was drawn last.
 
         /// <summary>The face sprite printed on balls of a color, in a mood; no faces while unset.</summary>
@@ -61,7 +58,6 @@ namespace CatConveyor.Game
             faces.Clear();
             shown.Clear();
             inBasket.Clear();
-            landed.Clear();
             inFunnel.Clear();
             entering.Clear();
             lean.Clear();
@@ -74,7 +70,6 @@ namespace CatConveyor.Game
         private void Forget(int id)
         {
             live.Remove(id);
-            landed.Remove(id);
             inFunnel.Remove(id);
             entering.Remove(id);
             lean.Remove(id);
@@ -82,38 +77,19 @@ namespace CatConveyor.Game
             rolled.Remove(id);
         }
 
-        // In its pocket at the crate's size; in the air on a parabola from the pocket to the floor, growing
-        // to full size on the way up; then hopping on the floor, squashed for a moment by the first touch.
-        // Drawn between the last two physics steps, so it moves smoothly at any frame rate.
+        // The physics moves it all the way: small in its pocket, swelling as it leaves, over the crates in front, then
+        // onto the funnel's floor and the balls there. Drawn between the last two steps, so it moves smoothly at any frame rate.
         private void Pose(GameObject ball, FunnelSim.Ball b, FunnelSim sim)
         {
-            float y, size = Size, squash = 0, t = sim.DrawFlight(b);
-            if (b.InCrate)
-            {
-                y = BoardView.CatY;
-                size = BoardView.CatScale;
-            }
-            else if (t < 1)
-            {
-                y = Mathf.Lerp(BoardView.CatY, Floor, t) + JumpArc * 4 * t * (1 - t);
-                size = Mathf.Lerp(BoardView.CatScale, Size, Tween.EaseOut(Mathf.Min(1, t * 2.5f)));
-            }
-            else
-            {
-                if (!landed.TryGetValue(b.Id, out var touched)) landed[b.Id] = touched = Time.time;
-                var age = Time.time - touched;
-                y = Floor + (Motion.Calm ? 0 : sim.DrawHop(b));
-                if (age < SquashTime && !Motion.Calm) squash = Squash * (1 - age / SquashTime);
-            }
-            ball.transform.localPosition = World(sim.DrawPoint(b), y);
-            ball.transform.localScale = new Vector3(1 + squash * .6f, 1 - squash, 1 + squash * .6f) * size;
+            ball.transform.localPosition = World(sim.DrawPoint(b), Floor + (Motion.Calm && !b.InCrate ? 0 : sim.DrawHop(b)));
+            ball.transform.localScale = Vector3.one * Mathf.Lerp(BoardView.CatScale, Size, sim.DrawSwell(b));
         }
 
         // A ball squashed (or stretched) to `y` of its height, keeping its volume.
-        private static void Squash3(GameObject ball, float y)
+        private static void Squash3(GameObject ball, float y, float size = 1)
         {
             var side = 1 / Mathf.Sqrt(y);
-            ball.transform.localScale = new Vector3(side, y, side) * Size;
+            ball.transform.localScale = new Vector3(side, y, side) * Size * size;
         }
 
         // A masked cat waits in the funnel as a ball of no color, and gets its own once it is on the belt.

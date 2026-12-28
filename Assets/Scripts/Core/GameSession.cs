@@ -6,8 +6,8 @@ namespace CatConveyor.Core
 {
     public enum GameStatus { Playing, Won, Lost }
 
-    /// <summary>What a tap on a crate did: <see cref="Cracked"/> broke a frozen crate's ice, and the next tap opens it.</summary>
-    public enum TapResult { Opened, Sleeping, Empty, GameOver, FunnelFull, Locked, Cracked }
+    /// <summary>What a tap on a crate did: <see cref="Cracked"/> broke a frozen crate's ice, and the next tap opens it; <see cref="Blocked"/> means crates stand all around it.</summary>
+    public enum TapResult { Opened, Sleeping, Empty, GameOver, FunnelFull, Locked, Cracked, Blocked }
 
     /// <summary>
     /// Deterministic rules of one level. The presentation layer calls <see cref="TapCrate"/> on input,
@@ -17,12 +17,14 @@ namespace CatConveyor.Core
     {
         public const int ComboWindowTicks = 16;
         /// <summary>The most cats the funnel holds: a crate opens only if all its cats fit.</summary>
-        public const int FunnelCapacity = 2 * Crate.CatCount;
+        public const int FunnelCapacity = 4 * Crate.CatCount;
+        /// <summary>The cats this session's funnel holds, <see cref="FunnelCapacity"/> unless told otherwise.</summary>
+        public int FunnelRoom { get; set; } = FunnelCapacity;
         /// <summary>The steps a Continue gives a fuse that burned down.</summary>
         public const int FuseRelight = 3;
 
-        private readonly List<List<Crate>> crates;
-        private readonly List<List<Crate>> piles; // Each column's pile, next out last.
+        private readonly List<List<Crate>> crates = new List<List<Crate>>();
+        private readonly List<List<Crate>> piles = new List<List<Crate>>(); // Each place's pile, next out last.
         private readonly List<List<Basket>> baskets;
         private readonly List<Cat> pending = new List<Cat>();
         private readonly List<GameEvent> events = new List<GameEvent>();
@@ -37,8 +39,7 @@ namespace CatConveyor.Core
             Layout = layout;
             Belt = new Belt(layout.SlotCount);
             Capacity = Math.Min(level.Capacity, layout.SlotCount);
-            crates = level.Crates.Select(col => col.Where(spec => !spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
-            piles = level.Crates.Select(col => col.Where(spec => spec.Piled).Select(spec => new Crate(spec)).ToList()).ToList();
+            Lay(level);
             baskets = level.Baskets.Select((col, c) => col.Select((coat, k) => new Basket(coat, level.Doubled[c][k], level.Rainbow[c][k]) { Covered = level.Covered[c][k], Chain = level.Chained[c][k], Way = level.Moving[c][k], Locked = level.Locked[c][k], Blink = level.Blinking[c][k], Shift = level.Shifting[c][k], Patience = level.Impatient[c][k] ? Patience : 0, Mix = level.Mixed[c][k] }).ToList()).ToList();
             Tie(level);
             Link(level);
@@ -68,7 +69,8 @@ namespace CatConveyor.Core
         /// <summary>The crates still in the pile behind a column; the player sees how many, not their colors.</summary>
         public int PileCount(int column) => piles[column].Count;
         public IReadOnlyList<Basket> BasketColumn(int column) => baskets[column];
-        public Crate FrontCrate(int column) => crates[column].Count > 0 ? crates[column][crates[column].Count - 1] : null;
+        /// <summary>The crate a tap on a place opens: the one on it, if it can come out (<see cref="Reached"/>); null for none.</summary>
+        public Crate FrontCrate(int column) => crates[column].Count > 0 && Reached(column) ? crates[column][crates[column].Count - 1] : null;
         public Basket ActiveBasket(int column) => baskets[column].Count > 0 ? baskets[column][0] : null;
 
         public IReadOnlyList<GameEvent> DrainEvents()

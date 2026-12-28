@@ -12,8 +12,8 @@ namespace CatConveyor.Game
     public sealed partial class BallView
     {
         // From the gate onto the belt.
-        private const float EnterTime = .22f, EnterArc = .14f, BeltY = MachineView.BeltTop + BallRadius * .8f;
-        private const float FaceFrom = .35f, SeatTime = .14f, Seat = .14f;
+        private const float EnterTime = .12f, EnterArc = .05f, BeltY = MachineView.BeltTop + BallRadius * .8f;
+        private const float FaceFrom = .35f, SeatTime = .1f, Seat = .1f;
         // The face's lean, in degrees per world unit per second of sideways speed, its cap, and how fast it follows.
         private const float LeanPerSpeed = 3.4f, MaxLean = 10f, LeanRate = 10f;
 

@@ -35,10 +35,10 @@ namespace CatConveyor.Core.Tests
         {
             var session = new GameSession(TestLevels.Level12(), BeltLayout.Default);
             session.TapCrate(0);
-            Assert.That(session.Belt.Count, Is.EqualTo(3), "three slots under the neck fill on the tap");
+            Assert.That(session.Belt.Count, Is.EqualTo(1), "the slot under the neck fills on the tap");
 
             session.Tick();
-            Assert.That(session.Belt.Count, Is.EqualTo(4), "then one new free slot passes under the neck per tick");
+            Assert.That(session.Belt.Count, Is.EqualTo(2), "then one new free slot passes under the neck per tick");
             foreach (var slot in BeltLayout.Default.EntrySlots) Assert.That(session.Belt[slot], Is.Not.Null);
         }
 

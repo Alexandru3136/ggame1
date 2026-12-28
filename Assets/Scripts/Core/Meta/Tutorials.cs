@@ -182,7 +182,7 @@ namespace CatConveyor.Core
             {
                 var column = session.CrateColumn(c);
                 for (var k = column.Count - 1; k >= 0; k--)
-                    if (match(column[k], k == column.Count - 1)) return new TutorialHint(tutorial, c, k);
+                    if (match(column[k], column[k] == session.FrontCrate(c))) return new TutorialHint(tutorial, c, k);
             }
             return null;
         }

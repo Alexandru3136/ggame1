@@ -12,10 +12,10 @@ namespace CatConveyor.Machine
     /// </summary>
     public sealed class MachineDriver
     {
-        public const float TickSeconds = .16f, PourStagger = .024f, CrateGrid = .29f;
+        public const float TickSeconds = .1f, RowDelay = .055f, CrateGrid = .29f;
 
         /// <summary>From the tap until the last ball of a crate has jumped out.</summary>
-        public const float PourTime = (Crate.CatCount - 1) * PourStagger;
+        public const float PourTime = 2 * RowDelay + .02f;
 
         private float clock;
 
@@ -38,43 +38,30 @@ namespace CatConveyor.Machine
         public P2 SlotPoint(int slot) => Session.Belt.Reversed ? BeltPoint(slot - Phase) : BeltPoint(slot - 1 + Phase);
 
         /// <summary>
-        /// Taps a crate; its cats jump out of the crate's 3 x 3 grid one by one, the row nearest the
-        /// funnel first. A crate tied to another opens with it, and so does a twin, wherever it is, or the crate a
-        /// portal points to: both pour at once.
+        /// Taps the crate on a place; its cats fall out together, the row nearest the funnel a moment ahead. A crate tied to
+        /// another opens with it, and so does a twin, wherever it is, or the crate a portal points to: both pour at once.
         /// </summary>
-        public TapResult Tap(int column)
+        public TapResult Tap(int place)
         {
-            if (Session.CrateColumn(column).Count == 0) return Session.TapCrate(column);
-            var tied = Session.TiedColumn(column);
-            var twin = Session.TwinAt(column);
-            var portal = Session.PortalAt(column);
-            var crates = tied >= 0 ? new[] { Front(column), Front(tied) }
-                : twin.Column >= 0 ? new[] { Front(column), CratePoint(twin.Column, twin.Index, Session.CrateColumn(twin.Column).Count) }
-                : portal >= 0 ? new[] { Front(column), Front(portal) }
-                : new[] { Front(column) };
-            var counts = Enumerable.Range(0, Session.CrateColumnCount).Select(c => Session.CrateColumn(c).Count).ToArray();
+            var tied = Session.TiedColumn(place);
+            var other = tied >= 0 ? tied : Session.TwinAt(place).Column >= 0 ? Session.TwinAt(place).Column : Session.PortalAt(place);
             var reversed = Session.Belt.Reversed;
-            var result = Session.TapCrate(column);
+            var result = Session.TapCrate(place);
             if (result != TapResult.Opened) return result;
-            crates = crates.Concat(Session.Rang.Select(c => CratePoint(c, counts[c] - 1, counts[c]))).ToArray(); // Clock crates that rang.
+            var opened = (other >= 0 ? new[] { place, other } : new[] { place }).Concat(Session.Rang).ToList(); // Clock crates that rang pour last.
             if (Session.Belt.Reversed != reversed) clock = TickSeconds - clock; // Each cat turns back from where it is drawn.
-            var poured = Session.Waiting.Skip(Session.Waiting.Count - crates.Length * Crate.CatCount).ToList();
+            var poured = Session.Waiting.Skip(Session.Waiting.Count - opened.Count * Crate.CatCount).ToList();
             for (var i = 0; i < poured.Count; i++)
             {
-                var crate = crates[i / Crate.CatCount];
+                var crate = PlacePoint(Session, opened[i / Crate.CatCount]);
                 var k = i % Crate.CatCount;
-                var spread = new P2((k % 3 - 1) * CrateGrid, (k / 3 - 1) * CrateGrid);
-                var turn = (2 - k / 3) * 3 + k % 3; // Row 2 is nearest the funnel.
-                Funnel.Pour(poured[i].Id, new P2(crate.X + spread.X, crate.Z + spread.Z), turn * PourStagger, spread);
+                Funnel.Pour(poured[i].Id, new P2(crate.X + (k % 3 - 1) * CrateGrid, crate.Z + (k / 3 - 1) * CrateGrid), (2 - k / 3) * RowDelay);
             }
             return result;
         }
 
-        private P2 Front(int column)
-        {
-            var count = Session.CrateColumn(column).Count;
-            return CratePoint(column, count - 1, count);
-        }
+        /// <summary>Where a place of the board is on the machine.</summary>
+        public static P2 PlacePoint(GameSession session, int place) => CratePoint(session.ColumnOf(place), session.RowOf(place), session.Across);
 
         public void Advance(float seconds)
         {

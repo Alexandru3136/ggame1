@@ -16,8 +16,9 @@ namespace CatConveyor.Core
             IReadOnlyList<IReadOnlyList<bool>> rainbow = null, IReadOnlyList<IReadOnlyList<bool>> locked = null,
             IReadOnlyList<IReadOnlyList<bool>> blinking = null, IReadOnlyList<IReadOnlyList<bool>> shifting = null,
             IReadOnlyList<IReadOnlyList<bool>> impatient = null, IReadOnlyList<IReadOnlyList<IReadOnlyList<Coat>>> mixed = null,
-            IReadOnlyList<IReadOnlyList<int>> linked = null, int puppy = 0)
+            IReadOnlyList<IReadOnlyList<int>> linked = null, int puppy = 0, bool board = false)
         {
+            Board = board;
             Capacity = capacity;
             Puppy = puppy;
             Crates = crates;
@@ -37,6 +38,8 @@ namespace CatConveyor.Core
         }
 
         public int Capacity { get; }
+        /// <summary>Its crates stand still on a grid of their columns and open from the empty places next to them (GameSession.Lay).</summary>
+        public bool Board { get; }
         /// <summary>A puppy rides the belt until this many baskets cleared (<see cref="GameSession.PuppyStay"/>); 0 for none.</summary>
         public int Puppy { get; }
         public IReadOnlyList<IReadOnlyList<CrateSpec>> Crates { get; }
@@ -71,7 +74,7 @@ namespace CatConveyor.Core
         /// neighboring columns, with nothing else on them, and a column has one pair at most.</summary>
         public IReadOnlyList<IReadOnlyList<int>> Linked { get; }
 
-        public static LevelData Parse(int capacity, string[][] crates, string[][] baskets, int puppy = 0)
+        public static LevelData Parse(int capacity, string[][] crates, string[][] baskets, int puppy = 0, bool board = false)
         {
             var crateColumns = crates.Select(col => (IReadOnlyList<CrateSpec>)col.Select(CrateSpec.Parse).ToList()).ToList();
             var basketColumns = baskets.Select(col => (IReadOnlyList<Coat>)col.Select(ParseBasket).ToList()).ToList();
@@ -86,7 +89,7 @@ namespace CatConveyor.Core
             return new LevelData(capacity, crateColumns, basketColumns, covered, doubled, chained, moving, rainbow, locked, blinking, shifting,
                 baskets.Select(col => (IReadOnlyList<bool>)col.Select(t => t.EndsWith("!")).ToList()).ToList(),
                 baskets.Select(col => (IReadOnlyList<IReadOnlyList<Coat>>)col.Select(t => t.Length < 5 ? null : new[] { CoatCodes.Parse(t[0]), CoatCodes.Parse(t[2]), CoatCodes.Parse(t[4]) }).ToList()).ToList(),
-                baskets.Select(col => (IReadOnlyList<int>)col.Select(t => t.Length == 3 && t[1] == '&' ? t[2] - '0' : 0).ToList()).ToList(), puppy);
+                baskets.Select(col => (IReadOnlyList<int>)col.Select(t => t.Length == 3 && t[1] == '&' ? t[2] - '0' : 0).ToList()).ToList(), puppy, board);
         }
 
         // "R", "R?" for a covered basket, "R2" for a double one, "R=3" for one chained for 3 baskets "R>" ("R<") for one moving right (left), "*" for a rainbow one "R%" for a locked one "R^" for a blinking one "R@" for a color one "R!" for an impatient one "R/G/R" for a mixed one or "R&1" for one of the first linked pair.

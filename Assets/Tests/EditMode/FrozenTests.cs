@@ -29,6 +29,7 @@ namespace CatConveyor.Core.Tests
         public void TheIceCracksEvenWithTheFunnelFull()
         {
             var session = Start();
+            session.FunnelRoom = 2 * Crate.CatCount;
             Assert.That(session.TapCrate(1), Is.EqualTo(TapResult.Opened));
             Assert.That(session.TapCrate(3), Is.EqualTo(TapResult.Opened));
             Assert.That(session.TapCrate(0), Is.EqualTo(TapResult.Cracked), "cracked ahead while the funnel is full");

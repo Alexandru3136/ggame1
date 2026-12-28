@@ -23,17 +23,27 @@ namespace CatConveyor.Core.Tests
             {
                 var p = DifficultyCurve.For(level);
                 var data = Make(level); // LevelData's constructor already checks baskets = 3 x crates per coat.
-                var specs = data.Crates.SelectMany(c => c).ToList();
+                var specs = data.Crates.SelectMany(TestLevels.Shown).ToList();
                 Assert.That(specs.Count, Is.EqualTo(p.Crates));
                 Assert.That(specs.Select(s => s.Coat).Distinct().Count(), Is.EqualTo(p.Colors));
                 Assert.That(data.Capacity, Is.EqualTo(p.Capacity));
-                Assert.That(data.Crates.Count, Is.EqualTo(LevelGenerator.CrateColumns));
+                Assert.That(data.Board, Is.True);
+                Assert.That(data.Crates.Count, Is.EqualTo(LevelBoards.Across(p.Crates - specs.Count(s => s.Piled))), $"level {level}");
                 Assert.That(data.Baskets.Count, Is.EqualTo(BeltLayout.Default.DropSlots.Count));
-                var places = data.Crates.Select(c => c.Count(s => !s.Piled) + (c.Any(s => s.Piled) ? 1 : 0)).ToList(); // A pile takes one.
-                Assert.That(places.Max() - places.Min(), Is.LessThanOrEqualTo(1), $"level {level}");
+                Assert.That(data.Crates.Max(c => c.Count(s => !s.Piled)), Is.LessThanOrEqualTo(LevelGenerator.MaxDepth), $"level {level}");
+                Assert.That(data.Crates.Count(c => !c[c.Count - 1].Wall), Is.GreaterThanOrEqualTo(LevelBoards.LeastFront), $"level {level}");
                 var counts = specs.GroupBy(s => s.Coat).Select(g => g.Count()).ToList();
                 Assert.That(counts.Max() - counts.Min(), Is.LessThanOrEqualTo(1), $"level {level} colors unbalanced");
             }
+        }
+
+        [Test]
+        public void BoardsComeInManyShapes()
+        {
+            var shapes = Enumerable.Range(21, 200).Select(level => string.Join("|", Make(level).Crates.Select(col =>
+                string.Concat(col.Where(s => !s.Piled).Select(s => s.Wall ? '.' : 'x'))))).ToList();
+            Assert.That(shapes.Distinct().Count(), Is.GreaterThan(120));
+            Assert.That(shapes.Count(s => s.Contains('.')), Is.GreaterThan(80), "with gaps");
         }
 
         [Test]
@@ -41,9 +51,9 @@ namespace CatConveyor.Core.Tests
         {
             for (var level = 1; level <= 400; level++)
             {
-                var cols = Make(level).Crates;
+                var cols = Make(level).Crates; // The front of a column may be a gap.
                 var sleepy = cols.Select(c => c.Count > 0 && c[c.Count - 1].Sleepy).ToArray();
-                bool IsAwake(int c) => c >= 0 && c < cols.Count && cols[c].Count > 0 && !sleepy[c];
+                bool IsAwake(int c) => c >= 0 && c < cols.Count && cols[c].Count > 0 && !cols[c][cols[c].Count - 1].Wall && !sleepy[c];
                 for (var c = 0; c < cols.Count; c++)
                 {
                     for (var k = 0; k < cols[c].Count; k++)
@@ -53,7 +63,7 @@ namespace CatConveyor.Core.Tests
                         else Assert.That(cols[c][k].Sleepy, Is.False, $"level {level}: sleepy back crate");
                     }
                     if (sleepy[c] && c + 1 < cols.Count) Assert.That(sleepy[c + 1], Is.False, $"level {level}: sleepy neighbors");
-                    if (sleepy[c]) Assert.That(IsAwake(c - 1) || IsAwake(c + 1), Is.True, $"level {level}: no awake neighbor to wake column {c}");
+                    if (sleepy[c]) Assert.That(IsAwake(c - 1) || IsAwake(c + 1) || cols[c].Count > 1 || cols.Any(x => x[x.Count - 1].Wall), Is.True, $"level {level}: no awake neighbor to wake column {c}");
                 }
                 Assert.That(Enumerable.Range(0, cols.Count).Count(IsAwake), Is.GreaterThan(0), $"level {level}: every column asleep");
             }

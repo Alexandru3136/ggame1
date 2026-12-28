@@ -60,7 +60,7 @@ namespace CatConveyor.Core.Tests
                 var p = DifficultyCurve.For(n);
                 if (p.Pattern != LevelPattern.Glass) continue;
                 var level = LevelGenerator.Generate(p, (ulong)n);
-                var spots = level.Crates.SelectMany(col => col.Select((s, k) => (s, k, col.Count)).Where(x => x.s.Glass)).ToList();
+                var spots = level.Crates.Select(TestLevels.Shown).SelectMany(col => col.Select((s, k) => (s, k, col.Count)).Where(x => x.s.Glass)).ToList();
                 Assert.That(spots.Count, Is.EqualTo(DifficultyCurve.PatternGlass), $"level {n}");
                 Assert.That(spots.All(x => x.k >= x.Count - 2), Is.True, $"level {n}");
                 seen++;

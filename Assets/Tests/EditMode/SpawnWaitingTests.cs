@@ -30,9 +30,9 @@ namespace CatConveyor.Core.Tests
             session.DrainEvents();
             var chosen = session.Waiting.Last();
 
-            Assert.That(session.SpawnWaiting(chosen.Id, BeltLayout.Default.EntrySlots[1]), Is.True);
+            Assert.That(session.SpawnWaiting(chosen.Id, BeltLayout.Default.EntrySlots[0]), Is.True);
 
-            Assert.That(session.Belt[BeltLayout.Default.EntrySlots[1]], Is.SameAs(chosen));
+            Assert.That(session.Belt[BeltLayout.Default.EntrySlots[0]], Is.SameAs(chosen));
             Assert.That(session.Waiting, Has.No.Member(chosen));
             Assert.That(session.Waiting.Count, Is.EqualTo(2 * Crate.CatCount - 1));
             var spawned = session.DrainEvents().Single();
@@ -50,7 +50,7 @@ namespace CatConveyor.Core.Tests
             Assert.That(session.SpawnWaiting(first, 10), Is.False, "slot not under the neck");
             Assert.That(session.SpawnWaiting(-1, entry), Is.False, "cat not waiting");
             Assert.That(session.SpawnWaiting(first, entry), Is.True);
-            Assert.That(session.SpawnWaiting(first, BeltLayout.Default.EntrySlots[1]), Is.False, "cat already on the belt");
+            Assert.That(session.SpawnWaiting(first, BeltLayout.Default.EntrySlots[0]), Is.False, "cat already on the belt");
             Assert.That(session.SpawnWaiting(session.Waiting[0].Id, entry), Is.False, "slot taken");
             Assert.That(session.Belt.Count, Is.EqualTo(1));
         }
@@ -80,8 +80,8 @@ namespace CatConveyor.Core.Tests
             var session = new GameSession(TestLevels.Level12(), BeltLayout.Default);
             session.TapCrate(0);
             var ids = BeltLayout.Default.EntrySlots.Select(s => session.Belt[s].Id).ToArray();
-            Assert.That(ids, Is.EqualTo(new[] { 0, 1, 2 }));
-            Assert.That(session.Waiting[0].Id, Is.EqualTo(3));
+            Assert.That(ids, Is.EqualTo(new[] { 0 }));
+            Assert.That(session.Waiting[0].Id, Is.EqualTo(1));
         }
     }
 }

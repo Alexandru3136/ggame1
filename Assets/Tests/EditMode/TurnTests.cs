@@ -79,7 +79,7 @@ namespace CatConveyor.Core.Tests
                 var p = DifficultyCurve.For(n);
                 if (p.Pattern != LevelPattern.Turns) continue;
                 var level = LevelGenerator.Generate(p, (ulong)n);
-                var turns = level.Crates.SelectMany((col, c) => col.Select((s, k) => (s, c, k, back: col.Count - 1 - k)).Where(x => x.s.Turn)).ToList();
+                var turns = level.Crates.Select(TestLevels.Shown).SelectMany((col, c) => col.Select((s, k) => (s, c, k, back: col.Count - 1 - k)).Where(x => x.s.Turn)).ToList();
                 Assert.That(turns.Count, Is.EqualTo(DifficultyCurve.PatternTurns), $"level {n}");
                 Assert.That(turns.All(x => x.back <= 1 && !x.s.Hidden), Is.True, $"level {n}");
                 seen++;

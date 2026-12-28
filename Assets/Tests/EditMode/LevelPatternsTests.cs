@@ -73,8 +73,9 @@ namespace CatConveyor.Core.Tests
             {
                 var level = LevelCatalog.Get(n);
                 var p = DifficultyCurve.For(n, level.Tier);
-                var back = level.Data.Crates.SelectMany(col => col.Take(col.Count - 1)).ToList();
-                var fronts = level.Data.Crates.Where(col => col.Count > 0).Select(col => col[col.Count - 1]).ToList();
+                var cols = level.Data.Crates.Select(TestLevels.Shown).ToList();
+                var back = cols.SelectMany(col => col.Take(col.Count - 1)).ToList();
+                var fronts = cols.Where(col => col.Count > 0).Select(col => col[col.Count - 1]).ToList();
                 var plain = DifficultyCurve.For(n - n % 10 + 1);
                 seen.Add(p.Pattern);
                 switch (p.Pattern)

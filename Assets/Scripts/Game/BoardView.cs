@@ -10,49 +10,45 @@ using static CatConveyor.Machine.MachineGeometry;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// The crate grid. A column's front crate is open: nine pockets with its
-    /// cats as <see cref="CatBall"/>s, asleep in a sleepy crate; the ones behind are closed, a lid
+    /// The crates of the board, each standing still on its place. One that can come out is open: nine pockets with its
+    /// cats as <see cref="CatBall"/>s, asleep in a sleepy crate; the others are closed, a lid
     /// in their color. A hidden crate shows a "?" instead, and a padlocked one, in its color, a padlock with a dot for each crate still to open.
-    /// Each crate keeps its object while it stays: an opened crate empties (its cats jump out as
-    /// <see cref="BallView"/> balls), then pops away while the ones behind slide forward; a crate whose
-    /// look changed is rebuilt in place and a revealed one grows in. A crate out of a pile
-    /// (<see cref="BoardPiles"/>) slides from the pile to its place.
+    /// Each crate keeps its object while it stays: an opened crate empties (its cats pour out as
+    /// <see cref="BallView"/> balls), then pops away and leaves its place empty; a crate whose
+    /// look changed is rebuilt in place and one that can come out now opens its lid. The next crate of a pile
+    /// grows in on the same place.
     /// </summary>
     public sealed partial class BoardView : MonoBehaviour
     {
-        private const float Width = 1.03f, Height = .3f, Depth = .88f, Grid = MachineDriver.CrateGrid;
+        private const float Width = .97f, Height = .3f, Depth = .97f, Grid = MachineDriver.CrateGrid;
         /// <summary>The size of a cat ball in a crate pocket, and the height of its middle.</summary>
         public const float CatScale = .275f, CatY = MachineView.FloorTop + Height + CatScale / 2;
         private const float MarkY = Height + CatScale + .06f; // The signs on a crate's cats: clear of their ears.
-        // An opened crate pops away once its last cat has jumped out; then the crates behind it move up.
-        private const float EmptyDelay = MachineDriver.PourTime + .1f;
+        // An opened crate pops away once its last cat has left; then the next one of its pile comes.
+        private const float EmptyDelay = MachineDriver.PourTime + .04f;
         private static Mesh crate, lid, lidTop, lidHalf, pocket;
 
         private sealed class Shown
         {
             public GameObject Root;
-            public int Column;
-            public (bool Front, bool Hidden, bool Sleepy, int Lock, bool Frozen, int Fuse, Coat Coat, Coat? Next, bool Glass, int Clock, Coat? Under) Look;
+            public int Place;
+            public (int Pile, bool Front, bool Hidden, bool Sleepy, int Lock, bool Frozen, int Fuse, Coat Coat, Coat? Next, bool Glass, int Clock, Coat? Under) Look;
         }
 
         private readonly Dictionary<Crate, Shown> shown = new Dictionary<Crate, Shown>();
-        private BoardPiles piles;
-        private GameSession current; // The session being drawn, for the ties between columns.
-        private BoardPiles Piles => piles ?? (piles = new BoardPiles(transform));
+        private GameSession current; // The session being drawn, for the ties between crates.
 
         /// <summary>The face sprite printed on balls of a color, in a mood; no faces while unset.</summary>
         public Func<Coat, Mood, Sprite> FaceOf { get; set; }
 
-        /// <summary>The top middle of crate <paramref name="index"/> in a column, in world space.</summary>
-        public static Vector3 CrateTop(GameSession session, int column, int index) =>
-            World(CratePoint(column, index, session.CrateColumn(column).Count), MachineView.FloorTop + Height);
+        /// <summary>The top middle of a place's crate, in world space.</summary>
+        public static Vector3 CrateTop(GameSession session, int place) => World(MachineDriver.PlacePoint(session, place), MachineView.FloorTop + Height);
 
         /// <summary>Drops every crate object, for a new level or new faces.</summary>
         public void Reset()
         {
             Clear(transform);
             shown.Clear();
-            Piles.Reset();
         }
 
         /// <summary>Brings the board in line with the session's crates.</summary>
@@ -61,24 +57,17 @@ namespace CatConveyor.Game
             Meshes();
             current = session;
             var present = new HashSet<Crate>();
-            for (var c = 0; c < session.CrateColumnCount; c++)
-                foreach (var crate in session.CrateColumn(c)) present.Add(crate);
+            for (var p = 0; p < session.CrateColumnCount; p++)
+                if (session.CrateAt(p) != null) present.Add(session.CrateAt(p));
             var emptied = new HashSet<int>();
             foreach (var gone in shown.Keys.Where(k => !present.Contains(k)).ToList())
             {
                 Empty(shown[gone].Root);
-                emptied.Add(shown[gone].Column);
+                emptied.Add(shown[gone].Place);
                 shown.Remove(gone);
             }
-            var gave = Piles.Rebuild(session);
-            for (var c = 0; c < session.CrateColumnCount; c++)
-            {
-                var column = session.CrateColumn(c);
-                var delay = emptied.Contains(c) ? EmptyDelay : 0;
-                for (var k = 0; k < column.Count; k++)
-                    Show(column[k], c, k == column.Count - 1, World(CratePoint(c, k, column.Count), MachineView.FloorTop), delay,
-                        gave[c] && k == 0 ? BoardPiles.Place(c) : (Vector3?)null);
-            }
+            for (var p = 0; p < session.CrateColumnCount; p++)
+                if (session.CrateAt(p) is Crate crate) Show(crate, p, session.FrontCrate(p) != null, World(MachineDriver.PlacePoint(session, p), MachineView.FloorTop), emptied.Contains(p));
         }
 
         // Its cats are balls now, waiting in the pockets for their turn to jump out; then the box pops away.
@@ -89,39 +78,34 @@ namespace CatConveyor.Game
             Motion.PopOut(root, EmptyDelay);
         }
 
-        /// <summary>Rocks the front crate of a column: it is asleep or padlocked, or the funnel is full, and it did not open.</summary>
-        public void Wobble(GameSession session, int column)
+        /// <summary>Rocks the crate of a place: it is shut in, asleep or padlocked, or the funnel is full, and it did not open.</summary>
+        public void Wobble(GameSession session, int place)
         {
-            var front = session.FrontCrate(column);
-            if (front != null && shown.TryGetValue(front, out var s)) Motion.Wobble(s.Root.transform);
+            if (session.CrateAt(place) is Crate crate && shown.TryGetValue(crate, out var s)) Motion.Wobble(s.Root.transform);
         }
 
-        // A new crate is built in its place, or at from (its pile) and slid there.
-        private void Show(Crate data, int column, bool front, Vector3 at, float delay, Vector3? from = null)
+        // A new crate is built in its place; one out of a pile grows in once the crate over it has gone.
+        private void Show(Crate data, int place, bool front, Vector3 at, bool piled)
         {
             var hidden = data.Hidden && !front;
-            var look = (front, hidden, data.Sleepy, data.Lock, data.Frozen, data.Fuse, data.Coat, front ? current.NextCoat(column) : null, data.Glass, data.Clock, data.Under);
+            var look = (current.PileCount(place), front, hidden, data.Sleepy, data.Lock, data.Frozen, data.Fuse, data.Coat, front ? current.NextCoat(place) : null, data.Glass, data.Clock, data.Under);
             if (!shown.TryGetValue(data, out var s))
             {
-                var root = Build(data, column, front, hidden, from ?? at);
-                shown[data] = new Shown { Root = root, Column = column, Look = look };
-                if (from != null) Motion.Slide(root.transform, at, delay);
+                var root = Build(data, place, front, hidden, at);
+                shown[data] = new Shown { Root = root, Place = place, Look = look };
+                if (piled) Motion.PopIn(root.transform, 0, EmptyDelay);
                 return;
             }
-            if (s.Look != look)
-            {
-                var was = s.Root.transform.localPosition;
-                // Was a "?", a padlock or ice, and shows its cats now; or a chameleon crate took a new color.
-                var revealed = (front && !s.Look.Front) || (s.Look.Hidden && !hidden) || (s.Look.Lock > 0 && data.Lock == 0) || (s.Look.Frozen && !data.Frozen) || (s.Look.Glass && !data.Glass) || s.Look.Clock != data.Clock || s.Look.Coat != data.Coat;
-                var poured = s.Look.Under != null && data.Under == null; // Its top layer: the lower one comes up from under it.
-                if (poured) Empty(s.Root);
-                else Destroy(s.Root);
-                s.Root = Build(data, column, front, hidden, poured ? was + Vector3.down * Height : was);
-                s.Look = look;
-                if (poured) Motion.Slide(s.Root.transform, at, EmptyDelay);
-                else if (revealed) Motion.PopIn(s.Root.transform, .8f);
-            }
-            Motion.Slide(s.Root.transform, at, delay);
+            if (s.Look == look) return;
+            // Opened its lid, or was a "?", a padlock or ice, and shows its cats now; or a chameleon crate took a new color.
+            var revealed = (front && !s.Look.Front) || (s.Look.Hidden && !hidden) || (s.Look.Lock > 0 && data.Lock == 0) || (s.Look.Frozen && !data.Frozen) || (s.Look.Glass && !data.Glass) || s.Look.Clock != data.Clock || s.Look.Coat != data.Coat;
+            var poured = s.Look.Under != null && data.Under == null; // Its top layer: the lower one comes up from under it.
+            if (poured) Empty(s.Root);
+            else Destroy(s.Root);
+            s.Root = Build(data, place, front, hidden, poured ? at + Vector3.down * Height : at);
+            s.Look = look;
+            if (poured) Motion.Slide(s.Root.transform, at, EmptyDelay);
+            else if (revealed) Motion.PopIn(s.Root.transform, .8f);
         }
     }
 }

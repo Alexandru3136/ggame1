@@ -15,9 +15,16 @@ namespace CatConveyor.Core
 
         public static LevelData Generate(LevelParams p, ulong seed)
         {
+            var flat = Lay(p, seed, out var rng);
+            return flat.OnBoard(LevelBoards.Gap(flat.Crates, rng));
+        }
+
+        // The level before its gaps.
+        private static LevelData Lay(LevelParams p, ulong seed, out Rng rng)
+        {
             if (p.Crates > CrateColumns * MaxDepth + p.Piles * (MaxPile - 1)) throw new ArgumentException("Too many crates for the board.");
             if (p.Colors < 1 || p.Colors > p.Crates) throw new ArgumentException("Colors must be between 1 and the crate count.");
-            var rng = new Rng(seed);
+            rng = new Rng(seed);
 
             var coats = Enum.GetValues(typeof(Coat)).Cast<Coat>().ToList();
             rng.Shuffle(coats);
@@ -25,8 +32,8 @@ namespace CatConveyor.Core
             for (var i = 0; i < p.Crates; i++) crateCoats.Add(coats[i % p.Colors]); // Balanced: counts differ by at most one.
             rng.Shuffle(crateCoats);
 
-            var piled = new int[CrateColumns];
-            var columns = p.Piles > 0 ? LevelPiles.Deal(crateCoats, p.Piles, piled, rng) : DealColumns(crateCoats, rng); // No draw without piles.
+            var piled = LevelPiles.Pick(p.Crates, p.Piles, rng);
+            var columns = LevelBoards.Deal(crateCoats, piled, rng);
             var crates = AddModifiers(columns, piled, p, rng);
             var baskets = BuildBaskets(columns, p.Spread, rng);
             var covered = p.Covered > 0 ? Cover(baskets, p.Covered, rng) : null; // No draw otherwise, so other levels stay the same.
@@ -47,23 +54,6 @@ namespace CatConveyor.Core
             if (p.Doubles == 0) return new LevelData(p.Capacity, crates, baskets, covered, null, chained, moving, puppy: p.Puppy); // Nor here.
             var (merged, doubled) = LevelDoubles.Merge(baskets, p.Doubles, rng); // Never with covered baskets: one pattern a level.
             return new LevelData(p.Capacity, crates, merged, null, doubled);
-        }
-
-        // Spreads crates over the columns as evenly as possible; deeper columns go to random positions.
-        private static List<List<Coat>> DealColumns(List<Coat> crateCoats, Rng rng)
-        {
-            var depths = Enumerable.Repeat(crateCoats.Count / CrateColumns, CrateColumns).ToArray();
-            var order = Enumerable.Range(0, CrateColumns).ToList();
-            rng.Shuffle(order);
-            for (var i = 0; i < crateCoats.Count % CrateColumns; i++) depths[order[i]]++;
-            var columns = new List<List<Coat>>();
-            var next = 0;
-            foreach (var depth in depths)
-            {
-                columns.Add(crateCoats.GetRange(next, depth));
-                next += depth;
-            }
-            return columns;
         }
 
         // Hidden only behind the front crate (the front is always readable). Sleepy and padlocked only on front crates,

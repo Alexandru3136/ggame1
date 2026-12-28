@@ -5,6 +5,16 @@ namespace CatConveyor.Core.Tests
 {
     internal static class TestLevels
     {
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, System.Lazy<LevelData>> Built =
+            new System.Collections.Concurrent.ConcurrentDictionary<int, System.Lazy<LevelData>>();
+
+        /// <summary>A catalog level, built once for all the tests of a run: building takes nearly all their time.</summary>
+        public static LevelData Catalog(int number) => Built.GetOrAdd(number, n => new System.Lazy<LevelData>(() => LevelCatalog.Get(n).Data)).Value;
+
+        /// <summary>A crate column without the gaps of the board.</summary>
+        public static System.Collections.Generic.List<CrateSpec> Shown(System.Collections.Generic.IReadOnlyList<CrateSpec> column) =>
+            System.Linq.Enumerable.ToList(System.Linq.Enumerable.Where(column, s => !s.Wall));
+
         /// <summary>Level 12 from the mockup and docs/GDD.md.</summary>
         public static LevelData Level12() => LevelData.Parse(18,
             new[]

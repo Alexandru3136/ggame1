@@ -62,9 +62,10 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Padlocked crate (level 23):** the crate shows its color, a gold padlock and dots under it, and a
       card explains it once. Tapping it twists it. Each crate opened elsewhere takes a dot; with the
       last one the padlock goes and the cats show, and then it opens. The padlock reads well on a phone.
-- [ ] **Crate pile (level 27):** two columns have a stack of grey lids behind them, and a card points
-      at one once. Opening a crate in that column takes a lid off and a crate slides out of the pile to
-      the back of the column; opening one elsewhere leaves the pile. The last crate out takes the pile away.
+- [ ] **Board (any level):** crates stand still; tapping one that is shut in by others only twists it. Opening a crate
+      leaves its place empty and the lids of the ones next to it come off.
+- [ ] **Crate pile (level 27):** some crates have a dark bar with white dots at their near edge, and a card points
+      at one once. Opening one brings the next crate up on the same place, with a dot fewer; after the last the place is empty.
 - [ ] **Tied crates (level 34):** two pairs of neighboring front crates have a rope between them, and a
       card explains it once. A tap on either opens both and both pour; with cats still in the funnel
       the tap only wobbles the crate. The rope reads well on a phone.

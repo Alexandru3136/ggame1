@@ -32,7 +32,7 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void TiedCratesWaitForAnEmptyFunnel()
         {
-            var session = new GameSession(LevelText.Parse(20, Crates, Baskets), BeltLayout.Default) { AutoSpawn = false };
+            var session = new GameSession(LevelText.Parse(20, Crates, Baskets), BeltLayout.Default) { AutoSpawn = false, FunnelRoom = 2 * Crate.CatCount };
             Assert.That(session.TapCrate(2), Is.EqualTo(TapResult.Opened));
             Assert.That(session.TapCrate(0), Is.EqualTo(TapResult.FunnelFull), "18 cats need the whole funnel");
             Assert.That(session.FrontCrate(1).Tie, Is.Not.Null, "still tied");

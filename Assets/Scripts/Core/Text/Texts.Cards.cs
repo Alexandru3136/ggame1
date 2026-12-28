@@ -33,19 +33,19 @@ namespace CatConveyor.Core
             switch (tutorial)
             {
                 case Tutorial.HiddenCrate:
-                    return L("Nu știi ce pisici are până nu ajunge în față. Atunci îi apare culoarea.",
-                        "You don't know which cats it holds until it reaches the front. Then its color shows.",
-                        "No sabes qué gatos tiene hasta que llega al frente. Entonces se ve su color.",
-                        "Você não sabe quais gatos ela tem até ela chegar na frente. Aí a cor aparece.",
-                        "Du weißt nicht, welche Katzen drin sind, bis sie vorne ankommt. Dann zeigt sie ihre Farbe.",
-                        "Tu ne sais pas quels chats elle contient avant qu'elle arrive devant. Sa couleur apparaît alors.");
+                    return L("Nu știi ce pisici are până nu se golește un loc lângă ea. Atunci îi apare culoarea.",
+                        "You don't know which cats it holds until a place next to it is empty. Then its color shows.",
+                        "No sabes qué gatos tiene hasta que queda un hueco a su lado. Entonces se ve su color.",
+                        "Você não sabe quais gatos ela tem até ficar um lugar vazio ao lado. Aí a cor aparece.",
+                        "Du weißt nicht, welche Katzen drin sind, bis ein Platz neben ihr frei wird. Dann zeigt sie ihre Farbe.",
+                        "Tu ne sais pas quels chats elle contient tant qu'une place à côté n'est pas vide. Sa couleur apparaît alors.");
                 case Tutorial.SleepyCrate:
-                    return L("Nu se deschide încă. Se trezește când deschizi o cutie din coloana de lângă ea.",
-                        "It doesn't open yet. It wakes up when you open a crate in the column next to it.",
-                        "Todavía no se abre. Se despierta cuando abres una caja de la columna de al lado.",
-                        "Ela ainda não abre. Ela acorda quando você abre uma caixa da coluna ao lado.",
-                        "Sie öffnet sich noch nicht. Sie wacht auf, wenn du eine Kiste in der Spalte daneben öffnest.",
-                        "Elle ne s'ouvre pas encore. Elle se réveille quand tu ouvres une caisse de la colonne d'à côté.");
+                    return L("Nu se deschide încă. Se trezește când deschizi o cutie de lângă ea.",
+                        "It doesn't open yet. It wakes up when you open a crate next to it.",
+                        "Todavía no se abre. Se despierta cuando abres una caja que está a su lado.",
+                        "Ela ainda não abre. Ela acorda quando você abre uma caixa ao lado dela.",
+                        "Sie öffnet sich noch nicht. Sie wacht auf, wenn du eine Kiste neben ihr öffnest.",
+                        "Elle ne s'ouvre pas encore. Elle se réveille quand tu ouvres une caisse à côté d'elle.");
                 case Tutorial.LockedCrate:
                     return L("Fiecare buliniță e o cutie de deschis în altă parte. Când se termină bulinițele, lacătul cade.",
                         "Each dot is a crate to open somewhere else. When the dots run out, the padlock falls off.",
@@ -54,12 +54,12 @@ namespace CatConveyor.Core
                         "Jeder Punkt ist eine Kiste, die du woanders öffnest. Sind die Punkte weg, fällt das Schloss ab.",
                         "Chaque point est une caisse à ouvrir ailleurs. Quand il n'y a plus de points, le cadenas tombe.");
                 case Tutorial.CratePile:
-                    return L("Fiecare strat e o cutie în plus. Când deschizi o cutie din coloana lui, următoarea iese din teanc.",
-                        "Each layer is one more crate. When you open a crate in its column, the next one comes out of the pile.",
-                        "Cada capa es una caja más. Cuando abres una caja de su columna, sale la siguiente de la pila.",
-                        "Cada camada é mais uma caixa. Quando você abre uma caixa da coluna dela, a próxima sai da pilha.",
-                        "Jede Schicht ist eine Kiste mehr. Öffnest du eine Kiste in seiner Spalte, kommt die nächste aus dem Stapel.",
-                        "Chaque couche est une caisse de plus. Quand tu ouvres une caisse de sa colonne, la suivante sort de la pile.");
+                    return L("Fiecare punct alb e o cutie în plus dedesubt. Când o deschizi pe cea de sus, vine următoarea în locul ei.",
+                        "Each white dot is one more crate underneath. When you open the top one, the next one takes its place.",
+                        "Cada punto blanco es una caja más debajo. Cuando abres la de arriba, la siguiente ocupa su lugar.",
+                        "Cada ponto branco é mais uma caixa embaixo. Quando você abre a de cima, a próxima toma o lugar dela.",
+                        "Jeder weiße Punkt ist eine weitere Kiste darunter. Öffnest du die obere, kommt die nächste an ihren Platz.",
+                        "Chaque point blanc est une caisse de plus en dessous. Quand tu ouvres celle du dessus, la suivante prend sa place.");
                 case Tutorial.TiedCrates:
                     return L("Cutiile legate cu sfoară se deschid împreună: 18 pisici deodată. Merge doar când pâlnia e goală.",
                         "Tied crates open together: 18 cats at once. It only works when the funnel is empty.",

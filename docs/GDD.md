@@ -28,34 +28,36 @@ Playable mockup: https://claude.ai/artifact/JJsmTRdzbeWR2E2b46ycUX
 
 Top to bottom, as in the mockup:
 1. **HUD:** settings, level, coins; boosters row with Collection (left) and Capsules (right).
-2. **Machine:** a framed grid of crates (6 columns x 6 rows) on tiles. Each crate holds
-   9 balls in a 3x3 grid, each a cat's head in its color. Only the front crate of a column is
-   open; the ones behind are lower, closed boxes with a lid in their color.
-3. **Funnel:** the machine narrows into a neck wide enough for three balls side by side.
-   Opened crates pour their balls into the funnel from above; balls bounce, collide,
-   roll down and settle in the neck (light physics, no fixed queue order).
-4. **Belt:** a stadium-shaped loop with 36 round pockets, all open. The neck ends on three entry
-   slots; a ball at the bottom of the neck drops into the free pocket below it. The belt turns
+2. **Machine:** a board of up to 6 x 6 square places, in a different shape on every level (hills, valleys, steps, gaps).
+   Each crate holds 9 balls in a 3x3 grid, each a cat's head in its color. A crate is open when it can come out: in the
+   front row, or next to an empty place. The others are closed boxes with a lid in their color.
+3. **Funnel:** wide and shallow, with a neck one ball wide. An opened crate's balls swell and pour over the crates in
+   front, collide from the first moment, pile up and run through the neck in single file, about ten a second
+   (light physics, no fixed order).
+4. **Belt:** a stadium-shaped loop with 36 round pockets, all open. The neck ends on one entry
+   slot; the ball at the end of the neck drops into the free pocket below it. The belt turns
    against the clock, so cats pass the baskets from left to right. The cat face shows
    everywhere: in crates (asleep in a sleepy one), the funnel, the belt and baskets; only a
    masked cat hides it until the belt.
 5. **Baskets:** four columns of stacked baskets under the belt, each basket a bar with
    3 holes; three baskets per column are visible. A matching ball drops from the belt into
-   the active (top) basket; when it fills, it leaves and the stack rises.
+   the active (top) basket; when it fills, it rises over the belt, a lid shuts it and it is gone in white stars within half a
+   second, while the stack moves up. Nothing is written over the play: no combo texts, coins or belt count (the count shows
+   only while a full belt runs out its last lap).
 
 ## Core rules
 
 | Element | Rule |
 |---|---|
-| Board | Grid of crates, columns of stacked crates. Only the front crate of each column is tappable. When it is opened, the crate behind slides forward. |
-| Funnel | Holds at most 18 balls (two crates). A crate opens only if all 9 of its balls fit; otherwise it twists, as a sleepy crate does. This keeps balls from piling over the crates and leaves room for a Continue to help. |
+| Board | Crates stand still on a grid. A crate can be opened in the front row, or once a place next to it (any side) is empty; its place then stays empty. The board has gaps, which are not empty places: nothing comes out through them. If no crate that can come out would open, they all wake, unlock and lose their glass. |
+| Funnel | Holds at most 36 balls (four crates). A crate opens only if all 9 of its balls fit; otherwise it twists, as a sleepy crate does. |
 | Crate | Holds 9 balls of one color. One crate fills exactly three baskets. In code and level data a ball is a `Cat` and its color a `Coat`. |
-| Belt | Closed loop with 36 pockets, all of them open on every level. Moves one slot per tick (0.16 s). A level is hard because of its crates and colors, never because of closed pockets. |
-| Entry | Balls fall at once from the bottom of the funnel neck into any free entry slot (3 slots under the neck): on the tap and again on every tick. A ball waits only while no open, empty pocket is under the neck. |
+| Belt | Closed loop with 36 pockets, all of them open on every level. Moves one slot per tick (0.1 s): a lap takes 3.6 s. A level is hard because of its crates and colors, never because of closed pockets. |
+| Entry | The ball at the end of the funnel neck falls into the entry slot under it, one a tick. A ball waits only while that pocket is taken. |
 | Baskets | 4 columns, each a queue. Only the top basket is active. It accepts 3 balls of its color. |
 | Drop | Each column has a fixed drop slot on the belt, the one nearest its basket's centre. The baskets sit edge to edge, so the drop slots are 4, 3 and 4 slots apart. A ball on that slot drops if its color matches the active basket and the basket is not full. |
 | Clear | A full basket leaves and the next one in the column becomes active. |
-| Combo | Baskets cleared within 16 ticks (about 2.5 s) of each other increase the combo multiplier. |
+| Combo | Baskets cleared within 16 ticks (1.6 s) of each other increase the combo multiplier. |
 | Win | All baskets cleared. |
 | Lose | The belt stayed at capacity for one full rotation without any ball dropping. |
 
@@ -83,8 +85,8 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
   without a basket, and every cat on the belt when it is nearly full (2 free places or
   fewer) or the level is lost; sleepy after 6 s without a tap, a gentle hint to tap. In
   code: `Moods` (when) and `FaceArt` (how) in `Core`.
-- Rounded glossy crates (3x3 pockets, tinted darker than their balls) and baskets tinted by color, dark machine frame and
-  funnel, dark rubber belt with round pockets, blue-to-purple background gradient.
+- Rounded glossy crates (3x3 pockets, tinted darker than their balls) and baskets tinted by color, calm slate-blue machine,
+  board and background, darker than any cat, so the glossy balls are the brightest thing on the screen.
 - UI: chunky glossy buttons (purple header, green boosters, yellow currency, pink capsules).
 - Production: real-time 3D in Unity, one sphere mesh, materials swapped per breed and
   mood, fixed camera tilted about 72 degrees.
@@ -93,10 +95,10 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 
 | Name | Rule | Introduced at level |
 |---|---|---|
-| Hidden crate | Color is revealed when the crate reaches the front. | 6 |
-| Sleepy crate | Not tappable until an adjacent front crate is opened. | 12 |
+| Hidden crate | Color is revealed when the crate can come out. | 8 |
+| Sleepy crate | Not tappable until a crate next to it is opened. | 13 |
 | Padlocked crate | Shows its color, a padlock and a dot per crate still to open elsewhere; each crate opened anywhere takes a dot, and the last one drops the padlock. Never more dots than the other columns' crates, so it always opens. | 23 |
-| Crate pile | A stack of plain lids in a column's back place, one layer per crate in it. Each crate opened in that column brings the next crate out of the pile, at the back of the column; the colors stay unseen until then. 1-3 crates a pile. | 27 |
+| Crate pile | A crate with more crates under it on the same place, a white dot for each on a dark bar at its near edge. Each time the top one is opened the next comes up there, so the place empties, and lets its neighbors out, only once the pile is used up; the colors stay unseen until then. 1-3 crates a pile. | 27 |
 | Tied crates | Two front crates in neighboring columns, tied with a rope. A tap on either opens both: 18 cats, so only with the funnel empty. | 34 |
 | Covered basket | A basket waiting in its column under a plain lid with a "?": its color shows only when it becomes the active basket (or a shuffle brings it forward). | 41 |
 | Double basket | A basket two rows long with six holes: it takes six cats of its color, the cats of two baskets, before it goes. Its column waits for that color longer. | 75 |
@@ -111,8 +113,8 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 | Blinking basket | A basket with an eye, second or third in its column, open at the start. Each tap that opens a crate shuts every blinking basket that is open and opens every one that is shut; a shut one shows a closed eye under a grey shutter and takes no cat, so its color's cats go round the belt until it opens. With no crate left, or with every active basket stuck, the shut ones open for good. | 232 |
 | Turning belt | Crates with a turn sign at their top right corner, a white ring of beads with a dark head, at the front or right behind it. Opening one turns the belt the other way round, its cats where they are, until the next turn crate turns it back, so the cats reach the baskets in the other order. | 252 |
 | Color basket | A basket with a white swirl at each end, second or third in its column. While it is empty, each crate opened gives it the next color still in the level; its first cat fixes the color and the swirls go. It counts for no color, so, as with a rainbow basket, the basket of that color it takes from clears short once no cat of its color is left. | 272 |
-| Glass crate | A crate under a pale glass frame, at the front of its column or right behind it, its cats showing through. A tap on it does nothing; a crate opened in a column next to it breaks the glass while it is at the front, and so does running out of crates next to it. Then one tap opens it. | 292 |
-| Portal crate | A crate with a violet ring in a corner and white chevrons pointing to another column, one chevron a column away (up to three), at the front of its column or right behind it. Opening it at the front opens that column's front crate too, whatever holds it shut (sleep, a padlock, ice, glass, a fuse); both pour into the funnel at once, so it needs room for both. A tied crate, a twin or another portal at that front stays put. | 312 |
+| Glass crate | A crate under a pale glass frame, at the front of its column or right behind it, its cats showing through. A tap on it does nothing; a crate opened next to it breaks the glass once it can come out, and so does running out of crates next to it. Then one tap opens it. | 292 |
+| Portal crate | A crate with a violet ring in a corner and white chevrons pointing to another column, one chevron a column away (up to three), at the front of its column or right behind it. Opening it opens the crate nearest the funnel that can come out in that column too, whatever holds it shut (sleep, a padlock, ice, glass, a fuse); both pour into the funnel at once, so it needs room for both. A tied crate, a twin or another portal at that front stays put. | 312 |
 | Two-color crate | A crate whose last row of cats, the one nearest the funnel, is another color: six cats of its color and three of the second, both seen. They come in pairs, red with a row of green beside green with a row of red, so each color keeps its cats; opening one pours both colors, the second row first. | 332 |
 | Two-layer crate | A crate with nine cats over nine more of another color, whose color shows under it and in a corner. The first tap pours the top layer and leaves the crate in place, the second pours the lower one; each needs room in the funnel and counts as a crate opened for padlocks. Two a level, each made of two of its crates, so the board has two crates fewer. | 432 |
 | Puppy on the belt | A puppy sits in one pocket of the belt from the start and rides along, so there is room for one cat fewer. An arc of six dots over its head loses one with each basket cleared; with none left it gets off and the pocket is free. Nothing else touches it: no basket, magnet or shuffle. | 452 |
@@ -324,7 +326,7 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   28 to 30 crates and a more shuffled basket order; super hard fills all 36 places; relief is three
   colors and 16 crates. The belt always has its 36 places, so every crate more, every color more and
   every basket further from its crate makes it fuller.
-- Generator (`LevelGenerator`): balanced colors, crates spread evenly over 6 columns
+- Generator (`LevelGenerator`): balanced colors, crates dealt to a board of 3 to 6 columns in one of six outlines, with gaps (`LevelBoards`)
   (depth up to 6), hidden crates only behind the front one, sleepy crates only in front
   and never on two neighbors. Padlocks (2-4 crates) only on front crates away from sleepy
   ones, and never more than the crates of the columns without a padlock. Baskets follow the order crates are met, displaced by a
@@ -373,7 +375,7 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 }
 ```
 Color codes: R red, B blue, G green, Y yellow, P purple. `?` = hidden crate,
-`*` = sleepy crate, a digit = padlocked for that many crates (`R3`), `+` = in the column's pile (these come first, the next one out last), `~` = a front crate tied to the next column's front crate. Each crate column is listed back to front; each basket column is
+`*` = sleepy crate, a digit = padlocked for that many crates (`R3`), `+` = in the column's pile (these come first, the next one out last), `~` = a front crate tied to the next column's front crate, `.` = a gap in the board. A board's crates start with `#` in the text form; without it (rule tests) columns are plain queues. Each crate column is listed back to front; each basket column is
 listed top (active) first, one token per basket, `?` after a basket's color = covered (`B?`, never the active one).
 
 ## Video moments (marketing)

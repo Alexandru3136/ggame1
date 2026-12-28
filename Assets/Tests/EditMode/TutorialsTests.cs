@@ -6,7 +6,10 @@ namespace CatConveyor.Core.Tests
 {
     public class TutorialsTests
     {
-        private static GameSession Start(int number) => new GameSession(LevelCatalog.Get(number).Data, BeltLayout.Default);
+        private static GameSession Start(int number) => new GameSession(TestLevels.Catalog(number), BeltLayout.Default);
+
+        [OneTimeSetUp]
+        public void BuildAll() => Enumerable.Range(1, 480).AsParallel().ForAll(n => Start(n));
 
         [Test]
         public void FirstTapPointsAtACrateWhoseCatsDropRightAway()
@@ -44,7 +47,7 @@ namespace CatConveyor.Core.Tests
                     shown[hint.Value.Tutorial] = number;
                 }
                 var crates = Enumerable.Range(0, session.CrateColumnCount).SelectMany(c => session.CrateColumn(c)
-                    .Select((crate, k) => (crate, front: k == session.CrateColumn(c).Count - 1))).ToList();
+                    .Select(crate => (crate, front: crate == session.FrontCrate(c)))).ToList();
                 if (crates.Any(x => x.crate.Hidden && !x.front)) Assert.That(seen, Does.Contain(Tutorial.HiddenCrate), $"level {number}");
                 if (crates.Any(x => x.crate.Sleepy)) Assert.That(seen, Does.Contain(Tutorial.SleepyCrate), $"level {number}");
                 if (crates.Any(x => x.crate.Lock > 0)) Assert.That(seen, Does.Contain(Tutorial.LockedCrate), $"level {number}");
@@ -117,8 +120,7 @@ namespace CatConveyor.Core.Tests
         {
             var firstTap = new HashSet<Tutorial> { Tutorial.FirstTap };
             var hidden = Tutorials.Due(Start(8), 8, firstTap).Value;
-            var column = Start(8).CrateColumn(hidden.Column);
-            Assert.That(column[hidden.Index].Hidden && hidden.Index < column.Count - 1, Is.True, "a hidden crate behind the front");
+            Assert.That(Start(8).CrateAt(hidden.Column).Hidden && Start(8).FrontCrate(hidden.Column) == null, Is.True, "a hidden crate that cannot come out yet");
 
             var sleepy = Tutorials.Due(Start(13), 13, new HashSet<Tutorial> { Tutorial.FirstTap, Tutorial.HiddenCrate }).Value;
             Assert.That(sleepy.Tutorial, Is.EqualTo(Tutorial.SleepyCrate));

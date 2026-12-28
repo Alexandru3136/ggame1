@@ -50,7 +50,7 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void ATwinNeedsRoomForBothCratesCats()
         {
-            var session = new GameSession(LevelText.Parse(20, "R|G|B&1 Y|Y&1", Baskets), BeltLayout.Default) { AutoSpawn = false };
+            var session = new GameSession(LevelText.Parse(20, "R|G|B&1 Y|Y&1", Baskets), BeltLayout.Default) { AutoSpawn = false, FunnelRoom = 2 * Crate.CatCount };
             session.TapCrate(0);
             Assert.That(session.TapCrate(3), Is.EqualTo(TapResult.FunnelFull));
             Assert.That(session.CrateColumn(2).Count, Is.EqualTo(2));

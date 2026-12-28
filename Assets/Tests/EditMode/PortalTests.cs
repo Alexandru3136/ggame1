@@ -47,6 +47,7 @@ namespace CatConveyor.Core.Tests
         public void ItNeedsRoomForBothCratesCats()
         {
             var session = Session("R>3|G|B|Y");
+            session.FunnelRoom = 2 * Crate.CatCount;
             session.TapCrate(3);
             Assert.That(session.TapCrate(0), Is.EqualTo(TapResult.FunnelFull));
         }
@@ -70,7 +71,7 @@ namespace CatConveyor.Core.Tests
                 var p = DifficultyCurve.For(n);
                 if (p.Pattern != LevelPattern.Portals) continue;
                 var level = LevelGenerator.Generate(p, (ulong)n);
-                var spots = level.Crates.SelectMany((col, c) => col.Select((s, k) => (s, k, c, col.Count)).Where(x => x.s.Portal > 0)).ToList();
+                var spots = level.Crates.Select(TestLevels.Shown).SelectMany((col, c) => col.Select((s, k) => (s, k, c, col.Count)).Where(x => x.s.Portal > 0)).ToList();
                 Assert.That(spots.Count, Is.EqualTo(DifficultyCurve.PatternPortals), $"level {n}");
                 Assert.That(spots.All(x => x.k >= x.Count - 2 && x.s.Portal != x.c + 1), Is.True, $"level {n}");
                 seen++;

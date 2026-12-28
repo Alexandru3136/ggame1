@@ -97,7 +97,7 @@ namespace CatConveyor.Core
             // The ramp moves once per block of ten, so a spike is always measured against its own neighbors.
             var ramp = Math.Min(1.0, (level - 1) / 10 * 10 / 100.0);
             // Calibrated with the casual bot: every crate more, every color more and a basket order further from the
-            // crates' makes the belt fuller, so a normal level grows from 20 crates to 26 and the hardest fills all 36 places.
+            // crates' makes the belt fuller, so a normal level grows from 20 crates to 26, and the hardest fills the board with two piles under it.
             var colors = 4;
             var crates = 20 + (int)Math.Round(6 * ramp);
             var spread = 0.2;
@@ -115,8 +115,8 @@ namespace CatConveyor.Core
             int movers = 0, rainbows = 0, keys = 0, twins = 0, blinkers = 0, turns = 0, shifters = 0, glass = 0, portals = 0, twoColor = 0, clocks = 0, impatient = 0, mixed = 0, linked = 0, layers = 0, puppy = 0, masks = 0;
             switch (tier)
             {
-                case LevelTier.Hard: colors = MaxColors; crates = 28 + (int)Math.Round(2 * ramp); spread = 0.25; hidden += 0.1; sleepy += 0.05; break;
-                case LevelTier.SuperHard: colors = MaxColors; crates = MaxCrates; spread = 0.35; hidden += 0.1; sleepy += 0.1; break;
+                case LevelTier.Hard: colors = MaxColors; crates = 30 + (int)Math.Round(2 * ramp); spread = 0.5; hidden += 0.1; sleepy += 0.05; break;
+                case LevelTier.SuperHard: colors = MaxColors; piles = PatternPiles; crates = MaxCrates + 2 * PatternPiles; spread = 0.7; hidden += 0.1; sleepy += 0.1; break;
                 case LevelTier.Relief: colors = 3; crates = 16; hidden *= 0.5; sleepy = 0; break;
             }
             var pattern = LevelPatterns.Of(level, tier);
@@ -153,7 +153,7 @@ namespace CatConveyor.Core
                 case LevelPattern.Masks: masks = PatternMasks; hidden *= 0.5; sleepy = 0; break;
             }
             colors = Clamp(colors, 2, MaxColors);
-            crates = Clamp(crates, colors, MaxCrates + piles * (LevelGenerator.MaxPile - 1)); // A pile takes one board place.
+            crates = Clamp(crates, colors, MaxCrates + piles * (LevelGenerator.MaxPile - 1)); // A pile lies under a crate of the board.
 
             switch (tier)
             {

@@ -73,7 +73,7 @@ namespace CatConveyor.Core.Tests
                 var p = DifficultyCurve.For(n);
                 if (p.Pattern != LevelPattern.Keys) continue;
                 var level = LevelGenerator.Generate(p, (ulong)n);
-                var keys = level.Crates.SelectMany(col => col.Select((s, k) => (s, k, col.Count)).Where(x => x.s.Key)).ToList();
+                var keys = level.Crates.Select(TestLevels.Shown).SelectMany(col => col.Select((s, k) => (s, k, col.Count)).Where(x => x.s.Key)).ToList();
                 var locked = level.Locked.SelectMany((col, c) => col.Select((l, k) => (l, c, k)).Where(b => b.l)).ToList();
                 Assert.That(keys.Count, Is.EqualTo(DifficultyCurve.PatternKeys), $"level {n}");
                 Assert.That(keys.All(x => x.k >= x.Count - 2 && !x.s.Hidden), Is.True, $"level {n}");

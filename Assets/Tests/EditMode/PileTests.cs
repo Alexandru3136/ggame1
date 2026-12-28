@@ -52,7 +52,7 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
-        public void GeneratedPilesStandBehindColumnsAsDeepAsTheOthers()
+        public void GeneratedPilesLieUnderTheBackCratesOfTheirColumns()
         {
             var piled = 0;
             for (var level = 21; level <= 400; level++)
@@ -61,13 +61,13 @@ namespace CatConveyor.Core.Tests
                 var cols = LevelGenerator.Generate(p, Rng.Seed(level, 0)).Crates;
                 var piles = cols.Where(col => col.Any(s => s.Piled)).ToList();
                 Assert.That(piles.Count, Is.EqualTo(p.Piles), $"level {level}");
-                Assert.That(p.Piles > 0, Is.EqualTo(p.Pattern == LevelPattern.Piles), $"level {level}");
+                Assert.That(p.Piles > 0, Is.EqualTo(p.Pattern == LevelPattern.Piles || p.Tier == LevelTier.SuperHard), $"level {level}");
                 foreach (var col in piles)
                 {
                     var size = col.Count(s => s.Piled);
                     piled += size;
                     Assert.That(size, Is.InRange(1, LevelGenerator.MaxPile), $"level {level}");
-                    Assert.That(col.Count - size, Is.InRange(cols.Except(piles).Min(c => c.Count) - 1, LevelGenerator.MaxDepth - 1), $"level {level}: no gap in front of the pile");
+                    Assert.That(col[size].Wall, Is.False, $"level {level}: a crate lies on the pile");
                     Assert.That(col.Where(s => s.Piled).Any(s => s.Hidden || s.Sleepy || s.Lock > 0), Is.False, $"level {level}");
                 }
                 Assert.That(cols.All(col => col.Count(s => !s.Piled) <= LevelGenerator.MaxDepth), Is.True, $"level {level}");

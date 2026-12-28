@@ -1,3 +1,4 @@
+using CatConveyor.Core;
 using CatConveyor.Machine;
 using UnityEngine;
 using static CatConveyor.Game.Shapes;
@@ -7,13 +8,15 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// The static machine as a rounded plastic toy (a base under the belt and baskets, the funnel's
-    /// floor with a 6 x 6 tray of crate tiles and a thick bevelled rim, the belt band around its hub)
+    /// floor with a tile under each place of the level's board and a thick bevelled rim, the belt band around its hub)
     /// and the outlined belt pockets that move with the belt, every one of them open.
     /// </summary>
     public sealed class MachineView : MonoBehaviour
     {
         public const float BeltTop = .28f, FloorTop = .06f;
+        private static Mesh tile;
         private const float BeltHalfWidth = .31f;
+        private Transform tray;
         private readonly Transform[] pockets = new Transform[Slots];
 
         private void Awake()
@@ -22,27 +25,26 @@ namespace CatConveyor.Game
             Place(ToyMesh.Slab(Outline.RoundedRect(8f, 6.4f, .75f), .5f, .2f), t, World(new P2(0, .75f), -.5f), Palette.Toy(Palette.Machine, .7f), "Base");
             Place(ToyMesh.Slab(FunnelFloor, FloorTop, .02f), t, Vector3.zero, Palette.Toy(Palette.Floor, .3f), "Funnel floor");
             Place(ToyMesh.Slab(FunnelRim, .5f, .12f), t, Vector3.zero, Palette.Toy(Palette.Rim, .8f), "Funnel rim");
-            Tray(t);
             var lane = ToyMesh.Slab(Outline.RoundedRect(1.44f, BasketRowZ[4] - BasketRowZ[0] + .72f, .34f), .02f, .01f);
             foreach (var x in BasketX) // A groove under each column of baskets.
                 Place(lane, t, World(new P2(x, (BasketRowZ[0] + BasketRowZ[4]) / 2), 0), Palette.Toy(Palette.Lane, .35f), "Lane");
             Belt(t);
         }
 
+        /// <summary>Lays a tile under every place of the level's board, so its shape shows when the crates are gone.</summary>
+        public void Lay(GameSession session)
+        {
+            if (tray != null) Destroy(tray.gameObject);
+            tray = new GameObject("Tray").transform;
+            tray.SetParent(transform, false);
+            if (tile == null) tile = ToyMesh.Slab(Outline.RoundedRect(CratePitch - .06f, CratePitch - .06f, .16f), .04f, .015f);
+            for (var place = 0; place < session.CrateColumnCount; place++)
+                if (session.IsPlace(place)) Place(tile, tray, World(MachineDriver.PlacePoint(session, place), FloorTop), Palette.Toy(Palette.Tile, .35f), "Tile");
+        }
+
         public void Follow(MachineDriver driver)
         {
             for (var i = 0; i < Slots; i++) pockets[i].localPosition = World(driver.SlotPoint(i), BeltTop);
-        }
-
-        // One rounded tile under every crate place, longer in the front row, whose crates are open.
-        private static void Tray(Transform parent)
-        {
-            var front = ToyMesh.Slab(Outline.RoundedRect(CratePitch - .04f, FrontDepth + .06f, .14f), .05f, .02f);
-            var back = ToyMesh.Slab(Outline.RoundedRect(CratePitch - .04f, LidDepth + .02f, .12f), .05f, .02f);
-            var material = Palette.Toy(Palette.Tile, .35f);
-            for (var column = 0; column < CrateColumns; column++)
-                for (var row = 0; row < CrateRowZ.Length; row++)
-                    Place(row == CrateRowZ.Length - 1 ? front : back, parent, World(CratePoint(column, row, CrateRowZ.Length), FloorTop), material, "Tile");
         }
 
         // The band between two stadiums, the hub inside it, and a ringed pocket per slot.

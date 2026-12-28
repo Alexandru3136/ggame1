@@ -98,9 +98,9 @@ namespace CatConveyor.Game
         private static Vector3? Target(GameSession session, TutorialHint hint)
         {
             var column = hint.Column;
-            if (hint.Index == TutorialHint.Pile) return session.PileCount(column) > 0 ? BoardPiles.Top(session, column) : (Vector3?)null;
+            if (hint.Index == TutorialHint.Pile) return session.PileCount(column) > 0 ? BoardView.CrateTop(session, column) : (Vector3?)null;
             if (hint.Index >= 0)
-                return hint.Index < session.CrateColumn(column).Count ? BoardView.CrateTop(session, column, hint.Index) : (Vector3?)null;
+                return hint.Index < session.CrateColumn(column).Count ? BoardView.CrateTop(session, column) : (Vector3?)null;
             var row = 0;
             foreach (var basket in session.BasketColumn(column))
             {

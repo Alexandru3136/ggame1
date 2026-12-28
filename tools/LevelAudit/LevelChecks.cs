@@ -15,12 +15,16 @@ namespace CatConveyor.LevelAudit
         public static List<string> Errors(LevelData d, LevelParams p, bool generated)
         {
             var e = new List<string>();
-            var cols = d.Crates;
-            // A pile takes the back place of its column, so a column with one shows one crate less.
+            if (!d.Board) e.Add("no board");
+            foreach (var (col, c) in d.Crates.Select((col, c) => (col, c)))
+                if (col.Count(s => !s.Piled) > LevelGenerator.MaxDepth) e.Add($"column {c} deeper than the board");
+            if (d.Crates.Count(col => col.Count > 0 && !col[^1].Wall) < Math.Min(LevelBoards.LeastFront, d.Crates.Count)) e.Add("too few crates in the front row");
+            foreach (var (col, c) in d.Crates.Select((col, c) => (col, c))) // Behind a gap nothing is in the front row.
+                if (col.Count > 0 && col[^1].Wall && col.Any(s => s.Sleepy || s.Tied || s.Lock > 0 || s.Chameleon || s.Fuse > 0)) e.Add($"a sign of the front row behind the gap in column {c}");
+            var cols = d.Crates.Select(col => col.Where(s => !s.Wall).ToList()).ToList();
             for (var c = 0; c < cols.Count; c++)
             {
                 var piled = cols[c].Count(s => s.Piled);
-                if (cols[c].Count - piled + (piled > 0 ? 1 : 0) > LevelGenerator.MaxDepth) e.Add($"column {c} deeper than the board");
                 if (piled > LevelGenerator.MaxPile) e.Add($"pile of {piled} in column {c}");
             }
             var ties = cols.Count(col => col.Count > 0 && col[col.Count - 1].Tied);
@@ -74,7 +78,7 @@ namespace CatConveyor.LevelAudit
                 for (var k = 0; k < cols[c].Count; k++)
                 {
                     var front = k == cols[c].Count - 1;
-                    if (front && cols[c][k].Hidden) e.Add($"hidden front crate in column {c}");
+                    if (front && cols[c][k].Hidden && !d.Crates[c][^1].Wall) e.Add($"hidden front crate in column {c}");
                     if (!front && cols[c][k].Sleepy) e.Add($"sleepy crate behind the front in column {c}");
                     if (cols[c][k].Hidden && cols[c][k].Sleepy) e.Add("crate both hidden and sleepy");
                 }

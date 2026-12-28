@@ -54,7 +54,7 @@ namespace CatConveyor.Core.Tests
             for (ulong seed = 1; seed <= 60; seed++)
             {
                 var level = LevelGenerator.Generate(DifficultyCurve.For(LevelPatterns.FirstMasks), seed);
-                var spots = level.Crates.SelectMany(col => col.Select((s, k) => (s, k, col.Count)).Where(x => x.s.Masked)).ToList();
+                var spots = level.Crates.Select(TestLevels.Shown).SelectMany(col => col.Select((s, k) => (s, k, col.Count)).Where(x => x.s.Masked)).ToList();
                 Assert.That(spots.Count, Is.EqualTo(DifficultyCurve.PatternMasks), $"seed {seed}");
                 Assert.That(spots.All(x => x.k >= x.Count - 2), Is.True, $"seed {seed}");
             }

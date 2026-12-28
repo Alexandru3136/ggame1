@@ -112,7 +112,6 @@ namespace CatConveyor.Core.Tests
                 Texts.Language = language;
                 Assert.That(Texts.TutorialTitle(Tutorial.BeltPuppy), Is.Not.EqualTo(Texts.TutorialTitle(Tutorial.LayeredCrate)));
                 Assert.That(Texts.TutorialBody(Tutorial.BeltPuppy), Is.Not.Empty.And.Not.EqualTo(Texts.TutorialBody(Tutorial.LayeredCrate)));
-                Assert.That(Texts.Woof, Is.Not.Empty.And.Not.EqualTo(Texts.Meow));
             }
         }
     }

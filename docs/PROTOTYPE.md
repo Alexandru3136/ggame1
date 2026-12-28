@@ -55,7 +55,7 @@ sound and vibrations on or off; both are saved. Vibrations do nothing in the Edi
 | `Scripts/AdsMax` (no assembly definition) | yes | AppLovin MAX (`MaxAdService`); compiled only with the `APPLOVIN_MAX` define, which `CiAds` adds when the package is installed |
 
 `MachineTests` checks that Core's belt layout matches the machine geometry, and plays levels
-1–200 through the funnel without Unity (`FunnelPlayer`, up to 3 tries per level).
+1–200 through the funnel without Unity (`FunnelPlayer`, up to 5 tries per level).
 
 ## GameAnalytics (optional)
 

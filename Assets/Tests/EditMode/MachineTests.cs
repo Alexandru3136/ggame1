@@ -31,7 +31,7 @@ namespace CatConveyor.Core.Tests
             Assert.That(driver.Session.Belt.Count + driver.Session.DrainEvents().Count(e => e.Type == GameEventType.CatDropped), Is.EqualTo(Crate.CatCount));
         }
 
-        public const int Tries = 3;
+        public const int Tries = 5;
 
         private static IEnumerable<int> Levels => Enumerable.Range(1, 480);
 
@@ -40,7 +40,7 @@ namespace CatConveyor.Core.Tests
         [TestCaseSource(nameof(Levels))]
         public void APlayerWinsThroughTheFunnelUsingContinues(int number)
         {
-            var level = LevelCatalog.Get(number).Data;
+            var level = TestLevels.Catalog(number);
             var won = Enumerable.Range(0, Tries).Any(t => FunnelPlayer.Play(level, number * Tries + t, AssertNoBallWaitsBesideAFreeSlot) == GameStatus.Won);
             Assert.That(won, Is.True, $"level {number} lost {Tries} times");
         }

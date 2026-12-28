@@ -38,6 +38,7 @@ namespace CatConveyor.Game
             idle = 0;
             analytics.Log(OnDaily ? Analytics.DailyLevel("start", profile.DailyPlay.Like) : Analytics.LevelStart(number, level.Tier));
             balls.ResetAll();
+            machine.Lay(driver.Session);
             machine.Follow(driver); // Update skips it while a panel pauses the level's first frames.
             board.Reset();
             board.Rebuild(driver.Session);

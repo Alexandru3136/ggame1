@@ -1,54 +1,30 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 
 namespace CatConveyor.Core
 {
     /// <summary>
-    /// Deals the crates of a level with piles: a pile stands in a column's back place, so its column shows at
-    /// most <see cref="LevelGenerator.MaxDepth"/> - 1 crates in front of it, and all columns share the crates outside the piles evenly.
+    /// The piles of a level: each stands under the back crate of its column, on the same place, and gives the next crate each
+    /// time that place empties, so nothing gets past it until it is used up.
     /// </summary>
     public static class LevelPiles
     {
-        /// <summary>
-        /// The columns, each back to front with its piled crates first; <paramref name="piled"/> gets each
-        /// column's pile size. Piles hold <see cref="LevelGenerator.MinPile"/> crates or one more, and more when the
-        /// board is full without it.
-        /// </summary>
-        public static List<List<Coat>> Deal(List<Coat> crateCoats, int piles, int[] piled, Rng rng)
+        /// <summary>The size of each column's pile, <see cref="LevelGenerator.MinPile"/> to <see cref="LevelGenerator.MaxPile"/> crates in <paramref name="piles"/> of them.</summary>
+        public static int[] Pick(int crates, int piles, Rng rng)
         {
-            const int columns = LevelGenerator.CrateColumns, depth = LevelGenerator.MaxDepth;
-            var order = Enumerable.Range(0, columns).ToList();
+            if (piles <= 0) return new int[LevelBoards.Across(crates)]; // No draw without piles.
+            var sizes = Enumerable.Range(0, piles).Select(_ => LevelGenerator.MinPile + rng.Next(LevelGenerator.MaxPile - LevelGenerator.MinPile + 1)).ToArray();
+            var room = LevelGenerator.CrateColumns * LevelGenerator.MaxDepth;
+            for (var i = 0; i < piles; i++)
+                while (crates - sizes.Sum() > room && sizes[i] < LevelGenerator.MaxPile) sizes[i]++;
+            var shown = crates - sizes.Sum();
+            var across = LevelBoards.Across(shown);
+            if (shown > room || shown < across || piles > across) throw new ArgumentException("The crates do not fit the piles.");
+            var piled = new int[across];
+            var order = Enumerable.Range(0, across).ToList();
             rng.Shuffle(order);
-            var pileColumns = order.Take(piles).ToList();
-            var others = order.Skip(piles).ToList();
-            foreach (var c in pileColumns) piled[c] = LevelGenerator.MinPile + rng.Next(LevelGenerator.MaxPile - LevelGenerator.MinPile + 1);
-
-            // The board holds MaxDepth - 1 in front of each pile and MaxDepth in each other column.
-            var shown = crateCoats.Count - piled.Sum();
-            var room = piles * (depth - 1) + others.Count * depth;
-            for (var i = 0; shown > room && i < pileColumns.Count; i++)
-                while (shown > room && piled[pileColumns[i]] < LevelGenerator.MaxPile) { piled[pileColumns[i]]++; shown--; }
-            if (shown > room || shown < columns) throw new ArgumentException("The crates do not fit the piles.");
-
-            // One more to each column in turn, the piles' last, until all are out.
-            var depths = new int[columns];
-            var turn = others.Concat(pileColumns).ToList();
-            for (var i = 0; shown > 0; i = (i + 1) % columns)
-            {
-                if (depths[turn[i]] == (i < others.Count ? depth : depth - 1)) continue;
-                depths[turn[i]]++;
-                shown--;
-            }
-
-            var dealt = new List<List<Coat>>();
-            var next = 0;
-            for (var c = 0; c < columns; c++)
-            {
-                dealt.Add(crateCoats.GetRange(next, piled[c] + depths[c]));
-                next += piled[c] + depths[c];
-            }
-            return dealt;
+            for (var i = 0; i < piles; i++) piled[order[i]] = sizes[i];
+            return piled;
         }
     }
 }

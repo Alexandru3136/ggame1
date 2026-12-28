@@ -6,19 +6,19 @@ using static CatConveyor.Machine.MachineGeometry;
 
 namespace CatConveyor.Game
 {
-    // One crate: open with its cats at the front, a closed box with a lid behind.
+    // One crate: open with its cats where it can come out, else a closed box with a lid.
     public sealed partial class BoardView
     {
         // A closed crate is lower than an open one, its signs smaller; a panel stands out of its lid.
-        private const float LidHeight = .24f, LidTop = LidHeight + .035f, LidSigns = .8f, Panel = .13f;
+        private const float LidHeight = .27f, LidTop = LidHeight + .035f, LidSigns = .9f, Panel = .11f;
 
         private static void Meshes()
         {
             if (crate != null) return;
-            crate = ToyMesh.Slab(Outline.RoundedRect(Width, Depth, .2f), Height, .08f);
-            lid = ToyMesh.Slab(Outline.RoundedRect(Width, LidDepth - .03f, .15f), LidHeight, .07f);
-            lidTop = ToyMesh.Slab(Outline.RoundedRect(Width - 2 * Panel, LidDepth - .03f - 2 * Panel, .09f), .04f, .02f);
-            lidHalf = ToyMesh.Slab(Outline.RoundedRect(Width / 2 - .06f, LidDepth - .13f, .1f), .055f, .025f);
+            crate = ToyMesh.Slab(Outline.RoundedRect(Width, Depth, .17f), Height, .07f);
+            lid = ToyMesh.Slab(Outline.RoundedRect(Width, Depth, .17f), LidHeight, .07f);
+            lidTop = ToyMesh.Slab(Outline.RoundedRect(Width - 2 * Panel, Depth - 2 * Panel, .11f), .04f, .02f);
+            lidHalf = ToyMesh.Slab(Outline.RoundedRect(Width / 2 - .06f, Depth - .12f, .1f), .055f, .025f);
             pocket = ToyMesh.Slab(Outline.RoundedRect(.27f, .27f, .135f), .01f, .004f);
         }
 
@@ -46,13 +46,13 @@ namespace CatConveyor.Game
             return signs;
         }
 
-        private GameObject Build(Crate data, int column, bool front, bool hidden, Vector3 at)
+        private GameObject Build(Crate data, int place, bool front, bool hidden, Vector3 at)
         {
             var root = new GameObject("Crate").transform;
             root.SetParent(transform, false);
             root.localPosition = at;
             var look = data.Masked ? Palette.MaskedCrate : Palette.Crate(data.Coat);
-            var color = hidden ? Palette.Hidden : look.Front;
+            var color = hidden ? Palette.Hidden : front ? look.Front : Palette.Dim(look.Front, .1f); // A shut one steps back a little.
             var pocketColor = look.Pocket;
             if (data.Sleepy)
             {
@@ -62,14 +62,12 @@ namespace CatConveyor.Game
             var box = Place(front ? crate : lid, root, Vector3.zero, Palette.Toy(color, .75f), front ? "Box" : "Lid");
             var signs = front ? box.transform : Closed(box.transform, data, color, hidden);
             var top = front ? MarkY : LidTop + .02f;
-            if (front && data.Tie != null && current.TiedColumn(column) == column + Side) CrateMark.Rope(box.transform, Height, Width / 2, CratePitch);
-            if (front)
-            {
-                var hit = box.AddComponent<BoxCollider>();
-                hit.center = Vector3.up * Height / 2;
-                hit.size = new Vector3(Width, Height, Depth);
-                box.AddComponent<CrateColumn>().Column = column;
-            }
+            var hit = box.AddComponent<BoxCollider>();
+            hit.center = Vector3.up * Height / 2;
+            hit.size = new Vector3(Width, Height, Depth);
+            box.AddComponent<CrateColumn>().Column = place;
+            if (current.PileCount(place) > 0) CrateMark.Pile(box.transform, front ? Height : LidTop, Depth / 2, current.PileCount(place));
+            if (front && data.Tie != null && current.TiedColumn(place) == place + Side) CrateMark.Rope(box.transform, Height, Width / 2, CratePitch);
             if (hidden)
             {
                 CrateMark.Question(signs, front ? Height : LidTop);
@@ -85,15 +83,15 @@ namespace CatConveyor.Game
             if (data.Twin > 0) CrateMark.Twin(signs, top, Width / 2, data.Twin);
             if (data.Turn) CrateMark.Turn(signs, top, Width / 2);
             if (data.Timed) CrateMark.Clock(signs, top, Width / 2, data.Clock);
-            if (data.Under is Coat under) CrateMark.Layer(box.transform, signs, top, Width, front ? Depth : LidDepth, Palette.Crate(under).Front, CoatMarkSprites.Of(under));
-            if (data.Portal > 0) CrateMark.Portal(signs, top, Width / 2, Side * (data.Portal - 1 - column));
-            var next = front ? current.NextCoat(column) : null;
+            if (data.Under is Coat under) CrateMark.Layer(box.transform, signs, top, Width, Depth, Palette.Crate(under).Front, CoatMarkSprites.Of(under));
+            if (data.Portal > 0) CrateMark.Portal(signs, top, Width / 2, Side * (data.Portal - 1 - current.ColumnOf(place)));
+            var next = front ? current.NextCoat(place) : null;
             if (next != null) CrateMark.Chameleon(box.transform, MarkY, Palette.Of(next.Value), Width / 2);
             if (data.Masked) CrateMark.Mask(signs, top);
             if (!front)
             {
-                if (data.Frozen) CrateMark.Ice(box.transform, new P2(0, .02f), LidTop, Width, LidDepth);
-                if (data.Glass) CrateMark.Glass(box.transform, LidTop, Width, LidDepth);
+                if (data.Frozen) CrateMark.Ice(box.transform, new P2(0, .02f), LidTop, Width, Depth);
+                if (data.Glass) CrateMark.Glass(box.transform, LidTop, Width, Depth);
                 return root.gameObject;
             }
             var cat = data.Masked ? Palette.Hidden : data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);
@@ -114,7 +112,7 @@ namespace CatConveyor.Game
                 CatBall.Show(ball, true);
             }
             if (data.Glass) CrateMark.Glass(box.transform, MarkY, Width, Depth);
-            if (data.Frozen) CrateMark.Ice(box.transform, new P2(0, .11f), MarkY - .04f, Width, Depth); // Nearer the player: up there it shows further up the screen.
+            if (data.Frozen) CrateMark.Ice(box.transform, new P2(0, .06f), MarkY - .04f, Width, Depth); // Nearer the player: up there it shows further up the screen.
             return root.gameObject;
         }
     }

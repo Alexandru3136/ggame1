@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace CatConveyor.Core
 {
     /// <summary>Opening crates: a tap, and what each opened crate does to the board.</summary>
@@ -20,7 +22,7 @@ namespace CatConveyor.Core
             rang.Clear();
             if (Status != GameStatus.Playing) return TapResult.GameOver;
             var front = FrontCrate(column);
-            if (front == null) return TapResult.Empty;
+            if (front == null) return CrateAt(column) == null ? TapResult.Empty : TapResult.Blocked;
             if (front.Sleepy) return TapResult.Sleeping;
             if (front.Lock > 0 || front.Glass) return TapResult.Locked;
             if (front.Frozen) // The ice cracks even with the funnel full: a player can crack it ahead, while waiting.
@@ -32,7 +34,7 @@ namespace CatConveyor.Core
             var tied = TiedColumn(column);
             var twin = TwinOf(front);
             var portal = PortalAt(column);
-            if (pending.Count + (tied < 0 && twin.Column < 0 && portal < 0 ? 1 : 2) * Crate.CatCount > FunnelCapacity) return TapResult.FunnelFull;
+            if (pending.Count + (tied < 0 && twin.Column < 0 && portal < 0 ? 1 : 2) * Crate.CatCount > FunnelRoom) return TapResult.FunnelFull;
             var target = portal >= 0 ? FrontCrate(portal) : null;
 
             if (tied >= 0) FrontCrate(tied).Tie = front.Tie = null;
@@ -44,6 +46,7 @@ namespace CatConveyor.Core
             Blink();
             Hurry();
             Break();
+            Unstick();
             TrySpawn(); // With auto spawn, cats fall at once into the free slots under the neck; the rest wait.
             if (burnt.Count > 0) Lose();
             return TapResult.Opened;
@@ -54,6 +57,7 @@ namespace CatConveyor.Core
             for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.CoatAt(i), front.Masked));
             // A two-layer crate stays with its lower layer on top, and counts as special once, when that one opens.
             var layered = front.Under != null;
+            var near = beside[column].Where(n => FrontCrate(n) != null).ToList(); // Those that could come out already.
             events.Add(new GameEvent(GameEventType.CrateOpened, column, special: front.Special && !layered || tied));
             if (layered) (front.Coat, front.Under) = (front.Under.Value, null);
             else crates[column].RemoveAt(crates[column].Count - 1);
@@ -84,9 +88,8 @@ namespace CatConveyor.Core
                 events.Add(new GameEvent(GameEventType.FuseChanged, c));
             }
 
-            foreach (var neighbor in new[] { column - 1, column + 1 })
+            foreach (var neighbor in near)
             {
-                if (neighbor < 0 || neighbor >= crates.Count) continue;
                 var crate = FrontCrate(neighbor);
                 if (crate != null && crate.Glass) Break(neighbor);
                 if (crate == null || !crate.Sleepy) continue;
@@ -94,12 +97,7 @@ namespace CatConveyor.Core
                 events.Add(new GameEvent(GameEventType.CrateWoke, neighbor));
             }
 
-            var next = FrontCrate(column);
-            if (next != null && next.Hidden)
-            {
-                next.Hidden = false;
-                events.Add(new GameEvent(GameEventType.CrateRevealed, column));
-            }
+            Reveal(column);
             Recolor();
             if (front.Key) Unlock();
             Shift();
@@ -118,9 +116,8 @@ namespace CatConveyor.Core
         // Breaks the glass on every front crate with no crate left next to it, which no tap could break any more.
         private void Break()
         {
-            bool Empty(int c) => c < 0 || c >= crates.Count || crates[c].Count == 0 && piles[c].Count == 0;
             for (var c = 0; c < crates.Count; c++)
-                if (FrontCrate(c)?.Glass == true && Empty(c - 1) && Empty(c + 1)) Break(c);
+                if (FrontCrate(c)?.Glass == true && beside[c].All(n => crates[n].Count == 0)) Break(c);
         }
 
         /// <summary>
@@ -154,7 +151,7 @@ namespace CatConveyor.Core
         // Ties each front crate marked tied to the front crate of the next column.
         private void Tie(LevelData level)
         {
-            for (var c = 0; c + 1 < crates.Count; c++)
+            for (var c = 0; c + 1 < level.Crates.Count; c++)
             {
                 var specs = level.Crates[c];
                 if (specs.Count == 0 || !specs[specs.Count - 1].Tied) continue;

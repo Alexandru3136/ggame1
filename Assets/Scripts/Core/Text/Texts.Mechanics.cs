@@ -123,12 +123,12 @@ namespace CatConveyor.Core
                         "Die Kiste mit dem violetten Ring hat ein Portal: Öffnest du sie, öffnet sich auch die vordere Kiste der Spalte, auf die ihre Pfeile zeigen.",
                         "La caisse à l'anneau violet a un portail : quand tu l'ouvres, la caisse de devant de la colonne vers laquelle pointent ses flèches s'ouvre aussi.");
                 case Tutorial.GlassCrate:
-                    return L("Cutia de sticlă nu se deschide dacă o atingi. Deschide o cutie dintr-o coloană vecină și sticla se sparge; apoi o deschizi dintr-o atingere.",
-                        "A glass crate won't open when you tap it. Open a crate in a column next to it and the glass breaks; then one tap opens it.",
-                        "La caja de cristal no se abre al tocarla. Abre una caja de una columna vecina y el cristal se rompe; luego se abre con un toque.",
-                        "A caixa de vidro não abre ao tocá-la. Abra uma caixa de uma coluna vizinha e o vidro quebra; depois, um toque a abre.",
-                        "Die Glaskiste öffnet sich nicht beim Antippen. Öffne eine Kiste in einer Nachbarspalte, dann zerbricht das Glas; danach öffnet sie ein Tippen.",
-                        "La caisse en verre ne s'ouvre pas quand on la touche. Ouvre une caisse d'une colonne voisine et le verre se brise ; un toucher l'ouvre alors.");
+                    return L("Cutia de sticlă nu se deschide dacă o atingi. Deschide o cutie de lângă ea și sticla se sparge; apoi o deschizi dintr-o atingere.",
+                        "A glass crate won't open when you tap it. Open a crate next to it and the glass breaks; then one tap opens it.",
+                        "La caja de cristal no se abre al tocarla. Abre una caja a su lado y el cristal se rompe; luego se abre con un toque.",
+                        "A caixa de vidro não abre ao tocá-la. Abra uma caixa ao lado dela e o vidro quebra; depois, um toque a abre.",
+                        "Die Glaskiste öffnet sich nicht beim Antippen. Öffne eine Kiste neben ihr, dann zerbricht das Glas; danach öffnet sie ein Tippen.",
+                        "La caisse en verre ne s'ouvre pas quand on la touche. Ouvre une caisse à côté d'elle et le verre se brise ; un toucher l'ouvre alors.");
                 case Tutorial.ColorBasket:
                     return L("Coșul cu vârtejuri își schimbă culoarea cât e gol: la fiecare cutie deschisă trece la culoarea următoare. Prima pisică primită îi fixează culoarea.",
                         "The basket with swirls changes color while empty: each crate you open moves it to the next color. The first cat it takes fixes its color.",

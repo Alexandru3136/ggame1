@@ -3,15 +3,11 @@ using System.Linq;
 using CatConveyor.Core;
 using CatConveyor.Machine;
 using UnityEngine;
-using static CatConveyor.Game.Shapes;
-using static CatConveyor.Machine.MachineGeometry;
 
 namespace CatConveyor.Game
 {
     public sealed partial class GameRunner
     {
-        private const float TextHeight = .5f, ComboZ = -3.6f; // Combos show in the empty floor under the crates.
-        private const float CoinsAfter = BasketView.ClearPop + Motion.PopTime * .8f; // Once the happy cats have popped.
         private readonly List<Coat> lastCoats = new List<Coat>(); // The colors dropped in this level, the latest last.
         private readonly Rng streakRng = new Rng((ulong)System.DateTime.Now.Ticks);
         private int streakAtLoss; // The win streak a Continue on the lost card gives back.
@@ -36,15 +32,8 @@ namespace CatConveyor.Game
                 case GameEventType.CrateRecolored:
                 case GameEventType.GlassBroken:
                 case GameEventType.ClockChanged:
-                    board.Rebuild(session);
-                    break;
                 case GameEventType.CrateWoke:
                     board.Rebuild(session);
-                    var woke = BoardView.CrateTop(session, e.Column, session.CrateColumn(e.Column).Count - 1);
-                    hud.FloatAt(Texts.Meow, woke + Vector3.up * .5f, view);
-                    break;
-                case GameEventType.PuppyLeft:
-                    hud.FloatAt(Texts.Woof, Shapes.World(driver.SlotPoint(e.Slot), MachineView.BeltTop) + Vector3.up * .8f, view);
                     break;
                 case GameEventType.CatDropped:
                     balls.Drop(e.Cat, e.Basket, e.Column, e.Hole);
@@ -64,7 +53,6 @@ namespace CatConveyor.Game
                 case GameEventType.BasketCleared:
                     balls.Clear(e.Basket);
                     baskets.Rebuild(session, e.Column);
-                    Cheer(e);
                     break;
                 case GameEventType.Won when OnDaily:
                     DailyWon(paid);
@@ -98,12 +86,12 @@ namespace CatConveyor.Game
             if (hud.Blocks(new Vector2(at.x, Screen.height - at.y))) return; // HUD taps are not crate taps.
             if (Physics.Raycast(view.ScreenPointToRay(at), out var hit) && hit.collider.TryGetComponent<CrateColumn>(out var crate)) TapCrate(crate.Column);
         }
-        // A crate that does not open (asleep, padlocked, or the funnel has no room for its cats) twists and says no.
-        private void TapCrate(int column)
+        // A crate that does not open (shut in by others, asleep, padlocked, or the funnel has no room for its cats) twists and says no.
+        private void TapCrate(int place)
         {
-            var result = driver.Tap(column);
+            var result = driver.Tap(place);
             feedback.Tapped(result, profile);
-            if (result == TapResult.Sleeping || result == TapResult.FunnelFull || result == TapResult.Locked) board.Wobble(driver.Session, column);
+            if (result == TapResult.Blocked || result == TapResult.Sleeping || result == TapResult.FunnelFull || result == TapResult.Locked) board.Wobble(driver.Session, place);
         }
 
         // The won card's lines under the coins: the level's yarn, and the streak's booster if it brought one.
@@ -128,15 +116,6 @@ namespace CatConveyor.Game
             var coats = lastCoats.Skip(lastCoats.Count - 3).ToList();
             if (coats.Count == 3) (coats[1], coats[2]) = (coats[2], coats[1]);
             return coats.Select(c => (c, profile.Collection.EquippedOn(c), profile.Wardrobe.WornOn(c))).ToList();
-        }
-
-        // Where a basket was cleared, the coins it earned; the combo over the empty floor, clear of the belt and its count.
-        private void Cheer(GameEvent e)
-        {
-            var basket = BasketPoint(e.Column, 0);
-            hud.CoinsAt(Economy.Reward(e, level.Tier), World(basket, TextHeight), view, CoinsAfter);
-            if (e.Combo > 1)
-                hud.FloatAt(Texts.Combo(e.Combo), World(new P2(0, ComboZ), TextHeight), view, true, BasketView.ClearPop);
         }
     }
 }

@@ -33,15 +33,19 @@ namespace CatConveyor.LevelAudit
             var total = Stopwatch.StartNew();
             var failures = new List<string>();
             var rows = new List<AuditRow>();
-            for (var n = 1; n <= last; n++)
+            var played = Enumerable.Range(1, last).AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Max(1, Environment.ProcessorCount / 3)).Select(n =>
             {
                 var watch = Stopwatch.StartNew();
                 var level = LevelCatalog.Get(n);
                 watch.Stop();
-                var row = new AuditRow(level,
+                return (Level: level, Row: new AuditRow(level,
                     LevelBot.WinRate(level.Data, BeltLayout.Default, fresh, LevelCatalog.CasualNoise, 999),
                     LevelBot.WinRate(level.Data, BeltLayout.Default, skilled, 0, 555),
-                    watch.Elapsed.TotalMilliseconds);
+                    watch.Elapsed.TotalMilliseconds));
+            }).ToList();
+            foreach (var (level, row) in played)
+            {
+                var n = level.Number;
                 rows.Add(row);
 
                 failures.AddRange(LevelChecks.Errors(level.Data, row.Params, !row.Handcrafted).Select(e => $"{n}: {e}"));

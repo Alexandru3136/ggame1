@@ -51,14 +51,15 @@ namespace CatConveyor.Core.Tests
         public void Tap_FunnelFullRefusesUntilItsCatsFit()
         {
             session.AutoSpawn = false; // As with the funnel physics: cats wait until the presentation spawns them.
+            session.FunnelRoom = 2 * Crate.CatCount;
             Assert.That(session.TapCrate(0), Is.EqualTo(TapResult.Opened));
             Assert.That(session.TapCrate(1), Is.EqualTo(TapResult.Opened));
-            Assert.That(session.PendingCount, Is.EqualTo(GameSession.FunnelCapacity));
+            Assert.That(session.PendingCount, Is.EqualTo(session.FunnelRoom));
 
             var front = session.FrontCrate(3);
             Assert.That(session.TapCrate(3), Is.EqualTo(TapResult.FunnelFull));
             Assert.That(session.FrontCrate(3), Is.SameAs(front));
-            Assert.That(session.PendingCount, Is.EqualTo(GameSession.FunnelCapacity));
+            Assert.That(session.PendingCount, Is.EqualTo(session.FunnelRoom));
 
             Assert.That(SpawnOne(), Is.True);
             Assert.That(session.TapCrate(3), Is.EqualTo(TapResult.FunnelFull), "one free place is not a whole crate");

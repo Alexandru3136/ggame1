@@ -72,9 +72,11 @@ namespace CatConveyor.Core.Tests
             var session = Start(12);
             TestLevels.TickUntil(session, () =>
             {
-                var crate = Enumerable.Range(0, session.CrateColumnCount).FirstOrDefault(c => session.FrontCrate(c) != null);
-                if (session.FrontCrate(crate) != null) session.TapCrate(crate);
-                return session.Belt.Count >= session.Capacity - 2 || session.Status != GameStatus.Playing;
+                // A careless player: opens crates nobody wants.
+                var wanted = Enumerable.Range(0, session.BasketColumnCount).Select(session.ActiveBasket).Where(b => b != null).Select(b => b.Coat).ToList();
+                var open = Enumerable.Range(0, session.CrateColumnCount).Where(c => session.FrontCrate(c) != null).ToList();
+                if (open.Count > 0) session.TapCrate(open.OrderBy(c => wanted.Contains(session.FrontCrate(c).Coat)).First());
+                return session.Belt.Count >= session.Capacity - 2 && session.CanUse(Booster.AddSlots) || session.Status != GameStatus.Playing;
             }, 3000);
             Assert.That(session.CanUse(Booster.AddSlots), Is.True, "the belt filled while playing");
             var poor = new Wallet(0);
@@ -93,8 +95,10 @@ namespace CatConveyor.Core.Tests
             var session = Start(2);
             TestLevels.TickUntil(session, () =>
             {
-                var crate = Enumerable.Range(0, session.CrateColumnCount).FirstOrDefault(c => session.FrontCrate(c) != null);
-                if (session.FrontCrate(crate) != null) session.TapCrate(crate);
+                // A careless player: opens crates nobody wants.
+                var wanted = Enumerable.Range(0, session.BasketColumnCount).Select(session.ActiveBasket).Where(b => b != null).Select(b => b.Coat).ToList();
+                var open = Enumerable.Range(0, session.CrateColumnCount).Where(c => session.FrontCrate(c) != null).ToList();
+                if (open.Count > 0) session.TapCrate(open.OrderBy(c => wanted.Contains(session.FrontCrate(c).Coat)).First());
                 return session.Status != GameStatus.Playing;
             }, 20000);
             Assert.That(session.Status, Is.Not.EqualTo(GameStatus.Playing));

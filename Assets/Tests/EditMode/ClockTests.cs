@@ -47,10 +47,11 @@ namespace CatConveyor.Core.Tests
         {
             var session = Session("R^2|G|B|Y");
             session.AutoSpawn = false;
+            session.FunnelRoom = 2 * Crate.CatCount;
             session.TapCrate(1);
             session.TapCrate(2);
             Assert.That(session.FrontCrate(0).Clock, Is.Zero);
-            Assert.That(session.PendingCount, Is.EqualTo(GameSession.FunnelCapacity), "no room for its cats");
+            Assert.That(session.PendingCount, Is.EqualTo(session.FunnelRoom), "no room for its cats");
             session.AutoSpawn = true;
             Assert.That(Tap(session, 3), Is.EqualTo(TapResult.Opened));
             Assert.That(session.CrateColumn(0), Is.Empty);
@@ -83,7 +84,7 @@ namespace CatConveyor.Core.Tests
                 var p = DifficultyCurve.For(n);
                 if (p.Pattern != LevelPattern.Clocks) continue;
                 var level = LevelGenerator.Generate(p, (ulong)n);
-                var spots = level.Crates.SelectMany(col => col.Select((s, k) => (s, k, col.Count)).Where(x => x.s.Clock > 0)).ToList();
+                var spots = level.Crates.Select(TestLevels.Shown).SelectMany(col => col.Select((s, k) => (s, k, col.Count)).Where(x => x.s.Clock > 0)).ToList();
                 Assert.That(spots.Count, Is.EqualTo(DifficultyCurve.PatternClocks), $"level {n}");
                 Assert.That(spots.All(x => x.k >= x.Count - 2 && x.s.Clock >= 3 && x.s.Clock <= 5), Is.True, $"level {n}");
                 seen++;

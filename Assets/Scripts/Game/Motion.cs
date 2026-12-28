@@ -57,12 +57,12 @@ namespace CatConveyor.Game
             m.popped = null;
         }
 
-        /// <summary>Grows <paramref name="t"/> from <paramref name="from"/> of its size, with a small overshoot.</summary>
-        public static void PopIn(Transform t, float from)
+        /// <summary>Grows <paramref name="t"/> from <paramref name="from"/> of its size after <paramref name="delay"/> seconds, with a small overshoot.</summary>
+        public static void PopIn(Transform t, float from, float delay = 0)
         {
             var m = Of(t);
             m.growFrom = from;
-            m.growAt = 0;
+            m.growAt = -delay;
             t.localScale = Vector3.one * from;
         }
 

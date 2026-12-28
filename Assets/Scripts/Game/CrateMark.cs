@@ -32,10 +32,13 @@ namespace CatConveyor.Game
             Dot(crate, new P2(0, stemTop + .22f), y, Tube * 1.35f);
         }
 
-        /// <summary>A row of <paramref name="count"/> white dots across the middle of a pile's top: its crates left.</summary>
-        public static void Dots(Transform pile, float top, int count)
+        /// <summary>The pile under a crate: a dark bar over its near edge with a white dot for each crate still to come up there.</summary>
+        public static void Pile(Transform crate, float top, float halfDepth, int count)
         {
-            for (var i = 0; i < count; i++) Dot(pile, new P2((i - (count - 1) / 2f) * .2f, 0), top, Tube * 1.5f);
+            const float gap = .15f;
+            var bar = ToyMesh.Slab(Outline.RoundedRect(count * gap + .1f, .19f, .09f), .06f, .025f);
+            Place(bar, crate, World(new P2(0, halfDepth - .02f), top), Palette.Toy(Dark, .5f), "Pile");
+            for (var i = 0; i < count; i++) Dot(crate, new P2((i - (count - 1) / 2f) * gap, halfDepth - .02f), top + .06f, .055f);
         }
 
         /// <summary>
@@ -66,9 +69,6 @@ namespace CatConveyor.Game
         }
 
         /// <summary>
-        /// A clear block of ice over a frozen crate, with a few white glints on it: its cats, or its lid, show through.
-        /// </summary>
-        /// <summary>
         /// The glass over a glass crate (<see cref="CrateSpec.Glass"/>): a pale frame around the top with two white glints
         /// across it, the cats still showing through.
         /// </summary>
@@ -85,6 +85,9 @@ namespace CatConveyor.Game
             }
         }
 
+        /// <summary>
+        /// A clear block of ice over a frozen crate, with a few white glints on it: its cats, or its lid, show through.
+        /// </summary>
         public static void Ice(Transform crate, P2 at, float top, float width, float depth)
         {
             const float thick = .12f;
