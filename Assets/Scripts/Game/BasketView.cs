@@ -9,21 +9,22 @@ using static CatConveyor.Machine.MachineGeometry;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// The basket columns in front of the belt: glossy pills in the mockup's basket colors with three
+    /// The basket columns in front of the belt: glossy boxes in the mockup's basket colors with three
     /// dimples (with the color-blind option, the color's symbol in each), a double one two rows long with six;
-    /// a covered one is a plain lid with a "?", a chained one has a chain and padlock over it, a moving one an arrow its way, a rainbow one is white with a stripe of every color at each end, a locked one has a padlock, a linked one a bow towards its partner. Each basket keeps its object while it stays: a cleared one pops away once its last cat lands, the rest slide forward after it, a
+    /// a covered one is a plain lid with a "?", a chained one has a chain and padlock over it, a moving one an arrow its way, a rainbow one is white with a stripe of every color at each end, a locked one has a padlock, a linked one a bow towards its partner. Each basket keeps its object while it stays: a full one rises, shuts and is gone (<see cref="FullBox"/>) once its last cat lands, the rest slide forward at once, a
     /// shuffled one slides to its new place, one that comes into view grows in and a lid that comes off shows the basket under it.
     /// </summary>
     public sealed class BasketView : MonoBehaviour
     {
         public const float Height = .3f;
-        /// <summary>When a cleared basket pops: once its last cat has landed (<see cref="BallView"/>).</summary>
+        /// <summary>When a full basket leaves: once its last cat has landed (<see cref="BallView"/>).</summary>
         public const float ClearPop = BallView.FlyTime;
-        private const float Width = 1.5f, Depth = .62f, Dimple = .36f, MarkSize = .28f, MoveUp = ClearPop + .15f;
+        private const float Width = 1.5f, Depth = .62f, Dimple = .36f, MarkSize = .28f, MoveUp = ClearPop + .1f, Corner = .2f;
         private static Mesh pill, longPill, dimple, bottom;
         private static float RowPitch => BasketRowZ[1] - BasketRowZ[0];
 
         private readonly Dictionary<Basket, GameObject> shown = new Dictionary<Basket, GameObject>();
+        private readonly Dictionary<Basket, Transform> leaving = new Dictionary<Basket, Transform>(); // Full, on their way out.
         private readonly HashSet<Basket> lidded = new HashSet<Basket>(); // Built under a lid.
         private readonly Dictionary<Basket, (int Chain, int Way, bool Locked, bool Shut, Coat Coat, bool Swirl, int Patience)> marked = new Dictionary<Basket, (int, int, bool, bool, Coat, bool, int)>(); // Built with these marks.
 
@@ -34,16 +35,18 @@ namespace CatConveyor.Game
             shown.Clear();
             lidded.Clear();
             marked.Clear();
+            leaving.Clear();
         }
 
         /// <summary>Brings the baskets in line with the session; <paramref name="cleared"/> is the column that just cleared, if any.</summary>
         public void Rebuild(GameSession session, int cleared = -1)
         {
-            if (pill == null) pill = ToyMesh.Slab(Outline.RoundedRect(Width - .04f, Depth - .04f, (Depth - .04f) / 2), Height, .09f);
-            if (longPill == null) longPill = ToyMesh.Slab(Outline.RoundedRect(Width - .04f, RowPitch + Depth - .04f, (Depth - .04f) / 2), Height, .09f);
+            if (pill == null) pill = ToyMesh.Slab(Outline.RoundedRect(Width - .03f, Depth - .03f, Corner), Height, .09f);
+            if (longPill == null) longPill = ToyMesh.Slab(Outline.RoundedRect(Width - .03f, RowPitch + Depth - .03f, Corner), Height, .09f);
             if (dimple == null) dimple = ToyMesh.Slab(Outline.RoundedRect(Dimple, Dimple, Dimple / 2), .012f, .005f);
             if (bottom == null) bottom = ToyMesh.Slab(Outline.RoundedRect(Dimple - .05f, Dimple - .05f, (Dimple - .05f) / 2), .012f, .005f);
             var animate = shown.Count > 0; // A new level just lays them out.
+            foreach (var gone in leaving.Keys.Where(b => leaving[b] == null).ToList()) leaving.Remove(gone);
             var present = new HashSet<Basket>();
             for (var c = 0; c < session.BasketColumnCount; c++)
             {
@@ -87,8 +90,12 @@ namespace CatConveyor.Game
             {
                 if (animate)
                 {
-                    Motion.PopOut(shown[gone], ClearPop);
-                    if (gone.Holes > 0 && gone.Count >= gone.Holes) Burst.At(transform, shown[gone].transform.localPosition + Vector3.up * Height, ColorOf(gone), ClearPop + .06f);
+                    if (gone.Holes > 0 && gone.Count >= gone.Holes)
+                    {
+                        FullBox.Send(shown[gone], gone.Double ? longPill : pill, ColorOf(gone), Height, ClearPop);
+                        leaving[gone] = shown[gone].transform;
+                    }
+                    else Motion.PopOut(shown[gone], ClearPop);
                 }
                 else Destroy(shown[gone]);
                 shown.Remove(gone);
@@ -97,10 +104,11 @@ namespace CatConveyor.Game
             }
         }
 
-        private static Color ColorOf(Basket basket) => basket.Rainbow ? Color.white : Palette.Of(basket.CoatOf(0));
+        private static Color ColorOf(Basket basket) => basket.Rainbow ? Color.white : Palette.Basket(basket.CoatOf(0)).Body;
 
-        /// <summary>Where a basket is drawn now, on the floor; null past the last row.</summary>
-        public Vector3? PlaceOf(Basket basket) => shown.TryGetValue(basket, out var body) && body != null ? body.transform.localPosition : (Vector3?)null;
+        /// <summary>A basket's object, also while it leaves full; null past the last row.</summary>
+        public Transform BodyOf(Basket basket) =>
+            shown.TryGetValue(basket, out var body) && body != null ? body.transform : leaving.TryGetValue(basket, out var gone) && gone != null ? gone : null;
 
         /// <summary>A hole of a basket, from its middle: three to a row, so a double one's holes 3-5 are on the next row.</summary>
         public static Vector3 HoleOffset(Basket basket, int hole) => World(new P2((hole % 3 - 1) * BasketHole, basket.Double ? (hole / 3 - .5f) * RowPitch : 0), 0);

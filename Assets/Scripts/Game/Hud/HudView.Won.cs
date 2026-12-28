@@ -5,25 +5,13 @@ using UnityEngine;
 
 namespace CatConveyor.Game
 {
-    // The texts over the board, and the won card, which waits for the last cats to land and pop.
+    // The won card, which waits for the last basket to leave.
     public sealed partial class HudView
     {
-        private const float CardAfter = BallView.FlyTime + Motion.PopTime + .5f;
+        private const float CardAfter = BallView.FlyTime + FullBox.GoneAt + .35f;
         private const int FlyingCoins = 8;
         private float cardIn; // Seconds until the won card stands; 0 when nothing waits.
         private int paid;
-
-        /// <summary>A text that rises and fades over <paramref name="world"/>, gold and bigger for a combo.</summary>
-        public void FloatAt(string text, Vector3 world, Camera view, bool combo = false, float delay = 0)
-        {
-            if (ToPanel(view, world) is Vector2 at) floats.Text(text, at, combo, delay);
-        }
-
-        /// <summary>"+coins" with a coin, rising over <paramref name="world"/>.</summary>
-        public void CoinsAt(int coins, Vector3 world, Camera view, float delay = 0)
-        {
-            if (ToPanel(view, world) is Vector2 at) floats.Coins(coins, at, delay);
-        }
 
         /// <summary>
         /// The level paid <paramref name="coins"/>: shown on the won card with <paramref name="cats"/> over it, they fly
@@ -45,7 +33,6 @@ namespace CatConveyor.Game
             if (cardIn <= 0) return session.Status;
             cardIn -= Time.deltaTime;
             if (cardIn > 0) return GameStatus.Playing;
-            floats.ClearTexts(); // The card speaks now.
             // The card lays out on the next frames; the coins leave once it stands.
             var coins = paid;
             root.schedule.Execute(() => floats.Fly(panel.RewardCoin.worldBound.center, top.CoinIcon.worldBound.center, FlyingCoins,

@@ -10,12 +10,12 @@ using static CatConveyor.Machine.MachineGeometry;
 namespace CatConveyor.Game
 {
     // From the belt into a basket hole: a short hop that rises slowly and drops fast, the ball stretching
-    // as it falls, then a squash with one small rebound in the hole. A cleared basket's balls (three, or six
-    // in a double one) pop together once the last one has landed.
+    // as it falls, then a squash with one small rebound in the hole. A full basket's balls (three, or six
+    // in a double one) leave with it and are gone once its lid shuts over them (FullBox).
     public sealed partial class BallView
     {
-        public const float FlyTime = .32f;
-        private const float Arc = 1.1f, Apex = .58f, StretchFrom = .62f, Stretch = .12f, LandTime = .2f, LandSquash = .24f;
+        public const float FlyTime = .26f;
+        private const float Arc = .9f, Apex = .58f, StretchFrom = .62f, Stretch = .12f, LandTime = .16f, LandSquash = .2f;
 
         private sealed class Flight
         {
@@ -25,13 +25,13 @@ namespace CatConveyor.Game
             public Basket Home;
             public int Hole;
             public bool Vanish;
-            public float PopAt; // On its own clock: when the last cat of its basket lands.
+            public float GoneAt; // On its own clock: when the lid shuts.
         }
 
         private readonly List<Flight> flights = new List<Flight>();
 
-        /// <summary>Where a basket is drawn now, or null while it is out of sight, waiting past the last row.</summary>
-        public Func<Basket, Vector3?> PlaceOf { get; set; }
+        /// <summary>A basket's object, or null while it is out of sight, waiting past the last row.</summary>
+        public Func<Basket, Transform> BodyOf { get; set; }
 
         /// <summary>A cat left the belt (drop, magnet or sent home) for hole <paramref name="hole"/> of a basket.</summary>
         public void Drop(Cat cat, Basket basket, int column, int hole)
@@ -48,7 +48,7 @@ namespace CatConveyor.Game
             });
         }
 
-        /// <summary>A basket cleared: its balls pop together once the last one lands.</summary>
+        /// <summary>A basket is full: its balls leave with it once the last one lands.</summary>
         public void Clear(Basket basket)
         {
             var balls = flights.Where(f => f.Home == basket && !f.Vanish).ToList();
@@ -56,7 +56,7 @@ namespace CatConveyor.Game
             foreach (var f in balls)
             {
                 f.Vanish = true;
-                f.PopAt = f.Time + last;
+                f.GoneAt = f.Time + last + FullBox.ShutAt;
             }
         }
 
@@ -64,21 +64,21 @@ namespace CatConveyor.Game
         private void Fly(Flight f)
         {
             f.Time += Time.deltaTime;
-            var place = PlaceOf?.Invoke(f.Home);
-            if (place != null) f.To = place.Value + BasketView.HoleOffset(f.Home, f.Hole) + Vector3.up * (BasketView.Height + BallRadius * .6f);
+            var body = BodyOf?.Invoke(f.Home);
+            var size = body == null || f.Time < FlyTime ? 1 : body.localScale.x;
+            if (body != null) f.To = body.localPosition + (BasketView.HoleOffset(f.Home, f.Hole) + Vector3.up * (BasketView.Height + BallRadius * .6f)) * size;
             var t = Mathf.Min(1, f.Time / FlyTime);
             var lift = Arc * Tween.Hop(t, Apex);
             f.Ball.transform.localPosition = Vector3.Lerp(f.From, f.To, t) + Vector3.up * lift;
             var since = f.Time - FlyTime; // Since it landed.
-            var seen = since < 0 || f.Vanish || place != null && !f.Home.Covered; // Not under a lid, nor in a basket out of sight.
+            var seen = since < 0 || f.Vanish || body != null && !f.Home.Covered; // Not under a lid, nor in a basket out of sight.
             if (f.Ball.activeSelf != seen) f.Ball.SetActive(seen);
-            Squash3(f.Ball, Motion.Calm ? 1 : since < 0 ? Tween.Stretch(t, StretchFrom, Stretch) : Tween.Land(since / LandTime, LandSquash));
-            if (!f.Vanish || f.Time < f.PopAt) return; // A landed ball stays in the list, for its basket's clear.
-            Squash3(f.Ball, 1); // The last one pops at its touch: the pop's swell stands in for the squash.
+            Squash3(f.Ball, Motion.Calm ? 1 : since < 0 ? Tween.Stretch(t, StretchFrom, Stretch) : Tween.Land(since / LandTime, LandSquash), size);
+            if (!f.Vanish || f.Time < f.GoneAt) return; // A landed ball stays in the list, for its basket's end.
             faces.Remove(Face(f.Ball));
             shown.Remove(Face(f.Ball));
             inBasket.Remove(Face(f.Ball));
-            Motion.PopOut(f.Ball, done: Release);
+            Release(f.Ball);
             flights.Remove(f);
         }
     }

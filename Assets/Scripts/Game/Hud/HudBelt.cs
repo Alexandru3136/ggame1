@@ -6,15 +6,15 @@ using static CatConveyor.Game.HudStyle;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// "PE BANDĂ x / y" over the middle of the belt. While the belt is full with no drop it turns red, a bar
+    /// "PE BANDĂ x / y" in red over the middle of the belt, only while the belt is full with no drop: a bar
     /// along its lower edge shows how much of the lap is left before the level is lost, and it swells on each heartbeat
     /// (<see cref="FeedbackRules.Heartbeat"/>), in step with the vibration.
     /// </summary>
     public sealed class HudBelt
     {
         private const float Swell = .14f, SwellTime = .28f, BarRate = 8;
-        private static readonly Color Calm = Hex(0x141246, .55f), Danger = Hex(0xd8344a, .95f);
-        private static readonly Color Warm = Hex(0xff8a8a), Track = Hex(0x141246, .45f), Left = Hex(0xffd84a);
+        private static readonly Color Danger = Hex(0xd8344a, .95f);
+        private static readonly Color Track = Hex(0x141246, .45f), Left = Hex(0xffd84a);
 
         public readonly VisualElement Root = new VisualElement { pickingMode = PickingMode.Ignore };
         private readonly Label text;
@@ -29,7 +29,7 @@ namespace CatConveyor.Game
             Root.style.alignItems = Align.Center;
             // The pill holds the label and the bar: a Label with children stops sizing itself to its text.
             pill = new VisualElement { pickingMode = PickingMode.Ignore };
-            pill.style.backgroundColor = Calm;
+            pill.style.backgroundColor = Danger;
             pill.style.paddingLeft = pill.style.paddingRight = 12;
             pill.style.paddingTop = pill.style.paddingBottom = 3;
             Radius(pill, 99);
@@ -55,14 +55,11 @@ namespace CatConveyor.Game
         /// <summary>Shows the belt's load and, while it is in danger, the lap left; call every frame.</summary>
         public void Refresh(GameSession session, float dt)
         {
-            var load = session.Load;
-            HudTopBar.Set(text, ref last, Texts.OnBelt(load, session.Capacity));
+            HudTopBar.Set(text, ref last, Texts.OnBelt(session.Load, session.Capacity));
             var lap = session.Belt.SlotCount;
             var ticks = session.Status == GameStatus.Playing ? session.TicksWithoutDrop : 0;
             var danger = ticks > 0;
-            pill.style.backgroundColor = danger ? Danger : Calm;
-            text.style.color = !danger && load >= session.Capacity - 4 ? Warm : Color.white;
-            bar.style.visibility = danger ? Visibility.Visible : Visibility.Hidden;
+            pill.style.display = danger ? DisplayStyle.Flex : DisplayStyle.None;
             // The bar eases down tick by tick, and starts full at each new danger.
             shown = danger ? Mathf.Lerp(shown, 1 - (float)ticks / lap, 1 - Mathf.Exp(-BarRate * dt)) : 1;
             fill.style.width = Length.Percent(shown * 100);
