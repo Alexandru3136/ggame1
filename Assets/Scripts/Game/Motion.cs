@@ -20,7 +20,7 @@ namespace CatConveyor.Game
 
         private const float Idle = float.MinValue;
         private Vector3 slideFrom, slideTo;
-        private float slideAt = Idle, popAt = Idle, growAt = Idle, wobbleAt = Idle, growFrom;
+        private float slideAt = Idle, popAt = Idle, growAt = Idle, wobbleAt = Idle, growFrom, wobbleShare = 1;
         private Vector3 full; // The size it grows to.
         private Quaternion rest;
         private Vector3 popScale = Vector3.one;
@@ -69,12 +69,13 @@ namespace CatConveyor.Game
         }
 
         /// <summary>Rocks <paramref name="t"/> from side to side for a moment.</summary>
-        public static void Wobble(Transform t)
+        public static void Wobble(Transform t, float share = 1)
         {
             if (Calm) return;
             var m = Of(t);
             if (m.wobbleAt == Idle) m.rest = t.localRotation;
             m.wobbleAt = 0;
+            m.wobbleShare = share;
         }
 
         private static Motion Of(Transform t) => t.TryGetComponent<Motion>(out var m) ? m : t.gameObject.AddComponent<Motion>();
@@ -87,7 +88,7 @@ namespace CatConveyor.Game
             if (popAt == Idle && Step(ref growAt, dt, GrowTime, out var g))
                 transform.localScale = full * Tween.PopIn(g, growFrom);
             if (Step(ref wobbleAt, dt, WobbleTime, out var w))
-                transform.localRotation = rest * Quaternion.AngleAxis(Tween.Wobble(w), Vector3.up); // A twist reads from the top-down camera.
+                transform.localRotation = rest * Quaternion.AngleAxis(Tween.Wobble(w) * wobbleShare, Vector3.up); // A twist reads from the top-down camera.
             if (Step(ref popAt, dt, PopTime, out var p))
             {
                 transform.localScale = popScale * Tween.PopOut(p);

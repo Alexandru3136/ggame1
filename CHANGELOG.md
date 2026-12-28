@@ -18,7 +18,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 - Four new pieces on the board: crates with an arrow that wait for the crate they point at (level 32), wooden crates over four
   others that break after three hits (42), surprise sacks (62) and an x2 gate that doubles the cats behind it (72). From
   level 85 on, every other hard level has all four.
-- The walls around the crates follow the shape of the board.
+- The walls around the crates follow the shape of the board, also where it is as wide as the machine.
 - Plain dark grey machine and background, so the cats, crates and baskets are the only colors on the screen.
 - The belt has 36 places and all of them are open from the start; levels are hard because of their crates and colors: up to
   40 crates on a board.

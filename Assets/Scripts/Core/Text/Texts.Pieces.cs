@@ -42,7 +42,7 @@ namespace CatConveyor.Core
                         "Welche Farbe im Sack ist, siehst du erst beim Öffnen. Lass vorher Platz auf dem Band.",
                         "Tu ne vois la couleur d'un sac qu'en l'ouvrant. Garde d'abord de la place sur le tapis.");
                 case Tutorial.DoubleGate:
-                    return L("Pisicile din cutiile din spatele porții trec prin ea și se dublează: 18 în loc de 9.",
+                    return L("Pisicile din spatele porții trec pe sub ea și se dublează: 18 în loc de 9.",
                         "Cats from the crates behind the gate pass through it and double: 18 instead of 9.",
                         "Los gatos de las cajas detrás de la puerta pasan por ella y se duplican: 18 en vez de 9.",
                         "Os gatos das caixas atrás do portão passam por ele e dobram: 18 em vez de 9.",

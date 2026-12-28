@@ -1,3 +1,4 @@
+using System.Linq;
 using CatConveyor.Core;
 using CatConveyor.Machine;
 using UnityEngine;
@@ -99,7 +100,9 @@ namespace CatConveyor.Game
         {
             var column = hint.Column;
             if (hint.Index == TutorialHint.Pile) return session.PileCount(column) > 0 ? BoardView.CrateTop(session, column) : (Vector3?)null;
-            if (hint.Index == TutorialHint.Gate) return Shapes.World(MachineDriver.PlacePoint(session, column), MachineView.FloorTop + MachineDriver.PlaceSize(session));
+            if (hint.Index == TutorialHint.Gate) return Over(session, column, session.Gates[session.Gates.ToList().IndexOf(column) ^ 1], MachineView.FloorTop + MachineDriver.PlaceSize(session));
+            if (hint.Tutorial == Tutorial.WoodenCrate)
+                return session.Boxed(column) ? Over(session, column, session.BoxPlaces(session.Boxes.First(n => session.BoxPlaces(n).Contains(column)))[3], BoardView.CrateTop(session, column).y) : (Vector3?)null;
             if (hint.Index >= 0)
                 return hint.Index < session.CrateColumn(column).Count ? BoardView.CrateTop(session, column) : (Vector3?)null;
             var row = 0;
@@ -115,6 +118,13 @@ namespace CatConveyor.Game
                 row += rows;
             }
             return null;
+        }
+
+        // The middle of a piece that spans the places between these two.
+        private static Vector3 Over(GameSession session, int one, int other, float y)
+        {
+            P2 a = MachineDriver.PlacePoint(session, one), b = MachineDriver.PlacePoint(session, other);
+            return Shapes.World(new P2((a.X + b.X) / 2, (a.Z + b.Z) / 2), y);
         }
 
         private void Seen(Tutorial tutorial)

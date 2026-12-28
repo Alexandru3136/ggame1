@@ -33,6 +33,44 @@ namespace CatConveyor.Tests
         }
 
         [Test]
+        public void EveryWallIsAWholeShapeThatCanBeDrawn()
+        {
+            // A strip too thin for its round corners crossed itself, and was drawn as a big dark triangle over the board.
+            for (var level = 1; level <= 500; level += level < 120 ? 1 : 4)
+            {
+                var data = LevelCatalog.Get(level).Data;
+                var session = new GameSession(data, BeltLayout.Default);
+                foreach (var block in BoardShape.Blocks(session.Across, session.Rows, (column, row) => session.IsPlace(row * session.Across + column) || session.Gates.Contains(row * session.Across + column)))
+                {
+                    var top = Outline.Inset(block, .05f); // As ToyMesh.Slab rounds its edge off.
+                    var ears = Outline.Triangulate(top);
+                    var area = 0f;
+                    for (var i = 0; i < ears.Length; i += 3)
+                    {
+                        var ear = Outline.Area2(new[] { top[ears[i]], top[ears[i + 1]], top[ears[i + 2]] });
+                        Assert.That(ear, Is.GreaterThan(-1e-4f), $"level {level}: a wall folds over itself");
+                        area += ear;
+                    }
+                    Assert.That(area, Is.EqualTo(Outline.Area2(top)).Within(.01f), $"level {level}: a wall is drawn wrong");
+                    Assert.That(Crosses(top), Is.False, $"level {level}: a wall crosses itself");
+                }
+            }
+        }
+
+        private static bool Crosses(P2[] p)
+        {
+            float Side(P2 a, P2 b, P2 c) => (b.X - a.X) * (c.Z - a.Z) - (b.Z - a.Z) * (c.X - a.X);
+            for (var i = 0; i < p.Length; i++)
+            for (var j = i + 2; j < p.Length; j++)
+            {
+                if (i == 0 && j == p.Length - 1) continue;
+                P2 a = p[i], b = p[i + 1], c = p[j], d = p[(j + 1) % p.Length];
+                if (Side(a, b, c) * Side(a, b, d) < -1e-9f && Side(c, d, a) * Side(c, d, b) < -1e-9f) return true;
+            }
+            return false;
+        }
+
+        [Test]
         public void TheWallsReachTheMachinesSidesAndBackButNotTheFunnel()
         {
             var block = BoardShape.Blocks(4, 4, (column, row) => true).Single();

@@ -13,6 +13,9 @@ namespace CatConveyor.Machine
     {
         /// <summary>The play between a place and the block beside it, and how round the blocks' corners are, on a board of pitch 1.</summary>
         public const float Play = .06f, Corner = .2f;
+        // A strip between the board and the machine's side or back that shows less than this is no wall of its own: it goes on
+        // as the place beside it, so a board as wide as the machine has plain floor along the rim, not a sliver.
+        private const float Least = .3f;
         // How far the blocks run on under the rim.
         private const float Under = .15f;
 
@@ -24,9 +27,12 @@ namespace CatConveyor.Machine
             // Lines of a grid with a margin at each side and at the back: the places' cells and the blocks' share it.
             var xs = Enumerable.Range(0, across + 3).Select(i => i == 0 ? -HalfWidth - Under : i == across + 2 ? HalfWidth + Under : left + (i - 1) * pitch).ToArray();
             var zs = Enumerable.Range(0, rows + 2).Select(j => j == 0 ? front + 2 * Play * pitch : j == rows + 1 ? FunnelBackZ - Under : front - j * pitch).ToArray();
+            bool thinSides = HalfWidth + left < Least, thinBack = front - rows * pitch - FunnelBackZ < Least;
             bool Solid(int i, int j)
             {
                 if (i < 0 || j < 0 || i > across + 1 || j > rows) return false;
+                if (thinSides) i = Math.Max(1, Math.Min(across, i));
+                if (thinBack) j = Math.Min(rows - 1, j);
                 return i == 0 || i == across + 1 || j == rows || !isPlace(Side > 0 ? i - 1 : across - i, j);
             }
             return Loops(across + 2, rows + 1, Solid)

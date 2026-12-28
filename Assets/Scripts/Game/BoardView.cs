@@ -77,6 +77,7 @@ namespace CatConveyor.Game
         {
             foreach (Transform child in root.transform)
                 if (child.name == "Cat") child.gameObject.SetActive(false);
+                else if (child.name == "Bag") CrateMark.Untie(child);
             Motion.PopOut(root, EmptyDelay);
         }
 
@@ -84,7 +85,7 @@ namespace CatConveyor.Game
         public void Wobble(GameSession session, int place)
         {
             foreach (var number in session.Boxes)
-                if (session.Boxed(place) && session.BoxPlaces(number).Contains(place)) Motion.Wobble(woods[number].transform);
+                if (session.Boxed(place) && session.BoxPlaces(number).Contains(place)) woods[number].Rock();
             if (session.CrateAt(place) is Crate crate && shown.TryGetValue(crate, out var s)) Motion.Wobble(s.Root.transform);
         }
 
@@ -98,7 +99,7 @@ namespace CatConveyor.Game
                 var root = Build(data, place, front, hidden, at);
                 shown[data] = new Shown { Root = root, Place = place, Look = look };
                 if (piled) Motion.PopIn(root.transform, 0, EmptyDelay);
-                else if (unboxed) Motion.PopIn(root.transform, .7f, .15f);
+                else if (unboxed) Motion.PopIn(root.transform, 0, WoodenCrate.OpenDelay);
                 return;
             }
             if (s.Look == look) return;

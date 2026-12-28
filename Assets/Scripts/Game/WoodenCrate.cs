@@ -13,9 +13,12 @@ namespace CatConveyor.Game
     public sealed class WoodenCrate : MonoBehaviour
     {
         private const float Side = 1.94f, Height = .34f, HitDelay = .12f; // Two places of size 1.
+        /// <summary>How long after the last hit its boards are off the crates under it.</summary>
+        public const float OpenDelay = HitDelay + .04f;
         private const int Boards = 5;
         private static readonly Color Wood = Palette.Hex(Look.Rgb("wood", 0xb9742f)), Light = Palette.Hex(Look.Rgb("woodlight", 0xd9964a)), Nail = Palette.Hex(0x6b3d18);
-        private static Mesh body, board, rail, plank;
+        private static Mesh inside, board, rail, plank;
+        private GameObject body;
         private readonly List<Transform> planks = new List<Transform>(), parts = new List<Transform>();
         /// <summary>The hits it still takes.</summary>
         public int Left { get; private set; }
@@ -46,18 +49,22 @@ namespace CatConveyor.Game
                 if (moving) Fling.Off(off, new Vector3(Random.Range(-1.6f, 1.6f), 4.2f, -2.2f), HitDelay);
                 else Destroy(off.gameObject);
             }
-            if (moving && Left > 0) Motion.Wobble(transform);
+            if (moving && Left > 0) Rock();
             if (Left > 0) return;
             foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+            Destroy(body, HitDelay); // The dark inside only shows between the boards: it does not fly.
             foreach (var part in parts)
                 Fling.Off(part, new Vector3(part.localPosition.x * 2.4f + Random.Range(-.6f, .6f), Random.Range(3f, 5f), part.localPosition.z * 2.4f + Random.Range(-.6f, .6f)), HitDelay);
             Destroy(gameObject, 1);
         }
 
+        /// <summary>Rocks it a little: it is wide, and a crate's own twist would swing its corners over its neighbors.</summary>
+        public void Rock() => Motion.Wobble(transform, .35f);
+
         private static void Meshes()
         {
-            if (body != null) return;
-            body = ToyMesh.Slab(Outline.RoundedRect(Side, Side, .16f), Height - .08f, .05f);
+            if (inside != null) return;
+            inside = ToyMesh.Slab(Outline.RoundedRect(Side, Side, .16f), Height - .08f, .05f);
             board = ToyMesh.Slab(Outline.RoundedRect((Side - .2f) / Boards - .025f, Side - .2f, .04f), .09f, .025f);
             rail = ToyMesh.Slab(Outline.RoundedRect(Side, .2f, .07f), .17f, .04f);
             plank = ToyMesh.Slab(Outline.RoundedRect(2.02f, .27f, .07f), .09f, .03f);
@@ -65,12 +72,11 @@ namespace CatConveyor.Game
 
         private void Build(int place)
         {
-            var dark = Place(body, transform, Vector3.zero, Palette.Toy(Palette.Dim(Wood, .35f), .2f), "Body");
-            var hit = dark.AddComponent<BoxCollider>();
+            body = Place(inside, transform, Vector3.zero, Palette.Toy(Palette.Dim(Wood, .35f), .2f), "Body");
+            var hit = body.AddComponent<BoxCollider>();
             hit.center = Vector3.up * Height / 2;
             hit.size = new Vector3(Side, Height, Side);
-            dark.AddComponent<CrateColumn>().Column = place;
-            parts.Add(dark.transform);
+            body.AddComponent<CrateColumn>().Column = place;
             var step = (Side - .2f) / Boards;
             for (var i = 0; i < Boards; i++)
                 Part(board, new P2((i - (Boards - 1) / 2f) * step, 0), Height - .1f, 0, Palette.Dim(Wood, i % 2 * .1f));

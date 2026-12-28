@@ -11,7 +11,7 @@ namespace CatConveyor.Game
     /// </summary>
     public sealed class GateView : MonoBehaviour
     {
-        private static readonly Color Green = Palette.Hex(Look.Rgb("gate", 0x35b24a)), Post = Palette.Hex(Look.Rgb("gatepost", 0x1f7d3a)), Lane = Palette.Hex(Look.Rgb("gatelane", 0x3f7d55));
+        private static readonly Color Green = Palette.Hex(Look.Rgb("gate", 0x23903f)), Post = Palette.Hex(Look.Rgb("gatepost", 0x17632e)), Lane = Palette.Hex(Look.Rgb("gatelane", 0x2f6a45));
         private static Mesh banner, post, lane;
         private Transform sign;
         private int splits;
@@ -39,7 +39,7 @@ namespace CatConveyor.Game
             gate.sign.SetParent(t, false);
             gate.sign.localPosition = World(new P2(0, Look.Number("gatez", .3f)), high);
             Place(banner, gate.sign, Vector3.zero, Palette.Toy(Green, .7f), "Banner");
-            CrateMark.TimesTwo(gate.sign, .12f);
+            CrateMark.TimesTwo(gate.sign, .1f);
             return gate;
         }
 
