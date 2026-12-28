@@ -19,7 +19,7 @@ namespace CatConveyor.Game
         public const float Height = .3f;
         /// <summary>When a full basket leaves: once its last cat has landed (<see cref="BallView"/>).</summary>
         public const float ClearPop = BallView.FlyTime;
-        private const float Width = 1.5f, Depth = .62f, Dimple = .36f, MarkSize = .28f, MoveUp = ClearPop + .1f, Corner = .2f;
+        private const float Width = 1.5f, Depth = .62f, Dimple = .36f, MarkSize = .28f, MoveUp = ClearPop + .05f, Corner = .2f;
         private static Mesh pill, longPill, dimple, bottom;
         private static float RowPitch => BasketRowZ[1] - BasketRowZ[0];
 
@@ -63,7 +63,7 @@ namespace CatConveyor.Game
                     if (!shown.TryGetValue(basket, out var body))
                     {
                         body = shown[basket] = Build(basket, at);
-                        if (animate) Motion.PopIn(body.transform, 0);
+                        if (animate) Motion.PopIn(body.transform, 0, delay); // Once the row over it has moved up.
                         continue;
                     }
                     // An impatient basket that left the front goes out there and comes up at the back, not through the others.

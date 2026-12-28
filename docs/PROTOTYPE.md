@@ -17,7 +17,7 @@ To play it on an Android phone or the emulator, see `ANDROID.md`; for APK and iO
 on GitHub without a local Unity, see `BUILDS.md`.
 
 Tap a front crate to open it. Baskets and wins pay coins, all on the win (the HUD shows the
-coins held as "+N la final"; a retry drops them); the HUD buttons are the three
+coins held unseen until the win; a retry drops them); the HUD buttons are the three
 boosters, bought with coins, or with a rewarded ad when the coins are short. After a loss you
 can continue with 4 more slots by watching a rewarded ad, or retry. Ads are simulated
 (`FakeAdService`): a 3-second panel that can be watched to the end or closed early without

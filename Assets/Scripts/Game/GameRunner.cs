@@ -160,7 +160,7 @@ namespace CatConveyor.Game
             tutorials.Step(driver.Session, true); // After the events: the tapped crate has ended its hint.
             machine.Follow(driver);
             balls.Follow(driver, idle);
-            hud.Refresh(driver.Session, level.Number, level.Tier, profile, purse.Pending, ads, view);
+            hud.Refresh(driver.Session, level.Number, level.Tier, profile, ads, view);
         }
 
         // Shows a screen now, or after the one open closes.

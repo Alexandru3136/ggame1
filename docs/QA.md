@@ -134,7 +134,7 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Two-layer crate (level 432):** two crates show another color under them and in a corner; a card ("Cutie cu două
       straturi") points at one once. A tap pours the top cats and the lower layer comes up; a second tap pours it.
 - [ ] **Puppy on the belt (level 452):** a puppy rides the belt with six dots over its head; a card ("Cățel pe bandă")
-      points at it once. Each cleared basket takes a dot; with the last it pops off ("Ham!") and the belt count drops by one.
+      points at it once. Each cleared basket takes a dot; with the last it pops off and its place on the belt is free.
 - [ ] **Masked cats (level 472):** two gray crates wear a mask; a card ("Pisici mascate") points at one once. Their cats are
       gray in the funnel, with no symbol even with the color-blind option on, and take their color as they enter the belt.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
@@ -230,7 +230,7 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 - [ ] **Opening:** the Missions button (under Settings) shows from level 5, with an arrow the first time.
       Before level 5 it is hidden.
 - [ ] **Counting:** fill baskets, make a combo, use a booster, open a capsule, win a level (a hard one
-      too). Each finished mission shows "Mission done" and its bar is full; the button gets a red dot.
+      too). Each finished mission has a full bar and the button gets a red dot; nothing is written over the play.
 - [ ] **New kinds:** "Umple 6 coșuri roșii" shows the red cat in its accessory and counts only red
       baskets. "Pune 20 de pisici cu accesorii în coșuri" comes up only with an accessory worn and counts
       the cats of the dressed colors. "Deschide 3 cutii speciale" comes up only from level 23 and counts

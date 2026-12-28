@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 
 namespace CatConveyor.Game
 {
-    /// <summary>The mockup's lighting: a sun from the upper right with soft shadows, and a warm ambient, and the room the plastic mirrors (<see cref="Studio"/>).</summary>
+    /// <summary>The mockup's lighting: a sun from the upper right with soft shadows, and a cool ambient, and the room the plastic mirrors (<see cref="Studio"/>).</summary>
     public static class StageLight
     {
         // Upper right and rather high, so the shadows stay short; it shines toward the origin.
@@ -24,10 +24,10 @@ namespace CatConveyor.Game
                 sun.color = Palette.Hex(Look.Rgb("suncolor", 0xfff6e6));
             }
             Studio.SetUp();
-            // Three-color ambient: white from above, warm from the wooden machine below.
+            // Three-color ambient: white from above, cool from the slate machine below.
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = Color.white * Ambient;
-            RenderSettings.ambientGroundColor = new Color(.8f, .58f, .5f) * Ambient;
+            RenderSettings.ambientGroundColor = new Color(.55f, .6f, .74f) * Ambient;
             RenderSettings.ambientEquatorColor = Color.Lerp(RenderSettings.ambientSkyColor, RenderSettings.ambientGroundColor, .5f);
         }
     }

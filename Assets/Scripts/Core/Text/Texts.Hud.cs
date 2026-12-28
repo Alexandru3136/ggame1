@@ -1,11 +1,9 @@
 namespace CatConveyor.Core
 {
-    /// <summary>The level's HUD: top bar, belt, booster row, end panel and floating words.</summary>
+    /// <summary>The level's HUD: top bar, belt, booster row, and the end panel.</summary>
     public static partial class Texts
     {
         public static string Level(int level) => DailyLevel.Is(level) ? DailyLevelTitle : L($"Nivel {level}", $"Level {level}", $"Nivel {level}", $"Nível {level}", $"Level {level}", $"Niveau {level}");
-        public static string PendingCoins(int coins) => L($"+{Number(coins)} la final", $"+{Number(coins)} at the end",
-            $"+{Number(coins)} al final", $"+{Number(coins)} no final", $"+{Number(coins)} am Ende", $"+{Number(coins)} à la fin");
         public static string Tier(LevelTier tier) => tier == LevelTier.SuperHard
             ? L("Super greu", "Super hard", "Superdifícil", "Superdifícil", "Superschwer", "Super dur")
             : L("Greu", "Hard", "Difícil", "Difícil", "Schwer", "Difficile");

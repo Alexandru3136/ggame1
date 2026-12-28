@@ -78,17 +78,15 @@ namespace CatConveyor.Game
             if (profile.Festival.Add(Festivals.Points(tier))) screens.Toast(Texts.FestPrizeReady(profile.Festival.Fest));
         }
 
-        // Counts towards today's missions, once they are open; a finished one is told and logged.
+        // Counts towards today's missions, once they are open; a finished one is logged and puts the red dot on their
+        // button: nothing is written over the play.
         // Saved with the next save (a won level, a booster, a capsule or leaving the game).
         private void Count(MissionKind kind, int amount = 1, Coat? color = null)
         {
             if (!Missions.Open(profile.Reached)) return;
             profile.RollMissions();
             foreach (var mission in profile.Missions.Count(kind, amount, color))
-            {
-                screens.Toast(Texts.MissionDone(Texts.Mission(mission)));
                 analytics.Log(Analytics.MissionDone(mission));
-            }
         }
     }
 }

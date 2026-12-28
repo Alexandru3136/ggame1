@@ -59,12 +59,12 @@ namespace CatConveyor.Game
         public static void Rope(Transform crate, float top, float halfWidth, float pitch)
         {
             var rope = new Color(.82f, .6f, .36f);
-            float from = halfWidth - .12f, to = pitch - halfWidth + .12f;
+            float from = halfWidth - .2f, to = pitch - halfWidth + .2f;
             foreach (var z in new[] { -.25f, .25f })
             {
-                var band = Make(PrimitiveType.Capsule, crate, World(new P2((from + to) / 2, z), top), new Vector3(.07f, (to - from) / 2, .07f), rope);
+                var band = Make(PrimitiveType.Capsule, crate, World(new P2((from + to) / 2, z), top), new Vector3(.1f, (to - from) / 2, .1f), rope);
                 band.transform.localRotation = Quaternion.Euler(0, 0, 90);
-                Make(PrimitiveType.Sphere, crate, World(new P2(pitch / 2, z), top + .02f), Vector3.one * .13f, Palette.Dim(rope, .15f));
+                Make(PrimitiveType.Sphere, crate, World(new P2(pitch / 2, z), top + .02f), Vector3.one * .19f, Palette.Dim(rope, .15f));
             }
         }
 
@@ -108,7 +108,7 @@ namespace CatConveyor.Game
         public static void Fuse(Transform crate, float top, int left, float halfWidth)
         {
             const float gap = .155f, bottom = .34f; // +z is down on the screen.
-            var x = halfWidth - .04f; // Out on the rim, clear of the cats' outer column.
+            var x = halfWidth - .09f; // Over the outer edge of the cats' last column: the crates stand too close for more.
             var y = top + Tube * .6f;
             for (var i = 0; i < left; i++)
             {

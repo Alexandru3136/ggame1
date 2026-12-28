@@ -11,7 +11,7 @@ namespace CatConveyor.Game
     public sealed class FullBox : MonoBehaviour
     {
         /// <summary>Seconds from the last cat's landing until the lid is shut, and until the box is gone.</summary>
-        public const float ShutAt = .3f, GoneAt = .48f;
+        public const float ShutAt = .3f, GoneAt = .4f;
         private const float RiseTime = .2f, LidFrom = .16f, Rise = 1.5f, Forward = .55f, Grown = 1.18f, LidDrop = 1.1f, LidHeight = .12f;
         private Vector3 from;
         private Transform lid;
@@ -25,7 +25,7 @@ namespace CatConveyor.Game
             var leaving = box.AddComponent<FullBox>();
             leaving.clock = -delay;
             leaving.height = height;
-            leaving.lid = Place(cover, box.transform, Vector3.zero, Palette.Toy(Color.Lerp(color, Color.white, .12f), .85f), "Cover").transform;
+            leaving.lid = Place(cover, box.transform, Vector3.zero, Palette.Toy(color, .85f), "Cover").transform;
             leaving.lid.gameObject.SetActive(false);
         }
 
@@ -36,8 +36,8 @@ namespace CatConveyor.Game
             if (clock < 0) return;
             var up = Tween.EaseOut(clock / RiseTime);
             transform.localPosition = from + new Vector3(0, Rise, Forward) * up;
-            var shrink = Mathf.InverseLerp(ShutAt + .04f, GoneAt, clock);
-            transform.localScale = Vector3.one * (Mathf.Lerp(1, Grown, up) * (1 - shrink * shrink));
+            var shrink = Mathf.InverseLerp(ShutAt + .03f, GoneAt, clock);
+            transform.localScale = Vector3.one * (Mathf.Lerp(1, Grown, up) * (1 - .45f * shrink)); // Gone while still big, inside the stars.
             if (clock >= LidFrom)
             {
                 lid.gameObject.SetActive(true);
@@ -45,7 +45,7 @@ namespace CatConveyor.Game
                 lid.localPosition = Vector3.up * (height + LidDrop * (1 - down * down));
                 lid.localScale = new Vector3(1, LidHeight / height, 1);
             }
-            if (!burst && clock >= ShutAt + .06f)
+            if (!burst && clock >= ShutAt + .05f)
             {
                 burst = true;
                 Burst.At(transform.parent, transform.localPosition + Vector3.up * height);

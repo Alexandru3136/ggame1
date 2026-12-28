@@ -9,8 +9,7 @@ namespace CatConveyor.Game
     /// <summary>
     /// The HUD's top row, as in the mockup: the purple settings button (and the daily missions' under
     /// it, from the level they open on, with a red dot while a reward waits), the level pill with the
-    /// difficulty tag under it, which opens the cat road (a red dot while a chapter prize waits), and the coins pill with its gold "+", which opens the store (and the
-    /// coins the level holds until the win, under it).
+    /// difficulty tag under it, which opens the cat road (a red dot while a chapter prize waits), and the coins pill with its gold "+", which opens the store.
     /// </summary>
     internal sealed class HudTopBar
     {
@@ -27,8 +26,8 @@ namespace CatConveyor.Game
         public readonly VisualElement Road;
         private readonly VisualElement missionsDot, roadDot;
         private readonly VisualElement tierTag;
-        private readonly Label levelText, coinsText, pendingText, tierText;
-        private string lastLevel, lastCoins, lastPending, lastTierText;
+        private readonly Label levelText, coinsText, tierText;
+        private string lastLevel, lastCoins, lastTierText;
         private LevelTier? lastTier;
         /// <summary>Something shows under the top row: the missions' button or the difficulty tag.</summary>
         public bool Tall { get; private set; }
@@ -92,13 +91,10 @@ namespace CatConveyor.Game
             Speech.Name(plus, () => Texts.StoreTitle);
             pill.Add(Store = plus);
             coins.Add(pill);
-            pendingText = Text("", BodyFont, 14, grows: false);
-            pendingText.style.marginTop = 2;
-            coins.Add(pendingText);
             Root.Add(coins);
         }
 
-        public void Refresh(int level, LevelTier tier, int coins, int pending, bool missions, bool reward, bool chapterPrize)
+        public void Refresh(int level, LevelTier tier, int coins, bool missions, bool reward, bool chapterPrize)
         {
             roadDot.style.display = chapterPrize ? DisplayStyle.Flex : DisplayStyle.None;
             Missions.style.display = missions ? DisplayStyle.Flex : DisplayStyle.None;
@@ -106,7 +102,6 @@ namespace CatConveyor.Game
             missionsDot.style.display = reward ? DisplayStyle.Flex : DisplayStyle.None;
             Set(levelText, ref lastLevel, Texts.Level(level));
             Set(coinsText, ref lastCoins, (coins - held).ToString());
-            Set(pendingText, ref lastPending, pending > 0 ? Texts.PendingCoins(pending) : "");
             Set(tierText, ref lastTierText, Texts.Tier(tier)); // Each frame, for a language changed in Settings.
             if (lastTier == tier) return;
             lastTier = tier;

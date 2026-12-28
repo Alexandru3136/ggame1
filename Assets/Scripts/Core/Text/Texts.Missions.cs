@@ -14,9 +14,6 @@ namespace CatConveyor.Core
         public static string MissionsChest => L("Cufărul zilei", "Daily chest", "Cofre del día", "Baú do dia", "Tagestruhe", "Coffre du jour");
         public static string MissionsChestWhat => L("Termină toate cele 3 misiuni", "Finish all 3 missions", "Completa las 3 misiones",
             "Complete as 3 missões", "Schaffe alle 3 Missionen", "Termine les 3 missions");
-        public static string MissionDone(string mission) => L("Misiune gata: ", "Mission done: ", "Misión cumplida: ", "Missão cumprida: ",
-            "Mission geschafft: ", "Mission réussie\u00a0: ") + mission;
-
         public static string PawWeekTitle => L("Săptămâna lăbuțelor", "Paw week", "Semana de patitas", "Semana das patinhas",
             "Pfotenwoche", "Semaine des pattes");
         public static string PawPrize(int n, int of) => L($"Premiul {n} din {of}", $"Prize {n} of {of}", $"Premio {n} de {of}",

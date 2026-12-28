@@ -85,11 +85,11 @@ namespace CatConveyor.Game
             return picked != null && picked != root && root.Contains(picked);
         }
 
-        public void Refresh(GameSession session, int level, LevelTier tier, Profile profile, int pending, IAdService ads, Camera view)
+        public void Refresh(GameSession session, int level, LevelTier tier, Profile profile, IAdService ads, Camera view)
         {
             var (wallet, held) = (profile.Wallet, profile.Boosters);
             actions.Bind(session, wallet, held, ads, profile.SeenTutorials);
-            top.Refresh(level, tier, wallet.Coins, pending, Missions.Open(level), profile.Missions.AnythingToClaim || profile.PawWeek.Ready || profile.Festival.Ready,
+            top.Refresh(level, tier, wallet.Coins, Missions.Open(level), profile.Missions.AnythingToClaim || profile.PawWeek.Ready || profile.Festival.Ready,
                 Chapters.Ready(profile.Reached, profile.ChapterPrizes));
             collectionDot.style.display = CollectionSets.AnyReady(profile.Collection, profile.Wardrobe) ? DisplayStyle.Flex : DisplayStyle.None;
             belt.Refresh(session, Time.deltaTime);

@@ -7,8 +7,8 @@ namespace CatConveyor.Game
     /// <summary>The puff a full basket leaves: white stars that fly apart, turn and shrink. One object moves them all and removes itself.</summary>
     public sealed class Burst : MonoBehaviour
     {
-        private const int Stars = 11;
-        private const float Life = .5f;
+        private const int Stars = 9;
+        private const float Life = .42f;
         private static Mesh star;
         private readonly Transform[] stars = new Transform[Stars];
         private readonly Vector3[] reach = new Vector3[Stars];
@@ -36,7 +36,7 @@ namespace CatConveyor.Game
                 var a = 2 * Mathf.PI * (i + Random.value * .7f) / Stars;
                 var far = .55f + .75f * Random.value;
                 reach[i] = new Vector3(Mathf.Cos(a) * far * 1.3f, .3f + .3f * Random.value, Mathf.Sin(a) * far);
-                sizes[i] = .7f + .8f * Random.value;
+                sizes[i] = .6f + .6f * Random.value;
             }
             Pose(0);
         }

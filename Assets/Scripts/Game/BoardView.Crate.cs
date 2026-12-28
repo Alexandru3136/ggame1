@@ -26,7 +26,7 @@ namespace CatConveyor.Game
         // color-blind symbol when it is on. Returns what its signs hang on, scaled down to the lid.
         private static Transform Closed(Transform box, Crate data, Color color, bool hidden)
         {
-            Place(lidTop, box, Vector3.up * (LidHeight - .005f), Palette.Toy(Color.Lerp(color, Color.white, .16f), .8f), "Panel");
+            Place(lidTop, box, Vector3.up * (LidHeight - .005f), Palette.Toy(Color.Lerp(color, Color.white, .07f), .8f), "Panel");
             if (!hidden && data.Second is Coat second)
                 Place(lidHalf, box, new Vector3(Width / 4 - .03f, LidHeight, 0), Palette.Toy(Palette.Crate(second).Front, .8f), "Second half");
             var symbol = hidden || data.Masked ? null : CoatMarkSprites.Of(data.Coat);
@@ -67,7 +67,7 @@ namespace CatConveyor.Game
             hit.size = new Vector3(Width, Height, Depth);
             box.AddComponent<CrateColumn>().Column = place;
             if (current.PileCount(place) > 0) CrateMark.Pile(box.transform, front ? Height : LidTop, Depth / 2, current.PileCount(place));
-            if (front && data.Tie != null && current.TiedColumn(place) == place + Side) CrateMark.Rope(box.transform, Height, Width / 2, CratePitch);
+            if (front && data.Tie != null && current.TiedColumn(place) == place + Side) CrateMark.Rope(box.transform, Height + CatScale, Width / 2, CratePitch);
             if (hidden)
             {
                 CrateMark.Question(signs, front ? Height : LidTop);
@@ -78,7 +78,7 @@ namespace CatConveyor.Game
                 CrateMark.Padlock(box.transform, Height, data.Lock);
                 return root.gameObject;
             }
-            if (data.Fuse > 0) CrateMark.Fuse(box.transform, Height, data.Fuse, Width / 2);
+            if (data.Fuse > 0) CrateMark.Fuse(box.transform, front ? Height + CatScale : LidTop, data.Fuse, Width / 2);
             if (data.Key) CrateMark.Key(signs, top, Width / 2);
             if (data.Twin > 0) CrateMark.Twin(signs, top, Width / 2, data.Twin);
             if (data.Turn) CrateMark.Turn(signs, top, Width / 2);
