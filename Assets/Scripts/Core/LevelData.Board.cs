@@ -15,7 +15,7 @@ namespace CatConveyor.Core
         {
             if (!Board) throw new ArgumentException("Only a board has gaps.");
             if (Crates.Any(col => col.Any(s => s.Piled) && col.First(s => !s.Piled).Wall)) throw new ArgumentException("A pile stands under a crate.");
-            if (!Reachable(Crates)) throw new ArgumentException("Every crate on a board joins the front row, side by side.");
+            if (!Opens(Crates)) throw new ArgumentException("Every crate on a board can come out in the end.");
         }
 
         /// <summary>Whether every place of a board, given as columns back to front, joins the front row through others.</summary>

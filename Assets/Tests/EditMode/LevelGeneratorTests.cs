@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NUnit.Framework;
 
@@ -24,15 +25,17 @@ namespace CatConveyor.Core.Tests
                 var p = DifficultyCurve.For(level);
                 var data = Make(level); // LevelData's constructor already checks baskets = 3 x crates per coat.
                 var specs = data.Crates.SelectMany(TestLevels.Shown).ToList();
-                Assert.That(specs.Count, Is.EqualTo(p.Crates));
+                var gate = data.Crates.Select(col => col.Select((s, k) => s.Gate ? k : -1).Max()).ToList();
+                var twice = data.Crates.SelectMany((col, c) => col.Take(Math.Max(0, gate[c]))).ToList(); // Behind a gate a crate counts as two.
+                Assert.That(specs.Count + twice.Count, Is.EqualTo(p.Crates));
                 Assert.That(specs.Select(s => s.Coat).Distinct().Count(), Is.EqualTo(p.Colors));
                 Assert.That(data.Capacity, Is.EqualTo(p.Capacity));
                 Assert.That(data.Board, Is.True);
-                Assert.That(data.Crates.Count, Is.EqualTo(LevelBoards.Across(p.Crates - specs.Count(s => s.Piled))), $"level {level}");
+                Assert.That(data.Crates.Count, Is.EqualTo(LevelBoards.Across(specs.Count(s => !s.Piled) + data.Crates.Sum(col => col.Count(s => s.Gate)))), $"level {level}");
                 Assert.That(data.Baskets.Count, Is.EqualTo(BeltLayout.Default.DropSlots.Count));
                 Assert.That(data.Crates.Max(c => c.Count(s => !s.Piled)), Is.LessThanOrEqualTo(LevelGenerator.MaxDepth), $"level {level}");
                 Assert.That(data.Crates.Count(c => !c[c.Count - 1].Wall), Is.GreaterThanOrEqualTo(LevelBoards.LeastFront), $"level {level}");
-                var counts = specs.GroupBy(s => s.Coat).Select(g => g.Count()).ToList();
+                var counts = specs.Concat(twice).GroupBy(s => s.Coat).Select(g => g.Count()).ToList();
                 Assert.That(counts.Max() - counts.Min(), Is.LessThanOrEqualTo(1), $"level {level} colors unbalanced");
             }
         }

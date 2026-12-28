@@ -25,12 +25,14 @@ namespace CatConveyor.Core
             Clock = spec.Clock;
             Under = spec.Under;
             Masked = spec.Masked;
+            Way = spec.Way;
+            Sack = spec.Sack;
             Timed = spec.Clock > 0;
             Special = spec.Sleepy || spec.Lock > 0 || spec.Frozen || spec.Fuse > 0 || spec.Chameleon || spec.Key || spec.Twin > 0 || spec.Turn || spec.Glass
-                || spec.Portal > 0 || spec.Second != null || spec.Clock > 0 || spec.Under != null || spec.Masked;
+                || spec.Portal > 0 || spec.Second != null || spec.Clock > 0 || spec.Under != null || spec.Masked || spec.Piece;
         }
 
-        /// <summary>Born sleepy, padlocked, frozen, with a fuse, a chameleon, a key, a twin, a turn sign, glass, a portal, two colors, a clock, two layers or masked cats, whatever it is now; a tie is told when it opens.</summary>
+        /// <summary>Born sleepy, padlocked, frozen, with a fuse, a chameleon, a key, a twin, a turn sign, glass, a portal, two colors, a clock, two layers, masked cats, an arrow, a sack or wood over it, whatever it is now; a tie is told when it opens.</summary>
         public bool Special { get; }
 
         /// <summary>The color of its cats; a chameleon crate's moves on as crates open (<see cref="CrateSpec.Chameleon"/>).</summary>
@@ -68,6 +70,15 @@ namespace CatConveyor.Core
 
         /// <summary>Its cats hide their color until they are on the belt (<see cref="CrateSpec.Masked"/>); the player sees none on the crate.</summary>
         public bool Masked { get; }
+
+        /// <summary>Where the arrow on its lid points (<see cref="CrateSpec.Way"/>).</summary>
+        public Way Way { get; }
+        /// <summary>In a sack (<see cref="CrateSpec.Sack"/>): the player does not see its color.</summary>
+        public bool Sack { get; }
+        /// <summary>Behind a gate of its column (<see cref="CrateSpec.Gate"/>): each of its cats comes out twice.</summary>
+        public bool Twice { get; internal set; }
+        /// <summary>The cats a tap on it lets out.</summary>
+        public int Cats => Twice ? 2 * CatCount : CatCount;
 
         /// <summary>The color of cat <paramref name="i"/> of the crate, counted row by row from the back (as it pours).</summary>
         public Coat CoatAt(int i) => Second != null && i >= CatCount - TwoColorCount ? Second.Value : Coat;

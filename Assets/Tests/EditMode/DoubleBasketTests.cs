@@ -84,7 +84,7 @@ namespace CatConveyor.Core.Tests
                 var p = DifficultyCurve.For(level);
                 var data = LevelGenerator.Generate(p, Rng.Seed(level, 0)); // LevelData checks the counts.
                 var doubles = data.Doubled.Sum(col => col.Count(d => d));
-                Assert.That(p.Doubles > 0, Is.EqualTo(level >= LevelPatterns.FirstDoubles && level % 10 == 5), $"level {level}");
+                Assert.That(p.Doubles > 0, Is.EqualTo(level >= LevelPatterns.FirstDoubles && level % 10 == 5 && p.Pattern != LevelPattern.Pieces), $"level {level}");
                 Assert.That(doubles, p.Doubles > 0 ? Is.InRange(1, p.Doubles) : Is.Zero, $"level {level}");
             }
             Assert.That(DifficultyCurve.For(75, LevelTier.Normal).Doubles, Is.Zero, "a level that falls back to another tier is plain");

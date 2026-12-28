@@ -71,6 +71,6 @@ namespace CatConveyor.Core
         }
 
         internal static bool Plain(CrateSpec s) =>
-            !s.Hidden && !s.Sleepy && s.Lock == 0 && !s.Piled && !s.Tied && !s.Frozen && s.Fuse == 0 && !s.Chameleon && !s.Key && s.Twin == 0 && !s.Turn && !s.Glass && s.Portal == 0 && s.Second == null && s.Clock == 0 && s.Under == null && !s.Masked;
+            !s.Hidden && !s.Sleepy && s.Lock == 0 && !s.Piled && !s.Tied && !s.Frozen && s.Fuse == 0 && !s.Chameleon && !s.Key && s.Twin == 0 && !s.Turn && !s.Glass && s.Portal == 0 && s.Second == null && s.Clock == 0 && s.Under == null && !s.Masked && !s.Piece;
     }
 }

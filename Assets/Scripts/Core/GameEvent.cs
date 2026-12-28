@@ -39,6 +39,8 @@ namespace CatConveyor.Core
         FuseChanged,
         /// <summary>A front chameleon crate took the color of the next one (<see cref="CrateSpec.Chameleon"/>).</summary>
         CrateRecolored,
+        /// <summary>A crate opened beside a wooden crate (<see cref="CrateSpec.Box"/>), number <see cref="GameEvent.Column"/>, which has <see cref="GameEvent.Slot"/> left to take; at 0 it bursts.</summary>
+        BoxHit,
         Won,
         Lost
     }

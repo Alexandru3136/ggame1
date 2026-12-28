@@ -18,7 +18,7 @@ namespace CatConveyor.LevelAudit
             if (!d.Board) e.Add("no board");
             foreach (var (col, c) in d.Crates.Select((col, c) => (col, c)))
                 if (col.Count(s => !s.Piled) > LevelGenerator.MaxDepth) e.Add($"column {c} deeper than the board");
-            if (d.Crates.Count(col => col.Count > 0 && !col[^1].Wall) < Math.Min(LevelBoards.LeastFront, d.Crates.Count)) e.Add("too few crates in the front row");
+            if (d.Crates.Count(col => col.Count > 0 && !col[^1].Wall && col[^1].Way == Way.None && col[^1].Box == 0) < Math.Min(LevelBoards.LeastFront, d.Crates.Count)) e.Add("too few crates in the front row");
             foreach (var (col, c) in d.Crates.Select((col, c) => (col, c))) // Behind a gap nothing is in the front row.
                 if (col.Count > 0 && col[^1].Wall && col.Any(s => s.Sleepy || s.Tied || s.Lock > 0 || s.Chameleon || s.Fuse > 0)) e.Add($"a sign of the front row behind the gap in column {c}");
             var cols = d.Crates.Select(col => col.Where(s => !s.Wall).ToList()).ToList();
@@ -94,6 +94,7 @@ namespace CatConveyor.LevelAudit
                 if (Sleepy(c + 1)) e.Add("adjacent sleepy crates");
                 if (!Awake(c - 1) && !Awake(c + 1)) e.Add("sleepy crate without an awake neighbor");
             }
+            Pieces(d, p, generated, e);
             if (d.Baskets.Count != 4) e.Add("basket columns != 4");
             var waiting = d.Baskets.Sum(col => Math.Max(0, col.Count - 1));
             var covered = d.Covered.Sum(col => col.Count(x => x));
@@ -101,7 +102,7 @@ namespace CatConveyor.LevelAudit
 
             if (generated)
             {
-                var coats = cols.SelectMany(c => c).SelectMany(s => s.Under is Coat under ? new[] { s.Coat, under } : new[] { s.Coat }).ToList();
+                var coats = d.Crates.SelectMany(Loads).SelectMany(s => s.Under is Coat under ? new[] { s.Coat, under } : new[] { s.Coat }).ToList();
                 if (coats.Distinct().Count() != p.Colors) e.Add($"colors {coats.Distinct().Count()} != {p.Colors}");
                 if (coats.Count != p.Crates) e.Add($"crates {coats.Count} != {p.Crates}");
                 if (d.Capacity != p.Capacity) e.Add($"capacity {d.Capacity} != {p.Capacity}");
@@ -112,6 +113,22 @@ namespace CatConveyor.LevelAudit
             var back = LevelText.Parse(d.Capacity, LevelText.FormatCrates(d), LevelText.FormatBaskets(d), d.Puppy);
             if (Text(back) != Text(d)) e.Add("text round trip differs");
             return e;
+        }
+
+        // A column's crates, those behind its gate counted twice.
+        private static IEnumerable<CrateSpec> Loads(IReadOnlyList<CrateSpec> col)
+        {
+            var gate = col.Select((s, k) => s.Gate ? k : -1).DefaultIfEmpty(-1).Max();
+            return col.SelectMany((s, k) => Enumerable.Repeat(s, s.Wall ? 0 : k < gate ? 2 : 1));
+        }
+
+        private static void Pieces(LevelData d, LevelParams p, bool generated, List<string> e)
+        {
+            if (!generated) return;
+            var all = d.Crates.SelectMany(col => col).ToList();
+            foreach (var (name, has, asked) in new[] { ("arrows", all.Count(s => s.Way != Way.None), p.Arrows), ("wooden crates", all.Count(s => s.Box > 0) / 4, p.Boxes),
+                ("sacks", all.Count(s => s.Sack), p.Sacks), ("gates", all.Count(s => s.Gate) / 2, p.Gates) })
+                if (has != asked) e.Add($"{has} {name} for {asked} asked");
         }
     }
 }

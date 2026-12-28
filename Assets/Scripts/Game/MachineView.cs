@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using CatConveyor.Core;
 using CatConveyor.Machine;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace CatConveyor.Game
         private const float BaseWidth = 9.4f, BaseDepth = 8.5f;
         private const float BlockHeight = .3f; // As the crates' tops.
         private Transform tray;
+        private readonly List<GateView> gates = new List<GateView>();
         private readonly List<Mesh> blocks = new List<Mesh>();
         private readonly Transform[] pockets = new Transform[Slots];
 
@@ -49,7 +51,9 @@ namespace CatConveyor.Game
                 if (session.IsPlace(place))
                     Place(tile, tray, World(MachineDriver.PlacePoint(session, place), FloorTop), Palette.Toy(Palette.Tile, .35f), "Tile").transform.localScale =
                         new Vector3(MachineDriver.PlaceSize(session), 1, MachineDriver.PlaceSize(session));
-            foreach (var shape in BoardShape.Blocks(session.Across, session.Rows, (column, row) => session.IsPlace(row * session.Across + column)))
+            gates.Clear();
+            for (var g = 0; g + 1 < session.Gates.Count; g += 2) gates.Add(GateView.Make(tray, session, session.Gates[g], session.Gates[g + 1]));
+            foreach (var shape in BoardShape.Blocks(session.Across, session.Rows, (column, row) => session.IsPlace(row * session.Across + column) || session.Gates.Contains(row * session.Across + column)))
             {
                 var mesh = ToyMesh.Slab(shape, BlockHeight, .05f);
                 blocks.Add(mesh);
@@ -60,6 +64,7 @@ namespace CatConveyor.Game
         public void Follow(MachineDriver driver)
         {
             for (var i = 0; i < Slots; i++) pockets[i].localPosition = World(driver.SlotPoint(i), BeltTop);
+            foreach (var gate in gates) gate.Follow(driver.Funnel);
         }
 
         // The band between two stadiums, the hub inside it, and a ringed pocket per slot.

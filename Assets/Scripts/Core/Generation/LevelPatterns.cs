@@ -67,7 +67,17 @@ namespace CatConveyor.Core
         /// <summary>A puppy taking a place on the belt for a while (<see cref="LevelData.Puppy"/>).</summary>
         Puppy,
         /// <summary>Crates of masked cats, their color unseen until the belt (<see cref="CrateSpec.Masked"/>).</summary>
-        Masks
+        Masks,
+        /// <summary>Crates with an arrow, opening once the crate it points at is gone (<see cref="CrateSpec.Way"/>).</summary>
+        Arrows,
+        /// <summary>A wooden crate over four crates (<see cref="CrateSpec.Box"/>).</summary>
+        Boxes,
+        /// <summary>Crates in a sack (<see cref="CrateSpec.Sack"/>).</summary>
+        Sacks,
+        /// <summary>A gate that doubles the cats of the crates behind it (<see cref="CrateSpec.Gate"/>).</summary>
+        Gates,
+        /// <summary>All four pieces of the board at once, on every other hard x5 level from <see cref="LevelPatterns.FirstPieces"/> on.</summary>
+        Pieces
     }
 
     public static class LevelPatterns
@@ -76,7 +86,8 @@ namespace CatConveyor.Core
         private static readonly (int From, LevelPattern Pattern)[] Rotation =
         {
             (0, LevelPattern.Fog), (0, LevelPattern.Sleepers), (0, LevelPattern.Crowd), (0, LevelPattern.Locks),
-            (FirstFrozen, LevelPattern.Frozen), (FirstFuses, LevelPattern.Fuses), (FirstChameleons, LevelPattern.Chameleons),
+            (FirstArrows, LevelPattern.Arrows), (FirstBoxes, LevelPattern.Boxes), (FirstFrozen, LevelPattern.Frozen),
+            (FirstSacks, LevelPattern.Sacks), (FirstGates, LevelPattern.Gates), (FirstFuses, LevelPattern.Fuses), (FirstChameleons, LevelPattern.Chameleons),
             (FirstChains, LevelPattern.Chains), (FirstMovers, LevelPattern.Movers),
             (FirstRainbows, LevelPattern.Rainbows), (FirstKeys, LevelPattern.Keys), (FirstTwins, LevelPattern.Twins),
             (FirstBlinkers, LevelPattern.Blinkers), (FirstTurns, LevelPattern.Turns),
@@ -100,6 +111,10 @@ namespace CatConveyor.Core
         public const int FirstTies = 34;
         /// <summary>The first level with covered baskets.</summary>
         public const int FirstCovered = 41;
+        /// <summary>The first levels with arrows, a wooden crate, sacks and a gate: each the first rotating slot of its block.</summary>
+        public const int FirstArrows = 32, FirstBoxes = 42, FirstSacks = 62, FirstGates = 72;
+        /// <summary>The first hard level with all four.</summary>
+        public const int FirstPieces = 85;
         /// <summary>The first level with frozen crates: the first rotating slot of its block.</summary>
         public const int FirstFrozen = 52;
         /// <summary>The first level with double baskets: a hard one.</summary>
@@ -148,14 +163,14 @@ namespace CatConveyor.Core
         /// <summary>
         /// Generated normal levels at x2, x3, x8 and x9 of each block of ten take one pattern of the rotation each; the other
         /// levels stay plain, so spikes and relief keep their calibration. A pattern that joins opens its first two blocks, so
-        /// a player meets it and then uses it, and the other places of every block go round all the older ones. Outside the
+        /// a player meets it and then uses it (when another joins right after it, the second time is one slot later), and the other places of every block go round all the older ones. Outside the
         /// rotation, every x7 level from <see cref="FirstPiles"/> on has piles, every x4 level from <see cref="FirstTies"/> on
         /// tied crates, every x1 level from <see cref="FirstCovered"/> on covered baskets and every hard x5 level from
-        /// <see cref="FirstDoubles"/> on double baskets; a level that falls back to another tier is plain.
+        /// <see cref="FirstDoubles"/> on double baskets, or from <see cref="FirstPieces"/> on, every other time, the four pieces of the board; a level that falls back to another tier is plain.
         /// </summary>
         public static LevelPattern Of(int level, LevelTier tier)
         {
-            if (tier == LevelTier.Hard && level % 10 == 5 && level >= FirstDoubles) return LevelPattern.Doubles;
+            if (tier == LevelTier.Hard && level % 10 == 5 && level >= FirstDoubles) return level >= FirstPieces && level / 10 % 2 == 0 ? LevelPattern.Pieces : LevelPattern.Doubles;
             if (tier != LevelTier.Normal || level <= HandcraftedLevels.Count) return LevelPattern.Plain;
             int slot;
             switch (level % 10)
@@ -175,7 +190,10 @@ namespace CatConveyor.Core
             var joined = patterns[count - 1].From / 10;
             if (joined == 0) return patterns[(slot + block) % count].Pattern;
             if (block - joined >= NewBlocks) return patterns[(slot + block * 4) % count].Pattern;
-            return slot == 0 ? patterns[count - 1].Pattern : patterns[(slot - 1 + block * 3) % (count - 1)].Pattern;
+            // The newest at x2; the one before it too, at x3, if it joined only a block ago.
+            var fresh = joined - patterns[count - 2].From / 10 < NewBlocks && block == joined && count > 2 && patterns[count - 2].From > 0 ? 2 : 1;
+            if (slot < fresh) return patterns[count - 1 - slot].Pattern;
+            return patterns[(slot - fresh + block * (4 - fresh)) % (count - fresh)].Pattern;
         }
     }
 }

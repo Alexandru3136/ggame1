@@ -99,6 +99,7 @@ namespace CatConveyor.Game
         {
             var column = hint.Column;
             if (hint.Index == TutorialHint.Pile) return session.PileCount(column) > 0 ? BoardView.CrateTop(session, column) : (Vector3?)null;
+            if (hint.Index == TutorialHint.Gate) return Shapes.World(MachineDriver.PlacePoint(session, column), MachineView.FloorTop + MachineDriver.PlaceSize(session));
             if (hint.Index >= 0)
                 return hint.Index < session.CrateColumn(column).Count ? BoardView.CrateTop(session, column) : (Vector3?)null;
             var row = 0;

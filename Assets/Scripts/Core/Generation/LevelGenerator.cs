@@ -16,10 +16,10 @@ namespace CatConveyor.Core
         public static LevelData Generate(LevelParams p, ulong seed)
         {
             var flat = Lay(p, seed, out var rng);
-            return flat.OnBoard(LevelBoards.Gap(flat.Crates, rng));
+            return flat.Board ? flat : flat.OnBoard(LevelBoards.Gap(flat.Crates, rng));
         }
 
-        // The level before its gaps.
+        // The level before its gaps; one with pieces has its gaps already.
         private static LevelData Lay(LevelParams p, ulong seed, out Rng rng)
         {
             if (p.Crates > CrateColumns * MaxDepth + p.Piles * (MaxPile - 1)) throw new ArgumentException("Too many crates for the board.");
@@ -33,9 +33,10 @@ namespace CatConveyor.Core
             rng.Shuffle(crateCoats);
 
             var piled = LevelPiles.Pick(p.Crates, p.Piles, rng);
+            if (p.HasPieces) return LevelPieces.Lay(p, crateCoats, rng);
             var columns = LevelBoards.Deal(crateCoats, piled, rng);
             var crates = AddModifiers(columns, piled, p, rng);
-            var baskets = BuildBaskets(columns, p.Spread, rng);
+            var baskets = BuildBaskets(Natural(columns, rng), p.Spread, rng);
             var covered = p.Covered > 0 ? Cover(baskets, p.Covered, rng) : null; // No draw otherwise, so other levels stay the same.
             if (p.Frozen > 0) crates = Freeze(crates, p.Frozen, rng); // Nor here.
             if (p.Fuses > 0) crates = Light(crates, p.Fuses, rng); // Nor here.
@@ -58,7 +59,7 @@ namespace CatConveyor.Core
 
         // Hidden only behind the front crate (the front is always readable). Sleepy and padlocked only on front crates,
         // never on two neighbors and never on every column, so a tap can always wake each one.
-        private static IReadOnlyList<IReadOnlyList<CrateSpec>> AddModifiers(List<List<Coat>> columns, int[] piled, LevelParams p, Rng rng)
+        internal static IReadOnlyList<IReadOnlyList<CrateSpec>> AddModifiers(List<List<Coat>> columns, int[] piled, LevelParams p, Rng rng)
         {
             var sleepy = new bool[columns.Count];
             var sleepyCount = 0;
@@ -157,11 +158,8 @@ namespace CatConveyor.Core
         private static bool HasAwakeNeighbor(List<List<Coat>> columns, bool[] sleepy, int c) =>
             (c > 0 && columns[c - 1].Count > 0 && !sleepy[c - 1]) || (c + 1 < columns.Count && columns[c + 1].Count > 0 && !sleepy[c + 1]);
 
-        // Natural order = the order a player meets the crates (front row first). Each crate becomes
-        // Basket.PerCrate baskets, then each position swaps with one up to Spread * length ahead (a basket
-        // carried forward can be carried again, so a few travel further). They are dealt round-robin to
-        // the columns, so a crate's three baskets sit side by side instead of stacked in one column.
-        private static IReadOnlyList<IReadOnlyList<Coat>> BuildBaskets(List<List<Coat>> columns, double spread, Rng rng)
+        // The order a player meets the crates: front row first.
+        private static List<Coat> Natural(List<List<Coat>> columns, Rng rng)
         {
             var natural = new List<Coat>();
             var maxDepth = columns.Max(c => c.Count);
@@ -172,7 +170,14 @@ namespace CatConveyor.Core
                 foreach (var col in order)
                     if (row < col.Count) natural.Add(col[col.Count - 1 - row]);
             }
+            return natural;
+        }
 
+        // From the crates in the order a player meets them, each becomes Basket.PerCrate baskets, then each position swaps with one up to Spread * length ahead (a basket
+        // carried forward can be carried again, so a few travel further). They are dealt round-robin to
+        // the columns, so a crate's three baskets sit side by side instead of stacked in one column.
+        internal static IReadOnlyList<IReadOnlyList<Coat>> BuildBaskets(List<Coat> natural, double spread, Rng rng)
+        {
             var sequence = natural.SelectMany(c => Enumerable.Repeat(c, Basket.PerCrate)).ToList();
             var window = (int)Math.Round(spread * sequence.Count);
             for (var i = 0; i < sequence.Count && window > 0; i++)

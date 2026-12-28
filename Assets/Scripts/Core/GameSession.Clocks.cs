@@ -28,7 +28,7 @@ namespace CatConveyor.Core
             for (var c = 0; c < crates.Count; c++)
             {
                 var crate = FrontCrate(c);
-                if (crate == null || !crate.Timed || crate.Clock > 0 || pending.Count + Crate.CatCount > FunnelRoom) continue;
+                if (crate == null || !crate.Timed || crate.Clock > 0 || pending.Count + crate.Cats > FunnelRoom) continue;
                 Open(c, crate, true);
                 rang.Add(c);
                 c = -1; // Its opening counted the other clocks down: look again from the left.

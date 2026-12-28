@@ -31,6 +31,8 @@ namespace CatConveyor.Core
     public static class LevelCatalog
     {
         public const int Attempts = 24, Games = 50, SkilledGames = 10;
+        /// <summary>The share of careful games a level with pieces of the board (<see cref="LevelPieces"/>) should win at least.</summary>
+        public const double LeastSkilled = .6;
         public const double CasualNoise = 0.35, SelectionMargin = 0.25;
 
         public static CatalogLevel Get(int number)
@@ -84,7 +86,11 @@ namespace CatConveyor.Core
                     rate = (rate + LevelBot.WinRate(data, BeltLayout.Default, Games, CasualNoise, Rng.Seed(number, attempt) + 3)) / 2;
                     distance = Distance();
                 }
-                if (distance < bestDistance && WonBySkill(data, Rng.Seed(number, attempt) + 2))
+                if (distance >= bestDistance) continue;
+                var skilled = Skilled(data, Rng.Seed(number, attempt) + 2);
+                if (skilled <= 0) continue;
+                if (p.HasPieces) distance += Math.Max(0, LeastSkilled - skilled); // Not one that only a plan many taps long wins.
+                if (distance < bestDistance)
                 {
                     best = new CatalogLevel(number, p.Tier, data, rate, attempt);
                     bestDistance = distance;
@@ -95,8 +101,7 @@ namespace CatConveyor.Core
         }
 
         // A level that only luck can win feels unfair to a careful player: the noise-free bot must win at least once.
-        private static bool WonBySkill(LevelData data, ulong seed) =>
-            LevelBot.WinRate(data, BeltLayout.Default, SkilledGames, 0, seed) > 0;
+        private static double Skilled(LevelData data, ulong seed) => LevelBot.WinRate(data, BeltLayout.Default, SkilledGames, 0, seed);
 
         /// <summary>
         /// The tier band shrunk by a quarter of its width on each side (an upper bound of 1 stays):

@@ -29,10 +29,13 @@ namespace CatConveyor.Core
         /// <summary>The crate on a place, open or not; null for none.</summary>
         public Crate CrateAt(int place) => crates[place].Count > 0 ? crates[place][crates[place].Count - 1] : null;
 
-        /// <summary>Whether the crate on a place can come out: in the front row, or next to an empty place.</summary>
+        /// <summary>Whether the crate on a place can come out: in the front row, or next to an empty place; one with an arrow, once the place it points at is empty, and one under wood, once that burst.</summary>
         public bool Reached(int place)
         {
-            if (!board || place < Across) return true;
+            if (!board) return true;
+            if (Boxed(place)) return false;
+            if (CrateAt(place) is Crate crate && crate.Way != Way.None) return crates[Toward(place, crate.Way)].Count == 0;
+            if (place < Across) return true;
             foreach (var next in beside[place])
                 if (crates[next].Count == 0) return true;
             return false;
@@ -72,6 +75,7 @@ namespace CatConveyor.Core
                 }
             }
             beside = there.Select((is_, p) => is_ ? Around(p, Across, Rows).Where(n => there[n]).ToArray() : null).ToArray();
+            SetPieces(level);
             foreach (var crate in Enumerable.Range(0, crates.Count).Select(FrontCrate).Where(x => x != null)) crate.Hidden = false;
         }
 

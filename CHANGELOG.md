@@ -15,6 +15,9 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 - Balls collide from the moment they leave their crate, pile up in a wide funnel and run onto the belt in single file. The
   belt never stops and is faster: a lap takes 3.6 seconds.
 - A full basket rises, shuts and is gone in white stars in half a second; no texts, coins or counters over the play.
+- Four new pieces on the board: crates with an arrow that wait for the crate they point at (level 32), wooden crates over four
+  others that break after three hits (42), surprise sacks (62) and an x2 gate that doubles the cats behind it (72). From
+  level 85 on, every other hard level has all four.
 - The walls around the crates follow the shape of the board.
 - Plain dark grey machine and background, so the cats, crates and baskets are the only colors on the screen.
 - The belt has 36 places and all of them are open from the start; levels are hard because of their crates and colors: up to

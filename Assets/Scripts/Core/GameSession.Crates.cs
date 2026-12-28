@@ -34,7 +34,7 @@ namespace CatConveyor.Core
             var tied = TiedColumn(column);
             var twin = TwinOf(front);
             var portal = PortalAt(column);
-            if (pending.Count + (tied < 0 && twin.Column < 0 && portal < 0 ? 1 : 2) * Crate.CatCount > FunnelRoom) return TapResult.FunnelFull;
+            if (pending.Count + front.Cats + (tied >= 0 ? FrontCrate(tied).Cats : twin.Column >= 0 ? crates[twin.Column][twin.Index].Cats : portal >= 0 ? FrontCrate(portal).Cats : 0) > FunnelRoom) return TapResult.FunnelFull;
             var target = portal >= 0 ? FrontCrate(portal) : null;
 
             if (tied >= 0) FrontCrate(tied).Tie = front.Tie = null;
@@ -46,6 +46,7 @@ namespace CatConveyor.Core
             Blink();
             Hurry();
             Break();
+            BurstAlone();
             Unstick();
             TrySpawn(); // With auto spawn, cats fall at once into the free slots under the neck; the rest wait.
             if (burnt.Count > 0) Lose();
@@ -54,7 +55,7 @@ namespace CatConveyor.Core
 
         private void Open(int column, Crate front, bool tied)
         {
-            for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, front.CoatAt(i), front.Masked));
+            Pour(front);
             // A two-layer crate stays with its lower layer on top, and counts as special once, when that one opens.
             var layered = front.Under != null;
             var near = beside[column].Where(n => FrontCrate(n) != null).ToList(); // Those that could come out already.
@@ -88,6 +89,7 @@ namespace CatConveyor.Core
                 events.Add(new GameEvent(GameEventType.FuseChanged, c));
             }
 
+            HitBoxes(column);
             foreach (var neighbor in near)
             {
                 var crate = FrontCrate(neighbor);

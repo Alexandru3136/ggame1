@@ -137,6 +137,15 @@ Tick each line, and note the phone and the build next to anything that fails.
       points at it once. Each cleared basket takes a dot; with the last it pops off and its place on the belt is free.
 - [ ] **Masked cats (level 472):** two gray crates wear a mask; a card ("Pisici mascate") points at one once. Their cats are
       gray in the funnel, with no symbol even with the color-blind option on, and take their color as they enter the belt.
+- [ ] **Arrow crates (level 32):** six closed crates have a white arrow; a card ("Cutie cu săgeată") points at one once. Each
+      opens its lid only when the crate its arrow points at is gone, not when another place beside it empties.
+- [ ] **Wooden crate (level 42):** boards cover four crates; a card ("Ladă de lemn") points at them once. Three crates opened
+      beside it knock off one plank, the other, then the boards, with a knock each and a crack at the end.
+- [ ] **Surprise sacks (level 62):** four sacks lie behind the front row; a card ("Sac surpriză") points at one once. Each
+      stands up with an orange bow when it can come out, and shows its color only as the cats pour.
+- [ ] **x2 gate (level 72):** a green "x2" banner spans two places; a card ("Poarta x2") points at it once. Nine cats go in
+      behind it and eighteen come out, splitting under the banner.
+- [ ] **All four (level 85):** a wooden crate, sacks, arrows and a gate on one hard board.
 - [ ] **Interstitials:** none in levels 1–5. From level 6, one after every third level won.
 - [ ] **Banner:** shows from level 10 while playing, and the machine stays above it.
 - [ ] **Lost card:** Continue for coins (250, then 500 and 1,000 in the same level) and Continue with

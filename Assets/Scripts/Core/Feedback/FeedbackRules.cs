@@ -40,6 +40,7 @@ namespace CatConveyor.Core
                 case GameEventType.CrateOpened: return new[] { new SoundCue(Cue.CrateOpen) };
                 case GameEventType.CrateThawed:
                 case GameEventType.GlassBroken: return new[] { new SoundCue(Cue.Crack) };
+                case GameEventType.BoxHit: return new[] { new SoundCue(e.Slot == 0 ? Cue.Crack : Cue.Knock) }; // A plank off, or the wood in pieces.
                 case GameEventType.CrateUnlocked:
                 case GameEventType.BasketUnlocked: return new[] { new SoundCue(Cue.Unlock) };
                 case GameEventType.BeltReversed: return new[] { new SoundCue(Cue.Booster) }; // The rush of the belt turning.
@@ -59,6 +60,7 @@ namespace CatConveyor.Core
             {
                 case GameEventType.CrateOpened: return Haptic.Light;
                 case GameEventType.CrateThawed: return Haptic.Light;
+                case GameEventType.BoxHit: return e.Slot == 0 ? Haptic.Medium : Haptic.Light;
                 case GameEventType.BasketCleared: return Combo(e.Combo);
                 case GameEventType.Won: return Haptic.Success;
                 case GameEventType.Lost: return Haptic.Heavy;

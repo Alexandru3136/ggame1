@@ -34,9 +34,10 @@ namespace CatConveyor.Game
             {
                 var mark = new GameObject("Symbol", typeof(SpriteRenderer)).transform; // Flat on the lid, its top away from the camera.
                 mark.SetParent(box, false);
-                mark.localPosition = World(new P2(-Width / 4, 0), LidTop + .02f);
+                var aside = data.Way == Way.None ? new P2(-Width / 4, 0) : new P2(-Width * .3f, -Width * .3f); // Clear of an arrow.
+                mark.localPosition = World(aside, LidTop + .02f);
                 mark.localRotation = Quaternion.Euler(90, 0, 0);
-                mark.localScale = Vector3.one * .3f;
+                mark.localScale = Vector3.one * (data.Way == Way.None ? .3f : .2f);
                 mark.GetComponent<SpriteRenderer>().sprite = symbol;
             }
             var signs = new GameObject("Signs").transform;
@@ -52,6 +53,7 @@ namespace CatConveyor.Game
             root.SetParent(transform, false);
             root.localPosition = at;
             root.localScale = Vector3.one * MachineDriver.PlaceSize(current);
+            if (data.Sack) return Sack(root, place, front);
             var look = data.Masked ? Palette.MaskedCrate : Palette.Crate(data.Coat);
             var color = hidden ? Palette.Hidden : front ? look.Front : Palette.Dim(look.Front, .1f); // A shut one steps back a little.
             var pocketColor = look.Pocket;
@@ -89,6 +91,7 @@ namespace CatConveyor.Game
             var next = front ? current.NextCoat(place) : null;
             if (next != null) CrateMark.Chameleon(box.transform, MarkY, Palette.Of(next.Value), Width / 2);
             if (data.Masked) CrateMark.Mask(signs, top);
+            if (data.Way != Way.None && !front) CrateMark.Arrow(signs, LidTop, color, data.Way);
             if (!front)
             {
                 if (data.Frozen) CrateMark.Ice(box.transform, new P2(0, .02f), LidTop, Width, Depth);

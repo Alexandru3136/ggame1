@@ -119,6 +119,10 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 | Two-layer crate | A crate with nine cats over nine more of another color, whose color shows under it and in a corner. The first tap pours the top layer and leaves the crate in place, the second pours the lower one; each needs room in the funnel and counts as a crate opened for padlocks. Two a level, each made of two of its crates, so the board has two crates fewer. | 432 |
 | Puppy on the belt | A puppy sits in one pocket of the belt from the start and rides along, so there is room for one cat fewer. An arc of six dots over its head loses one with each basket cleared; with none left it gets off and the pocket is free. Nothing else touches it: no basket, magnet or shuffle. | 452 |
 | Masked cats | A gray crate with a mask across nine gray cats, at the front or right behind it. They stay gray in the funnel too, with no color-blind symbol, and show their color only on the belt. Two a level. | 472 |
+| Arrow crate | A closed crate with a big white arrow on its lid. It opens only once the crate the arrow points at (toward the funnel or to a side) is gone, whatever else is empty around it, the front row included; then it is an open crate like any other, without the arrow. Six a level. | 32 |
+| Wooden crate | Boards in a frame over a square of four crates, two planks nailed across. Each crate opened beside it takes one hit: a plank flies off, then the other, and the third hit throws the boards apart (as does running out of crates beside it). The four crates then follow the board's rule. One, two from level 100 on. | 42 |
+| Surprise sack | A crate in a dark blue cloth sack with small question marks, behind the front row. Once it can come out it stands up, tied with an orange bow; its color shows only as its cats pour out. Four a level. | 62 |
+| x2 gate | A green banner with "x2" between two posts, across two places of a row. Every cat of the two to four crates behind it in those columns becomes two as it passes under: 18 cats, so the crate opens only if 18 fit in the funnel, and its color has the baskets for them. The gate stays for the whole level and is no empty place. | 72 |
 | Clock crate | A crate with a white dial in a corner, one dark tick for each crate still to open (3 to 5). Each crate opened elsewhere while it is at the front takes a tick; at zero it opens itself in the same tap if the funnel has room for its cats, else the dial turns orange and it opens on a later tap that opens crates. A tap opens it at any time. | 352 |
 | Impatient basket | A basket with three orange beads along its near edge, second or third in its column. While it is the active one and empty, each tap that opens crates takes a bead; with the last one it goes to the back of its column, its three beads back, and the next basket comes up. Its first cat makes it stay; the last basket of a column has nowhere to go and waits. | 372 |
 | Mixed basket | A dark basket whose three holes each have a color and take only a cat of it, second or third in its column. They come in pairs, one red, green, red and one green, red, green, so each color keeps its holes. The magnet fills only the holes that match; a cleared one counts for no color in the missions. | 392 |
@@ -129,7 +133,7 @@ come from how the generator builds levels (see Level design).
 
 Each crate kind gets a 1-level tutorial and a showcase level. Tutorials show once: an arrow
 on the first crate to tap on level 1, then a short panel with an arrow the first time a level
-has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, tied crates at 34, a covered basket at 41, a frozen crate at 52, a double basket at 75, a fuse crate at 92, a chameleon crate at 112, a chained basket at 132, a moving basket at 152, a rainbow basket at 172, a key crate at 192, twin crates at 212, a blinking basket at 232, a turn crate at 252, a color basket at 272, a glass crate at 292, a portal crate at 312, a two-color crate at 332, a clock crate at 352, an impatient basket at 372, a mixed basket at 392, linked baskets at 412, a two-layer crate at 432, the puppy at 452, masked cats at 472), whatever the level number. The loss rule
+has a crate kind (hidden at level 8, sleepy at 13, padlocked at 23, a pile at 27, an arrow at 32, tied crates at 34, a covered basket at 41, a wooden crate at 42, a frozen crate at 52, a sack at 62, a gate at 72, a double basket at 75, a fuse crate at 92, a chameleon crate at 112, a chained basket at 132, a moving basket at 152, a rainbow basket at 172, a key crate at 192, twin crates at 212, a blinking basket at 232, a turn crate at 252, a color basket at 272, a glass crate at 292, a portal crate at 312, a two-color crate at 332, a clock crate at 352, an impatient basket at 372, a mixed basket at 392, linked baskets at 412, a two-layer crate at 432, the puppy at 452, masked cats at 472), whatever the level number. The loss rule
 gets a card the first time a full belt starts its last lap. Each booster gets an arrow the first
 time it would help, and that first use is free. The collection, capsules, missions and store
 get an arrow on their button when they first matter. Each lesson learned is logged once as
@@ -342,7 +346,10 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   ones, so everything comes back every few blocks (before 2026-12-24 most showed only once).
   Outside the rotation: every x7 level from 27 has two piles of 1-3 crates and 2 crates more, every x4
   from 34 two tied pairs, every x1 from 41 a lid on 40% of the waiting baskets, and every hard x5 from
-  75 up to three double baskets.
+  75 up to three double baskets, or, every other time from 85 on, all four pieces of the board.
+- Pieces of the board (`LevelPieces`, `LevelGates`): arrows, wooden crates, sacks and a gate are placed only where every crate
+  still comes out in the end, in any order, and at least three crates can be opened at the start. Such a level's baskets
+  follow the order its crates can be opened, not that of the rows, and it prefers a seed that careful play wins too.
 - Bot (`LevelBot`): plays like a casual player (sees front crates and active baskets,
   35% random taps, no boosters). For each generated level the catalog tries up to 24
   seeds and keeps the first whose win rate over 50 games lands in the middle half of the
@@ -376,7 +383,7 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
 }
 ```
 Color codes: R red, B blue, G green, Y yellow, P purple. `?` = hidden crate,
-`*` = sleepy crate, a digit = padlocked for that many crates (`R3`), `+` = in the column's pile (these come first, the next one out last), `~` = a front crate tied to the next column's front crate, `.` = a gap in the board. A board's crates start with `#` in the text form; without it (rule tests) columns are plain queues. Each crate column is listed back to front; each basket column is
+`*` = sleepy crate, a digit = padlocked for that many crates (`R3`), `+` = in the column's pile (these come first, the next one out last), `~` = a front crate tied to the next column's front crate, `v` `^` `<` `>` = an arrow, `_` = a sack, `[1` = under wooden crate 1, `x` = half a gate, `.` = a gap in the board. A board's crates start with `#` in the text form; without it (rule tests) columns are plain queues. Each crate column is listed back to front; each basket column is
 listed top (active) first, one token per basket, `?` after a basket's color = covered (`B?`, never the active one).
 
 ## Video moments (marketing)

@@ -50,6 +50,8 @@ namespace CatConveyor.Machine
             public float Size { get; internal set; }
             public float Speed => (float)Math.Sqrt(Vx * Vx + Vz * Vz);
             internal float Vx, Vz, Vy, Wait, PrevX, PrevZ, PrevSwell, PrevHop;
+            internal int Twin = -1; // The ball it becomes a second one of at SplitZ (Split); -1 for none.
+            internal float SplitZ;
             internal bool Held; // Rests on the gate or on a ball ahead of it.
         }
 
@@ -113,6 +115,7 @@ namespace CatConveyor.Machine
                 Roll(b, h);
                 b.Held = false;
             }
+            Split();
             for (var pass = 0; pass < Passes; pass++)
             {
                 for (var i = 0; i < balls.Count; i++)

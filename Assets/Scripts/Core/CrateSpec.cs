@@ -2,11 +2,16 @@ using System;
 
 namespace CatConveyor.Core
 {
-    public readonly struct CrateSpec
+    public readonly partial struct CrateSpec
     {
         public CrateSpec(Coat coat, bool hidden = false, bool sleepy = false, int locked = 0, bool piled = false, bool tied = false, bool frozen = false,
-            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0, bool turn = false, bool glass = false, int portal = 0, Coat? second = null, int clock = 0, Coat? under = null, bool masked = false, bool wall = false)
+            int fuse = 0, bool chameleon = false, bool key = false, int twin = 0, bool turn = false, bool glass = false, int portal = 0, Coat? second = null, int clock = 0, Coat? under = null, bool masked = false, bool wall = false,
+            Way way = Way.None, bool sack = false, int box = 0, bool gate = false)
         {
+            Way = way;
+            Sack = sack;
+            Box = box;
+            Gate = gate;
             Wall = wall;
             Masked = masked;
             Under = under;
@@ -91,14 +96,32 @@ namespace CatConveyor.Core
         public bool Masked { get; }
         /// <summary>No crate and no place at all: a gap in the board's shape, which nothing comes out through.</summary>
         public bool Wall { get; }
+        /// <summary>
+        /// An arrow on its lid: it comes out only once the place the arrow points at is empty, whatever else is empty around
+        /// it, the front row included. <see cref="Core.Way.None"/> for none. Nothing else on it.
+        /// </summary>
+        public Way Way { get; }
+        /// <summary>In a sack: its color shows only when a tap opens it. Nothing else on it.</summary>
+        public bool Sack { get; }
+        /// <summary>
+        /// The wooden crate it lies under, 1 to 9, with the three others of a square of two by two: none of them comes out
+        /// until <see cref="GameSession.BoxHits"/> crates opened beside the wood. 0 for none. Nothing else on it.
+        /// </summary>
+        public int Box { get; }
+        /// <summary>
+        /// Half of a gate, two places wide: a gap in the board (<see cref="Wall"/>) through which every cat of the crates
+        /// further back in its column comes out twice.
+        /// </summary>
+        public bool Gate { get; }
 
         /// <summary>
         /// Parses "R", "R?" (hidden), "R*" (sleepy), "R3" (locked for 3 crates) "R+" (piled), "R~" (tied to the next column's
-        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) "R&1" (a twin of pair 1) "R/" (a turn sign) "R$" (under glass) "R>3" (a portal to column 3) or "R:G" (two colors, red with a row of green) or "R^4" (a clock of 4) or "R=G" (two layers, red over green) or "R-" (masked cats), and "." (a gap in the board).
+        /// front crate), "R#" (frozen), "R!5" (a fuse of 5), "R@" (a chameleon) "R%" (a key) "R&1" (a twin of pair 1) "R/" (a turn sign) "R$" (under glass) "R>3" (a portal to column 3) or "R:G" (two colors, red with a row of green) or "R^4" (a clock of 4) or "R=G" (two layers, red over green) or "R-" (masked cats), "." (a gap in the board), and the pieces of the board (<see cref="PieceSign"/>).
         /// </summary>
         public static CrateSpec Parse(string token)
         {
             if (token == ".") return new CrateSpec(default, wall: true);
+            if (TryParsePiece(token, out var piece)) return piece;
             if (token != null && token.Length == 3 && token[1] == '!' && token[2] >= '1' && token[2] <= '9')
                 return new CrateSpec(CoatCodes.Parse(token[0]), fuse: token[2] - '0');
             if (token != null && token.Length == 3 && token[1] == '^' && token[2] >= '1' && token[2] <= '9')

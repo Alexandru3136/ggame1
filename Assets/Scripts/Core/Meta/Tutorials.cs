@@ -8,16 +8,16 @@ namespace CatConveyor.Core
     /// The one-time lessons; a booster's lesson ends with its first use, which is free, and a meta screen's
     /// (<see cref="MetaTips"/>) when the player opens it or the level it showed in ends.
     /// </summary>
-    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate, ChameleonCrate, ChainedBasket, MovingBasket, RainbowBasket, KeyCrate, TwinCrates, BlinkingBasket, TurnCrate, ColorBasket, GlassCrate, PortalCrate, TwoColorCrate, ClockCrate, ImpatientBasket, MixedBasket, LinkedBasket, LayeredCrate, BeltPuppy, MaskedCats }
+    public enum Tutorial { FirstTap, HiddenCrate, SleepyCrate, FullBelt, AddSlots, Magnet, Shuffle, Collection, Capsules, Store, Missions, LockedCrate, CratePile, TiedCrates, CoveredBasket, FrozenCrate, DoubleBasket, Road, FuseCrate, ChameleonCrate, ChainedBasket, MovingBasket, RainbowBasket, KeyCrate, TwinCrates, BlinkingBasket, TurnCrate, ColorBasket, GlassCrate, PortalCrate, TwoColorCrate, ClockCrate, ImpatientBasket, MixedBasket, LinkedBasket, LayeredCrate, BeltPuppy, MaskedCats, ArrowCrate, WoodenCrate, SurpriseSack, DoubleGate }
 
     /// <summary>
     /// A tutorial and the crate it points at: <see cref="Index"/> counts from the back of the column,
     /// <see cref="Pile"/> (-1) points at the pile behind it, <see cref="Basket"/> (-2) at the first
-    /// covered basket of basket column <see cref="Column"/> and <see cref="Double"/> (-3) at its first double basket.
+    /// covered basket of basket column <see cref="Column"/> <see cref="Double"/> (-3) at its first double basket and <see cref="Gate"/> (-5) at the gate standing on place <see cref="Column"/>.
     /// </summary>
     public readonly struct TutorialHint
     {
-        public const int Pile = -1, Basket = -2, Double = -3, Puppy = -4;
+        public const int Pile = -1, Basket = -2, Double = -3, Puppy = -4, Gate = -5;
 
         public TutorialHint(Tutorial tutorial, int column, int index)
         {
@@ -92,6 +92,10 @@ namespace CatConveyor.Core
         {
             var hints = new (Tutorial Tutorial, Func<TutorialHint?> Hint)[]
             {
+                (Tutorial.ArrowCrate, () => Find(session, Tutorial.ArrowCrate, (crate, front) => crate.Way != Way.None)),
+                (Tutorial.WoodenCrate, () => session.Boxes.Any() ? new TutorialHint(Tutorial.WoodenCrate, session.BoxPlaces(session.Boxes.First())[0], 0) : (TutorialHint?)null),
+                (Tutorial.SurpriseSack, () => Find(session, Tutorial.SurpriseSack, (crate, front) => crate.Sack)),
+                (Tutorial.DoubleGate, () => session.Gates.Count > 0 ? new TutorialHint(Tutorial.DoubleGate, session.Gates[0], TutorialHint.Gate) : (TutorialHint?)null),
                 (Tutorial.FuseCrate, () => Find(session, Tutorial.FuseCrate, (crate, front) => crate.Fuse > 0 && front)),
                 (Tutorial.ChameleonCrate, () => Find(session, Tutorial.ChameleonCrate, (crate, front) => crate.Chameleon && front)),
                 (Tutorial.ChainedBasket, () => Nearest(session, Tutorial.ChainedBasket, TutorialHint.Basket)),

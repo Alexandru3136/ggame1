@@ -22,7 +22,7 @@ namespace CatConveyor.Core
 
     /// <summary>
     /// Simulated player for measuring difficulty. It sees only what a player sees (front crates, not
-    /// the color of masked cats, and active baskets), opens a crate when the last one has fully entered the belt and a whole crate
+    /// the color of masked cats or of a sack, and active baskets), opens a crate when the last one has fully entered the belt and a whole crate
     /// fits (or nothing has dropped for a full rotation), and with probability <c>noise</c> picks a random crate. A fuse
     /// with <see cref="FuseWatch"/> steps or fewer left comes first, as a player watching it would.
     /// It uses no boosters and no continues.
@@ -43,7 +43,7 @@ namespace CatConveyor.Core
             {
                 var free = session.Capacity - session.Load;
                 if (session.PendingCount == 0 && (free >= Crate.CatCount || idle >= layout.SlotCount))
-                    if (eyes.Tap(rng, noise)) idle = 0;
+                    if (eyes.Tap(rng, noise, idle >= layout.SlotCount ? int.MaxValue : free)) idle = 0;
                 session.Tick();
                 var dropped = session.ForgetEvents();
                 idle = dropped ? 0 : idle + 1;
@@ -72,14 +72,14 @@ namespace CatConveyor.Core
 
             public Eyes(GameSession session) => this.session = session;
 
-            // Prefers the crate whose coat most active baskets want; ties and noise are broken randomly.
-            public bool Tap(Rng rng, double noise)
+            // Of the crates whose cats fit in free places, prefers the one whose coat most active baskets want; ties and noise are broken randomly.
+            public bool Tap(Rng rng, double noise, int free)
             {
                 options.Clear();
                 for (var c = 0; c < session.CrateColumnCount; c++)
                 {
                     var front = session.FrontCrate(c);
-                    if (front != null && !front.Sleepy && front.Lock == 0 && !front.Glass) options.Add(c);
+                    if (front != null && !front.Sleepy && front.Lock == 0 && !front.Glass && front.Cats <= free) options.Add(c);
                 }
                 if (options.Count == 0) return false;
                 var lit = -1;
@@ -122,7 +122,7 @@ namespace CatConveyor.Core
             private int Score(int column)
             {
                 var crate = session.FrontCrate(column);
-                return crate.Masked ? 0 : wanted[(int)crate.Coat] + (crate.Second is Coat second ? wanted[(int)second] : 0);
+                return crate.Masked || crate.Sack ? 0 : wanted[(int)crate.Coat] + (crate.Second is Coat second ? wanted[(int)second] : 0);
             }
         }
     }

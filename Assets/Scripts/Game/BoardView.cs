@@ -49,6 +49,7 @@ namespace CatConveyor.Game
         {
             Clear(transform);
             shown.Clear();
+            woods.Clear();
         }
 
         /// <summary>Brings the board in line with the session's crates.</summary>
@@ -58,7 +59,8 @@ namespace CatConveyor.Game
             current = session;
             var present = new HashSet<Crate>();
             for (var p = 0; p < session.CrateColumnCount; p++)
-                if (session.CrateAt(p) != null) present.Add(session.CrateAt(p));
+                if (!session.Boxed(p) && session.CrateAt(p) != null) present.Add(session.CrateAt(p));
+            Woods(session);
             var emptied = new HashSet<int>();
             foreach (var gone in shown.Keys.Where(k => !present.Contains(k)).ToList())
             {
@@ -67,7 +69,7 @@ namespace CatConveyor.Game
                 shown.Remove(gone);
             }
             for (var p = 0; p < session.CrateColumnCount; p++)
-                if (session.CrateAt(p) is Crate crate) Show(crate, p, session.FrontCrate(p) != null, World(MachineDriver.PlacePoint(session, p), MachineView.FloorTop), emptied.Contains(p));
+                if (!session.Boxed(p) && session.CrateAt(p) is Crate crate) Show(crate, p, session.FrontCrate(p) != null, World(MachineDriver.PlacePoint(session, p), MachineView.FloorTop), emptied.Contains(p), burst.Contains(p));
         }
 
         // Its cats are balls now, waiting in the pockets for their turn to jump out; then the box pops away.
@@ -81,11 +83,13 @@ namespace CatConveyor.Game
         /// <summary>Rocks the crate of a place: it is shut in, asleep or padlocked, or the funnel is full, and it did not open.</summary>
         public void Wobble(GameSession session, int place)
         {
+            foreach (var number in session.Boxes)
+                if (session.Boxed(place) && session.BoxPlaces(number).Contains(place)) Motion.Wobble(woods[number].transform);
             if (session.CrateAt(place) is Crate crate && shown.TryGetValue(crate, out var s)) Motion.Wobble(s.Root.transform);
         }
 
         // A new crate is built in its place; one out of a pile grows in once the crate over it has gone.
-        private void Show(Crate data, int place, bool front, Vector3 at, bool piled)
+        private void Show(Crate data, int place, bool front, Vector3 at, bool piled, bool unboxed)
         {
             var hidden = data.Hidden && !front;
             var look = (current.PileCount(place), front, hidden, data.Sleepy, data.Lock, data.Frozen, data.Fuse, data.Coat, front ? current.NextCoat(place) : null, data.Glass, data.Clock, data.Under);
@@ -94,6 +98,7 @@ namespace CatConveyor.Game
                 var root = Build(data, place, front, hidden, at);
                 shown[data] = new Shown { Root = root, Place = place, Look = look };
                 if (piled) Motion.PopIn(root.transform, 0, EmptyDelay);
+                else if (unboxed) Motion.PopIn(root.transform, .7f, .15f);
                 return;
             }
             if (s.Look == look) return;

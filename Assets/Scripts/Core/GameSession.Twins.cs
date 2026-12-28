@@ -30,7 +30,7 @@ namespace CatConveyor.Core
                 return;
             }
             crates[column].RemoveAt(index);
-            for (var i = 0; i < Crate.CatCount; i++) pending.Add(new Cat(nextCatId++, twin.Coat));
+            Pour(twin);
             events.Add(new GameEvent(GameEventType.CrateOpened, column, special: true));
             Reveal(column);
         }

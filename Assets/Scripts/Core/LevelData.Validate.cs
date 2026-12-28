@@ -6,7 +6,7 @@ namespace CatConveyor.Core
     /// <summary>The rules a level must keep; breaking one throws <see cref="ArgumentException"/>.</summary>
     public sealed partial class LevelData
     {
-        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon && !spec.Key && spec.Twin == 0 && !spec.Turn && !spec.Glass && spec.Portal == 0 && spec.Second == null && spec.Clock == 0 && spec.Under == null && !spec.Masked && !spec.Wall;
+        private static bool Plain(CrateSpec spec) => !spec.Hidden && !spec.Sleepy && spec.Lock == 0 && !spec.Piled && !spec.Frozen && spec.Fuse == 0 && !spec.Chameleon && !spec.Key && spec.Twin == 0 && !spec.Turn && !spec.Glass && spec.Portal == 0 && spec.Second == null && spec.Clock == 0 && spec.Under == null && !spec.Masked && !spec.Wall && !spec.Piece;
 
         // Every crate fills exactly Basket.PerCrate baskets of its coat; a double basket counts as two.
         private void Validate()
@@ -105,8 +105,9 @@ namespace CatConveyor.Core
                 var right = Crates[c + 1][Crates[c + 1].Count - 1];
                 if (!Plain(tied[0].spec) || !Plain(right) || right.Tied) throw new ArgumentException("Tied crates are plain, two at most.");
             }
+            ValidatePieces();
             if (Crates.Any(col => col.Any(s => s.Wall)) || Board) ValidateBoard();
-            var crateCounts = Crates.SelectMany(c => c).Where(s => !s.Wall).SelectMany(s => Enumerable.Range(0, Crate.CatCount).Select(new Crate(s).CoatAt)
+            var crateCounts = Crates.SelectMany(Loads).SelectMany(s => Enumerable.Range(0, Crate.CatCount).Select(new Crate(s).CoatAt)
                     .Concat(Enumerable.Repeat(s.Under ?? s.Coat, s.Under == null ? 0 : Crate.CatCount)))
                 .GroupBy(c => c).ToDictionary(g => g.Key, g => g.Count());
             // A double basket counts as two, a rainbow or color one as none: it takes what the others leave.

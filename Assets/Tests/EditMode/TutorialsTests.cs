@@ -112,7 +112,9 @@ namespace CatConveyor.Core.Tests
                     [Tutorial.LinkedBasket] = LevelPatterns.FirstLinked,
                     [Tutorial.LayeredCrate] = LevelPatterns.FirstLayers,
                     [Tutorial.BeltPuppy] = LevelPatterns.FirstPuppy,
-                    [Tutorial.MaskedCats] = LevelPatterns.FirstMasks }));
+                    [Tutorial.MaskedCats] = LevelPatterns.FirstMasks,
+                    [Tutorial.ArrowCrate] = LevelPatterns.FirstArrows, [Tutorial.WoodenCrate] = LevelPatterns.FirstBoxes,
+                    [Tutorial.SurpriseSack] = LevelPatterns.FirstSacks, [Tutorial.DoubleGate] = LevelPatterns.FirstGates }));
         }
 
         [Test]
@@ -160,7 +162,7 @@ namespace CatConveyor.Core.Tests
         public void SaveNamesRoundTrip()
         {
             Assert.That(Tutorials.All.Select(Tutorials.Key), Is.EqualTo(new[] { "first_tap", "hidden_crate", "sleepy_crate", "full_belt",
-                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store", "screen_missions", "locked_crate", "crate_pile", "tied_crates", "covered_basket", "frozen_crate", "double_basket", "screen_road", "fuse_crate", "chameleon_crate", "chained_basket", "moving_basket", "rainbow_basket", "key_crate", "twin_crates", "blinking_basket", "turn_crate", "color_basket", "glass_crate", "portal_crate", "two_color_crate", "clock_crate", "impatient_basket", "mixed_basket", "linked_basket", "layered_crate", "belt_puppy", "masked_cats" }));
+                "booster_add_slots", "booster_magnet", "booster_shuffle", "screen_collection", "screen_capsules", "screen_store", "screen_missions", "locked_crate", "crate_pile", "tied_crates", "covered_basket", "frozen_crate", "double_basket", "screen_road", "fuse_crate", "chameleon_crate", "chained_basket", "moving_basket", "rainbow_basket", "key_crate", "twin_crates", "blinking_basket", "turn_crate", "color_basket", "glass_crate", "portal_crate", "two_color_crate", "clock_crate", "impatient_basket", "mixed_basket", "linked_basket", "layered_crate", "belt_puppy", "masked_cats", "arrow_crate", "wooden_crate", "surprise_sack", "double_gate" }));
             Assert.That(Tutorials.Parse(Tutorials.All.Select(Tutorials.Key)), Is.EquivalentTo(Tutorials.All));
         }
     }

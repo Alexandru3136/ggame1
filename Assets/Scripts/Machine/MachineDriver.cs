@@ -39,7 +39,8 @@ namespace CatConveyor.Machine
 
         /// <summary>
         /// Taps the crate on a place; its cats fall out together, the row nearest the funnel a moment ahead. A crate tied to
-        /// another opens with it, and so does a twin, wherever it is, or the crate a portal points to: both pour at once.
+        /// another opens with it, and so does a twin, wherever it is, or the crate a portal points to: both pour at once. Behind a gate, each cat pours
+        /// with its double, which appears as it goes through.
         /// </summary>
         public TapResult Tap(int place)
         {
@@ -50,13 +51,20 @@ namespace CatConveyor.Machine
             if (result != TapResult.Opened) return result;
             var opened = (other >= 0 ? new[] { place, other } : new[] { place }).Concat(Session.Rang).ToList(); // Clock crates that rang pour last.
             if (Session.Belt.Reversed != reversed) clock = TickSeconds - clock; // Each cat turns back from where it is drawn.
-            var poured = Session.Waiting.Skip(Session.Waiting.Count - opened.Count * Crate.CatCount).ToList();
+            var first = Session.Waiting.Count - opened.Sum(p => Session.GateOf(p) < 0 ? Crate.CatCount : 2 * Crate.CatCount);
             var size = PlaceSize(Session);
-            for (var i = 0; i < poured.Count; i++)
+            foreach (var from in opened)
             {
-                var crate = PlacePoint(Session, opened[i / Crate.CatCount]);
-                var k = i % Crate.CatCount;
-                Funnel.Pour(poured[i].Id, new P2(crate.X + (k % 3 - 1) * CrateGrid * size, crate.Z + (k / 3 - 1) * CrateGrid * size), (2 - k / 3) * RowDelay, size);
+                var crate = PlacePoint(Session, from);
+                var gate = Session.GateOf(from);
+                for (var k = 0; k < Crate.CatCount; k++)
+                {
+                    var at = new P2(crate.X + (k % 3 - 1) * CrateGrid * size, crate.Z + (k / 3 - 1) * CrateGrid * size);
+                    var delay = (2 - k / 3) * RowDelay;
+                    if (gate < 0) Funnel.Pour(Session.Waiting[first + k].Id, at, delay, size);
+                    else Funnel.PourTwice(Session.Waiting[first + k].Id, Session.Waiting[first + k + Crate.CatCount].Id, PlacePoint(Session, gate).Z, at, delay, size);
+                }
+                first += gate < 0 ? Crate.CatCount : 2 * Crate.CatCount;
             }
             return result;
         }
