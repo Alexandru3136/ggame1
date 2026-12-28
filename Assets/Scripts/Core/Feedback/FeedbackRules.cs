@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace CatConveyor.Core
 {
     /// <summary>A sound the game plays; the combo cue climbs a scale with <see cref="SoundCue.Step"/>.</summary>
-    public enum Cue { Click, CrateOpen, Drop, Lid, Combo, Win, Lose, Crack, Knock, Button, Nope, Booster, Reward, Unlock, Beat }
+    public enum Cue { Click, CrateOpen, Drop, Lid, Combo, Win, Lose, Crack, Knock, Button, Nope, Booster, Reward, Unlock, Beat, Plank, Wood, Sack, Gate }
 
     /// <summary>
     /// A vibration, from a light tick to the win pattern: <see cref="Nope"/> is a refused tap, <see cref="Burst"/>
@@ -37,10 +37,10 @@ namespace CatConveyor.Core
         {
             switch (e.Type)
             {
-                case GameEventType.CrateOpened: return new[] { new SoundCue(Cue.CrateOpen) };
+                case GameEventType.CrateOpened: return new[] { new SoundCue(e.Sack ? Cue.Sack : Cue.CrateOpen) };
                 case GameEventType.CrateThawed:
                 case GameEventType.GlassBroken: return new[] { new SoundCue(Cue.Crack) };
-                case GameEventType.BoxHit: return new[] { new SoundCue(e.Slot == 0 ? Cue.Crack : Cue.Knock) }; // A plank off, or the wood in pieces.
+                case GameEventType.BoxHit: return new[] { new SoundCue(e.Slot == 0 ? Cue.Wood : Cue.Plank) }; // A plank off, or the wood in pieces.
                 case GameEventType.CrateUnlocked:
                 case GameEventType.BasketUnlocked: return new[] { new SoundCue(Cue.Unlock) };
                 case GameEventType.BeltReversed: return new[] { new SoundCue(Cue.Booster) }; // The rush of the belt turning.

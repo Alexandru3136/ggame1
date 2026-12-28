@@ -77,6 +77,22 @@ namespace CatConveyor.Core
                     s.Tone(0, .15, 140, 90, Wave.Triangle, .7);
                     s.Tone(.17, .15, 130, 80, Wave.Triangle, .5);
                     break;
+                case Cue.Plank:
+                    s.Tone(.1, .12, 230, 190, Wave.Triangle, .6);
+                    s.Noise(.1, .03, .3);
+                    break;
+                case Cue.Wood:
+                    s.Tone(.1, .2, 170, 110, Wave.Triangle, .6);
+                    s.Noise(.1, .15, .5);
+                    break;
+                case Cue.Sack:
+                    s.Noise(0, .1, .2);
+                    s.Tone(.05, .15, 300, 780, Wave.Sine, .5);
+                    break;
+                case Cue.Gate:
+                    s.Tone(0, .15, Note(0), Note(0), Wave.Triangle, .4);
+                    s.Tone(.08, .2, Note(12), Note(12), Wave.Triangle, .3);
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(cue));
             }

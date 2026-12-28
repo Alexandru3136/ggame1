@@ -30,6 +30,10 @@ All under `Assets/Resources/Audio/`, as `.ogg` or `.wav`:
 | `Crack/` | ice or glass breaking |
 | `Unlock/` | a padlock opening, on a crate or a basket |
 | `Beat/` | the heartbeat of a full belt |
+| `Plank/` | a plank knocked off a wooden crate |
+| `Wood/` | a wooden crate falling to pieces |
+| `Sack/` | a surprise sack opening |
+| `Gate/` | a crate's balls doubling under the x2 gate |
 | `Nope/` | a tapped crate that does not open |
 | `Button/` | any button |
 | `Booster/` | a booster, a Continue, the belt turning round |

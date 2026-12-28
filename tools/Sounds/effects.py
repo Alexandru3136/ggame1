@@ -118,10 +118,48 @@ def beat(rng, k):
     return soft(mix(.42, (thump(98), 0, 1), (thump(88), .17, .7)), .003, .05)
 
 
+def plank(rng, k):
+    """A plank struck off a wooden crate, just after the crate beside it pops: a thick knock, a nail's squeak, a clatter."""
+    up = (1, 1.12, .9)[k]
+    hit = modes(.2, [(205 * up, .15, 1), (455 * up, .1, .9), (930 * up, .05, .5), (1720 * up, .025, .3)]) + .35 * noise(.2, rng, 500, 4200, .03)
+    clack = modes(.1, [(610 * up, .07, 1), (1380 * up, .04, .5)])
+    return soft(mix(.5, (hit, .1, 1), (sweep(.06, 900 * up, 1500 * up, 1, 5), .1, .12), (clack, .24, .35), (clack, .31, .2)), .001, .08)
+
+
+def wood(rng, k):
+    """A wooden crate in pieces: a deep crunch of many fibres, then boards falling."""
+    up = (1, .92)[k]
+    x = mix(.95, (modes(.3, [(150 * up, .22, 1), (310 * up, .18, .9), (640 * up, .09, .5)]), .1, 1), (noise(.25, rng, 300, 3800, .1), .1, .7))
+    for _ in range(9):  # Splitting.
+        f = rng.uniform(500, 1500)
+        put(x, modes(.06, [(f, .035, 1), (f * 2.3, .02, .4)]) + .4 * noise(.06, rng, 800, 5000, .01), .1 + rng.uniform(0, .13), rng.uniform(.2, .45))
+    for at in (.33, .42, .49, .6, .68):  # Landing.
+        f = rng.uniform(330, 620) * up
+        put(x, modes(.12, [(f, .08, 1), (f * 2.3, .045, .5)]), at + rng.uniform(-.015, .015), .42 * (1.05 - at))
+    return soft(room(x, rng, .3, .1), .001, .15)
+
+
+def sack(rng, k):
+    """A sack untied: a ribbon's quick slip, a swish of cloth, and a small rising surprise."""
+    cloth = band(rng.standard_normal(int(.24 * RATE)), 700, 5200) * np.sin(np.pi * np.linspace(0, 1, int(.24 * RATE)) ** .6) ** 2
+    notes = ((79, 84), (76, 84))[k]
+    return soft(mix(.5, (sweep(.1, 420, 1050, .8, 3), 0, .4), (cloth, .01, .3), (sweep(.12, 170, 260, .6, 4), .05, .7),
+                    (marimba(hz(notes[0]), .3, .6), .1, .4), (marimba(hz(notes[1]), .34, .6), .16, .45)), .002, .08)
+
+
+def gate(rng, k):
+    """Balls doubling under the x2 gate: each note of a quick run has its double, a moment later and an octave up."""
+    parts = []
+    for i, n in enumerate((72, 76, 79)):
+        parts += [(marimba(hz(n), .5, .8), i * .085, .6), (bell(hz(n + 12), .5), i * .085 + .04, .28)]
+    return soft(room(mix(.8, *parts), rng, .4, .14), .001, .15)
+
+
 # Cue: (its maker, how many clips, loudest sample). Frequent ones are quiet; the peaks set the balance.
 CUES = {
     "Click": (click, 5, .30), "Knock": (knock, 5, .48), "CrateOpen": (crate, 3, .46), "Drop": (drop, 4, .28),
     "Lid": (lid, 2, .30), "Combo": (combo, 11, .32), "Win": (win, 1, .66), "Lose": (lose, 1, .52),
     "Crack": (crack, 2, .46), "Button": (button, 1, .30), "Nope": (nope, 1, .42), "Booster": (booster, 1, .42),
     "Reward": (reward, 1, .46), "Unlock": (unlock, 1, .38), "Beat": (beat, 1, .50),
+    "Plank": (plank, 3, .50), "Wood": (wood, 2, .56), "Sack": (sack, 2, .42), "Gate": (gate, 1, .34),
 }

@@ -59,7 +59,7 @@ namespace CatConveyor.Core
             // A two-layer crate stays with its lower layer on top, and counts as special once, when that one opens.
             var layered = front.Under != null;
             var near = beside[column].Where(n => FrontCrate(n) != null).ToList(); // Those that could come out already.
-            events.Add(new GameEvent(GameEventType.CrateOpened, column, special: front.Special && !layered || tied));
+            events.Add(new GameEvent(GameEventType.CrateOpened, column, special: front.Special && !layered || tied, sack: front.Sack));
             if (layered) (front.Coat, front.Under) = (front.Under.Value, null);
             else crates[column].RemoveAt(crates[column].Count - 1);
             var pile = piles[column];

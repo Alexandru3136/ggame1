@@ -46,6 +46,18 @@ namespace CatConveyor.Core.Tests
             Assert.That(FeedbackRules.Sounds(new GameEvent(type, 0)).Select(s => s.Cue), Is.EqualTo(new[] { cue }));
 
         [Test]
+        public void ThePiecesOfTheBoardSoundLikeWhatTheyAre()
+        {
+            Cue Of(GameEvent e) => FeedbackRules.Sounds(e).Single().Cue;
+            Assert.That(new[] { 2, 1, 0 }.Select(left => Of(new GameEvent(GameEventType.BoxHit, 1, left))), Is.EqualTo(new[] { Cue.Plank, Cue.Plank, Cue.Wood }), "wood, not ice");
+            Assert.That(Of(new GameEvent(GameEventType.CrateOpened, 0, sack: true)), Is.EqualTo(Cue.Sack));
+            var session = new GameSession(LevelText.Parse(36, "#R_|G", "R R|R G|G|G"), BeltLayout.Default);
+            session.TapCrate(0);
+            session.TapCrate(1);
+            Assert.That(session.DrainEvents().Where(e => e.Type == GameEventType.CrateOpened).Select(e => Of(e)), Is.EqualTo(new[] { Cue.Sack, Cue.CrateOpen }));
+        }
+
+        [Test]
         public void EveryCueHasItsClipsAndTheComboAWholeScale()
         {
             var audio = System.IO.Path.Combine(Assets(), "Resources", "Audio");

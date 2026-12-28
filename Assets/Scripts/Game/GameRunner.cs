@@ -153,6 +153,7 @@ namespace CatConveyor.Game
             ReadTap();
             driver.Advance(Mathf.Min(Time.deltaTime, MaxFrame));
             feedback.Knock(driver.Funnel, profile);
+            feedback.Gate(driver.Funnel, profile);
             idle += Time.deltaTime;
             foreach (var e in driver.Session.DrainEvents()) Apply(e);
             feedback.Danger(driver.Session, profile);

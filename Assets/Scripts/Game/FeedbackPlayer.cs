@@ -22,7 +22,9 @@ namespace CatConveyor.Game
         private readonly HapticPlayer haptics = new HapticPlayer();
         private readonly List<float> knocks = new List<float>();
         private float lastKnock = float.MinValue, pending;
-        private int lastDanger;
+        private int lastDanger, splits;
+        private const float GateGap = .5f; // One sound for all the balls of a crate.
+        private float lastSplit = float.MinValue;
 
         public FeedbackPlayer(GameObject host)
         {
@@ -84,6 +86,17 @@ namespace CatConveyor.Game
             if (!FeedbackRules.Heartbeat(ticks, session.Belt.SlotCount)) return;
             Sound(Cue.Beat, profile);
             Buzz(Haptic.Beat, profile);
+        }
+
+        /// <summary>Sounds the x2 gate as a crate's balls start to double under it; call every frame.</summary>
+        public void Gate(FunnelSim funnel, Profile profile)
+        {
+            if (funnel.Splits > splits)
+            {
+                if (Time.time - lastSplit > GateGap) Sound(Cue.Gate, profile);
+                lastSplit = Time.time;
+            }
+            splits = funnel.Splits; // A new level's funnel starts from none.
         }
 
         /// <summary>Plays the funnel's knocks since the last frame.</summary>

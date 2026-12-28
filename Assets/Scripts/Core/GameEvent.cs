@@ -49,8 +49,9 @@ namespace CatConveyor.Core
     public readonly struct GameEvent
     {
         public GameEvent(GameEventType type, int column = -1, int slot = -1, Cat cat = null, int combo = 0, int hole = -1, int holes = 0,
-            Coat? color = null, bool special = false, Basket basket = null)
+            Coat? color = null, bool special = false, Basket basket = null, bool sack = false)
         {
+            Sack = sack;
             Basket = basket;
             Color = color;
             Special = special;
@@ -79,5 +80,7 @@ namespace CatConveyor.Core
         public Coat? Color { get; }
         /// <summary>CrateOpened: the crate was special: sleepy, padlocked, frozen, tied, a chameleon or with a fuse (<see cref="Crate.Special"/>).</summary>
         public bool Special { get; }
+        /// <summary>CrateOpened: the crate was in a sack (<see cref="Crate.Sack"/>).</summary>
+        public bool Sack { get; }
     }
 }

@@ -57,7 +57,7 @@ namespace CatConveyor.Game
         }
 
         private static bool Varies(Cue cue) =>
-            cue == Cue.Click || cue == Cue.Knock || cue == Cue.CrateOpen || cue == Cue.Drop || cue == Cue.Crack || cue == Cue.Button;
+            cue == Cue.Click || cue == Cue.Knock || cue == Cue.CrateOpen || cue == Cue.Drop || cue == Cue.Crack || cue == Cue.Button || cue == Cue.Plank || cue == Cue.Wood;
 
         // 1 ± 3..6%: never so close to 1 that two in a row sound the same.
         private float Vary()
