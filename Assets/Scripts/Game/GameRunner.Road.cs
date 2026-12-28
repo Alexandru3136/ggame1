@@ -21,10 +21,10 @@ namespace CatConveyor.Game
             };
         }
 
-        // A won level that ends its chapter says so, after the missions' and paws' messages; its prize waits on the road.
+        // A won level that ends its chapter says so on its card; the prize waits on the road.
         private void ChapterEnded(int number)
         {
-            if (Chapters.Ends(number)) screens.Toast(Texts.ChapterDone(Chapters.Of(number)), 3.5f);
+            if (Chapters.Ends(number)) wonNotes.Add(Texts.ChapterDone(Chapters.Of(number)));
         }
     }
 }

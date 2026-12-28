@@ -41,7 +41,7 @@ namespace CatConveyor.Game
         {
             var bonus = profile.DailyPlay.Win(level.Number);
             profile.Wallet.Add(bonus);
-            hud.Paid(paid + bonus, Texts.YarnWon(profile.Wallet.WinYarn(level.Tier)), Winners());
+            hud.Paid(paid + bonus, WithNotes(Texts.YarnWon(profile.Wallet.WinYarn(level.Tier))), Winners());
             analytics.Log(Analytics.DailyLevel("win", profile.DailyPlay.Like));
             Persist();
         }

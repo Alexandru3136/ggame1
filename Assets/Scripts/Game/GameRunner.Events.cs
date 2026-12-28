@@ -10,6 +10,7 @@ namespace CatConveyor.Game
     {
         private readonly List<Coat> lastCoats = new List<Coat>(); // The colors dropped in this level, the latest last.
         private readonly Rng streakRng = new Rng((ulong)System.DateTime.Now.Ticks);
+        private readonly List<string> wonNotes = new List<string>(); // News of the win being counted, for its card.
         private int streakAtLoss; // The win streak a Continue on the lost card gives back.
 
         // What each game event does to coins, sounds, tutorials, views and effects.
@@ -61,11 +62,11 @@ namespace CatConveyor.Game
                     DailyLost();
                     break;
                 case GameEventType.Won:
+                    ChapterEnded(level.Number);
+                    if (level.Number + 1 == DailyLevel.FirstLevel) wonNotes.Add(Texts.DailyLevelOpen);
                     hud.Paid(paid, WonExtras(), Winners());
                     analytics.Log(Analytics.LevelWin(level.Number, level.Tier, session, continues));
                     profile.Reached = level.Number + 1;
-                    ChapterEnded(level.Number);
-                    if (profile.Reached == DailyLevel.FirstLevel) screens.Toast(Texts.DailyLevelOpen, 3.5f);
                     Persist();
                     break;
                 case GameEventType.Lost:
@@ -98,7 +99,15 @@ namespace CatConveyor.Game
         private string WonExtras()
         {
             var yarn = Texts.YarnWon(profile.Wallet.WinYarn(level.Tier));
-            return StreakGift() is string gift ? yarn + "\n" + gift : yarn;
+            return WithNotes(StreakGift() is string gift ? yarn + "\n" + gift : yarn);
+        }
+
+        // The card's lines with this win's news under them (a prize ready, a chapter ended, the level of the day open).
+        private string WithNotes(string lines)
+        {
+            foreach (var note in wonNotes) lines += "\n" + note;
+            wonNotes.Clear();
+            return lines;
         }
 
         // Counts the win; every third in a row puts a booster in the inventory. Returns the won card's line for it.

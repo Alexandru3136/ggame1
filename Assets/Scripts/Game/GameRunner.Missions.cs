@@ -68,14 +68,14 @@ namespace CatConveyor.Game
         }
 
         // Paws for a won level, and points in a season festival, once missions are open; a prize
-        // that became ready is told.
+        // that became ready is told on the won card.
         private void CountPaws(LevelTier tier)
         {
             if (!Missions.Open(profile.Reached)) return;
             profile.PawWeek.Roll(profile.Now);
-            if (profile.PawWeek.Add(PawWeek.Paws(tier))) screens.Toast(Texts.PawPrizeReady);
+            if (profile.PawWeek.Add(PawWeek.Paws(tier))) wonNotes.Add(Texts.PawPrizeReady);
             profile.Festival.Roll(profile.Now);
-            if (profile.Festival.Add(Festivals.Points(tier))) screens.Toast(Texts.FestPrizeReady(profile.Festival.Fest));
+            if (profile.Festival.Add(Festivals.Points(tier))) wonNotes.Add(Texts.FestPrizeReady(profile.Festival.Fest));
         }
 
         // Counts towards today's missions, once they are open; a finished one is logged and puts the red dot on their

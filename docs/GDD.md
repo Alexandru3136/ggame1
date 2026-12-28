@@ -214,7 +214,7 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   Each won level gives paws: 1, 2 for a hard one, 3 for a super hard one. Five prizes in turn at
   5, 12, 20, 30 and 40 paws: 100, 150 + a booster, 200, 250 + a booster, 400 + a booster (the
   boosters picked from the week, the same on every phone). 1,100 coins in all, about four levels'
-  worth, for 4-6 levels a day. A prize ready shows a toast and the Missions dot; one not taken by
+  worth, for 4-6 levels a day. A prize ready shows a line on the won card and the Missions dot; one not taken by
   Sunday is lost, and turning the clock back brings no new week. In code: `PawWeek` and `PawLog`
   in `Core`, `MissionsScreen.Paws.cs` in `Game`; `paw_prize` in analytics.
 - **Season festivals:** four a year, each from the 1st of its month to the 10th of the next (the
@@ -224,7 +224,7 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   levels give points, as many as paws. Four prizes in turn at 8, 20, 35 and 50 points: 250 coins,
   the first accessory, 500 coins, the second. The eight accessories are never for sale: won, they are kept for good and put on at once; in the wardrobe
   a festival's two show as its prize ("Summer prize") while it runs, and only once won after it.
-  About 35 levels over the six weeks reach the end. A prize ready shows a toast and the Missions
+  About 35 levels over the six weeks reach the end. A prize ready shows a line on the won card and the Missions
   dot; prizes not taken by the 10th are lost; each festival starts from nothing, and turning the
   clock back to an older one keeps it shut. In code: `Festivals` and `FestLog` in `Core`,
   `MissionsScreen.Festival.cs` in `Game`; `festival_prize` in analytics; `festival` in the save.
@@ -235,7 +235,7 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   to 500, and a booster in turn. The road opens from the level pill: the chapter's card, its levels
   as a winding road of dots (won ones with a paw, the next one gold, the prize at the end), its
   prize with a bar of the levels won, and the place that comes next. Winning a chapter's last level
-  shows a toast and a red dot on the level pill; the first time, an arrow points at it. Prizes
+  shows a line on the won card and a red dot on the level pill; the first time, an arrow points at it. Prizes
   are taken in order and kept in the save (`chapter_prizes`). In code: `Chapters` in `Core`,
   `RoadScreen` in `Game`; `chapter_prize` in analytics.
   Every fourth chapter's prize (chapters 4, 8, 12…, the first at level 70) brings a capsule too:

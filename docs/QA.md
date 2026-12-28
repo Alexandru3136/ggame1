@@ -249,7 +249,7 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 
 - [ ] **Paws:** under the chest, "Paw week" shows "Prize 1 of 5" with 0 / 5 paws and the days left
       (7 on a Monday). A won level adds 1 paw, a hard one 2, a super hard one 3.
-- [ ] **Prize:** at 5 paws a toast says the prize is ready and the Missions button gets its dot. "Claim
+- [ ] **Prize:** at 5 paws a line on the won card says the prize is ready and the Missions button gets its dot. "Claim
       +100" adds the coins; the row moves to prize 2 (12 paws) and names its booster. After prize 5
       the row says "Claimed".
 - [ ] **New week:** set the clock to next Monday: prize 1 again, 0 paws. Turning the clock back brings
@@ -261,7 +261,7 @@ Buy each product: the three coin packs, No Ads and the starter pack.
       festival", "Summer festival", "Autumn festival" or "Winter festival" shows under the paw week
       with "Prize 1 of 4", 0 / 8 points and the days left; on the 11th of the next month it is gone,
       and in June nothing shows.
-- [ ] **Prizes:** won levels add points as paws do. At 8 a toast and the Missions dot; "Claim +250"
+- [ ] **Prizes:** won levels add points as paws do. At 8 a line on the won card and the Missions dot; "Claim +250"
       adds coins. Prize 2 (20) names its accessory without a coin: claiming puts it on every cat.
       Prize 4 (50) gives the second one.
 - [ ] **Wardrobe:** during a festival its two accessories show with a grey "Spring prize" (or summer,
