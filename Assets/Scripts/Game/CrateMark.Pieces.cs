@@ -31,7 +31,7 @@ namespace CatConveyor.Game
             pivot.localPosition = Vector3.up * top;
             var right = MachineGeometry.Side; // The next column is on this side of the screen.
             pivot.localRotation = Quaternion.Euler(0, way == Way.Front ? 0 : way == Way.Back ? 180 : way == Way.Right ? -90 * right : 90 * right, 0);
-            var pale = Mathf.Min(color.r, color.g, color.b) > .8f; // White on a white lid would be lost.
+            var pale = Mathf.Min(color.r, color.g, color.b) > .6f; // White on a white lid (about .67 before the light) would be lost.
             Place(arrowEdge, pivot, Vector3.zero, Palette.Toy(Palette.Dim(color, pale ? .7f : .45f), .4f), "Edge");
             Place(arrow, pivot, Vector3.up * .01f, Palette.Toy(pale ? Slate : Color.white, .5f), "Arrow");
         }
