@@ -39,11 +39,8 @@ namespace CatConveyor.Core
         private void TrySpawn()
         {
             if (!AutoSpawn) return;
-            foreach (var entry in Layout.EntrySlots)
-            {
-                if (pending.Count == 0) return;
-                if (Free(entry)) Spawn(0, entry);
-            }
+            for (var i = 0; i < Layout.EntrySlots.Count && pending.Count > 0; i++)
+                if (Free(Layout.EntrySlots[i])) Spawn(0, Layout.EntrySlots[i]);
         }
 
         private void Spawn(int index, int slot)

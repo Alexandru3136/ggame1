@@ -8,6 +8,7 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 
 ### Game
 - The game is called Purrloop.
+- The game starts sooner and no longer stutters in the first seconds of a level, while the next one is made.
 - Nine colors of cats instead of five: orange, pink, navy and white join in, up to nine on the hardest levels.
 - Bigger balls, crates and baskets: the machine fills the screen's width, and a board with fewer crates draws them bigger.
 - A new board: crates stand still, in a different shape on every level, and opening one lets out the ones next to it.

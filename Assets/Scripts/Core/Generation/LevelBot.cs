@@ -1,5 +1,5 @@
+using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace CatConveyor.Core
 {
@@ -36,17 +36,18 @@ namespace CatConveyor.Core
         {
             var rng = new Rng(seed);
             var session = new GameSession(level, layout);
+            var eyes = new Eyes(session);
             var idle = 0;
             var minFree = session.Capacity;
             while (session.Status == GameStatus.Playing && session.TickCount < MaxTicks)
             {
                 var free = session.Capacity - session.Load;
                 if (session.PendingCount == 0 && (free >= Crate.CatCount || idle >= layout.SlotCount))
-                    if (TapChoice(session, rng, noise)) idle = 0;
+                    if (eyes.Tap(rng, noise)) idle = 0;
                 session.Tick();
-                var dropped = session.DrainEvents().Any(e => e.Type == GameEventType.CatDropped);
+                var dropped = session.ForgetEvents();
                 idle = dropped ? 0 : idle + 1;
-                if (session.PendingCount > 0) minFree = System.Math.Min(minFree, session.Capacity - session.Load);
+                if (session.PendingCount > 0) minFree = Math.Min(minFree, session.Capacity - session.Load);
             }
             var status = session.Status == GameStatus.Won ? GameStatus.Won : GameStatus.Lost;
             return new BotResult(status, session.TickCount, minFree);
@@ -61,33 +62,68 @@ namespace CatConveyor.Core
             return (double)wins / games;
         }
 
-        // Prefers the crate whose coat most active baskets want; ties and noise are broken randomly.
-        private static bool TapChoice(GameSession session, Rng rng, double noise)
+        // What the bot sees at a tap. It keeps its lists from one tap to the next and uses no LINQ: levels are made while
+        // another is played, and the garbage of their thousands of games would stop that one's picture.
+        private sealed class Eyes
         {
-            var options = new List<int>();
-            for (var c = 0; c < session.CrateColumnCount; c++)
-            {
-                var front = session.FrontCrate(c);
-                if (front != null && !front.Sleepy && front.Lock == 0 && !front.Glass) options.Add(c);
-            }
-            if (options.Count == 0) return false;
-            var lit = options.Where(c => session.FrontCrate(c).Fuse > 0 && session.FrontCrate(c).Fuse <= FuseWatch).ToList();
-            if (lit.Count > 0) return session.TapCrate(lit.OrderBy(c => session.FrontCrate(c).Fuse).First()) == TapResult.Opened;
-            if (rng.NextDouble() < noise) return session.TapCrate(options[rng.Next(options.Count)]) == TapResult.Opened;
+            private readonly GameSession session;
+            private readonly List<int> options = new List<int>();
+            private readonly int[] wanted = new int[Enum.GetValues(typeof(Coat)).Length]; // Active baskets that take each coat.
 
-            var wanted = new Dictionary<Coat, int>();
-            for (var c = 0; c < session.BasketColumnCount; c++)
+            public Eyes(GameSession session) => this.session = session;
+
+            // Prefers the crate whose coat most active baskets want; ties and noise are broken randomly.
+            public bool Tap(Rng rng, double noise)
             {
-                var basket = session.ActiveBasket(c);
-                if (basket == null || basket.IsFull || basket.Chain > 0 || basket.Rainbow || basket.Locked || basket.Shut) continue;
-                foreach (var coat in basket.Mix == null ? new[] { basket.Coat } : basket.Mix.Distinct().Where(basket.Wants))
-                    wanted[coat] = (wanted.TryGetValue(coat, out var n) ? n : 0) + 1;
+                options.Clear();
+                for (var c = 0; c < session.CrateColumnCount; c++)
+                {
+                    var front = session.FrontCrate(c);
+                    if (front != null && !front.Sleepy && front.Lock == 0 && !front.Glass) options.Add(c);
+                }
+                if (options.Count == 0) return false;
+                var lit = -1;
+                foreach (var c in options)
+                {
+                    var fuse = session.FrontCrate(c).Fuse;
+                    if (fuse > 0 && fuse <= FuseWatch && (lit < 0 || fuse < session.FrontCrate(lit).Fuse)) lit = c;
+                }
+                if (lit >= 0) return Opens(lit);
+                if (rng.NextDouble() < noise) return Opens(options[rng.Next(options.Count)]);
+
+                LookAtBaskets();
+                int top = -1, ties = 0;
+                foreach (var c in options)
+                {
+                    var score = Score(c);
+                    if (score > top) (top, ties) = (score, 0);
+                    if (score == top) ties++;
+                }
+                var pick = rng.Next(ties);
+                foreach (var c in options)
+                    if (Score(c) == top && pick-- == 0) return Opens(c);
+                return false;
             }
-            int Want(Coat coat) => wanted.TryGetValue(coat, out var n) ? n : 0;
-            int Score(int c) => session.FrontCrate(c).Masked ? 0 : Want(session.FrontCrate(c).Coat) + (session.FrontCrate(c).Second is Coat second ? Want(second) : 0);
-            var top = options.Max(Score);
-            var best = options.Where(c => Score(c) == top).ToList();
-            return session.TapCrate(best[rng.Next(best.Count)]) == TapResult.Opened;
+
+            private bool Opens(int column) => session.TapCrate(column) == TapResult.Opened;
+
+            private void LookAtBaskets()
+            {
+                Array.Clear(wanted, 0, wanted.Length);
+                for (var c = 0; c < session.BasketColumnCount; c++)
+                {
+                    var basket = session.ActiveBasket(c);
+                    if (basket == null || basket.IsFull || basket.Chain > 0 || basket.Rainbow || basket.Locked || basket.Shut) continue;
+                    for (var coat = 0; coat < wanted.Length; coat++)
+                        if (basket.Mix == null ? (int)basket.Coat == coat : basket.Wants((Coat)coat)) wanted[coat]++;
+                }
+            }
+
+            private int Score(int column)
+            {
+                var crate = session.FrontCrate(column);
+                return crate.Masked ? 0 : wanted[(int)crate.Coat] + (crate.Second is Coat second ? wanted[(int)second] : 0);
+            }
         }
     }
 }

@@ -38,11 +38,13 @@ namespace CatConveyor.Core
         private void Blink()
         {
             var blinked = false;
-            foreach (var basket in baskets.SelectMany(col => col).Where(b => b.Blink))
-            {
-                basket.Shut = !basket.Shut;
-                blinked = true;
-            }
+            foreach (var column in baskets)
+                foreach (var basket in column)
+                {
+                    if (!basket.Blink) continue;
+                    basket.Shut = !basket.Shut;
+                    blinked = true;
+                }
             if (blinked) events.Add(new GameEvent(GameEventType.BasketBlinked));
         }
 
@@ -51,7 +53,7 @@ namespace CatConveyor.Core
         // with no crate left to open, which would shut it no more.
         private void Unshut()
         {
-            if (crates.Any(col => col.Count > 0) || piles.Any(col => col.Count > 0)) return;
+            if (!AllEmpty(crates) || !AllEmpty(piles)) return;
             for (var c = 0; c < baskets.Count; c++)
                 foreach (var basket in baskets[c].Where(b => b.Shut))
                 {

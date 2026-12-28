@@ -87,7 +87,7 @@ namespace CatConveyor.Core
         // A crate opened: the ones it uncovered show their color.
         private void Reveal(int opened)
         {
-            foreach (var place in board ? Enumerable.Range(0, crates.Count) : new[] { opened })
+            for (var place = board ? 0 : opened; place < (board ? crates.Count : opened + 1); place++)
             {
                 var crate = FrontCrate(place);
                 if (crate == null || !crate.Hidden) continue;
@@ -100,11 +100,12 @@ namespace CatConveyor.Core
         private void Unstick()
         {
             if (!board) return;
-            var out_ = Enumerable.Range(0, crates.Count).Where(p => FrontCrate(p) != null).ToList();
-            if (out_.Any(p => !Shut(FrontCrate(p)))) return;
-            foreach (var place in out_)
+            for (var place = 0; place < crates.Count; place++)
+                if (FrontCrate(place) is Crate open && !Shut(open)) return;
+            for (var place = 0; place < crates.Count; place++)
             {
                 var crate = FrontCrate(place);
+                if (crate == null) continue;
                 if (crate.Glass) Break(place);
                 if (crate.Sleepy) events.Add(new GameEvent(GameEventType.CrateWoke, place));
                 if (crate.Lock > 0) events.Add(new GameEvent(GameEventType.CrateUnlocked, place));

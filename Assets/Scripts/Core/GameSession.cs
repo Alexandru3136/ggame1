@@ -179,7 +179,7 @@ namespace CatConveyor.Core
         // Lost when the belt is at capacity and a full rotation passed without any cat dropping.
         private void CheckEnd()
         {
-            if (baskets.All(column => column.Count == 0))
+            if (AllEmpty(baskets))
             {
                 Status = GameStatus.Won;
                 events.Add(new GameEvent(GameEventType.Won));
