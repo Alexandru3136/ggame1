@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CatConveyor.Core;
 using CatConveyor.Machine;
 using UnityEngine;
@@ -8,7 +9,7 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// The static machine as a rounded plastic toy (a base under the belt and baskets, the funnel's
-    /// floor with a tile under each place of the level's board and a thick bevelled rim, the belt band around its hub)
+    /// floor with a tile under each place of the level's board, dark blocks around its shape and a thick bevelled rim, the belt band around its hub)
     /// and the outlined belt pockets that move with the belt, every one of them open.
     /// </summary>
     public sealed class MachineView : MonoBehaviour
@@ -17,7 +18,9 @@ namespace CatConveyor.Game
         private static Mesh tile;
         // The base is nearly as wide as a phone's screen, and runs on under its lower edge.
         private const float BaseWidth = 9.4f, BaseDepth = 8.5f;
+        private const float BlockHeight = .3f; // As the crates' tops.
         private Transform tray;
+        private readonly List<Mesh> blocks = new List<Mesh>();
         private readonly Transform[] pockets = new Transform[Slots];
 
         private void Awake()
@@ -33,10 +36,12 @@ namespace CatConveyor.Game
             Belt(t);
         }
 
-        /// <summary>Lays a tile under every place of the level's board, so its shape shows when the crates are gone.</summary>
+        /// <summary>Lays a tile under every place of the level's board and fills the rest of the machine's back with blocks, so the walls follow its shape.</summary>
         public void Lay(GameSession session)
         {
             if (tray != null) Destroy(tray.gameObject);
+            foreach (var mesh in blocks) Destroy(mesh); // Made for one level only.
+            blocks.Clear();
             tray = new GameObject("Tray").transform;
             tray.SetParent(transform, false);
             if (tile == null) tile = ToyMesh.Slab(Outline.RoundedRect(.94f, .94f, .16f), .04f, .015f);
@@ -44,6 +49,12 @@ namespace CatConveyor.Game
                 if (session.IsPlace(place))
                     Place(tile, tray, World(MachineDriver.PlacePoint(session, place), FloorTop), Palette.Toy(Palette.Tile, .35f), "Tile").transform.localScale =
                         new Vector3(MachineDriver.PlaceSize(session), 1, MachineDriver.PlaceSize(session));
+            foreach (var shape in BoardShape.Blocks(session.Across, session.Rows, (column, row) => session.IsPlace(row * session.Across + column)))
+            {
+                var mesh = ToyMesh.Slab(shape, BlockHeight, .05f);
+                blocks.Add(mesh);
+                Place(mesh, tray, Vector3.zero, Palette.Toy(Palette.Block, .3f), "Block");
+            }
         }
 
         public void Follow(MachineDriver driver)

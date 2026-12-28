@@ -55,14 +55,14 @@ namespace CatConveyor.Machine
             new P2(Neck, NeckEndZ), new P2(-Neck, NeckEndZ), new P2(-Neck, NeckTopZ), new P2(-HalfWidth, FunnelTopZ)
         });
 
-        /// <summary>The funnel's thick rim: a U around the floor, open where the neck meets the belt.</summary>
-        public static readonly P2[] FunnelRim = Outline.CounterClockwise(new[]
+        /// <summary>The funnel's thick rim: a U around the floor, round at the back, open where the neck meets the belt.</summary>
+        public static readonly P2[] FunnelRim = Outline.CounterClockwise(Outline.Rounded(Outline.Rounded(new[]
         {
             new P2(-Neck - RimWidth, NeckEndZ), new P2(-Neck - RimWidth, NeckTopZ + RimDrop), new P2(-HalfWidth - RimWidth, FunnelTopZ + RimDrop),
             new P2(-HalfWidth - RimWidth, FunnelBackZ - RimWidth), new P2(HalfWidth + RimWidth, FunnelBackZ - RimWidth), new P2(HalfWidth + RimWidth, FunnelTopZ + RimDrop),
             new P2(Neck + RimWidth, NeckTopZ + RimDrop), new P2(Neck + RimWidth, NeckEndZ), new P2(Neck, NeckEndZ), new P2(Neck, NeckTopZ),
             new P2(HalfWidth, FunnelTopZ), new P2(HalfWidth, FunnelBackZ), new P2(-HalfWidth, FunnelBackZ), new P2(-HalfWidth, FunnelTopZ), new P2(-Neck, NeckTopZ), new P2(-Neck, NeckEndZ)
-        });
+        }, .5f, 6, 11, 12), .7f, 6, 3, 4));
 
         public const float RimWidth = .26f;
         private const float RimDrop = .22f, NeckEndZ = BeltZ - 1.02f * Big; // The rim is as thick along the slant, and the neck stops short of the belt.

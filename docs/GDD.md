@@ -85,7 +85,7 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
   without a basket, and every cat on the belt when it is nearly full (2 free places or
   fewer) or the level is lost; sleepy after 6 s without a tap, a gentle hint to tap. In
   code: `Moods` (when) and `FaceArt` (how) in `Core`.
-- Rounded glossy crates (3x3 pockets, tinted darker than their balls) and baskets tinted by color, calm slate-blue machine,
+- Rounded glossy crates (3x3 pockets, tinted darker than their balls) and baskets tinted by color, dark grey machine whose walls follow the shape of the board,
   board and background, darker than any cat, so the glossy balls are the brightest thing on the screen.
 - UI: chunky glossy buttons (purple header, green boosters, yellow currency, pink capsules).
 - Production: real-time 3D in Unity, one sphere mesh, materials swapped per breed and

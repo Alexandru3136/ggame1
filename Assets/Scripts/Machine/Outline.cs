@@ -70,6 +70,34 @@ namespace CatConveyor.Machine
             return result;
         }
 
+        /// <summary>
+        /// The same outline with round corners: each starts <paramref name="r"/> before the point and ends as far after it, or
+        /// at half a shorter edge. With <paramref name="only"/>, just those points' corners.
+        /// </summary>
+        public static P2[] Rounded(IReadOnlyList<P2> points, float r, int arc = 4, params int[] only)
+        {
+            var result = new List<P2>();
+            for (int i = 0, n = points.Count; i < n; i++)
+            {
+                P2 a = points[(i + n - 1) % n], p = points[i], b = points[(i + 1) % n];
+                if (only.Length > 0 && Array.IndexOf(only, i) < 0) { result.Add(p); continue; }
+                P2 from = Toward(p, a, r), to = Toward(p, b, r);
+                for (var k = 0; k <= arc; k++)
+                {
+                    float t = k / (float)arc, u = 1 - t;
+                    result.Add(new P2(u * u * from.X + 2 * u * t * p.X + t * t * to.X, u * u * from.Z + 2 * u * t * p.Z + t * t * to.Z));
+                }
+            }
+            return Dedupe(result);
+        }
+
+        private static P2 Toward(P2 from, P2 to, float distance)
+        {
+            float dx = to.X - from.X, dz = to.Z - from.Z;
+            var share = Math.Min(.5f, distance / Math.Max(1e-6f, (float)Math.Sqrt(dx * dx + dz * dz)));
+            return new P2(from.X + dx * share, from.Z + dz * share);
+        }
+
         /// <summary>Unit normal of edge a→b pointing into a counter-clockwise outline.</summary>
         public static (float X, float Z) InwardNormal(P2 a, P2 b)
         {

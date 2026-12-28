@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 
 namespace CatConveyor.Game
 {
-    /// <summary>The background: a calm grey-blue wall lit from behind the machine, printed with pale paw marks, on a quad fixed to the camera.</summary>
+    /// <summary>The background: a plain dark grey wall lit from behind the machine, printed with pale paw marks, on a quad fixed to the camera.</summary>
     public static class Backdrop
     {
         private const float Distance = 120; // The machine is about 45 units from the camera.
@@ -43,7 +43,7 @@ namespace CatConveyor.Game
 
         private static Texture2D Paint()
         {
-            Color top = Palette.Hex(Look.Rgb("skytop", 0x5f6f99)), middle = Palette.Hex(Look.Rgb("skymid", 0x7888b2)), bottom = Palette.Hex(Look.Rgb("skylow", 0x55648d));
+            Color top = Palette.Hex(Look.Rgb("skytop", 0x34383f)), middle = Palette.Hex(Look.Rgb("skymid", 0x3e434a)), bottom = Palette.Hex(Look.Rgb("skylow", 0x2c3036));
             var strength = Look.Number("paws", .05f);
             var paw = Paw();
             var pixels = new Color[Width * Height];

@@ -8,14 +8,15 @@ every pull request that players would notice. When tagging a release (docs/RELEA
 
 ### Game
 - The game is called Purrloop.
-- The game starts sooner and no longer stutters in the first seconds of a level, while the next one is made.
+- The game starts sooner.
 - Nine colors of cats instead of five: orange, pink, navy and white join in, up to nine on the hardest levels.
 - Bigger balls, crates and baskets: the machine fills the screen's width, and a board with fewer crates draws them bigger.
 - A new board: crates stand still, in a different shape on every level, and opening one lets out the ones next to it.
 - Balls collide from the moment they leave their crate, pile up in a wide funnel and run onto the belt in single file. The
   belt never stops and is faster: a lap takes 3.6 seconds.
 - A full basket rises, shuts and is gone in white stars in half a second; no texts, coins or counters over the play.
-- Calm slate-blue machine and background, so the cats are the brightest thing on the screen.
+- The walls around the crates follow the shape of the board.
+- Plain dark grey machine and background, so the cats, crates and baskets are the only colors on the screen.
 - The belt has 36 places and all of them are open from the start; levels are hard because of their crates and colors: up to
   40 crates on a board.
 - The first booster, and Continue, send up to nine cats from the belt straight to their baskets.

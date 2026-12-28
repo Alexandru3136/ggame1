@@ -14,11 +14,11 @@ namespace CatConveyor.Game
     /// </summary>
     public static class Palette
     {
-        // The machine: calm slate blues, darker than any cat, so the glossy balls are the brightest thing on the screen.
-        public static readonly Color Machine = Part("machine", 0x7f8db3), Floor = Part("floor", 0x46527a), Belt = Part("belt", 0x333c5e);
-        public static readonly Color Pocket = Part("pocket", 0x232a45), Hidden = Part("hidden", 0x8b94b0), Sky = Hex(0x66769f);
-        public static readonly Color Rim = Part("rim", 0x9dabd0), Hub = Part("hub", 0x7f8db3), Tile = Part("tile", 0x3a4569), PocketRim = Part("pocketrim", 0x4f5b84);
-        public static readonly Color Lid = Part("lid", 0x8a96b8), Lane = Part("lane", 0x6b789f), Lock = Hex(0xffc23d);
+        // The machine: neutral dark greys, so the cats, crates and baskets are the only colors on the screen.
+        public static readonly Color Machine = Part("machine", 0x4a4e60), Floor = Part("floor", 0x454857), Belt = Part("belt", 0x252732);
+        public static readonly Color Pocket = Part("pocket", 0x15171f), Hidden = Part("hidden", 0x8b94b0), Sky = Hex(0x373c43);
+        public static readonly Color Rim = Part("rim", 0x62677c), Hub = Part("hub", 0x4a4e60), Tile = Part("tile", 0x2e313d), PocketRim = Part("pocketrim", 0x414557);
+        public static readonly Color Lid = Part("lid", 0x8a96b8), Lane = Part("lane", 0x353845), Block = Part("block", 0x292b35), Lock = Hex(0xffc23d);
 
         // Per coat, in Coat order (red, blue, green, yellow, purple, orange, pink, navy, white).
         private static readonly (Color Front, Color Pocket)[] Crates =
