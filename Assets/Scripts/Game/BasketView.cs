@@ -104,7 +104,7 @@ namespace CatConveyor.Game
             }
         }
 
-        private static Color ColorOf(Basket basket) => basket.Rainbow ? Palette.RainbowBasket.Body : Palette.Basket(basket.CoatOf(0)).Body;
+        private static Color ColorOf(Basket basket) => basket.Rainbow || basket.Mix != null ? Palette.RainbowBasket.Body : Palette.Basket(basket.CoatOf(0)).Body;
 
         /// <summary>A basket's object, also while it leaves full; null past the last row.</summary>
         public Transform BodyOf(Basket basket) =>
@@ -121,8 +121,7 @@ namespace CatConveyor.Game
             if (basket.Covered) return Lid(basket, at);
             lidded.Remove(basket);
             marked.Remove(basket);
-            var look = basket.Rainbow ? Palette.RainbowBasket
-                : basket.Mix != null ? (Body: new Color(.62f, .45f, .26f), Dimple: Color.white) : Palette.Basket(basket.Coat); // Wicker, each hole in its color.
+            var look = basket.Rainbow || basket.Mix != null ? Palette.RainbowBasket : Palette.Basket(basket.Coat); // A mixed one's holes have their colors.
             var body = Place(basket.Double ? longPill : pill, transform, at, Palette.Toy(look.Body, .8f), basket.Double ? "Double basket" : "Basket");
             body.transform.localScale = Vector3.one * Big;
             for (var i = 0; i < basket.Holes; i++)

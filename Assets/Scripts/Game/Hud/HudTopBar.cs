@@ -98,7 +98,7 @@ namespace CatConveyor.Game
             roadDot.style.display = chapterPrize ? DisplayStyle.Flex : DisplayStyle.None;
             Missions.style.display = missions ? DisplayStyle.Flex : DisplayStyle.None;
             missionsDot.style.display = reward ? DisplayStyle.Flex : DisplayStyle.None;
-            if (Texts.Level(level) != lastLevel) levelText.style.fontSize = Texts.Level(level).Length > 14 ? 13 : Texts.Level(level).Length > 9 ? 17 : 20; // Room for long ones.
+            if (Texts.Level(level) != lastLevel) levelText.style.fontSize = Texts.Level(level).Length > 11 ? 12 : Texts.Level(level).Length > 9 ? 17 : 20; // Room for long ones.
             Set(levelText, ref lastLevel, Texts.Level(level));
             Set(coinsText, ref lastCoins, (coins - held).ToString());
             Set(tierText, ref lastTierText, Texts.Tier(tier)); // Each frame, for a language changed in Settings.

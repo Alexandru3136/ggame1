@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CatConveyor.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -47,7 +48,9 @@ namespace CatConveyor.Game
             Root.Add(price);
             dots = new VisualElement { pickingMode = PickingMode.Ignore };
             Place(dots, null, 4, 4);
-            dots.style.flexDirection = FlexDirection.Row;
+            dots.style.flexDirection = FlexDirection.RowReverse;
+            dots.style.flexWrap = Wrap.Wrap;
+            dots.style.width = 61; // Five a row: a cat may be on all nine colors.
             Root.Add(dots);
         }
 
@@ -60,11 +63,11 @@ namespace CatConveyor.Game
             name.style.display = owned ? DisplayStyle.Flex : DisplayStyle.None;
             price.style.display = owned ? DisplayStyle.None : DisplayStyle.Flex;
             dots.Clear();
-            foreach (var color in on)
+            foreach (var color in on.Reverse()) // Laid from the right corner.
             {
                 var dot = new VisualElement { pickingMode = PickingMode.Ignore };
                 dot.style.width = dot.style.height = 10;
-                dot.style.marginLeft = 2;
+                dot.style.marginLeft = dot.style.marginBottom = 2;
                 dot.style.backgroundColor = color;
                 dot.style.borderTopWidth = dot.style.borderBottomWidth = dot.style.borderLeftWidth = dot.style.borderRightWidth = 1.5f;
                 dot.style.borderTopColor = dot.style.borderBottomColor = dot.style.borderLeftColor = dot.style.borderRightColor = Color.white;

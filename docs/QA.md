@@ -127,7 +127,7 @@ Tick each line, and note the phone and the build next to anything that fails.
 - [ ] **Impatient basket (level 372):** two baskets behind the front carry three orange beads; a card ("Coș nerăbdător")
       points at one once. At the front, each tap that opens a crate takes a bead; with none left the basket goes out and
       comes up at the back of its column. A cat dropped in it takes the beads off and it stays.
-- [ ] **Mixed basket (level 392):** two wicker baskets behind the front have holes in two colors; a card ("Coș mixt")
+- [ ] **Mixed basket (level 392):** two dark baskets behind the front have holes in two colors; a card ("Coș mixt")
       points at one once. At the front, each cat lands in a hole of its own color, and one whose holes are taken rides on.
 - [ ] **Linked baskets (level 412):** two baskets side by side behind the front share a pink bow; a card
       ("Coșuri legate") points at one once. The first one filled stays until the other is full, then both leave together.

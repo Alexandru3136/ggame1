@@ -148,6 +148,7 @@ namespace CatConveyor.Game
         public static void Twin(Transform crate, float top, float halfWidth, int pair)
         {
             var at = World(new P2(halfWidth - BadgeIn, BadgeZ), top);
+            Make(PrimitiveType.Cube, crate, at + Vector3.down * .01f, new Vector3(.31f, .05f, .31f), Dark).transform.localRotation = Quaternion.Euler(0, 45, 0); // Seen on white too.
             Make(PrimitiveType.Cube, crate, at, new Vector3(.25f, .05f, .25f), Color.white).transform.localRotation = Quaternion.Euler(0, 45, 0);
             const float gap = .085f;
             for (var i = 0; i < pair; i++)

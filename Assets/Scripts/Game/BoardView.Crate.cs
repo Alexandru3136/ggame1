@@ -57,8 +57,8 @@ namespace CatConveyor.Game
             var pocketColor = look.Pocket;
             if (data.Sleepy)
             {
-                color = Palette.Dim(color, .35f);
-                pocketColor = Palette.Dim(pocketColor, .35f);
+                color = Palette.Asleep(data.Coat, color, .35f);
+                pocketColor = Palette.Asleep(data.Coat, pocketColor, .35f);
             }
             var box = Place(front ? crate : lid, root, Vector3.zero, Palette.Toy(color, .75f), front ? "Box" : "Lid");
             var signs = front ? box.transform : Closed(box.transform, data, color, hidden);
@@ -95,7 +95,7 @@ namespace CatConveyor.Game
                 if (data.Glass) CrateMark.Glass(box.transform, LidTop, Width, Depth);
                 return root.gameObject;
             }
-            var cat = data.Masked ? Palette.Hidden : data.Sleepy ? Palette.Dim(Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);
+            var cat = data.Masked ? Palette.Hidden : data.Sleepy ? Palette.Asleep(data.Coat, Palette.Of(data.Coat), .4f) : Palette.Of(data.Coat);
             var view = Camera.main;
             var hole = Palette.Toy(pocketColor, .2f);
             for (var i = 0; i < Crate.CatCount; i++)

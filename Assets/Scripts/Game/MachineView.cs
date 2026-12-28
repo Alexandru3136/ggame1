@@ -15,9 +15,8 @@ namespace CatConveyor.Game
     {
         public const float BeltTop = .28f, FloorTop = .06f;
         private static Mesh tile;
-        private const float BeltHalfWidth = .31f * Big;
         // The base is nearly as wide as a phone's screen, and runs on under its lower edge.
-        private const float BaseWidth = 9f, BaseDepth = 8.5f;
+        private const float BaseWidth = 9.4f, BaseDepth = 8.5f;
         private Transform tray;
         private readonly Transform[] pockets = new Transform[Slots];
 

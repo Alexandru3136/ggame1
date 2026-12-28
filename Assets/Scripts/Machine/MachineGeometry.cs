@@ -21,7 +21,7 @@ namespace CatConveyor.Machine
         public const int Slots = 36;
         /// <summary>How much bigger the belt, its balls and the baskets are than in the mockup, which the numbers times this come from.</summary>
         public const float Big = 1.15f;
-        public const float BeltStraight = 5.7f * Big, BeltRadius = .62f * Big, BeltZ = -1f;
+        public const float BeltStraight = 5.7f * Big, BeltRadius = .62f * Big, BeltZ = -1f, BeltHalfWidth = .31f * Big;
         public const float BallRadius = .2f * Big; // the ball's radius at belt scale
         /// <summary>Half the neck, one ball wide with a little play; the gate at its end, over the belt; and the board's back wall.</summary>
         public const float Neck = .25f * Big, GateZ = BeltZ - .98f * Big, FunnelBackZ = BoardEdgeZ - BoardDepth - .1f;

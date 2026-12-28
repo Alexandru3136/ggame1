@@ -126,6 +126,10 @@ namespace CatConveyor.Game
 
         public static Color Dim(Color color, float amount) => Color.Lerp(color, Color.black, amount);
 
+        /// <summary>A color of sleeping cats: darker, but white turns to cream, as in gray it would look like a hidden crate.</summary>
+        public static Color Asleep(Coat coat, Color color, float amount) =>
+            coat == Coat.White ? color * Hex(Look.Rgb("sleepwhite", 0xe6d2ae)) : Dim(color, amount);
+
         // How a face pointing up shows a material color on screen: color x gain + lift, per channel.
         // Fitted to the machine, crates and baskets measured on the Pixel 7 emulator (within 4/255). The
         // game lights in gamma space; the sun and sky give about 1.24, and reflected light adds a

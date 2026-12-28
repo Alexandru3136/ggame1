@@ -12,7 +12,7 @@ namespace CatConveyor.Machine
         public const float CameraY = 37.57f, CameraZ = 7.46f, LookZ = -4.75f;
 
         private const float DesignAspect = 360f / 740f;
-        private static readonly double DesignTan = Math.Tan(12.6 * Math.PI / 180);
+        private static readonly double DesignTan = Math.Tan(13.6 * Math.PI / 180);
 
         /// <summary>The machine's upper and lower edges as the camera sees them: the back of the rim and the front row's end; the base runs on under the screen's edge.</summary>
         public static readonly float Top = Slope(.42f, MachineGeometry.FunnelBackZ - MachineGeometry.RimWidth), Bottom = Slope(0, MachineGeometry.BasketRowZ[MachineGeometry.BasketRowZ.Length - 1] + .43f);
@@ -32,6 +32,13 @@ namespace CatConveyor.Machine
 
         /// <summary>Where a point on the machine's middle line is on the screen, from 0 at the bottom to 1 at the top.</summary>
         public static float Height(float slope, (float Tan, float Shift) view) => (slope / view.Tan + view.Shift + 1) / 2;
+
+        /// <summary>How far to the side of the machine's middle line the screen shows at a distance <paramref name="z"/> on its floor.</summary>
+        public static float Side(float z, float aspect, (float Tan, float Shift) view)
+        {
+            double down = CameraY, back = CameraZ - LookZ;
+            return (float)(((CameraZ - z) * back + down * down) / Math.Sqrt(down * down + back * back) * view.Tan * aspect);
+        }
 
         // How far above the camera's axis a point is, per unit of distance along it.
         private static float Slope(float y, float z)

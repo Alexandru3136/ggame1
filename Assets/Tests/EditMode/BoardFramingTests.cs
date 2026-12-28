@@ -31,6 +31,8 @@ namespace CatConveyor.Core.Tests
 
             Assert.That(BoardFraming.Height(BoardFraming.Top, view), Is.LessThanOrEqualTo(1 - above + 1e-4f), "over the buttons");
             Assert.That(BoardFraming.Height(BoardFraming.Bottom, view), Is.GreaterThanOrEqualTo(below - 1e-4f), "under the bottom edge");
+            var belt = MachineGeometry.BeltStraight / 2 + MachineGeometry.BeltRadius + MachineGeometry.BeltHalfWidth;
+            Assert.That(belt / BoardFraming.Side(MachineGeometry.BeltZ, width / height, view), Is.LessThan(.985f), "the belt touches the screen's sides");
             var size = BoardFraming.Height(BoardFraming.Top, view) - BoardFraming.Height(BoardFraming.Bottom, view);
             TestContext.WriteLine($"board {size * tall:0} of {tall:0} units, {size * tall / 534:P0} of its full size");
             Assert.That(size * tall, Is.GreaterThan(534 * .6f), "too small to play");
@@ -39,8 +41,8 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void WithRoomToSpareTheMachineKeepsTheMockupsWidth()
         {
-            var view = BoardFraming.Fit(360f / 860, .16f, .01f);
-            Assert.That(view.Tan * 360 / 860, Is.EqualTo(Math.Tan(12.6 * Math.PI / 180) * 360 / 740).Within(1e-4));
+            var view = BoardFraming.Fit(360f / 860, .1f, .01f);
+            Assert.That(view.Tan * 360 / 860, Is.EqualTo(Math.Tan(13.6 * Math.PI / 180) * 360 / 740).Within(1e-4));
         }
     }
 }
