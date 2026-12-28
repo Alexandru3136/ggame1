@@ -21,6 +21,7 @@ namespace CatConveyor.Game
         private const float Idle = float.MinValue;
         private Vector3 slideFrom, slideTo;
         private float slideAt = Idle, popAt = Idle, growAt = Idle, wobbleAt = Idle, growFrom;
+        private Vector3 full; // The size it grows to.
         private Quaternion rest;
         private Vector3 popScale = Vector3.one;
         private System.Action<GameObject> popped; // Takes the object back after a pop; null destroys it.
@@ -61,9 +62,10 @@ namespace CatConveyor.Game
         public static void PopIn(Transform t, float from, float delay = 0)
         {
             var m = Of(t);
+            if (m.growAt == Idle) m.full = t.localScale;
             m.growFrom = from;
             m.growAt = -delay;
-            t.localScale = Vector3.one * from;
+            t.localScale = m.full * from;
         }
 
         /// <summary>Rocks <paramref name="t"/> from side to side for a moment.</summary>
@@ -83,7 +85,7 @@ namespace CatConveyor.Game
             if (Step(ref slideAt, dt, SlideTime, out var s))
                 transform.localPosition = Vector3.LerpUnclamped(slideFrom, slideTo, Tween.EaseOut(s));
             if (popAt == Idle && Step(ref growAt, dt, GrowTime, out var g))
-                transform.localScale = Vector3.one * Tween.PopIn(g, growFrom);
+                transform.localScale = full * Tween.PopIn(g, growFrom);
             if (Step(ref wobbleAt, dt, WobbleTime, out var w))
                 transform.localRotation = rest * Quaternion.AngleAxis(Tween.Wobble(w), Vector3.up); // A twist reads from the top-down camera.
             if (Step(ref popAt, dt, PopTime, out var p))

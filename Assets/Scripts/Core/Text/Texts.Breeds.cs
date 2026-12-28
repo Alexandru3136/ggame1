@@ -44,21 +44,21 @@ namespace CatConveyor.Core
             new[] { "Commune", "Rare", "Épique", "Légendaire" })[(int)rarity];
 
         public static string ColorName(Coat coat) => L(
-            new[] { "Roșu", "Albastru", "Verde", "Galben", "Mov" },
-            new[] { "Red", "Blue", "Green", "Yellow", "Purple" },
-            new[] { "Rojo", "Azul", "Verde", "Amarillo", "Morado" },
-            new[] { "Vermelho", "Azul", "Verde", "Amarelo", "Roxo" },
-            new[] { "Rot", "Blau", "Grün", "Gelb", "Lila" },
-            new[] { "Rouge", "Bleu", "Vert", "Jaune", "Violet" })[(int)coat];
+            new[] { "Roșu", "Albastru", "Verde", "Galben", "Mov", "Portocaliu", "Roz", "Bleumarin", "Alb" },
+            new[] { "Red", "Blue", "Green", "Yellow", "Purple", "Orange", "Pink", "Navy", "White" },
+            new[] { "Rojo", "Azul", "Verde", "Amarillo", "Morado", "Naranja", "Rosa", "Azul marino", "Blanco" },
+            new[] { "Vermelho", "Azul", "Verde", "Amarelo", "Roxo", "Laranja", "Rosa", "Azul-marinho", "Branco" },
+            new[] { "Rot", "Blau", "Grün", "Gelb", "Lila", "Orange", "Rosa", "Dunkelblau", "Weiß" },
+            new[] { "Rouge", "Bleu", "Vert", "Jaune", "Violet", "Orange", "Rose", "Bleu marine", "Blanc" })[(int)coat];
 
         /// <summary>The color as it reads with "balls": "bilele roșii", "the red balls", "allen roten Kugeln".</summary>
         public static string Balls(Coat coat) => L(
-            new[] { "roșii", "albastre", "verzi", "galbene", "mov" },
-            new[] { "red", "blue", "green", "yellow", "purple" },
-            new[] { "rojas", "azules", "verdes", "amarillas", "moradas" },
-            new[] { "vermelhas", "azuis", "verdes", "amarelas", "roxas" },
-            new[] { "roten", "blauen", "grünen", "gelben", "lila" },
-            new[] { "rouges", "bleues", "vertes", "jaunes", "violettes" })[(int)coat];
+            new[] { "roșii", "albastre", "verzi", "galbene", "mov", "portocalii", "roz", "bleumarin", "albe" },
+            new[] { "red", "blue", "green", "yellow", "purple", "orange", "pink", "navy", "white" },
+            new[] { "rojas", "azules", "verdes", "amarillas", "moradas", "naranjas", "rosas", "azul marino", "blancas" },
+            new[] { "vermelhas", "azuis", "verdes", "amarelas", "roxas", "laranja", "rosa", "azul-marinho", "brancas" },
+            new[] { "roten", "blauen", "grünen", "gelben", "lila", "orangen", "rosa", "dunkelblauen", "weißen" },
+            new[] { "rouges", "bleues", "vertes", "jaunes", "violettes", "orange", "roses", "bleu marine", "blanches" })[(int)coat];
 
         /// <summary>A booster's name, as on its button's label.</summary>
         public static string BoosterName(Booster booster) => L(

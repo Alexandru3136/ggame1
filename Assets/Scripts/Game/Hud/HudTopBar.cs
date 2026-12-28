@@ -7,7 +7,7 @@ using static CatConveyor.Game.HudStyle;
 namespace CatConveyor.Game
 {
     /// <summary>
-    /// The HUD's top row, as in the mockup: the purple settings button (and the daily missions' under
+    /// The HUD's top row, as in the mockup: the purple settings button (and the daily missions' beside
     /// it, from the level they open on, with a red dot while a reward waits), the level pill with the
     /// difficulty tag under it, which opens the cat road (a red dot while a chapter prize waits), and the coins pill with its gold "+", which opens the store.
     /// </summary>
@@ -29,8 +29,7 @@ namespace CatConveyor.Game
         private readonly Label levelText, coinsText, tierText;
         private string lastLevel, lastCoins, lastTierText;
         private LevelTier? lastTier;
-        /// <summary>Something shows under the top row: the missions' button or the difficulty tag.</summary>
-        public bool Tall { get; private set; }
+        private const float ButtonSize = 42;
         private int held, heldTotal; // Won coins still flying to the pill, not counted on it yet.
 
         public HudTopBar(float top, Action openSettings, Action openStore, Action openMissions, Action openRoad)
@@ -40,15 +39,15 @@ namespace CatConveyor.Game
             UiPanel.BelowNotch(Root, top);
             Root.style.alignItems = Align.FlexStart;
             var settings = Pill(Button(openSettings), Purple, 12, 4);
-            settings.style.width = settings.style.height = 44;
-            settings.Add(Icon(HudIcon.Gear, 26));
+            settings.style.width = settings.style.height = ButtonSize;
+            settings.Add(Icon(HudIcon.Gear, 25));
             Speech.Name(settings, () => Texts.Settings);
-            var left = Row(FlexDirection.Column);
+            var left = Row(FlexDirection.Row);
             left.Add(settings);
             Missions = Pill(Button(openMissions), Purple, 12, 4);
-            Missions.style.width = Missions.style.height = 44;
-            Missions.style.marginTop = 8;
-            Missions.Add(Icon(HudIcon.Missions, 28));
+            Missions.style.width = Missions.style.height = ButtonSize;
+            Missions.style.marginLeft = 6;
+            Missions.Add(Icon(HudIcon.Missions, 26));
             Speech.Name(Missions, () => Texts.MissionsTitle);
             Missions.Add(missionsDot = Dot());
             left.Add(Missions);
@@ -58,17 +57,17 @@ namespace CatConveyor.Game
             middle.style.alignItems = Align.Center;
             var levelPill = Road = Pill(Button(openRoad), Lavender, 12, 3);
             levelPill.style.flexDirection = FlexDirection.Row;
-            levelPill.style.paddingLeft = levelPill.style.paddingRight = 18;
-            levelPill.style.marginTop = 6;
+            levelPill.style.paddingLeft = levelPill.style.paddingRight = 11;
+            levelPill.style.marginTop = 4;
             levelText = Text("", DisplayFont, 20, Ink);
             levelPill.Add(levelText);
             levelPill.Add(roadDot = Dot());
             Speech.Name(levelPill, () => levelText.text + ", " + Texts.RoadTitle);
             middle.Add(levelPill);
             tierTag = Row(FlexDirection.Row);
-            tierTag.style.marginTop = 6;
-            tierTag.style.paddingLeft = tierTag.style.paddingRight = 16;
-            tierText = Text("", DisplayFont, 15);
+            tierTag.style.marginTop = 2;
+            tierTag.style.paddingLeft = tierTag.style.paddingRight = 12;
+            tierText = Text("", DisplayFont, 12);
             tierTag.Add(tierText);
             middle.Add(tierTag);
             Root.Add(middle);
@@ -98,8 +97,8 @@ namespace CatConveyor.Game
         {
             roadDot.style.display = chapterPrize ? DisplayStyle.Flex : DisplayStyle.None;
             Missions.style.display = missions ? DisplayStyle.Flex : DisplayStyle.None;
-            Tall = missions || tier == LevelTier.Hard || tier == LevelTier.SuperHard;
             missionsDot.style.display = reward ? DisplayStyle.Flex : DisplayStyle.None;
+            if (Texts.Level(level) != lastLevel) levelText.style.fontSize = Texts.Level(level).Length > 14 ? 13 : Texts.Level(level).Length > 9 ? 17 : 20; // Room for long ones.
             Set(levelText, ref lastLevel, Texts.Level(level));
             Set(coinsText, ref lastCoins, (coins - held).ToString());
             Set(tierText, ref lastTierText, Texts.Tier(tier)); // Each frame, for a language changed in Settings.

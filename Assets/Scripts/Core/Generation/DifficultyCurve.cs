@@ -8,7 +8,7 @@ namespace CatConveyor.Core
     /// </summary>
     public static class DifficultyCurve
     {
-        public const int MaxColors = 5, MaxCrates = LevelGenerator.CrateColumns * LevelGenerator.MaxDepth;
+        public const int MaxColors = 9, MaxCrates = LevelGenerator.CrateColumns * LevelGenerator.MaxDepth;
         /// <summary>The belt's places, open on every level: how hard one is comes from its crates and colors.</summary>
         public const int Capacity = 36;
         /// <summary>Crates a <see cref="LevelPattern.Crowd"/> level adds.</summary>
@@ -98,9 +98,9 @@ namespace CatConveyor.Core
             var ramp = Math.Min(1.0, (level - 1) / 10 * 10 / 100.0);
             // Calibrated with the casual bot: every crate more, every color more and a basket order further from the
             // crates' makes the belt fuller, so a normal level grows from 20 crates to 26, and the hardest fills the board with two piles under it.
-            var colors = 4;
+            var colors = ramp < 0.3 ? 5 : 6;
             var crates = 20 + (int)Math.Round(6 * ramp);
-            var spread = 0.2;
+            var spread = 0.15;
             var hidden = 0.15 + 0.2 * ramp;
             var sleepy = 0.05 + 0.1 * ramp;
             var locks = 0;
@@ -115,9 +115,9 @@ namespace CatConveyor.Core
             int movers = 0, rainbows = 0, keys = 0, twins = 0, blinkers = 0, turns = 0, shifters = 0, glass = 0, portals = 0, twoColor = 0, clocks = 0, impatient = 0, mixed = 0, linked = 0, layers = 0, puppy = 0, masks = 0;
             switch (tier)
             {
-                case LevelTier.Hard: colors = MaxColors; crates = 30 + (int)Math.Round(2 * ramp); spread = 0.5; hidden += 0.1; sleepy += 0.05; break;
-                case LevelTier.SuperHard: colors = MaxColors; piles = PatternPiles; crates = MaxCrates + 2 * PatternPiles; spread = 0.7; hidden += 0.1; sleepy += 0.1; break;
-                case LevelTier.Relief: colors = 3; crates = 16; hidden *= 0.5; sleepy = 0; break;
+                case LevelTier.Hard: colors = 7; crates = 30 + (int)Math.Round(2 * ramp); hidden += 0.1; sleepy += 0.05; break;
+                case LevelTier.SuperHard: colors = ramp < 0.5 ? 8 : MaxColors; piles = PatternPiles; crates = MaxCrates + 2 * PatternPiles; hidden += 0.1; sleepy += 0.1; break;
+                case LevelTier.Relief: colors = ramp < 0.5 ? 4 : 5; crates = 16; hidden *= 0.5; sleepy = 0; break;
             }
             var pattern = LevelPatterns.Of(level, tier);
             switch (pattern)

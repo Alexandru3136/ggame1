@@ -213,6 +213,9 @@ Buy each product: the three coin packs, No Ads and the starter pack.
       does not wobble it, cats land without bouncing or squashing, the capsule globe does not shake
       and "+3" texts fade without rising. With Android's *Remove animations* on, a fresh install
       starts with the switch on.
+- [ ] **Colors:** on a super hard level (x0 from 30) eight or nine colors are on the board, none taken for another
+      on the belt; white cats do not look like hidden (gray) crates.
+- [ ] **Sizes:** a level with few crates (x6) has them bigger than a full board (x0); nothing leaves the machine's rim.
 - [ ] **Color symbols:** switch "Color symbols" on in Settings during a level. Every ball (in the crates,
       the funnel, on the belt and in the baskets) and every empty basket hole shows its shape at once;
       switching it off removes them. The choice stays after a restart.
@@ -227,7 +230,7 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 
 ### Daily missions
 
-- [ ] **Opening:** the Missions button (under Settings) shows from level 5, with an arrow the first time.
+- [ ] **Opening:** the Missions button (beside Settings) shows from level 5, with an arrow the first time.
       Before level 5 it is hidden.
 - [ ] **Counting:** fill baskets, make a combo, use a booster, open a capsule, win a level (a hard one
       too). Each finished mission has a full bar and the button gets a red dot; nothing is written over the play.
@@ -288,7 +291,7 @@ Buy each product: the three coin packs, No Ads and the starter pack.
 ### Wardrobe
 
 - [ ] **Open:** the collection's "Accessories" button closes it and opens "Wardrobe": a row with
-      "All" (gold) and five color swatches, then eleven cards (Nothing worn, then the six accessories
+      "All" (gold) and nine color swatches in two rows, then eleven cards (Nothing worn, then the six accessories
       with their prices, then the four collection prizes, grey until won), two to a row.
 - [ ] **Buy:** with 600 coins, tapping the bow's price takes 600 coins and puts a bow on every cat:
       the balls on the belt, the baskets and a sleeping crate. Too few coins shows how many are missing.

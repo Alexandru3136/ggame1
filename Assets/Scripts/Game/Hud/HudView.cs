@@ -115,8 +115,8 @@ namespace CatConveyor.Game
             else bars.PlaceInFront(panel.Root); // The coins pill stays bright over the card, for the flying coins.
         }
 
-        // Under the notch and the top bar, closer while nothing shows under that one.
-        private float RowTop => UiPanel.SafeTop() + (top.Tall ? 112 : 78);
+        // Under the notch and the top bar.
+        private float RowTop => UiPanel.SafeTop() + 74;
 
         /// <summary>Where the buttons end and the machine may begin, in layout units: a booster and the badge under it.</summary>
         public float BoardTop => RowTop + 76;

@@ -13,23 +13,29 @@ namespace CatConveyor.Core
         private readonly HashSet<string> owned;
         private readonly Dictionary<Coat, string> equipped;
 
-        /// <summary>A new player: the first five commons, one on each color; the later commons come like the rest.</summary>
-        public Collection() : this(Starters.Select(b => b.Id), Starters.Zip(AllCoats, (b, c) => (c, b.Id)).ToDictionary(p => p.c, p => p.Id))
+        /// <summary>A new player: the first five commons, on the nine colors; the later commons come like the rest.</summary>
+        public Collection() : this(Starters.Select(b => b.Id), new Dictionary<Coat, string>())
         {
         }
 
-        /// <summary>Restores a saved collection; unknown or unowned equipped breeds fall back to the first owned one.</summary>
+        /// <summary>Restores a saved collection; a color without a breed takes its first one, and an unknown or unowned breed
+        /// falls back to the first owned.</summary>
         public Collection(IEnumerable<string> ownedIds, IReadOnlyDictionary<Coat, string> equippedIds)
         {
             owned = new HashSet<string>(ownedIds.Where(id => Breeds.All.Any(b => b.Id == id)));
             if (owned.Count == 0) throw new ArgumentException("A collection owns at least one breed.", nameof(ownedIds));
             var fallback = Breeds.All.First(b => owned.Contains(b.Id)).Id;
-            equipped = AllCoats.ToDictionary(c => c, c => equippedIds.TryGetValue(c, out var id) && owned.Contains(id) ? id : fallback);
+            equipped = AllCoats.ToDictionary(c => c, c => (equippedIds.TryGetValue(c, out var id) ? id : FirstOn(c)) is string breed && owned.Contains(breed) ? breed : fallback);
         }
 
         public static IReadOnlyList<Coat> AllCoats { get; } = (Coat[])Enum.GetValues(typeof(Coat));
 
-        private static IReadOnlyList<Breed> Starters { get; } = Breeds.OfRarity(Rarity.Common).Take(AllCoats.Count).ToList();
+        private static IReadOnlyList<Breed> Starters { get; } = Breeds.OfRarity(Rarity.Common).Take(5).ToList();
+
+        // The starter on each color, in coat order: the last four colors share the first four's, each on a shell it stands out from.
+        private static readonly int[] StarterOn = { 0, 1, 2, 3, 4, 3, 2, 0, 1 };
+
+        private static string FirstOn(Coat coat) => Starters[StarterOn[(int)coat]].Id;
 
         public IReadOnlyCollection<string> Owned => owned;
         public bool Owns(string breedId) => owned.Contains(breedId);

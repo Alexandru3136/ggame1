@@ -57,7 +57,7 @@ vibrations on the phone.
 - The whole machine is visible in portrait; HUD buttons are readable and not cut off.
 - First launch: the "Statistici de joc" panel, then the arrow on the first crate (level 1).
 - Level 8 (hidden crates) and level 13 (sleepy crates): the tutorial panel points at the right crate.
-- The five colors are easy to tell apart, in daylight and with low brightness.
+- The nine colors are easy to tell apart, in daylight and with low brightness.
 - Sounds play; on the phone, vibrations play and *Setări* turns both off.
 - Close the game from the recent apps and reopen it: level, coins and collection are kept.
 - Patterned levels (for example 22, 23, 28, 29) play smoothly and feel different from plain ones.

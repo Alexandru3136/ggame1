@@ -65,8 +65,8 @@ namespace CatConveyor.Game
         {
             f.Time += Time.deltaTime;
             var body = BodyOf?.Invoke(f.Home);
-            var size = body == null || f.Time < FlyTime ? 1 : body.localScale.x;
-            if (body != null) f.To = body.localPosition + (BasketView.HoleOffset(f.Home, f.Hole) + Vector3.up * (BasketView.Height + BallRadius * .6f)) * size;
+            var size = body == null || f.Time < FlyTime ? 1 : body.localScale.x / Big;
+            if (body != null) f.To = body.localPosition + (BasketView.HoleOffset(f.Home, f.Hole) + Vector3.up * (BasketView.Height + BallRadius / Big * .6f)) * size * Big;
             var t = Mathf.Min(1, f.Time / FlyTime);
             var lift = Arc * Tween.Hop(t, Apex);
             f.Ball.transform.localPosition = Vector3.Lerp(f.From, f.To, t) + Vector3.up * lift;

@@ -12,7 +12,7 @@ namespace CatConveyor.Machine
     /// </summary>
     public sealed class MachineDriver
     {
-        public const float TickSeconds = .1f, RowDelay = .055f, CrateGrid = .29f;
+        public const float TickSeconds = .1f, RowDelay = .055f, CrateGrid = .29f; // The last between two cats in a crate of size 1.
 
         /// <summary>From the tap until the last ball of a crate has jumped out.</summary>
         public const float PourTime = 2 * RowDelay + .02f;
@@ -51,17 +51,21 @@ namespace CatConveyor.Machine
             var opened = (other >= 0 ? new[] { place, other } : new[] { place }).Concat(Session.Rang).ToList(); // Clock crates that rang pour last.
             if (Session.Belt.Reversed != reversed) clock = TickSeconds - clock; // Each cat turns back from where it is drawn.
             var poured = Session.Waiting.Skip(Session.Waiting.Count - opened.Count * Crate.CatCount).ToList();
+            var size = PlaceSize(Session);
             for (var i = 0; i < poured.Count; i++)
             {
                 var crate = PlacePoint(Session, opened[i / Crate.CatCount]);
                 var k = i % Crate.CatCount;
-                Funnel.Pour(poured[i].Id, new P2(crate.X + (k % 3 - 1) * CrateGrid, crate.Z + (k / 3 - 1) * CrateGrid), (2 - k / 3) * RowDelay);
+                Funnel.Pour(poured[i].Id, new P2(crate.X + (k % 3 - 1) * CrateGrid * size, crate.Z + (k / 3 - 1) * CrateGrid * size), (2 - k / 3) * RowDelay, size);
             }
             return result;
         }
 
         /// <summary>Where a place of the board is on the machine.</summary>
-        public static P2 PlacePoint(GameSession session, int place) => CratePoint(session.ColumnOf(place), session.RowOf(place), session.Across);
+        public static P2 PlacePoint(GameSession session, int place) => CratePoint(session.ColumnOf(place), session.RowOf(place), session.Across, session.Rows);
+
+        /// <summary>How big the crates of the board are.</summary>
+        public static float PlaceSize(GameSession session) => CratePitch(session.Across, session.Rows);
 
         public void Advance(float seconds)
         {

@@ -17,6 +17,9 @@ namespace CatConveyor.Core
         /// <summary>The columns a board of that many crates in sight has: small levels are small boards.</summary>
         public static int Across(int shown) => shown <= 6 ? 3 : shown <= 11 ? 4 : shown <= 19 ? 5 : LevelGenerator.CrateColumns;
 
+        /// <summary>The rows a board of that many crates in sight has at most: the fewer rows, the bigger the crates are drawn.</summary>
+        public static int Deepest(int shown) => shown <= 16 ? 4 : shown <= 26 ? 5 : LevelGenerator.MaxDepth;
+
         /// <summary>Deals the crates to columns of an outline drawn at random (even, a hill, a valley, a slope either way or steps), back to front.</summary>
         public static List<List<Coat>> Deal(List<Coat> crateCoats, int[] piled, Rng rng)
         {
@@ -51,7 +54,7 @@ namespace CatConveyor.Core
             var depths = Enumerable.Repeat(1, across).ToArray();
             for (var left = shown - across; left > 0; left--)
             {
-                var room = Enumerable.Range(0, across).Where(c => depths[c] < LevelGenerator.MaxDepth).ToList();
+                var room = Enumerable.Range(0, across).Where(c => depths[c] < Deepest(shown)).ToList();
                 var most = room.Max(c => Weight(c) / depths[c]);
                 var best = room.Where(c => Weight(c) / depths[c] > most - 1e-9).ToList();
                 depths[best[rng.Next(best.Count)]]++;
@@ -66,14 +69,14 @@ namespace CatConveyor.Core
         /// </summary>
         public static IReadOnlyList<IReadOnlyList<CrateSpec>> Gap(IReadOnlyList<IReadOnlyList<CrateSpec>> crates, Rng rng)
         {
-            int across = crates.Count, kind = rng.Next(Gaps), one = rng.Next(across), row = 1 + rng.Next(2);
+            int across = crates.Count, deepest = Deepest(crates.Sum(col => col.Count(s => !s.Piled))), kind = rng.Next(Gaps), one = rng.Next(across), row = 1 + rng.Next(2);
             if (kind == 0) return crates;
             bool Under(int c) => kind == 1 ? c == 0 || c == across - 1 : kind == 2 ? c == (across - 1) / 2 || c == across / 2 : c == one;
             var gapped = crates.Select((col, c) =>
             {
                 var at = kind == 4 ? row : 0;
                 var shown = col.Count(s => !s.Piled);
-                if (!Under(c) || shown + 1 > LevelGenerator.MaxDepth || shown <= at || kind != 4 && !Movable(crates, c)) return col;
+                if (!Under(c) || shown + 1 > deepest || shown <= at || kind != 4 && !Movable(crates, c)) return col;
                 var open = col.ToList();
                 open.Insert(col.Count - at, new CrateSpec(default, wall: true));
                 return open;

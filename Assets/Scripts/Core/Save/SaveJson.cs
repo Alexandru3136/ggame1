@@ -128,6 +128,8 @@ namespace CatConveyor.Core
         {
             var all = root.TryGetValue("accessory", out var one) && one is string oneKey ? Wardrobe.Parse(oneKey) : null;
             var map = root.TryGetValue("accessory_on", out var on) ? on as Dictionary<string, object> : null;
+            // A save from before the last four colors: they join in when all the others wear the same.
+            if (map != null && map.Count > 1 && map.Values.Distinct().Count() == 1 && map.Values.First() is string same) all = Wardrobe.Parse(same);
             return Collection.AllCoats.ToDictionary(c => c, c =>
                 (map != null && map.TryGetValue(Key(c), out var key) && key is string k ? Wardrobe.Parse(k) : all) ?? Accessory.None);
         }

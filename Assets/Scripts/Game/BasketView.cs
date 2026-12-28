@@ -11,7 +11,7 @@ namespace CatConveyor.Game
     /// <summary>
     /// The basket columns in front of the belt: glossy boxes in the mockup's basket colors with three
     /// dimples (with the color-blind option, the color's symbol in each), a double one two rows long with six;
-    /// a covered one is a plain lid with a "?", a chained one has a chain and padlock over it, a moving one an arrow its way, a rainbow one is white with a stripe of every color at each end, a locked one has a padlock, a linked one a bow towards its partner. Each basket keeps its object while it stays: a full one rises, shuts and is gone (<see cref="FullBox"/>) once its last cat lands, the rest slide forward at once, a
+    /// a covered one is a plain lid with a "?", a chained one has a chain and padlock over it, a moving one an arrow its way, a rainbow one is dark with a stripe of every color at each end, a locked one has a padlock, a linked one a bow towards its partner. Each basket keeps its object while it stays: a full one rises, shuts and is gone (<see cref="FullBox"/>) once its last cat lands, the rest slide forward at once, a
     /// shuffled one slides to its new place, one that comes into view grows in and a lid that comes off shows the basket under it.
     /// </summary>
     public sealed class BasketView : MonoBehaviour
@@ -21,7 +21,7 @@ namespace CatConveyor.Game
         public const float ClearPop = BallView.FlyTime;
         private const float Width = 1.5f, Depth = .62f, Dimple = .36f, MarkSize = .28f, MoveUp = ClearPop + .05f, Corner = .2f;
         private static Mesh pill, longPill, dimple, bottom;
-        private static float RowPitch => BasketRowZ[1] - BasketRowZ[0];
+        private static float RowPitch => (BasketRowZ[1] - BasketRowZ[0]) / Big; // Built at the mockup's size and drawn Big.
 
         private readonly Dictionary<Basket, GameObject> shown = new Dictionary<Basket, GameObject>();
         private readonly Dictionary<Basket, Transform> leaving = new Dictionary<Basket, Transform>(); // Full, on their way out.
@@ -104,7 +104,7 @@ namespace CatConveyor.Game
             }
         }
 
-        private static Color ColorOf(Basket basket) => basket.Rainbow ? Color.white : Palette.Basket(basket.CoatOf(0)).Body;
+        private static Color ColorOf(Basket basket) => basket.Rainbow ? Palette.RainbowBasket.Body : Palette.Basket(basket.CoatOf(0)).Body;
 
         /// <summary>A basket's object, also while it leaves full; null past the last row.</summary>
         public Transform BodyOf(Basket basket) =>
@@ -121,9 +121,10 @@ namespace CatConveyor.Game
             if (basket.Covered) return Lid(basket, at);
             lidded.Remove(basket);
             marked.Remove(basket);
-            var look = basket.Rainbow ? (Body: new Color(.63f, .62f, .67f), Dimple: new Color(.47f, .46f, .56f)) // The light brightens it to white.
+            var look = basket.Rainbow ? Palette.RainbowBasket
                 : basket.Mix != null ? (Body: new Color(.62f, .45f, .26f), Dimple: Color.white) : Palette.Basket(basket.Coat); // Wicker, each hole in its color.
             var body = Place(basket.Double ? longPill : pill, transform, at, Palette.Toy(look.Body, .8f), basket.Double ? "Double basket" : "Basket");
+            body.transform.localScale = Vector3.one * Big;
             for (var i = 0; i < basket.Holes; i++)
             {
                 var spot = new P2((i % 3 - 1) * BasketHole, basket.Double ? (i / 3 - .5f) * RowPitch : 0);
@@ -162,6 +163,7 @@ namespace CatConveyor.Game
         {
             lidded.Add(basket);
             var body = Place(pill, transform, at, Palette.Toy(Palette.Hidden, .8f), "Covered basket");
+            body.transform.localScale = Vector3.one * Big;
             CrateMark.Question(body.transform, Height);
             return body;
         }

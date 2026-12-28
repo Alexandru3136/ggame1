@@ -85,11 +85,11 @@ namespace CatConveyor.Core
 
         // A color as it reads with baskets, many of them: "coșuri roșii", "rote Körbe", "paniers bleus".
         private static string BasketColor(Coat coat) => L(
-            new[] { "roșii", "albastre", "verzi", "galbene", "mov" },
-            new[] { "red", "blue", "green", "yellow", "purple" },
-            new[] { "rojas", "azules", "verdes", "amarillas", "moradas" },
-            new[] { "vermelhas", "azuis", "verdes", "amarelas", "roxas" },
-            new[] { "rote", "blaue", "grüne", "gelbe", "lila" },
-            new[] { "rouges", "bleus", "verts", "jaunes", "violets" })[(int)coat];
+            new[] { "roșii", "albastre", "verzi", "galbene", "mov", "portocalii", "roz", "bleumarin", "albe" },
+            new[] { "red", "blue", "green", "yellow", "purple", "orange", "pink", "navy", "white" },
+            new[] { "rojas", "azules", "verdes", "amarillas", "moradas", "naranjas", "rosas", "azul marino", "blancas" },
+            new[] { "vermelhas", "azuis", "verdes", "amarelas", "roxas", "laranja", "rosa", "azul-marinho", "brancas" },
+            new[] { "rote", "blaue", "grüne", "gelbe", "lila", "orange", "rosa", "dunkelblaue", "weiße" },
+            new[] { "rouges", "bleus", "verts", "jaunes", "violets", "orange", "roses", "bleu marine", "blancs" })[(int)coat];
     }
 }

@@ -30,7 +30,7 @@ namespace CatConveyor.Core.Tests
         public void CrateAndBasketColumnsRunTheSameWay()
         {
             for (var c = 1; c < 5; c++)
-                Assert.That((MachineGeometry.CratePoint(c, 0, 1).X - MachineGeometry.CratePoint(c - 1, 0, 1).X) * MachineGeometry.Side, Is.GreaterThan(0));
+                Assert.That((MachineGeometry.CratePoint(c, 0, 1, 1).X - MachineGeometry.CratePoint(c - 1, 0, 1, 1).X) * MachineGeometry.Side, Is.GreaterThan(0));
             for (var c = 1; c < 4; c++)
                 Assert.That((MachineGeometry.BasketX[c] - MachineGeometry.BasketX[c - 1]) * MachineGeometry.Side, Is.GreaterThan(0));
         }

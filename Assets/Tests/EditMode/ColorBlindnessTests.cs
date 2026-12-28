@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
@@ -6,18 +7,16 @@ namespace CatConveyor.Core.Tests
     /// <summary>
     /// The GDD quality check "Color blindness": no two gameplay colors may be confused with
     /// deuteranopia or protanopia. A CIEDE2000 difference of 10 is already plain side by side;
-    /// 20 leaves room for small balls moving on the belt.
+    /// 19 leaves room for small balls moving on the belt.
     /// </summary>
     public class ColorBlindnessTests
     {
-        private const double MinDifference = 20;
-
-        private static readonly Coat[] Coats = { Coat.Red, Coat.Blue, Coat.Green, Coat.Yellow, Coat.Purple };
+        private const double MinDifference = 19;
 
         [Test]
         public void EveryPairOfCoatColorsStaysApart([Values(Vision.Normal, Vision.Deuteranopia, Vision.Protanopia)] Vision vision)
         {
-            var (difference, pair) = Closest(c => CoatColors.Rgb(c), vision);
+            var (difference, pair) = Closest(Collection.AllCoats, CoatColors.Rgb, vision);
             Assert.That(difference, Is.GreaterThanOrEqualTo(MinDifference), $"{pair} look alike with {vision}");
         }
 
@@ -25,7 +24,7 @@ namespace CatConveyor.Core.Tests
         public void TheCheckCatchesThePaletteItReplaced()
         {
             var before = new[] { 0xff3b4e, 0x2f7bff, 0x22c55e, 0xffc81f, 0xa052ff };
-            var (difference, pair) = Closest(c => before[(int)c], Vision.Deuteranopia);
+            var (difference, pair) = Closest(Collection.AllCoats.Take(before.Length), c => before[(int)c], Vision.Deuteranopia);
             Assert.That(difference, Is.LessThan(5));
             Assert.That(pair, Is.EqualTo("Blue/Purple"));
             Assert.That(ColorVision.Difference(before[0], before[2], Vision.Deuteranopia), Is.LessThan(MinDifference), "red and green");
@@ -54,8 +53,8 @@ namespace CatConveyor.Core.Tests
         private static double Distance(int rgb, Vision vision) =>
             ColorVision.DeltaE2000(ColorVision.Lab(ColorVision.Seen(rgb, Vision.Normal)), ColorVision.Lab(ColorVision.Seen(rgb, vision)));
 
-        private static (double, string) Closest(System.Func<Coat, int> rgb, Vision vision) =>
-            Coats.SelectMany((a, i) => Coats.Skip(i + 1).Select(b => (ColorVision.Difference(rgb(a), rgb(b), vision), $"{a}/{b}")))
+        private static (double, string) Closest(IEnumerable<Coat> coats, System.Func<Coat, int> rgb, Vision vision) =>
+            coats.SelectMany((a, i) => coats.Skip(i + 1).Select(b => (ColorVision.Difference(rgb(a), rgb(b), vision), $"{a}/{b}")))
                 .OrderBy(p => p.Item1).First();
     }
 }

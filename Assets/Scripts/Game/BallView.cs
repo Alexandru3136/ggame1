@@ -82,7 +82,7 @@ namespace CatConveyor.Game
         private void Pose(GameObject ball, FunnelSim.Ball b, FunnelSim sim)
         {
             ball.transform.localPosition = World(sim.DrawPoint(b), Floor + (Motion.Calm && !b.InCrate ? 0 : sim.DrawHop(b)));
-            ball.transform.localScale = Vector3.one * Mathf.Lerp(BoardView.CatScale, Size, sim.DrawSwell(b));
+            ball.transform.localScale = Vector3.one * Mathf.Lerp(BoardView.CatScale * b.Size, Size, sim.DrawSwell(b));
         }
 
         // A ball squashed (or stretched) to `y` of its height, keeping its volume.

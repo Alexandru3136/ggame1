@@ -94,7 +94,7 @@ namespace CatConveyor.Core.Tests
             Assert.That(wardrobe.Wear(Accessory.Bow, Coat.Yellow), Is.True);
             Assert.That(wardrobe.Wear(Accessory.None, Coat.Green), Is.True);
             Assert.That(Collection.AllCoats.Select(wardrobe.WornOn), Is.EqualTo(new[]
-                { Accessory.Glasses, Accessory.Glasses, Accessory.None, Accessory.Bow, Accessory.Glasses }));
+                { Accessory.Glasses, Accessory.Glasses, Accessory.None, Accessory.Bow, Accessory.Glasses, Accessory.Glasses, Accessory.Glasses, Accessory.Glasses, Accessory.Glasses }));
             wardrobe.Give(Accessory.Scarf);
             Assert.That(wardrobe.Worn, Is.EqualTo(Accessory.Scarf), "a prize goes on every cat");
         }
@@ -109,7 +109,7 @@ namespace CatConveyor.Core.Tests
             Assert.That(back.WornOn(Coat.Red), Is.EqualTo(Accessory.Bow));
             var odd = SaveJson.Read("{\"version\": 1, \"accessories\": [\"bow\"], \"accessory_on\": {\"red\": \"bow\", \"blue\": \"crown\", \"green\": 4}}").Wardrobe;
             Assert.That(Collection.AllCoats.Select(odd.WornOn), Is.EqualTo(new[]
-                { Accessory.Bow, Accessory.None, Accessory.None, Accessory.None, Accessory.None }), "one not owned, odd or missing wears nothing");
+                { Accessory.Bow, Accessory.None, Accessory.None, Accessory.None, Accessory.None, Accessory.None, Accessory.None, Accessory.None, Accessory.None }), "one not owned, odd or missing wears nothing");
             var older = SaveJson.Read("{\"version\": 1, \"accessories\": [\"bow\"], \"accessory\": \"bow\"}").Wardrobe;
             Assert.That(older.Worn, Is.EqualTo(Accessory.Bow), "a save from before colors had their own: on all");
         }

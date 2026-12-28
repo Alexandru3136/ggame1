@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 
@@ -6,7 +7,7 @@ namespace CatConveyor.Core.Tests
     public class CoatMarksTests
     {
         private const int Size = 48;
-        private static readonly Coat[] Coats = { Coat.Red, Coat.Blue, Coat.Green, Coat.Yellow, Coat.Purple };
+        private static readonly IReadOnlyList<Coat> Coats = Collection.AllCoats;
 
         // The white inside of a shape, without its rim.
         private static bool[] Mask(Coat coat) => CoatMarks.Pixels(coat, Size).Select(p => (p & 255) > 127 && (p >> 24) > 200).ToArray();
@@ -28,8 +29,8 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void NoTwoShapesLookAlike()
         {
-            for (var i = 0; i < Coats.Length; i++)
-            for (var j = i + 1; j < Coats.Length; j++)
+            for (var i = 0; i < Coats.Count; i++)
+            for (var j = i + 1; j < Coats.Count; j++)
             {
                 var a = Mask(Coats[i]);
                 var b = Mask(Coats[j]);

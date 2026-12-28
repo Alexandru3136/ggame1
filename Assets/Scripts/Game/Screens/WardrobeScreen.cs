@@ -131,9 +131,12 @@ namespace CatConveyor.Game
             var row = new VisualElement();
             row.style.flexDirection = FlexDirection.Row;
             row.style.alignItems = Align.Center;
-            row.style.marginBottom = 12;
+            row.style.flexWrap = Wrap.Wrap;
+            row.style.justifyContent = Justify.Center;
+            row.style.marginBottom = 4;
             var all = Pill(Button(() => Show(null)), on == null ? Gold : Lavender, 12, 4);
             all.style.height = 40;
+            all.style.marginBottom = 8;
             all.style.paddingLeft = all.style.paddingRight = 14;
             all.style.justifyContent = Justify.Center;
             all.Add(Text(Texts.AllColors, DisplayFont, 16, Ink));
@@ -143,6 +146,7 @@ namespace CatConveyor.Game
                 var swatch = Speech.Name(Button(() => Show(coat)), () => Texts.ColorName(coat));
                 swatch.style.width = swatch.style.height = 40;
                 swatch.style.marginLeft = 10;
+                swatch.style.marginBottom = 8;
                 swatch.style.backgroundColor = Palette.Of(coat);
                 var ring = on == coat ? 4 : 0;
                 swatch.style.borderTopWidth = swatch.style.borderBottomWidth = swatch.style.borderLeftWidth = swatch.style.borderRightWidth = ring;

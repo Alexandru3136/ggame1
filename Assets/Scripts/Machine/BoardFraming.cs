@@ -12,10 +12,10 @@ namespace CatConveyor.Machine
         public const float CameraY = 37.57f, CameraZ = 7.46f, LookZ = -4.75f;
 
         private const float DesignAspect = 360f / 740f;
-        private static readonly double DesignTan = Math.Tan(13 * Math.PI / 180);
+        private static readonly double DesignTan = Math.Tan(12.6 * Math.PI / 180);
 
-        /// <summary>The machine's upper and lower edges as the camera sees them: the back of the rim and the front of the base.</summary>
-        public static readonly float Top = Slope(.42f, MachineGeometry.FunnelBackZ - MachineGeometry.RimWidth), Bottom = Slope(-.3f, 3.95f);
+        /// <summary>The machine's upper and lower edges as the camera sees them: the back of the rim and the front row's end; the base runs on under the screen's edge.</summary>
+        public static readonly float Top = Slope(.42f, MachineGeometry.FunnelBackZ - MachineGeometry.RimWidth), Bottom = Slope(0, MachineGeometry.BasketRowZ[MachineGeometry.BasketRowZ.Length - 1] + .43f);
 
         /// <summary>
         /// The tangent of half the camera's vertical angle, and how far up the picture moves (1 is half a

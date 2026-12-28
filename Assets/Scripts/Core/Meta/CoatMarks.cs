@@ -4,13 +4,15 @@ namespace CatConveyor.Core
 {
     /// <summary>
     /// The color-blind option's symbols, one shape per coat so no color has to be told by its hue:
-    /// red a triangle, blue a square, green a circle, yellow a plus, purple a diamond. White with a
+    /// red a triangle, blue a square, green a circle, yellow a plus, purple a diamond,
+    /// orange a star, pink a heart, navy a cross, white a bar. White with a
     /// dark rim, so they read on every shell. Drawn from code like <see cref="IconArt"/>: engine-free,
     /// so tests can check that the shapes stay apart; the game turns the pixels into sprites.
     /// </summary>
     public static class CoatMarks
     {
         private const int Samples = 3;
+        private const double Fifth = 2 * Math.PI / 5, StarEdge = 1.08; // How steep the star's points are, in radians.
         private const double Rim = .16; // In the symbol's units, where it spans -1 to 1.
         private static readonly uint White = 0xffffffff, Ink = 0x2a1f6bff;
 
@@ -55,6 +57,21 @@ namespace CatConveyor.Core
                     return Math.Min(Math.Max(ax - r, ay - r * .34), Math.Max(ax - r * .34, ay - r));
                 case Coat.Purple:
                     return (ax + ay) / Math.Sqrt(2) - .52;
+                case Coat.Orange: // Five blunt points, one up: the nearest edge of the fifth it is in.
+                    var turn = Math.Atan2(x, y);
+                    var fifth = Math.Abs(turn - Math.Round(turn / Fifth) * Fifth);
+                    var far = Math.Sqrt(x * x + y * y);
+                    return Math.Max(far * Math.Cos(StarEdge - fifth) - .84 * Math.Cos(StarEdge), far - .72);
+                case Coat.Pink: // Two circles and the lines that touch them, down to a blunt point.
+                    var up = y - .12;
+                    return (ax - .608) * .6 + (up + .016) * .8 > 0
+                        ? Math.Sqrt((ax - .32) * (ax - .32) + (up - .2) * (up - .2)) - .36
+                        : Math.Max(ax * .8 - up * .6 - .496, -y - .64);
+                case Coat.Navy: // The plus, turned by an eighth.
+                    double u = (ax + ay) / Math.Sqrt(2), v = Math.Abs(ax - ay) / Math.Sqrt(2);
+                    return Math.Max(u - r, v - r * .3);
+                case Coat.White:
+                    return Math.Max(ax - r, ay - .3);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(coat));
             }

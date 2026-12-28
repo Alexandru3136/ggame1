@@ -51,6 +51,7 @@ namespace CatConveyor.Game
             var root = new GameObject("Crate").transform;
             root.SetParent(transform, false);
             root.localPosition = at;
+            root.localScale = Vector3.one * MachineDriver.PlaceSize(current);
             var look = data.Masked ? Palette.MaskedCrate : Palette.Crate(data.Coat);
             var color = hidden ? Palette.Hidden : front ? look.Front : Palette.Dim(look.Front, .1f); // A shut one steps back a little.
             var pocketColor = look.Pocket;
@@ -67,7 +68,7 @@ namespace CatConveyor.Game
             hit.size = new Vector3(Width, Height, Depth);
             box.AddComponent<CrateColumn>().Column = place;
             if (current.PileCount(place) > 0) CrateMark.Pile(box.transform, front ? Height : LidTop, Depth / 2, current.PileCount(place));
-            if (front && data.Tie != null && current.TiedColumn(place) == place + Side) CrateMark.Rope(box.transform, Height + CatScale, Width / 2, CratePitch);
+            if (front && data.Tie != null && current.TiedColumn(place) == place + Side) CrateMark.Rope(box.transform, Height + CatScale, Width / 2, 1);
             if (hidden)
             {
                 CrateMark.Question(signs, front ? Height : LidTop);

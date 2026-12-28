@@ -12,33 +12,34 @@ namespace CatConveyor.Machine
     }
 
     /// <summary>
-    /// The machine's layout in world units, the same numbers as the browser mockup: crates on a grid at the
-    /// back, a wide shallow funnel with a neck one ball wide, the stadium belt, and the baskets in
+    /// The machine's layout in world units: crates on a grid at the back, as big as the board's columns and rows
+    /// let them, a wide shallow funnel with a neck one ball wide, the stadium belt, and the baskets in
     /// front. Core's <see cref="Core.BeltLayout.Default"/> is derived from this geometry.
     /// </summary>
     public static class MachineGeometry
     {
         public const int Slots = 36;
-        public const float BeltStraight = 5.7f, BeltRadius = .62f, BeltZ = -1f;
-        public const float BallRadius = .2f; // the ball's radius at belt scale
+        /// <summary>How much bigger the belt, its balls and the baskets are than in the mockup, which the numbers times this come from.</summary>
+        public const float Big = 1.15f;
+        public const float BeltStraight = 5.7f * Big, BeltRadius = .62f * Big, BeltZ = -1f;
+        public const float BallRadius = .2f * Big; // the ball's radius at belt scale
         /// <summary>Half the neck, one ball wide with a little play; the gate at its end, over the belt; and the board's back wall.</summary>
-        public const float Neck = .25f, GateZ = -1.98f, FunnelBackZ = -9.95f;
+        public const float Neck = .25f * Big, GateZ = BeltZ - .98f * Big, FunnelBackZ = BoardEdgeZ - BoardDepth - .1f;
         /// <summary>Where the funnel's shallow walls start, under the board's front edge, and where they end, at the neck.</summary>
-        public const float BoardEdgeZ = -3.82f, FunnelTopZ = -3.72f, NeckTopZ = -2.55f, HalfWidth = 3.4f;
-        public const float BasketHole = .45f;
-        /// <summary>The board's most columns and rows, and the middle distance between two places, both ways.</summary>
-        public const int CrateColumns = 6, CrateRows = 6;
-        public const float CratePitch = 1f;
-        /// <summary>How high a cat's ball sits in its crate over where it rolls in the funnel.</summary>
-        public const float PocketHop = .2375f;
-        public static readonly float[] BasketX = { 2.28f, .76f, -.76f, -2.28f };
+        public const float NeckTopZ = BeltZ - 1.55f * Big, FunnelTopZ = NeckTopZ - (HalfWidth - Neck) * .36f, BoardEdgeZ = FunnelTopZ - .1f, HalfWidth = 4.05f;
+        public const float BasketHole = .45f; // Before the baskets are drawn Big.
+        /// <summary>The room the board has, side to side and front to back, and a crate's most size (1 is its size on a board of six rows).</summary>
+        public const float BoardWidth = 2 * HalfWidth - .3f, BoardDepth = 6f, MostPitch = 1.3f;
+        /// <summary>The share of the room a low board leaves free that is under it, toward the funnel.</summary>
+        private const float Lift = .3f;
+        public static readonly float[] BasketX = { 2.28f * Big, .76f * Big, -.76f * Big, -2.28f * Big };
         /// <summary>
         /// Which way Core's columns run on the machine, 1 to the right or -1 to the left. The belt turns against the
         /// clock, so the cats pass the baskets from left to right; Core counts both columns and slots the other way,
         /// so the levels play as they were tuned and only their picture is mirrored.
         /// </summary>
         public const int Side = -1;
-        public static readonly float[] BasketRowZ = { .75f, 1.39f, 2.03f, 2.67f, 3.31f };
+        public static readonly float[] BasketRowZ = { BeltZ + 1.75f * Big, BeltZ + 2.39f * Big, BeltZ + 3.03f * Big, BeltZ + 3.67f * Big };
 
         /// <summary>Funnel walls the waiting balls collide with, as (x1, z1, x2, z2) segments.</summary>
         public static readonly float[][] Walls =
@@ -64,7 +65,7 @@ namespace CatConveyor.Machine
         });
 
         public const float RimWidth = .26f;
-        private const float RimDrop = .22f, NeckEndZ = -2.02f; // The rim is as thick along the slant, and the neck stops short of the belt.
+        private const float RimDrop = .22f, NeckEndZ = BeltZ - 1.02f * Big; // The rim is as thick along the slant, and the neck stops short of the belt.
 
         public static float BeltLength => 2 * BeltStraight + 2 * (float)Math.PI * BeltRadius;
 
@@ -100,9 +101,15 @@ namespace CatConveyor.Machine
                 .OrderBy(i => Math.Abs(BeltPoint(i).X - x)).First())
             .ToArray();
 
-        /// <summary>Where the place in a column and row of a board of <paramref name="across"/> columns is; row 0 is nearest the funnel.</summary>
-        public static P2 CratePoint(int column, int row, int across) =>
-            new P2(Side * (column - (across - 1) / 2f) * CratePitch, BoardEdgeZ - (row + .5f) * CratePitch);
+        /// <summary>The middle distance between two places, both ways, of a board of that many columns and rows; its crates are drawn this much bigger.</summary>
+        public static float CratePitch(int across, int rows) => Math.Min(MostPitch, Math.Min(BoardWidth / across, BoardDepth / rows));
+
+        /// <summary>Where the place in a column and row of a board of <paramref name="across"/> columns and <paramref name="rows"/> rows is; row 0 is nearest the funnel.</summary>
+        public static P2 CratePoint(int column, int row, int across, int rows)
+        {
+            var pitch = CratePitch(across, rows);
+            return new P2(Side * (column - (across - 1) / 2f) * pitch, BoardEdgeZ - (BoardDepth - rows * pitch) * Lift - (row + .5f) * pitch);
+        }
 
         /// <summary>Where basket k of a column sits; baskets past the last row stack on it, hidden.</summary>
         public static P2 BasketPoint(int column, int k) =>

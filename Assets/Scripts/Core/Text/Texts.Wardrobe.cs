@@ -7,7 +7,7 @@ namespace CatConveyor.Core
         public static string WardrobeSubtitle => L("Pe toate bilele sau pe o culoare", "On all the balls, or on one color",
             "En todas las bolas o en un color", "Em todas as bolas ou em uma cor", "Auf allen Kugeln oder auf einer Farbe",
             "Sur toutes les boules ou sur une couleur");
-        /// <summary>The wardrobe's choice of every ball color at once, beside the five colors.</summary>
+        /// <summary>The wardrobe's choice of every ball color at once, beside the nine colors.</summary>
         public static string AllColors => L("Toate", "All", "Todas", "Todas", "Alle", "Toutes");
         /// <summary>The collection's button to the wardrobe.</summary>
         public static string AccessoriesButton => L("Accesorii", "Accessories", "Accesorios", "Acessórios", "Accessoires", "Accessoires");

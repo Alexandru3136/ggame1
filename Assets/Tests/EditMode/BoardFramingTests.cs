@@ -7,7 +7,7 @@ namespace CatConveyor.Core.Tests
     /// <summary>The machine stays whole between the HUD's buttons and the bottom of the screen on real phones.</summary>
     public class BoardFramingTests
     {
-        private const float Buttons = 188, Margin = 7; // The HUD's row under the top bar, as HudView places it.
+        private const float Buttons = 150, Margin = 7; // The HUD's row under the top bar, as HudView places it.
 
         // Width, height, top and bottom insets, in points; the last is a banner's height.
         [TestCase(402, 874, 62, 34, 0, TestName = "iPhone 16 Pro")]
@@ -39,8 +39,8 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void WithRoomToSpareTheMachineKeepsTheMockupsWidth()
         {
-            var view = BoardFraming.Fit(360f / 780, .24f, .01f);
-            Assert.That(view.Tan * 360 / 780, Is.EqualTo(Math.Tan(13 * Math.PI / 180) * 360 / 740).Within(1e-4));
+            var view = BoardFraming.Fit(360f / 860, .16f, .01f);
+            Assert.That(view.Tan * 360 / 860, Is.EqualTo(Math.Tan(12.6 * Math.PI / 180) * 360 / 740).Within(1e-4));
         }
     }
 }

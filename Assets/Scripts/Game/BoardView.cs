@@ -21,8 +21,8 @@ namespace CatConveyor.Game
     public sealed partial class BoardView : MonoBehaviour
     {
         private const float Width = .97f, Height = .3f, Depth = .97f, Grid = MachineDriver.CrateGrid;
-        /// <summary>The size of a cat ball in a crate pocket, and the height of its middle.</summary>
-        public const float CatScale = .275f, CatY = MachineView.FloorTop + Height + CatScale / 2;
+        /// <summary>The size of a cat ball in a pocket of a crate of size 1; all of a crate is built that size and drawn as big as the board lets it.</summary>
+        public const float CatScale = .275f;
         private const float MarkY = Height + CatScale + .06f; // The signs on a crate's cats: clear of their ears.
         // An opened crate pops away once its last cat has left; then the next one of its pile comes.
         private const float EmptyDelay = MachineDriver.PourTime + .04f;
@@ -42,7 +42,7 @@ namespace CatConveyor.Game
         public Func<Coat, Mood, Sprite> FaceOf { get; set; }
 
         /// <summary>The top middle of a place's crate, in world space.</summary>
-        public static Vector3 CrateTop(GameSession session, int place) => World(MachineDriver.PlacePoint(session, place), MachineView.FloorTop + Height);
+        public static Vector3 CrateTop(GameSession session, int place) => World(MachineDriver.PlacePoint(session, place), MachineView.FloorTop + Height * MachineDriver.PlaceSize(session));
 
         /// <summary>Drops every crate object, for a new level or new faces.</summary>
         public void Reset()
@@ -102,7 +102,7 @@ namespace CatConveyor.Game
             var poured = s.Look.Under != null && data.Under == null; // Its top layer: the lower one comes up from under it.
             if (poured) Empty(s.Root);
             else Destroy(s.Root);
-            s.Root = Build(data, place, front, hidden, poured ? at + Vector3.down * Height : at);
+            s.Root = Build(data, place, front, hidden, poured ? at + Vector3.down * Height * MachineDriver.PlaceSize(current) : at);
             s.Look = look;
             if (poured) Motion.Slide(s.Root.transform, at, EmptyDelay);
             else if (revealed) Motion.PopIn(s.Root.transform, .8f);

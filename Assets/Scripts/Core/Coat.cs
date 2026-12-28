@@ -9,10 +9,14 @@ namespace CatConveyor.Core
         Blue,
         Green,
         Yellow,
-        Purple
+        Purple,
+        Orange,
+        Pink,
+        Navy,
+        White
     }
 
-    /// <summary>Single-letter color codes used by level data (R, B, G, Y, P).</summary>
+    /// <summary>Single-letter color codes used by level data (R, B, G, Y, P, O, K for pink, N, W).</summary>
     public static class CoatCodes
     {
         public static Coat Parse(char code)
@@ -24,6 +28,10 @@ namespace CatConveyor.Core
                 case 'G': return Coat.Green;
                 case 'Y': return Coat.Yellow;
                 case 'P': return Coat.Purple;
+                case 'O': return Coat.Orange;
+                case 'K': return Coat.Pink;
+                case 'N': return Coat.Navy;
+                case 'W': return Coat.White;
                 default: throw new FormatException($"Unknown coat code '{code}'.");
             }
         }
@@ -37,6 +45,10 @@ namespace CatConveyor.Core
                 case Coat.Green: return 'G';
                 case Coat.Yellow: return 'Y';
                 case Coat.Purple: return 'P';
+                case Coat.Orange: return 'O';
+                case Coat.Pink: return 'K';
+                case Coat.Navy: return 'N';
+                case Coat.White: return 'W';
                 default: throw new ArgumentOutOfRangeException(nameof(coat));
             }
         }

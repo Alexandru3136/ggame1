@@ -128,13 +128,29 @@ namespace CatConveyor.Core.Tests
         [Test]
         public void TheBoardStandsOverTheFunnelInSquarePlaces()
         {
-            var front = MachineGeometry.CratePoint(0, 0, 6);
-            var next = MachineGeometry.CratePoint(1, 0, 6);
-            var behind = MachineGeometry.CratePoint(0, 1, 6);
+            var front = MachineGeometry.CratePoint(0, 0, 6, 6);
+            var next = MachineGeometry.CratePoint(1, 0, 6, 6);
+            var behind = MachineGeometry.CratePoint(0, 1, 6, 6);
             Assert.That(Math.Abs(next.X - front.X), Is.EqualTo(front.Z - behind.Z).Within(1e-4f));
             Assert.That(front.Z, Is.LessThan(MachineGeometry.BoardEdgeZ));
-            Assert.That(MachineGeometry.CratePoint(0, 5, 6).Z - .5f, Is.GreaterThan(MachineGeometry.FunnelBackZ));
-            Assert.That(MachineGeometry.CratePoint(1, 0, 3).X, Is.Zero.Within(1e-4f), "a narrow board stands in the middle");
+            Assert.That(MachineGeometry.CratePoint(0, 5, 6, 6).Z - .5f, Is.GreaterThan(MachineGeometry.FunnelBackZ));
+            Assert.That(MachineGeometry.CratePoint(1, 0, 3, 6).X, Is.Zero.Within(1e-4f), "a narrow board stands in the middle");
+        }
+
+        [Test]
+        public void TheFewerPlacesTheBiggerTheCratesAndAllFit()
+        {
+            Assert.That(MachineGeometry.CratePitch(6, 6), Is.EqualTo(1).Within(1e-4f));
+            Assert.That(MachineGeometry.CratePitch(6, 5), Is.GreaterThan(1.15f));
+            for (var across = 1; across <= 6; across++)
+            for (var rows = 1; rows <= 6; rows++)
+            {
+                var half = MachineGeometry.CratePitch(across, rows) / 2;
+                var side = MachineGeometry.CratePoint(across - 1, 0, across, rows);
+                Assert.That(Math.Abs(side.X) + half, Is.LessThan(MachineGeometry.HalfWidth), $"{across} x {rows}");
+                Assert.That(side.Z + half, Is.LessThanOrEqualTo(MachineGeometry.BoardEdgeZ + 1e-4f), $"{across} x {rows}");
+                Assert.That(MachineGeometry.CratePoint(0, rows - 1, across, rows).Z - half, Is.GreaterThan(MachineGeometry.FunnelBackZ), $"{across} x {rows}");
+            }
         }
     }
 }

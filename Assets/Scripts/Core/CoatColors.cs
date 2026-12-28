@@ -13,11 +13,15 @@ namespace CatConveyor.Core
         {
             switch (coat)
             {
-                case Coat.Red: return 0xd1171f;
-                case Coat.Blue: return 0x59a7ff;
-                case Coat.Green: return 0x40b896;
-                case Coat.Yellow: return 0xf2e421;
-                case Coat.Purple: return 0x7232cc;
+                case Coat.Red: return 0xc7080e;
+                case Coat.Blue: return 0x60c6ff;
+                case Coat.Green: return 0x1b8565;
+                case Coat.Yellow: return 0xffff1d;
+                case Coat.Purple: return 0xa24de4;
+                case Coat.Orange: return 0xe8860e;
+                case Coat.Pink: return 0xff739d;
+                case Coat.Navy: return 0x0f2596;
+                case Coat.White: return 0xf5f9ff;
                 default: throw new ArgumentOutOfRangeException(nameof(coat));
             }
         }

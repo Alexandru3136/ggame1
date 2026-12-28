@@ -16,17 +16,19 @@ namespace CatConveyor.Machine
     {
         public const float Step = 1f / 240, AtGateMargin = .12f;
         /// <summary>The pull down the machine, on a loose ball and on one resting on others; and the top speed.</summary>
-        public const float Tilt = 21f, QueuedTilt = 11f, MaxSpeed = 13f;
-        /// <summary>How long a ball takes to swell from its size in the crate to its own, and that size.</summary>
+        public const float Tilt = 21f * Big, QueuedTilt = 11f * Big, MaxSpeed = 13f * Big;
+        /// <summary>How long a ball takes to swell from its size in the crate to its own, and that size in a crate of size 1.</summary>
         public const float SwellTime = .12f, CrateRadius = .1375f;
+        /// <summary>How high the middle of a cat's ball sits in a crate of size 1 over the funnel's floor.</summary>
+        private const float PocketMiddle = .4375f;
         /// <summary>Restitution between two balls, off a wall and off the gate.</summary>
         public const float BallBounce = .42f, WallBounce = .42f, GateBounce = .1f;
         /// <summary>How high a ball goes over the crates it passes, how fast it gets there, and the fall at the board's edge.</summary>
         public const float OverCrates = .58f, RiseRate = 22f, Gravity = 34f, HopKept = .38f, LeastHop = 1.1f;
         /// <summary>The leader's push toward the neck, its top speed there, and the pull that keeps it on the middle line.</summary>
-        public const float LeadPush = 110f, LeadSpeed = 7f, LeadCentre = 3f;
+        public const float LeadPush = 110f * Big, LeadSpeed = 7f * Big, LeadCentre = 3f;
         // The most overlap one pass pushes apart, so balls shove each other instead of popping.
-        private const float MaxPush = .012f;
+        private const float MaxPush = .012f * Big;
         private const int Passes = 4;
         // Rolling resistance: little for a loose ball, more for one lying on others, so a pile comes to rest.
         private const float Drag = .5f, RestDrag = 5f;
@@ -43,7 +45,9 @@ namespace CatConveyor.Machine
             public bool InCrate => Wait > 0;
             /// <summary>How high it is over where it rolls in the funnel.</summary>
             public float Hop { get; internal set; }
-            public float Radius => CrateRadius + (BallRadius - CrateRadius) * Swell;
+            public float Radius => Size * CrateRadius + (BallRadius - Size * CrateRadius) * Swell;
+            /// <summary>The size of the crate it comes from.</summary>
+            public float Size { get; internal set; }
             public float Speed => (float)Math.Sqrt(Vx * Vx + Vz * Vz);
             internal float Vx, Vz, Vy, Wait, PrevX, PrevZ, PrevSwell, PrevHop;
             internal bool Held; // Rests on the gate or on a ball ahead of it.
@@ -70,12 +74,13 @@ namespace CatConveyor.Machine
         /// <summary>The ball's <see cref="Ball.Hop"/> between its last two steps.</summary>
         public float DrawHop(Ball b) => b.PrevHop + (b.Hop - b.PrevHop) * Alpha;
 
-        /// <summary>Pours a ball from its pocket at <paramref name="from"/>, <paramref name="delay"/> seconds from now.</summary>
-        public void Pour(int id, P2 from, float delay)
+        /// <summary>Pours a ball from its pocket at <paramref name="from"/> in a crate of that size, <paramref name="delay"/> seconds from now.</summary>
+        public void Pour(int id, P2 from, float delay, float size = 1)
         {
+            var hop = PocketMiddle * size - BallRadius;
             balls.Add(new Ball(id)
             {
-                X = from.X, Z = from.Z, PrevX = from.X, PrevZ = from.Z, Hop = PocketHop, PrevHop = PocketHop,
+                X = from.X, Z = from.Z, PrevX = from.X, PrevZ = from.Z, Hop = hop, PrevHop = hop, Size = size,
                 Wait = delay + (float)rng.NextDouble() * .02f + 1e-4f, // No two start quite together, so no row falls like a bar.
                 Vx = ((float)rng.NextDouble() - .5f) * .9f, Vz = (float)rng.NextDouble() * .6f
             });
@@ -146,7 +151,7 @@ namespace CatConveyor.Machine
         {
             if (b.Z < BoardEdgeZ)
             {
-                b.Hop += (OverCrates - b.Hop) * (1 - (float)Math.Exp(-RiseRate * h));
+                b.Hop += (OverCrates * b.Size - b.Hop) * (1 - (float)Math.Exp(-RiseRate * h));
                 return;
             }
             if (b.Hop <= 0 && b.Vy <= 0) return;

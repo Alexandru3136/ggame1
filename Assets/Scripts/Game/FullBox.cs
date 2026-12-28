@@ -37,7 +37,7 @@ namespace CatConveyor.Game
             var up = Tween.EaseOut(clock / RiseTime);
             transform.localPosition = from + new Vector3(0, Rise, Forward) * up;
             var shrink = Mathf.InverseLerp(ShutAt + .03f, GoneAt, clock);
-            transform.localScale = Vector3.one * (Mathf.Lerp(1, Grown, up) * (1 - .45f * shrink)); // Gone while still big, inside the stars.
+            transform.localScale = Vector3.one * (MachineGeometry.Big * Mathf.Lerp(1, Grown, up) * (1 - .45f * shrink)); // Gone while still big, inside the stars.
             if (clock >= LidFrom)
             {
                 lid.gameObject.SetActive(true);
@@ -48,7 +48,7 @@ namespace CatConveyor.Game
             if (!burst && clock >= ShutAt + .05f)
             {
                 burst = true;
-                Burst.At(transform.parent, transform.localPosition + Vector3.up * height);
+                Burst.At(transform.parent, transform.localPosition + Vector3.up * height * MachineGeometry.Big);
             }
             if (clock >= GoneAt) Destroy(gameObject);
         }

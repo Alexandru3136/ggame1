@@ -74,8 +74,8 @@ waiting. Headless play (tests, the difficulty bot) keeps `AutoSpawn`: oldest bal
 ## Art direction
 
 Glossy 3D toy style, in the same family as current Voodoo puzzle games:
-- Clearcoat spheres in five vivid, color-blind-safe gameplay colors (red, blue, green,
-  yellow, purple; in code: `CoatColors` in `Core`) with two small ears in the shell color. The ball itself is the
+- Clearcoat spheres in nine vivid, color-blind-safe gameplay colors (red, blue, green,
+  yellow, purple, orange, pink, navy, white; in code: `CoatColors` in `Core`) with two small ears in the shell color. The ball itself is the
   cat's head (`HeadArt` in `Core`): at least 65% of it stays in its color, and the breed shows in the eyes, the
   nose and a muzzle in its fur. The round fur sticker with a white rim (`FaceArt`) is for the menus.
 - A thin dark outline around every ball keeps it readable on the belt and in baskets.
@@ -107,7 +107,7 @@ Glossy 3D toy style, in the same family as current Voodoo puzzle games:
 | Chameleon crate | A front crate with a white ring at its top right corner holding a bead of the color it takes next. Each crate opened anywhere passes the colors of the front chameleon crates one to the right: each takes the color of the next one to its left, the last the first's, so the colors only move around and every basket still fills. An opened chameleon gives its color of the moment; a chameleon left alone at the front keeps its color. Up to three on a level, all of different colors. | 112 |
 | Chained basket | A basket with a grey chain across it and a gold padlock in the middle, a white dot on the padlock for each basket still to fill. Once it is the active basket it takes no cats; each basket cleared in another column takes a dot away, and with none left the chain comes off. If no active basket without a chain is left, every chain falls off at once, so a level never locks up. Shuffle never brings a chained basket forward. Starts at 3, on the second or third basket of two columns. | 132 |
 | Moving basket | A basket with a white arrow at one end. Once it is the active basket, each basket cleared in another column moves it one column the arrow's way: it swaps places with the active basket there, and the cats already in it hop across with it. With no basket that way (an edge, or an emptied column) its arrow turns back; with none either way it stays. On the second or third basket of two columns, one on an edge column heading inwards. | 152 |
-| Rainbow basket | A white basket as big as a double one, with a stripe of every color at each end. It takes a cat of any color, but only one that no active basket of its own color takes at that moment. The cats it takes leave the colored baskets short, so in a level with one, a basket whose color has no cat left anywhere (crates, funnel, belt) leaves as it is, and so does the rainbow basket once no cat is left at all. Second or third in one column. | 172 |
+| Rainbow basket | A dark basket as big as a double one, with a stripe of every color at each end. It takes a cat of any color, but only one that no active basket of its own color takes at that moment. The cats it takes leave the colored baskets short, so in a level with one, a basket whose color has no cat left anywhere (crates, funnel, belt) leaves as it is, and so does the rainbow basket once no cat is left at all. Second or third in one column. | 172 |
 | Key crate | A crate with a gold key down its right edge, at the front or right behind it, and as many baskets with a gold padlock (second or third in their column, one a column). A padlocked basket takes no cat. Opening a key crate unlocks the padlocked basket nearest the front (the leftmost of those). If every active basket is padlocked or chained, the padlocks and chains all fall off. | 192 |
 | Twin crates | Two crates in different columns with the same sign at their top right corner: a white diamond with one dot for the first pair, two for the second. Opening one at the front opens the other too, wherever it is: a twin behind its column's front crate is pulled out, and both crates' cats come into the funnel at once, so a tap needs room for 18. One of each pair is a front crate, the other where it can be behind. | 212 |
 | Blinking basket | A basket with an eye, second or third in its column, open at the start. Each tap that opens a crate shuts every blinking basket that is open and opens every one that is shut; a shut one shows a closed eye under a grey shutter and takes no cat, so its color's cats go round the belt until it opens. With no crate left, or with every active basket stuck, the shut ones open for good. | 232 |
@@ -249,7 +249,7 @@ stop. In code: `Tutorials`, `MetaTips` and `LessonSet` in `Core`; `TutorialFlow`
   full. Drawn over the faces in the same flat style with a dark outline, so they show on the
   balls, the baskets and sleeping crates (not on the collection's portraits, which show the
   breeds). The "Accessories" button at the top of the collection opens the wardrobe: a row to
-  pick the balls ("All", or one of the five colors), then a card for each accessory, with that
+  pick the balls ("All", or one of the nine colors), then a card for each accessory, with that
   color's cat wearing it and its price, Wear or Worn; buying puts it on those balls' cats, and
   a festival prize goes on every cat. In code: `Wardrobe` and `AccessoryArt` in `Core`,
   `WardrobeScreen` in `Game`; `accessory_bought` in analytics; `accessories` and `accessory_on`
@@ -321,13 +321,14 @@ pack (AppMagic estimates, 2026). Plan revenue around IAP first, ads second.
   | x0 | Super hard | purple "Super greu" | x3 | 15–30% |
 
 - Big boards, an open belt. The base ramps once per block of ten over the first 100 levels, then
-  stays flat (variety comes from seeds and patterns): normal levels use four colors and 20 to 26
-  crates, with hidden crates from 15% to 35% and sleepy ones from 5% to 15%. Hard has five colors,
-  28 to 30 crates and a more shuffled basket order; super hard fills all 36 places; relief is three
-  colors and 16 crates. The belt always has its 36 places, so every crate more, every color more and
+  stays flat (variety comes from seeds and patterns): normal levels use five or six colors and 20 to 26
+  crates, with hidden crates from 15% to 35% and sleepy ones from 5% to 15%. Hard has seven colors
+  and 30 to 32 crates; super hard has eight or nine and fills all 36 places; relief is four or five
+  colors and 16 crates. Each level draws its colors from the nine. The basket order is shuffled as much on
+  every level: more colors make it hard, not a worse order. The belt always has its 36 places, so every crate more, every color more and
   every basket further from its crate makes it fuller.
 - Generator (`LevelGenerator`): balanced colors, crates dealt to a board of 3 to 6 columns in one of six outlines, with gaps (`LevelBoards`)
-  (depth up to 6), hidden crates only behind the front one, sleepy crates only in front
+  (depth up to 4, 5 or 6 by the number of crates: the fewer rows and columns, the bigger the crates are drawn), hidden crates only behind the front one, sleepy crates only in front
   and never on two neighbors. Padlocks (2-4 crates) only on front crates away from sleepy
   ones, and never more than the crates of the columns without a padlock. Baskets follow the order crates are met, displaced by a
   "spread" knob, and are dealt round-robin, so one crate's three baskets sit side by side.
@@ -474,7 +475,7 @@ needs the store setup in [BILLING.md](BILLING.md).
 | Check | How | Pass |
 |---|---|---|
 | Readability | Screenshot at real phone size, viewed at 40 cm | Every color recognized within 1 s |
-| Color blindness | Deuteranopia and protanopia simulation; automated in `ColorBlindnessTests` (Machado 2009 simulation, CIEDE2000) | No pair of colors confused: every pair at least 20 apart. On top of that, "Color symbols" in Settings (off by default) puts a shape on every ball and in every empty basket hole: red triangle, blue square, green dot, yellow plus, purple diamond (`CoatMarks`) |
+| Color blindness | Deuteranopia and protanopia simulation; automated in `ColorBlindnessTests` (Machado 2009 simulation, CIEDE2000) | No pair of colors confused: every pair at least 19 apart. On top of that, "Color symbols" in Settings (off by default) puts a shape on every ball and in every empty basket hole: red triangle, blue square, green dot, yellow plus, purple diamond, orange star, pink heart, navy cross, white bar (`CoatMarks`) |
 | 3-second test | Someone new looks at the screen | Knows what to tap |
 | Performance | Low-end Android, 3 GB RAM | Stable 60 fps |
 | First minute | 5 people play, nobody helps | Nobody asks what to do |

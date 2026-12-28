@@ -15,19 +15,22 @@ namespace CatConveyor.Game
     {
         public const float BeltTop = .28f, FloorTop = .06f;
         private static Mesh tile;
-        private const float BeltHalfWidth = .31f;
+        private const float BeltHalfWidth = .31f * Big;
+        // The base is nearly as wide as a phone's screen, and runs on under its lower edge.
+        private const float BaseWidth = 9f, BaseDepth = 8.5f;
         private Transform tray;
         private readonly Transform[] pockets = new Transform[Slots];
 
         private void Awake()
         {
             var t = transform;
-            Place(ToyMesh.Slab(Outline.RoundedRect(8f, 6.4f, .75f), .5f, .2f), t, World(new P2(0, .75f), -.5f), Palette.Toy(Palette.Machine, .7f), "Base");
+            Place(ToyMesh.Slab(Outline.RoundedRect(BaseWidth, BaseDepth, .75f), .5f, .2f), t, World(new P2(0, BeltZ - 1.45f + BaseDepth / 2), -.5f), Palette.Toy(Palette.Machine, .7f), "Base");
             Place(ToyMesh.Slab(FunnelFloor, FloorTop, .02f), t, Vector3.zero, Palette.Toy(Palette.Floor, .3f), "Funnel floor");
             Place(ToyMesh.Slab(FunnelRim, .5f, .12f), t, Vector3.zero, Palette.Toy(Palette.Rim, .8f), "Funnel rim");
-            var lane = ToyMesh.Slab(Outline.RoundedRect(1.44f, BasketRowZ[4] - BasketRowZ[0] + .72f, .34f), .02f, .01f);
+            var last = BasketRowZ.Length - 1;
+            var lane = ToyMesh.Slab(Outline.RoundedRect(1.44f * Big, BasketRowZ[last] - BasketRowZ[0] + .72f * Big, .34f), .02f, .01f);
             foreach (var x in BasketX) // A groove under each column of baskets.
-                Place(lane, t, World(new P2(x, (BasketRowZ[0] + BasketRowZ[4]) / 2), 0), Palette.Toy(Palette.Lane, .35f), "Lane");
+                Place(lane, t, World(new P2(x, (BasketRowZ[0] + BasketRowZ[last]) / 2), 0), Palette.Toy(Palette.Lane, .35f), "Lane");
             Belt(t);
         }
 
@@ -37,9 +40,11 @@ namespace CatConveyor.Game
             if (tray != null) Destroy(tray.gameObject);
             tray = new GameObject("Tray").transform;
             tray.SetParent(transform, false);
-            if (tile == null) tile = ToyMesh.Slab(Outline.RoundedRect(CratePitch - .06f, CratePitch - .06f, .16f), .04f, .015f);
+            if (tile == null) tile = ToyMesh.Slab(Outline.RoundedRect(.94f, .94f, .16f), .04f, .015f);
             for (var place = 0; place < session.CrateColumnCount; place++)
-                if (session.IsPlace(place)) Place(tile, tray, World(MachineDriver.PlacePoint(session, place), FloorTop), Palette.Toy(Palette.Tile, .35f), "Tile");
+                if (session.IsPlace(place))
+                    Place(tile, tray, World(MachineDriver.PlacePoint(session, place), FloorTop), Palette.Toy(Palette.Tile, .35f), "Tile").transform.localScale =
+                        new Vector3(MachineDriver.PlaceSize(session), 1, MachineDriver.PlaceSize(session));
         }
 
         public void Follow(MachineDriver driver)
@@ -54,8 +59,8 @@ namespace CatConveyor.Game
             var band = ToyMesh.Ring(Outline.Stadium(BeltStraight, BeltRadius + BeltHalfWidth), Outline.Stadium(BeltStraight, BeltRadius - BeltHalfWidth), BeltTop - .01f, .05f);
             Place(band, parent, centre, Palette.Toy(Palette.Belt, .65f), "Belt");
             Place(ToyMesh.Slab(Outline.Stadium(BeltStraight, BeltRadius - BeltHalfWidth - .04f), BeltTop + .03f, .05f), parent, centre, Palette.Toy(Palette.Hub, .75f), "Hub");
-            var rim = ToyMesh.Torus(.195f, .03f);
-            var hole = ToyMesh.Slab(Outline.RoundedRect(.39f, .39f, .195f), .012f, .004f);
+            var rim = ToyMesh.Torus(.195f * Big, .03f);
+            var hole = ToyMesh.Slab(Outline.RoundedRect(.39f * Big, .39f * Big, .195f * Big), .012f, .004f);
             Material rimMaterial = Palette.Toy(Palette.PocketRim, .7f), holeMaterial = Palette.Toy(Palette.Pocket, .1f);
             for (var i = 0; i < Slots; i++)
             {

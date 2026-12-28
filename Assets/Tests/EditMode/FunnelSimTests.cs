@@ -16,7 +16,7 @@ namespace CatConveyor.Core.Tests
             for (var i = 0; i < crates * Crate.CatCount; i++)
             {
                 var k = i % Crate.CatCount;
-                var crate = CratePoint(i / Crate.CatCount * 5 / 3, 1, 6);
+                var crate = CratePoint(i / Crate.CatCount * 5 / 3, 1, 6, 6);
                 sim.Pour(i, new P2(crate.X + (k % 3 - 1) * MachineDriver.CrateGrid, crate.Z + (k / 3 - 1) * MachineDriver.CrateGrid), (2 - k / 3) * MachineDriver.RowDelay);
             }
             return sim;
@@ -92,7 +92,7 @@ namespace CatConveyor.Core.Tests
             var sim = Full(seed, crates);
             sim.Advance(5f);
             Assert.That(sim.Balls.Count(FunnelSim.AtGate), Is.EqualTo(1));
-            Assert.That(sim.Balls.Single(FunnelSim.AtGate).X, Is.Zero.Within(.05f));
+            Assert.That(sim.Balls.Single(FunnelSim.AtGate).X, Is.Zero.Within(Neck - BallRadius + 1e-3f));
         }
 
         // An open gate drains any pile in single file, close to a ball for each place that passes: the neck never jams.

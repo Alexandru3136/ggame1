@@ -10,7 +10,7 @@ namespace CatConveyor.Game
 {
     /// <summary>
     /// The collection, as in the mockup: every breed grouped by rarity, four to a row. Tapping an
-    /// owned cat opens a chooser with the five ball colors; dots on a cat show the colors it is on.
+    /// owned cat opens a chooser with the nine ball colors; dots on a cat show the colors it is on.
     /// Breeds not owned yet show as dark silhouettes with a price in coins; tapping one shows its face and
     /// name and offers it (<see cref="CollectionOffer"/>). Capsules bring them too.
     /// A button on top goes to the wardrobe.

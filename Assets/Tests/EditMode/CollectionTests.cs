@@ -18,7 +18,7 @@ namespace CatConveyor.Core.Tests
         }
 
         [Test]
-        public void NewPlayerHasOneCommonOnEachColor()
+        public void NewPlayerHasACommonOnEachColor()
         {
             var collection = new Collection();
             Assert.That(collection.Owned.Count, Is.EqualTo(5));

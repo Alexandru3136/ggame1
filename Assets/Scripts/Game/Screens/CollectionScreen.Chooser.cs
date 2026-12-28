@@ -7,7 +7,7 @@ namespace CatConveyor.Game
 {
     public sealed partial class CollectionScreen
     {
-        // The row that asks which balls the picked cat goes on: its portrait, its name and five swatches.
+        // The row that asks which balls the picked cat goes on: its portrait, its name and nine swatches in two rows.
         private VisualElement Chooser()
         {
             swatches.Clear();
@@ -25,6 +25,7 @@ namespace CatConveyor.Game
             chooser.Add(pickPortrait);
             var words = new VisualElement();
             words.style.marginLeft = 10;
+            words.style.flexShrink = 1;
             pickName = Text("", BodyFont, 16);
             pickName.style.unityTextAlign = TextAnchor.MiddleLeft;
             words.Add(pickName);
@@ -33,12 +34,13 @@ namespace CatConveyor.Game
             words.Add(ask);
             var row = new VisualElement();
             row.style.flexDirection = FlexDirection.Row;
-            row.style.marginTop = 6;
+            row.style.flexWrap = Wrap.Wrap;
             foreach (var coat in Collection.AllCoats)
             {
                 var swatch = Speech.Name(Button(() => Put(coat)), () => Texts.ColorName(coat));
                 swatch.style.width = swatch.style.height = 32;
                 swatch.style.marginRight = 8;
+                swatch.style.marginTop = 6;
                 swatch.style.backgroundColor = Palette.Of(coat);
                 swatch.style.borderTopColor = swatch.style.borderBottomColor = swatch.style.borderLeftColor = swatch.style.borderRightColor = Color.white;
                 Radius(swatch, 16);
